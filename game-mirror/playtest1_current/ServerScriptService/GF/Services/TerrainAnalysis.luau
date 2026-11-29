@@ -39,6 +39,11 @@ export type Analysis = {
 		componentCount: number,
 		largestComponentId: number,
 	},
+	grid: {
+		n: number,
+		resolution: number,
+		passable: { any },
+	}?,
 }
 
 -- analyze a heightfield sampler over the extent; resolution 40 studs (fine enough for
@@ -185,6 +190,11 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 			componentCount = componentCount,
 			largestComponentId = largestComponentId,
 		},
+		grid = {
+			n = n,
+			resolution = res,
+			passable = passableGrid,
+		},
 	}
 end
 
@@ -204,6 +214,50 @@ function TerrainAnalysis.distributed(sites: { Site }, count: number, minSeparati
 		if ok then table.insert(chosen, s) end
 	end
 	return chosen
+end
+
+-- Uniform-cost route estimate over the connectivity grid. This is intentionally conservative:
+-- it proves a navigable corridor exists and measures its coarse length, but it is not a final
+-- NPC path. NPCNavigation still performs detailed pathfinding over the generated world.
+function TerrainAnalysis.routeEstimate(analysis: Analysis, fromSite: Site, toSite: Site): { length: number, cells: number }?
+	local grid = analysis.grid
+	if not grid or not fromSite.ix or not fromSite.iz or not toSite.ix or not toSite.iz then
+		return nil
+	end
+	local n = grid.n
+	local sx, sz = fromSite.ix, fromSite.iz
+	local gx, gz = toSite.ix, toSite.iz
+	if not grid.passable[sx][sz] or not grid.passable[gx][gz] then
+		return nil
+	end
+	local dist = table.create(n)
+	for ix = 0, n - 1 do
+		dist[ix] = table.create(n, -1)
+	end
+	local queue = table.create(n * n)
+	local head, tail = 1, 1
+	queue[tail] = { sx, sz }
+	tail += 1
+	dist[sx][sz] = 0
+	while head < tail do
+		local cell = queue[head]
+		head += 1
+		local cx, cz = cell[1], cell[2]
+		if cx == gx and cz == gz then
+			local steps = dist[cx][cz]
+			return { length = steps * grid.resolution, cells = steps + 1 }
+		end
+		local nd = dist[cx][cz] + 1
+		for _, nb in ipairs({ { cx - 1, cz }, { cx + 1, cz }, { cx, cz - 1 }, { cx, cz + 1 } }) do
+			local nx, nz = nb[1], nb[2]
+			if nx >= 1 and nx <= n - 2 and nz >= 1 and nz <= n - 2 and grid.passable[nx][nz] and dist[nx][nz] < 0 then
+				dist[nx][nz] = nd
+				queue[tail] = { nx, nz }
+				tail += 1
+			end
+		end
+	end
+	return nil
 end
 
 -- Mission anchors: LZ on the best lowland site, objective 620-950 studs away (HD2-style push from
@@ -259,16 +313,56 @@ function TerrainAnalysis.missionAnchors(analysis: Analysis): { lz: Site, objecti
 	end
 	local connectedValley = connectedToLz(valley)
 	local connectedSites = connectedToLz(sites)
-	local objective = TerrainAnalysis.nearest(connectedValley, lz.x, lz.z, 620, 950)
-		or TerrainAnalysis.nearest(connectedSites, lz.x, lz.z, 620, 950)
-		or TerrainAnalysis.nearest(connectedSites, lz.x, lz.z, 450, 1500)
-		or TerrainAnalysis.nearest(connectedSites, lz.x, lz.z, 250, nil)
+
+	-- Route-aware nearest-site selection. Straight-line closeness is meaningless when a basin wall
+	-- forces a multi-kilometre detour, so evaluate only the nearest handful and penalize indirect
+	-- corridors. The small candidate cap keeps this cheap enough for boot-time analysis.
+	local function routedNearest(list: { Site }, x: number, z: number, minDist: number?, maxDist: number?): (Site?, any?)
+		local candidates = {}
+		for _, site in list do
+			local d = math.sqrt((site.x - x) ^ 2 + (site.z - z) ^ 2)
+			if (not minDist or d >= minDist) and (not maxDist or d <= maxDist) then
+				table.insert(candidates, { site = site, direct = d })
+			end
+		end
+		table.sort(candidates, function(a, b) return a.direct < b.direct end)
+		local bestSite: Site? = nil
+		local bestRoute = nil
+		local bestScore = math.huge
+		for i = 1, math.min(12, #candidates) do
+			local c = candidates[i]
+			local route = TerrainAnalysis.routeEstimate(analysis, lz, c.site)
+			if route then
+				local score = c.direct + math.max(0, route.length - c.direct * 1.35) * 2
+				if score < bestScore then
+					bestScore = score
+					bestSite = c.site
+					bestRoute = route
+				end
+			end
+		end
+		if bestSite then
+			return bestSite, bestRoute
+		end
+		return TerrainAnalysis.nearest(list, x, z, minDist, maxDist), nil
+	end
+
+	local objective, lzObjectiveRoute = routedNearest(connectedValley, lz.x, lz.z, 620, 950)
+	if not objective then
+		objective, lzObjectiveRoute = routedNearest(connectedSites, lz.x, lz.z, 620, 950)
+	end
+	if not objective then
+		objective, lzObjectiveRoute = routedNearest(connectedSites, lz.x, lz.z, 450, 1500)
+	end
+	if not objective then
+		objective, lzObjectiveRoute = routedNearest(connectedSites, lz.x, lz.z, 250, nil)
+	end
 	if not objective then
 		return nil
 	end
 	local extraction: Site? = nil
 	local bestD = math.huge
-	for _, s in sites do
+	for _, s in connectedSites do
 		local dl = math.sqrt((s.x - lz.x) ^ 2 + (s.z - lz.z) ^ 2)
 		local dobj = math.sqrt((s.x - objective.x) ^ 2 + (s.z - objective.z) ^ 2)
 		if dl >= 350 and dobj >= 450 and dl < bestD then
@@ -282,7 +376,15 @@ function TerrainAnalysis.missionAnchors(analysis: Analysis): { lz: Site, objecti
 	if not extraction then
 		return nil
 	end
-	return { lz = lz, objective = objective, extraction = extraction }
+	return {
+		lz = lz,
+		objective = objective,
+		extraction = extraction,
+		routes = {
+			lzToObjective = lzObjectiveRoute or TerrainAnalysis.routeEstimate(analysis, lz, objective),
+			objectiveToExtraction = TerrainAnalysis.routeEstimate(analysis, objective, extraction),
+		},
+	}
 end
 
 -- find a site nearest to a target position meeting constraints
