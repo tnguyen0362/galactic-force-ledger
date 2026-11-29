@@ -1,0 +1,703 @@
+# Recommended AI rework plan
+
+This document converts the special-forces, game-AI, optimization, and local-audit findings into an implementation plan for Galactic Force.
+
+## Core recommendation
+
+Do not replace the current AI foundation.
+
+Galactic Force already has the hard parts:
+
+```text
+bounded perception
++ memory uncertainty
++ squad blackboards
++ suppression
++ bounding overwatch
++ regional memory
++ causal reinforcement structure
++ asynchronous navigation
++ client-side procedural animation
+```
+
+The rework should make this system:
+
+```text
+performant
++ consistent
++ legible
++ doctrinally coherent
++ scalable
+```
+
+The first milestone is not “smarter AI.” It is **AI hardening and readability**.
+
+---
+
+# 1. Target architecture
+
+## High-level structure
+
+```text
+EncounterDirector
+├─ mission phase
+├─ wave/reinforcement policy
+├─ pacing / active caps
+│
+NPCOperations
+├─ regional memory
+├─ attrition/posture
+├─ reinforcement context
+│
+SquadCoordinator / NPCSquads
+├─ squad intent
+├─ movement posture
+├─ team roles
+├─ bounding/overwatch
+├─ investigator/flanker caps
+├─ casualty/withdrawal decisions
+│
+EnemyService / AgentBrain
+├─ perception-memory integration
+├─ patrol/investigate/search/engage states
+├─ cover/flank/target decisions
+├─ suppression/self-preservation
+│
+NPCLocomotion / NPCNavigation
+├─ movement execution
+├─ pathfollowing
+├─ formation slots
+│
+Replication adapter
+└─ only player-visible state/cues
+```
+
+## Behavioral loop
+
+A rifle squad should be able to move through this loop:
+
+```text
+patrol
+→ scan/halt/investigate
+→ contact reaction
+→ locate/report/assess
+→ choose hold / maneuver / avoid / withdraw
+→ execute with restrained roles
+→ consolidate/reorganize
+→ search, resume, or withdraw
+```
+
+## Information loop
+
+```text
+observe partial evidence
+→ age and uncertainty are tracked
+→ report imperfectly
+→ squad blackboard updates
+→ squad chooses posture/action
+→ actors use last-known/estimated positions
+→ players can interrupt or exploit the chain
+```
+
+---
+
+# 2. Non-goals
+
+The rework should not start with:
+
+- full GOAP for every soldier;
+- utility-everything decision-making;
+- custom replication;
+- actor-per-NPC Parallel Luau;
+- custom navmesh generation;
+- deterministic lockstep;
+- data-oriented rewrite;
+- exact real-world tactics;
+- bullet-sponge elite design.
+
+These are either premature scaling techniques or poor realism targets.
+
+---
+
+# 3. Phase 0 — protect the current uncommitted AI pass
+
+Before implementing new systems, stabilize the existing work.
+
+## Tasks
+
+1. inventory the current uncommitted diff;
+2. validate locomotion and squad behavior in Studio;
+3. split the work into focused commits;
+4. commit or deliberately shelve experimental pieces.
+
+## Suggested commit split
+
+1. locomotion/grounding fixes;
+2. squad blackboard/fire teams/formations;
+3. regional memory/reinforcement policy;
+4. flanking/cover/perception behavior;
+5. patrol placement;
+6. presentation/VFX/audio cues;
+7. Bastion/animation integration.
+
+## Acceptance gate
+
+No new AI phase begins until the existing pass is either committed or intentionally quarantined.
+
+---
+
+# 4. Phase 1 — hardening and performance discipline
+
+Goal: make the existing AI affordable and measurable.
+
+## 4.1 Contact-report throttling
+
+Implement all of:
+
+- report only on first detection, target change, significant time delta, or significant position delta;
+- cap concurrent radio transmissions per squad;
+- prevent per-tick `EnemyAction` spam;
+- implement lost-contact cancellation;
+- keep blackboard updates server-side where replication is unnecessary.
+
+## Acceptance tests
+
+- eight engaged enemies do not produce continuous contact-report remote spam;
+- repeated sightings of the same stationary target do not create repeated delayed scans;
+- radio cue frequency is readable rather than constant;
+- report cancellation occurs when the reporter dies or loses contact under the defined rule.
+
+## 4.2 Attribute/replication budget
+
+Implement:
+
+- dirty-check `GFState`, `SquadRole`, confidence values;
+- write target position only when identity changes or movement exceeds threshold;
+- coalesce high-frequency counters;
+- reduce boss health/phase writes to meaningful change plus low-frequency heartbeat;
+- rate-limit regional-memory replication while keeping exact server-side memory.
+
+## Acceptance tests
+
+Measure before/after:
+
+- attribute writes/sec;
+- remotes/sec;
+- replication KB/sec;
+- server AI ms;
+- client receive cost.
+
+## 4.3 Cover-raycast budget
+
+Implement:
+
+- hard cap on scored candidates;
+- cheap filtering before overlap/ray validation;
+- candidate shortlist before protection rays;
+- time-sliced evaluation where needed;
+- cache reusable threat rays within a tick;
+- cover-raycast telemetry.
+
+## Acceptance tests
+
+- simultaneous combat entry by a squad does not create a visible server spike;
+- cover candidates remain distinct;
+- no valid cover produces a readable fallback rather than idle behavior;
+- raycast counts are visible in telemetry.
+
+## 4.4 Simulation tiers
+
+Introduce a basic significance model:
+
+```text
+tier 0: engaged/high relevance
+tier 1: near/alerted
+tier 2: same region but inactive
+tier 3: dormant/distant
+```
+
+Use hysteresis and immediate promotion on:
+
+- damage;
+- nearby explosions;
+- direct sightings;
+- objective relevance;
+- player proximity.
+
+## Acceptance tests
+
+- distant garrisons consume measurably less cognition than active combat actors;
+- promotion is immediate enough that players cannot exploit update lag;
+- tier oscillation does not cause visible behavior popping.
+
+## 4.5 Measurement harness
+
+Before deep tuning, measure:
+
+- AI tick mean/p95/max;
+- raycasts/sec by category;
+- attribute writes/sec;
+- remote events/sec;
+- locomotion-loop cost;
+- nav queue depth;
+- client animation cost.
+
+## Acceptance gate
+
+Phase 1 is complete when the system can explain its own cost and the worst spam/burst paths are bounded.
+
+---
+
+# 5. Phase 2 — information-boundary consistency
+
+Goal: enemies act on plausible information rather than hidden state.
+
+## 5.1 Damage knowledge
+
+Revise damage reactions so pain produces:
+
+- approximate direction;
+- confidence scaled by range/exposure/context;
+- uncertainty;
+- not automatic exact shooter identity/position.
+
+## Acceptance tests
+
+- long-range sniper shots produce investigation toward approximate firing direction, not exact player tracking;
+- concealed shots produce more uncertainty than exposed shots;
+- enemies still react meaningfully when hit.
+
+## 5.2 Weapon noise and suppression
+
+Add mechanical weapon-noise parameters:
+
+- loudness;
+- audible radius;
+- position uncertainty;
+- suppression/silencer modifiers;
+- environmental modifiers if practical.
+
+## Acceptance tests
+
+- loud weapons attract broader attention;
+- suppressed weapons produce smaller/fuzzier hearing stimuli;
+- hearing does not automatically identify the exact shooter.
+
+## 5.3 Officer relay causality
+
+Officer calls should require some meaningful trigger:
+
+- contact report;
+- casualty;
+- regional alert;
+- objective alarm;
+- direct perception;
+- squad loss.
+
+## Acceptance tests
+
+- stealthy players do not trigger reinforcement merely because an officer idle-stands near a relay;
+- officers with real evidence can still call reinforcements;
+- killing or disrupting the officer interrupts the chain.
+
+## 5.4 Boss sensor abstraction
+
+Bosses do not need full infantry perception, but they need explicit rules:
+
+- sensor range;
+- LOS/exposure;
+- target memory;
+- uncertainty/stale position;
+- inability to attack exact hidden positions without special justification.
+
+## Acceptance tests
+
+- bosses do not aggro exact hidden players without a plausible stimulus;
+- mortar/laser targeting uses plausible belief rather than exact hidden position;
+- boss behavior remains threatening when players are visible.
+
+## 5.5 Visual-cone reconciliation
+
+Choose and document one visual model.
+
+Options:
+
+1. wide peripheral model;
+2. narrower cone with alert expansion;
+3. cone plus close-range awareness bypass.
+
+## Acceptance tests
+
+- implementation, comments, and observed behavior match;
+- alertness has a defined effect;
+- rear/flank stealth behavior is understandable to players.
+
+## Acceptance gate
+
+Phase 2 is complete when infantry and bosses share a consistent “no raw hidden truth” contract, even if their sensor models differ.
+
+---
+
+# 6. Phase 3 — readability and presentation
+
+Goal: players can perceive what enemies believe and intend.
+
+## 6.1 Bark/contact matrix
+
+Implement high-priority cues:
+
+- contact report;
+- investigate;
+- lost target;
+- search;
+- give up search;
+- casualty discovered;
+- flank in progress;
+- advance/surge;
+- withdraw;
+- suppressed/pinned;
+- grenade warning;
+- return to duty/objective secure.
+
+Use authored voice when available. Until then use radio squelch, textless cue variations, gestures, or controlled placeholder audio.
+
+## Acceptance tests
+
+- players can tell investigation from search;
+- players can tell when enemies lost them;
+- players can tell when a squad gives up;
+- players can tell when an officer orders a push/withdrawal.
+
+## 6.2 Posture/weapon states
+
+Make posture visible:
+
+- relaxed patrol;
+- cautious scanning;
+- combat-ready;
+- suppressed;
+- overwatch/set;
+- moving bound;
+- searching;
+- withdrawing.
+
+## Acceptance tests
+
+- posture differs visibly between relaxed patrol and hunting squads;
+- suppressed enemies visibly hunker or reduce exposure;
+- overwatch members read differently from moving members.
+
+## 6.3 Officer signals
+
+Officers should visibly issue commands through gestures or radio animations.
+
+## Acceptance tests
+
+- officer order precedes squad-level behavior;
+- killing/disrupting the officer has a visible effect;
+- orders are not constant spam.
+
+## 6.4 Per-NPC variance
+
+Add controlled variance to:
+
+- reaction latency;
+- scan timing;
+- investigate delay;
+- bounding tempo;
+- suppression recovery.
+
+## Acceptance tests
+
+- squads do not move/react as synchronized clones;
+- elite units remain more consistent without becoming metronomic.
+
+## Acceptance gate
+
+A playtester should be able to describe what the enemy believes:
+
+- where they think the player is;
+- whether they are searching or engaging;
+- whether they are advancing, flanking, or withdrawing.
+
+---
+
+# 7. Phase 4 — doctrinal small-unit behavior
+
+Goal: ordinary squads visibly behave like organized teams.
+
+## 7.1 Movement posture model
+
+Implement explicit squad posture:
+
+```text
+traveling
+travelingOverwatch
+boundingOverwatch
+```
+
+Posture affects:
+
+- speed;
+- spacing;
+- scan rate;
+- pauses;
+- weapon posture;
+- barks;
+- formation width;
+- mover/overwatch allocation.
+
+## Acceptance tests
+
+- relaxed patrols move differently from cautious patrols;
+- squads expecting contact alternate movement/overwatch;
+- posture changes are caused by evidence, not random timers.
+
+## 7.2 Soft formations and sectors
+
+Improve formation behavior so members:
+
+- deform around obstacles;
+- preserve approximate slots;
+- cover different sectors;
+- compress in restrictive terrain;
+- expand in open terrain.
+
+## Acceptance tests
+
+- patrols do not collide/stack to preserve rigid slots;
+- formation shape adapts to corridors and open ground;
+- rear/flank scan coverage is visible.
+
+## 7.3 Investigator restraint
+
+Cap investigators per stimulus.
+
+Others should:
+
+- hold security;
+- cover approaches;
+- watch the investigator;
+- remain responsive to flank threats.
+
+## Acceptance tests
+
+- no full-squad dogpile on one noise/body;
+- one or two actors investigate while others visibly hold;
+- investigation remains vulnerable to flanking in a fair way.
+
+## 7.4 Casualty response and reorganization
+
+Implement or strengthen:
+
+- security-first casualty checks;
+- accountability;
+- casualty-site investigation;
+- leader succession;
+- post-contact heightened posture.
+
+## Acceptance tests
+
+- medics/buddies do not suicidally expose themselves every time;
+- leader death creates temporary disruption followed by succession;
+- squads behave differently after suffering casualties.
+
+## Acceptance gate
+
+One ordinary rifle squad should be able to demonstrate a full patrol → contact → maneuver/search → consolidation/withdrawal loop without scripting.
+
+---
+
+# 8. Phase 5 — tactical quality upgrades
+
+Goal: make search, cover, and elite behavior feel intentionally intelligent.
+
+## 8.1 Coverage-aware search
+
+Implement a coarse possibility-space search:
+
+```text
+last known position
+→ expand candidate area over time
+→ eliminate verified-empty areas
+→ search remaining plausible areas
+→ visibly give up
+```
+
+## Acceptance tests
+
+- enemies do not track hidden players exactly;
+- enemies search plausible escape directions;
+- areas visibly checked are not endlessly rechecked;
+- search conclusion is legible.
+
+## 8.2 Directional cover validation
+
+Validate cover against actual threat direction.
+
+## Acceptance tests
+
+- enemies cover the correct side of objects;
+- bad cover is rejected;
+- lack of cover causes fallback/repositioning rather than idling.
+
+## 8.3 Elite doctrine profiles
+
+Use behavior profiles rather than separate AI implementations.
+
+Scale:
+
+- scan quality;
+- communication latency;
+- spacing discipline;
+- suppression resistance;
+- casualty response;
+- initiative;
+- formation recovery;
+- noise signature.
+
+## Acceptance tests
+
+- elites feel more disciplined and adaptive;
+- they are not merely tankier or more accurate;
+- conventional enemies remain organized but less consistent.
+
+## Acceptance gate
+
+Difficulty should feel like better enemy judgment, not arbitrary punishment.
+
+---
+
+# 9. Phase 6 — structural cleanup
+
+Only after behavior is validated should large structural refactors happen.
+
+## Candidate module split
+
+Split `EnemyService` incrementally into:
+
+- `EnemyActors` — spawn/model/lifecycle;
+- `EnemyPerceptionBridge` — sensory integration;
+- `EnemyTactics` — cover/flank/directives;
+- `EnemyCombat` — fire/projectiles/reloads;
+- `EnemyBehaviors` — patrol/search/investigate states;
+- `EnemyReplication` — public state publishing;
+- `EnemyDebug` — counters/validation.
+
+## Cleanup targets
+
+- resolve `PathThrottle` versus `NPCNavigation`;
+- resolve `AttackScheduler` versus bespoke boss attacks;
+- remove dead visibility helpers;
+- centralize experimental workspace attributes;
+- reduce `_G.GF` coupling;
+- normalize boss lifecycle startup.
+
+## Acceptance gate
+
+Refactors should not change player-visible behavior unless intentionally documented.
+
+---
+
+# 10. Validation scenarios
+
+The following scenarios should become standard live checks.
+
+## Patrol and perception
+
+1. patrol moves in soft formation;
+2. relaxed/cautious/bounding postures are visibly distinct;
+3. first contact produces reaction/reporting rather than instant omniscience;
+4. breaking line of sight produces memory-based search;
+5. enemies do not know exact hidden positions.
+
+## Squad tactics
+
+6. one fire team moves while another holds;
+7. only the allowed number of investigators/flankers activate;
+8. cover use is directional and unstacked;
+9. suppression visibly affects peeking/movement;
+10. squads under losses withdraw or reorganize plausibly.
+
+## Information flow
+
+11. scout escape increases future pressure;
+12. killing a reporter/officer interrupts the information chain;
+13. casualty discovery creates investigation without exact killer tracking;
+14. officer calls require causal awareness.
+
+## Performance
+
+15. 8/32/64 actor stress tests remain within budget;
+16. contact reports and attributes do not scale linearly into spam;
+17. cover raycasts remain bounded under simultaneous combat;
+18. distant garrisons cost less than active actors.
+
+## Presentation
+
+19. players can distinguish unaware/suspicious/search/engaged/suppressed/withdrawing;
+20. officers visibly command;
+21. give-up/search/flank cues are perceptible;
+22. squad members do not react in perfect synchronization.
+
+---
+
+# 11. Immediate milestone definition
+
+The first practical milestone should be:
+
+## Milestone A — hardened readable rifle squad
+
+A standard rifle squad demonstrates:
+
+- soft formation patrol;
+- scan pauses;
+- contact reaction/reporting;
+- investigation restraint;
+- bounding overwatch;
+- one-flanker maneuver;
+- suppression posture;
+- memory-based search;
+- withdrawal or consolidation;
+- readable barks/posture/cues;
+- bounded replication/raycast cost.
+
+This is the correct vertical slice before deeper elite/SOF behavior.
+
+---
+
+# 12. Immediate implementation queue
+
+Recommended order:
+
+1. commit/quarantine current AI pass;
+2. throttle contact reports;
+3. dirty-check/coalesce attribute writes;
+4. cap cover-raycast bursts;
+5. measure 8/32/64 actor cost;
+6. add simulation tiers;
+7. fix damage/gunfire information leaks;
+8. reconcile visual-cone rules;
+9. add high-priority barks/posture cues;
+10. implement coverage-aware search;
+11. implement directional cover validation;
+12. restore elite archetype/doctrine identity.
+
+---
+
+# 13. Bottom line
+
+The rework should be incremental and evidence-driven.
+
+Do not chase the appearance of intelligence through more hidden complexity.
+
+Instead:
+
+```text
+make the current intelligence affordable
++ make its information boundaries consistent
++ make its decisions visible
++ make its squads behave like organized teams
+```
+
+That is the shortest path to AI that feels both realistic and fun.
