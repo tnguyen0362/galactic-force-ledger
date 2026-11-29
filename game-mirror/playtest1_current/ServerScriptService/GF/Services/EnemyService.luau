@@ -596,7 +596,7 @@ function EnemyService.spawn(enemyId: string, position: Vector3): Model?
 	local investigateSpread = (def.tier == "Elite" and 0.07 or 0.18) * consistency
 	actors[model] = {
 		reactionScale = vary(0.22),
-		suppressionRecovery = vary(0.28),
+		suppressionRecovery = vary(0.28) * (def.tier == "Elite" and 1.18 or 1),
 		investigateDelay = math.max(0, investigateMean + (math.random() * 2 - 1) * investigateSpread),
 		def = def,
 		home = position,
@@ -1288,7 +1288,8 @@ local function tickActor(model: Model, actor: any, dt: number)
 				end
 				local myOrigin = origin
 				enemyAction(model, "radio", "contact_report")
-				task.delay(0.42 + math.random() * 0.38, function()
+				local reportLatency = (0.42 + math.random() * 0.38) * (def.tier == "Elite" and 0.65 or 1)
+				task.delay(reportLatency, function()
 					if squad then
 						squad.radioTransmissions = math.max(0, (squad.radioTransmissions or 0) - 1)
 					end
@@ -1622,7 +1623,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 				local toGoal = actor.searchGoal and Vector3.new(actor.searchGoal.X - origin.X, 0, actor.searchGoal.Z - origin.Z) or nil
 				if actor.searchGoal == nil or (toGoal and toGoal.Magnitude < 1.6) or nowClock > (actor.searchGoalDeadline or 0) then
 					actor.searchStep = (actor.searchStep or 0) + 1
-					if actor.searchStep > 18 then
+					if actor.searchStep > (def.tier == "Elite" and 24 or 18) then
 						-- The squad has plausibly eliminated the immediate possibility area. Let normal
 						-- confidence decay end the search instead of rechecking the same cells forever.
 						actor.searchExhaustedStamp = actor.memoryStamp
@@ -1691,6 +1692,9 @@ local function tickActor(model: Model, actor: any, dt: number)
 					local rt = Vector3.new(-lk.Z, 0, lk.X)
 					local slot = fSlot :: Vector3
 					local spacingScale = movePosture == "traveling" and 0.85 or (movePosture == "travelingOverwatch" and 1.15 or 1.35)
+					if def.tier == "Elite" then
+						spacingScale *= 1.12
+					end
 					local slotPos = lr.Position + rt * slot.X * spacingScale + lk * slot.Z * spacingScale
 					-- Soft formation deformation: validate the slot lane at low frequency. If terrain
 					-- or a structure cuts across the lane, compress toward the leader instead of
