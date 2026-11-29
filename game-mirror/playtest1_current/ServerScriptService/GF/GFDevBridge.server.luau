@@ -161,6 +161,28 @@ verbs.spawn = function(enemyId: string, posStr: string)
 	return "spawned " .. m.Name
 end
 
+
+-- spawnring|count|radius — batch-spawn a balanced ring for AI cost probes. Spawning through the
+-- game VM avoids the plugin-sandbox actor-table split and is much faster than dozens of MCP verbs.
+verbs.spawnring = function(countStr: string, radiusStr: string?)
+	local count = math.max(1, math.floor(tonumber(countStr) or 1))
+	local radius = tonumber(radiusStr or "") or 38
+	local spawned = 0
+	for i = 1, count do
+		local angle = math.rad(i * 360 / count)
+		local m = EnemyService.spawn("Rifleman", Vector3.new(math.cos(angle) * radius, 84, math.sin(angle) * radius))
+		if m then
+			spawned += 1
+			local proot = playerRoot()
+			local eroot = m.PrimaryPart
+			if proot and eroot then
+				m:PivotTo(CFrame.lookAt(eroot.Position, Vector3.new(proot.Position.X, eroot.Position.Y, proot.Position.Z)))
+			end
+		end
+	end
+	return "ring=" .. spawned
+end
+
 -- clearenemies — destroy all live GFEnemy models within radius of the player (default huge)
 verbs.clearenemies = function(radiusStr: string?)
 	local radius = tonumber(radiusStr or "") or 1e9
