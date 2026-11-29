@@ -743,6 +743,26 @@ Refactors should not change player-visible behavior unless intentionally documen
 
 ---
 
+## 9.1 Phase 4/5 implementation log — 2026-11-29
+
+Phase 4 core doctrine is implemented: evidence-driven `traveling` / `travelingOverwatch` / `boundingOverwatch` posture; posture-dependent spacing, pauses, speed, overwatch, and client scan/weapon posture; soft formation compression; sector scanning; investigator-capped noise/memory/casualty response; leader succession and post-casualty escalation through the squad blackboard.
+
+Controlled probes:
+
+```text
+four rifles + hidden noise: 3 Overwatch + 1 Investigate, then 2 Overwatch + 2 Investigate
+posture published: travelingOverwatch
+casualty probe: squad posture escalated to boundingOverwatch
+```
+
+Phase 5 core tactical quality is implemented or confirmed: coverage-aware search with velocity-biased probes, expanding golden-angle ring slots, uncertainty/age-scaled radius, and search exhaustion; directional/object-aware budgeted cover validation; elite doctrine scaling for suppression recovery, radio latency, spacing discipline, search persistence, reaction consistency, and acquisition parameters.
+
+Caveat: systems are compile-validated and behaviorally probed in Studio, but still require ordinary playtest tuning in the live mixed mission. Controlled probes can be noisy because organic garrisons, operation reinforcements, vegetation, and open sightlines interfere with isolation.
+
+Phase 4/5 status: **core complete; playtest tuning remains**.
+
+---
+
 # 10. Validation scenarios
 
 The following scenarios should become standard live checks.
