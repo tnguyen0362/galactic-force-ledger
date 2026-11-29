@@ -122,7 +122,7 @@ function NPCLocomotion.separation(position: Vector3, neighbors: { { position: Ve
 		local delta = position - n.position
 		local flat = Vector3.new(delta.X, 0, delta.Z)
 		local r = flat.Magnitude
-		local minDist = sepRadius + n.radius
+		local minDist = sepRadius + n.radius + selfRadius
 		if r < minDist and r > 1e-3 then
 			local w = (1 - r / minDist) ^ 2
 			force += flat.Unit * w * strength
@@ -225,15 +225,29 @@ function NPCLocomotion.stop(state: LocomotionState)
 	state.arrived = true
 end
 
--- ground probe: raycast down from above the position, returns ground y + normal or nil
+-- ground probe: raycast down from above the position, returns ground y + normal or nil.
+-- Decorative/non-colliding geometry is never ground. This matters in jungle terrain: foliage
+-- meshes, explosion debris, enemy hit volumes, and VFX are all CanQuery ray targets but cannot
+-- physically support a walker. Treating them as ground was the "invisible staircase" failure.
 local groundParams = RaycastParams.new()
 groundParams.FilterType = Enum.RaycastFilterType.Exclude
 groundParams.IgnoreWater = true
 local function probeGround(position: Vector3, ignore: { Instance }): (number?, Vector3?)
-	groundParams.FilterDescendantsInstances = ignore
-	local hit = workspace:Raycast(position + Vector3.new(0, 8, 0), Vector3.new(0, -40, 0), groundParams)
-	if hit then
-		return hit.Position.Y, hit.Normal
+	local dynamicIgnore = table.clone(ignore)
+	for _ = 1, 5 do
+		groundParams.FilterDescendantsInstances = dynamicIgnore
+		local hit = workspace:Raycast(position + Vector3.new(0, 10, 0), Vector3.new(0, -180, 0), groundParams)
+		if not hit then
+			return nil, nil
+		end
+		-- Terrain and collidable world geometry are valid support. Non-colliding visual-only
+		-- meshes are skipped through, with the owning model ignored so dense foliage does not
+		-- cost one extra ray per leaf-cluster part.
+		if hit.Instance == workspace.Terrain or hit.Instance.CanCollide then
+			return hit.Position.Y, hit.Normal
+		end
+		local ownerModel = hit.Instance:FindFirstAncestorOfClass("Model")
+		table.insert(dynamicIgnore, ownerModel or hit.Instance)
 	end
 	return nil, nil
 end
@@ -323,51 +337,85 @@ function NPCLocomotion.step(
 			targetSpeed = NPCLocomotion.arrivalSpeed(maxSpeed, 30, d, state.stopRadius)
 		end
 	end
-	-- separation blends into the movement command (spec section 16)
+	-- separation blends into the movement command (spec section 16). It must also act when the
+	-- squad is stationary: otherwise soldiers who arrive stacked remain stacked forever because
+	-- idle actors had zero desired velocity. 1.35 studs of clear air plus both body radii puts
+	-- ordinary infantry center spacing at roughly 4.6 studs instead of the old sub-4 clump.
 	local desired = Vector3.zero
+	local sep = Vector3.zero
+	if #neighbors > 0 then
+		sep = NPCLocomotion.separation(position, neighbors, profile.radius, 1.35, maxSpeed * 0.55)
+	end
 	if desiredDir then
-		desired = desiredDir * targetSpeed
-		if #neighbors > 0 then
-			local sep = NPCLocomotion.separation(position, neighbors, profile.radius, 2.2, maxSpeed * 0.5)
-			desired = desired + sep
-			local cap = math.max(maxSpeed * 1.15, targetSpeed)
-			if desired.Magnitude > cap then
-				desired = desired.Unit * cap
-			end
+		desired = desiredDir * targetSpeed + sep
+	else
+		desired = sep * 0.8
+	end
+	if desired.Magnitude > 0 then
+		local cap = math.max(maxSpeed * 1.15, targetSpeed, sep.Magnitude)
+		if desired.Magnitude > cap then
+			desired = desired.Unit * cap
 		end
 	end
 	-- velocity convergence (bounded)
 	state.velocity = NPCLocomotion.convergeVelocity(state.velocity, desired, dt, profile.tauAccel, profile.tauDecel, 55)
-	-- ground probe ahead of the velocity direction for slope alignment + contact
+	-- ground probe ahead of the velocity direction for slope alignment + contact. The vertical
+	-- reference is the FEET (root minus bodyHeight), not the root: the old comparison used the
+	-- root centre, so almost every climb measured negative and tall props were accepted as stairs.
 	local stepVec = state.velocity * dt
 	local newX, newZ = position.X + stepVec.X, position.Z + stepVec.Z
 	local groundY, normal = probeGroundCached(state, Vector3.new(newX, position.Y, newZ), ignoreList)
-	local newY
+	local footY = position.Y - height
+	local targetFootY = nil
+	local blockHorizontal = false
 	if groundY then
 		-- slope feasibility: refuse movement up slopes beyond the archetype limit (spec section 13)
 		local slope = NPCLocomotion.slopeAngleDeg(normal or Vector3.yAxis)
-		local climbing = (groundY - position.Y) / math.max(0.5, math.sqrt(stepVec.X ^ 2 + stepVec.Z ^ 2) + 0.01)
-		if slope > profile.maxSlopeDeg and climbing > 0.3 and state.velocity.Magnitude > 1 then
+		local climbDelta = groundY - footY
+		if slope > profile.maxSlopeDeg and climbDelta > 0.2 and state.velocity.Magnitude > 1 then
 			-- too steep: deflect along the contour instead of climbing
 			stepVec = Vector3.new(stepVec.Z, 0, -stepVec.X) * 0.6
 			newX, newZ = position.X + stepVec.X, position.Z + stepVec.Z
 			groundY, normal = probeGroundCached(state, Vector3.new(newX, position.Y, newZ), ignoreList)
-		end
-		newY = (groundY or position.Y) + height
-		-- drop protection: never step into a fall deeper than ~6 studs unless intentional
-		if position.Y - newY > 7 and state.velocity.Magnitude > 0.5 then
-			stepVec = stepVec * 0.25
-			newX, newZ = position.X + stepVec.X, position.Z + stepVec.Z
-			local g2 = probeGroundCached(state, Vector3.new(newX, position.Y, newZ), ignoreList)
-			if g2 then
-				newY = g2 + height
-			else
-				newX, newZ = position.X, position.Z
-				newY = position.Y
+			if groundY then
+				climbDelta = groundY - footY
 			end
 		end
+		-- hard vertical discontinuity: bodies may negotiate terrain terraces, but they may not
+		-- scale barricades, tree trunks, other soldiers, or walker armour as if they were stairs.
+		if groundY and climbDelta <= 2.8 then
+			targetFootY = groundY
+		elseif groundY and climbDelta > 2.8 then
+			-- If the actor is already embedded in support geometry, this is recovery rather than
+			-- wall-climbing: lift out. Only a high surface that appears ahead while the current
+			-- support is sane counts as a blocked vertical discontinuity.
+			local currentGroundY = probeGround(position, ignoreList)
+			if currentGroundY and (currentGroundY - footY) > 2.8 then
+				targetFootY = currentGroundY
+			else
+				blockHorizontal = true
+				targetFootY = footY
+			end
+		end
+	end
+	if blockHorizontal then
+		newX, newZ = position.X, position.Z
+	end
+	-- vertical contact is rate-limited rather than snapped. Small terrain steps therefore read as
+	-- weighty foot placement instead of vibrating stair-climbs; actors that somehow became airborne
+	-- (the failure mode this fixes) fall back to the world instead of hovering forever.
+	local newY
+	if targetFootY then
+		local dy = targetFootY - footY
+		if dy >= 0 then
+			local upRate = math.max(8, maxSpeed * 0.9)
+			newY = position.Y + math.min(dy, upRate * dt)
+		else
+			local downRate = math.clamp((-dy) * 4, 10, 34)
+			newY = position.Y + math.max(dy, -downRate * dt)
+		end
 	else
-		newY = position.Y + stepVec.Y -- no ground info: keep current height
+		newY = position.Y -- no support found even in the deep probe: hold altitude this frame
 	end
 	-- turning: desired yaw comes from movement direction during traversal, or aimYaw in combat
 	local moveYaw = state.velocity.Magnitude > 0.5 and NPCLocomotion.yawOf(state.velocity) or state.yaw
@@ -394,3 +442,4 @@ function NPCLocomotion.step(
 end
 
 return NPCLocomotion
+

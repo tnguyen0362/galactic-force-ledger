@@ -23,9 +23,9 @@ local NPCPerception = {}
 local DETECT_THRESHOLD = 1.0 -- evidence required for full detection
 local EVIDENCE_DECAY = 0.25 -- per second evidence bleed when the target is not visible
 local BASE_DETECT_RATE = 1.4 -- evidence/sec for an ideal exposure (close, centered, fully visible)
-local CONFIDENCE_TAU = 5.0 -- memory confidence decay time constant (seconds)
+local CONFIDENCE_TAU = 9.0 -- memory confidence decay time constant (seconds); tactics pass: 5 -> 9 so squads hunt ~15s, not ~8s
 local UNCERTAINTY_GROWTH = 1.1 -- studs of additional position uncertainty per second of staleness
-local UNCERTAINTY_BASE = 2.0 -- floor uncertainty even for a fresh direct sighting
+local UNCERTAINTY_BASE = 0.45 -- floor uncertainty even for a fresh direct sighting
 local PREDICTION_MAX_AGE = 2.5 -- velocity extrapolation is bounded: soldiers anticipate a few
 -- seconds of continued movement, not indefinite travel
 local REPORT_CONFIDENCE_CAP = 0.65 -- allied reports never exceed this confidence
@@ -214,3 +214,4 @@ function NPCPerception.cooldown(state: PerceptionState, dt: number)
 end
 
 return NPCPerception
+

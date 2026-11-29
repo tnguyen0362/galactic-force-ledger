@@ -157,7 +157,7 @@ end
 
 -- authored species discovery: Veg_<Biome>_<Role>_A.. (stops at first gap)
 local LETTERS = { "A", "B", "C", "D", "E", "F" }
-type Species = { id: string, height: number, length: number, bottom: number, template: Model?, proto: Model? }
+type Species = { id: string, height: number, length: number, bottom: number, template: Model?, proto: Model?, solid: boolean? }
 type PlaceOpts = { scale: number?, yaw: number?, pitch: number?, sink: number? }
 local specCache: { [string]: { Species } } = {}
 
@@ -262,6 +262,7 @@ local function placeMesh(folder: Instance, sp: Species, x: number, z: number, gy
 				d.Anchored = true
 				d.CanCollide = false
 				d.CanTouch = false
+				d.CanQuery = sp.solid == true -- decorative foliage never blocks rays or becomes walkable ground
 				d.CastShadow = targetH > 12 -- only big silhouettes cast; keeps shadow cost bounded
 			end
 		end
@@ -357,6 +358,7 @@ function VegetationService.plant(opts: VegOpts?): Folder
 	local preparedSpecies: { Species } = {}
 	local function prepareSpeciesList(list: { Species }, solid: boolean?)
 		for _, s in list do
+			s.solid = solid == true
 			if s.template and not s.proto then
 				local proto = (s.template :: Model):Clone()
 				proto:SetAttribute("GF_ArtInstance", true)
@@ -365,6 +367,7 @@ function VegetationService.plant(opts: VegOpts?): Folder
 						d.Anchored = true
 						d.CanCollide = solid == true -- rocks / logs collide as their own (hull) mesh
 						d.CanTouch = false
+						d.CanQuery = solid == true -- foliage is visual-only for AI/ballistics; solid rocks/logs remain cover
 						d.CastShadow = false
 					end
 				end
@@ -403,8 +406,10 @@ function VegetationService.plant(opts: VegOpts?): Folder
 		return p
 	end
 	local shrubProto = primitiveProto("Shrub", eco.tint.shrub, Enum.Material.Grass)
+	shrubProto.CanQuery = false
 	local stoneProto = primitiveProto("Stone", eco.tint.stone, Enum.Material.Slate)
 	stoneProto.CanCollide = true -- fallback boulders are solid too
+	stoneProto.CanQuery = true
 
 	-- Runtime geography keeps its decoded heightfield sampler in memory. Use it for the
 	-- seed it generated; baked/procedural fallback paths retain exact terrain raycasts.
