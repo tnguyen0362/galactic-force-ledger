@@ -227,6 +227,12 @@ local TICK = 0.2
 local CONTACT_REPORT_INTERVAL = 3.0
 local CONTACT_REPORT_MOVEMENT = 18
 local CONTACT_REPORT_MAX_PARALLEL = 2
+local STATE_PUBLISH_HOLD = 0.75
+local STATE_PUBLISH_IMMEDIATE = {
+	Dead = true,
+	Stunned = true,
+	CallReinforcements = true,
+}
 local actors: { [Model]: any } = {}
 local folder: Folder? = nil
 
@@ -1316,7 +1322,10 @@ local function tickActor(model: Model, actor: any, dt: number)
 	end
 	-- Debug/readability value only. Quantize coarsely enough that ordinary confidence decay does
 	-- not replicate a new attribute value every think tick.
-	publishAttr(model, "PerceptionConfidence", math.floor((actor.confidence or 0) * 20 + 0.5) / 20)
+	if nowClock >= (actor.nextConfidencePublish or 0) then
+		actor.nextConfidencePublish = nowClock + 1.4 + math.random() * 0.7
+		publishAttr(model, "PerceptionConfidence", math.floor((actor.confidence or 0) * 4 + 0.5) / 4)
+	end
 	-- Sentries are destructible: a hostile engages a visible sentry when it is nearer than its player target.
 	local sentry, sentryDist = nearestSentry(model, origin, def)
 	if sentry then
@@ -1427,22 +1436,12 @@ local function tickActor(model: Model, actor: any, dt: number)
 	end
 
 	actor.target = target
-	-- spec sec.71: the enemy must VISUALLY aim at its actual legitimate target — replicate the
-	-- target position so the client animator orients correctly instead of nearest-player proxy
-	do
-		local tp = nil
-		if target then
-			local tchar = target.Character or (target.Parent and target.Parent:IsA("Model") and target.Parent)
-			local troot = tchar and tchar:FindFirstChild("HumanoidRootPart")
-			if troot then tp = troot.Position end
-		end
-		publishAttr(model, "GFLegitTarget", tp)
-	end
+	-- squad orders are organizational state, not a direct function of this soldier's private line
+	-- of sight. Publish them even while investigating so target flicker does not erase/re-write them.
+	local squadDirective = NPCSquads.directive(model)
+	publishAttr(model, "GFOrder", squadDirective)
 
 	if not target then
-		if model:GetAttribute("GFOrder") ~= nil then
-			publishAttr(model, "GFOrder", nil)
-		end
 		tickAcquisition(actor, false, dt)
 		-- A target that is gone must not stay on the actor: GF_EnemiesTracked counted stale pointers
 		-- (13 while the player stood on the station), which made it useless as a "who is hunting me" signal.
@@ -1721,7 +1720,20 @@ local function tickActor(model: Model, actor: any, dt: number)
 			actor.nextAttack = engNow + delay
 		end
 		model:SetAttribute("ReactionDelay", math.floor(delay * 100) / 100)
-		if math.random() < 0.65 then
+		local cueNow = os.clock()
+		local cueAllowed = cueNow >= (actor.contactCueAt or 0)
+		if actor.squad then
+			actor.squad.contactCues = actor.squad.contactCues or {}
+			local lastSquadCue = actor.squad.contactCues[target] or 0
+			if cueNow - lastSquadCue < 8 then
+				cueAllowed = false
+			end
+		end
+		if cueAllowed and math.random() < 0.65 then
+			actor.contactCueAt = cueNow + 6
+			if actor.squad then
+				actor.squad.contactCues[target] = cueNow
+			end
 			local contactRoot = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
 			if contactRoot then
 				NPCOperations.noteContact(contactRoot.Position, "visual_contact")
@@ -1772,10 +1784,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 	local flankSwinging = actor.flankSide ~= nil and flat.Magnitude > def.attackRange * 1.15
 	-- tactics pass: squad directive. "withdraw" = fighting withdrawal by fire teams: movers fall back toward home
 	-- facing the threat; holders drop into overwatch and keep firing (the firing cascade below still runs for them).
-	local squadDirective = NPCSquads.directive(model)
-	if model:GetAttribute("GFOrder") ~= squadDirective then
-		publishAttr(model, "GFOrder", squadDirective)
-	end
+	-- squadDirective was published before target branching; reuse the same organizational decision here.
 	local withdrawing = squadDirective == "withdraw" and flat.Magnitude > 0.1
 	if withdrawing then
 		if boundPhase(model) ~= "hold" then
@@ -2815,7 +2824,25 @@ function EnemyService.start()
 			else
 				actor.tickErrors = 0
 				if model.Parent then
-					publishAttr(model, "GFState", resolveSpecState(model, actor))
+					local desiredState = resolveSpecState(model, actor)
+					local currentState = model:GetAttribute("GFState")
+					local publishState = desiredState
+					if currentState ~= nil and desiredState ~= currentState and not STATE_PUBLISH_IMMEDIATE[desiredState] then
+						if actor.pendingState == desiredState and tickStart - (actor.pendingStateAt or 0) >= STATE_PUBLISH_HOLD then
+							actor.pendingState = nil
+							actor.pendingStateAt = nil
+						else
+							if actor.pendingState ~= desiredState then
+								actor.pendingState = desiredState
+								actor.pendingStateAt = tickStart
+							end
+							publishState = currentState
+						end
+					else
+						actor.pendingState = nil
+						actor.pendingStateAt = nil
+					end
+					publishAttr(model, "GFState", publishState)
 					-- spec sec.71 stamp at the UNIVERSAL resolution point — squad-coordinated states
 					-- (Suppress etc.) bypass the per-branch assignment, so stamping there missed them
 					local tp = nil
@@ -2824,6 +2851,14 @@ function EnemyService.start()
 						local tchar = target.Character or (target.Parent and target.Parent:IsA("Model") and target.Parent)
 						local troot = tchar and tchar:FindFirstChild("HumanoidRootPart")
 						if troot then tp = troot.Position end
+					end
+					if tp then
+						actor.lastLegitTargetPos = tp
+						actor.lastLegitTargetAt = tickStart
+					elseif actor.lastLegitTargetPos and (actor.confidence or 0) > 0.08 then
+						-- last-known positions are legitimate aim information while memory persists; using
+						-- them also prevents visible/network aim flicker when LOS interrupts briefly.
+						tp = actor.lastLegitTargetPos
 					end
 					local oldTp = model:GetAttribute("GFLegitTarget")
 					local publishTp = tp
