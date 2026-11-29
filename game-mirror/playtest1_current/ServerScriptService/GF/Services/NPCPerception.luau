@@ -31,7 +31,8 @@ local PREDICTION_MAX_AGE = 2.5 -- velocity extrapolation is bounded: soldiers an
 local REPORT_CONFIDENCE_CAP = 0.65 -- allied reports never exceed this confidence
 local ANONYMOUS_SOUND_KEY = "anonymous_sound"
 local ANONYMOUS_DAMAGE_KEY = "anonymous_damage"
-local PERIPHERAL_ALIGNMENT = -0.2 -- cos(theta) floor for any visual detection at all (~101 deg half-angle)
+local PERIPHERAL_ALIGNMENT = -0.2 -- cos(theta) floor for visual evidence (~101 deg half-angle)
+NPCPerception.PERIPHERAL_ALIGNMENT = PERIPHERAL_ALIGNMENT
 
 export type TargetMemory = {
 	position: Vector3,

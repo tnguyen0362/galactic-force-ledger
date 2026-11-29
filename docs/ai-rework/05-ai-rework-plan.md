@@ -367,13 +367,18 @@ Bosses do not need full infantry perception, but they need explicit rules:
 
 ## 5.5 Visual-cone reconciliation
 
-Choose and document one visual model.
+Chosen model: **wide peripheral envelope plus close-range presence**.
 
-Options:
+The active implementation is:
 
-1. wide peripheral model;
-2. narrower cone with alert expansion;
-3. cone plus close-range awareness bypass.
+- visual evidence can accumulate only inside a very wide flat peripheral envelope (`alignment >= -0.2`, approximately a 101-degree half-angle);
+- inside 14 studs, proximity presence bypasses facing and is treated as full attention;
+- exposure/line of sight are still required before evidence accumulates;
+- evidence accumulation, not raw cone entry, determines recognition time;
+- alertness increases the evidence-accumulation rate but does **not** widen the geometric envelope;
+- direct observation writes high-quality visual memory only after the detection threshold is reached.
+
+This is intentionally generous peripheral vision for a loud battlefield game, while still preserving rear stealth at range and close-range bodily awareness.
 
 ## Acceptance tests
 
@@ -433,7 +438,7 @@ The boss probe environment included vegetation, a test platform, and an organica
 Remaining Phase 2 caveats:
 
 - damage memory is still keyed by the attacking player identity even though its position is approximate; if the intended rule is stricter anonymity for unseen shooters, that requires another design pass;
-- visual-perception consistency is only partially cleaned up: the unused legacy cone helper was removed, but the active evidence-accumulation model still needs one concise documented rule and final reconciliation;
+- visual-perception consistency has been reconciled around a wide peripheral envelope plus close-range presence, with alertness affecting recognition speed rather than cone geometry;
 - noise-weighted theater escalation is implemented but not yet quantitatively tuned through controlled alert-threshold probes.
 
 ---

@@ -839,7 +839,8 @@ local function perceiveTargets(model: Model, origin: Vector3, def: any, actor: a
 		if dist > def.sightRange then
 			continue
 		end
-		-- alignment: flat FOV cone. proximity bypasses facing (soldiers feel nearby presence).
+		-- Active visual model: a very wide flat peripheral envelope plus close-range presence.
+		-- Alertness accelerates evidence accumulation; it does not change the geometric envelope.
 		local toTarget = targetRoot.Position - origin
 		local flatTo = Vector3.new(toTarget.X, 0, toTarget.Z)
 		local alignment = -1
@@ -852,7 +853,7 @@ local function perceiveTargets(model: Model, origin: Vector3, def: any, actor: a
 		end
 		-- exposure sampling only when cheap filters pass (spec: expensive checks last)
 		local exposure = 0
-		if alignment >= -0.2 or inProximity then
+		if alignment >= NPCPerception.PERIPHERAL_ALIGNMENT or inProximity then
 			if lineOfSight(origin, targetRoot.Position, { model, character }) then
 				exposure = sampleExposure(model, origin, character, targetRoot)
 			end
