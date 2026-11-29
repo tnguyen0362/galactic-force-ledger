@@ -1230,6 +1230,8 @@ local function tickActor(model: Model, actor: any, dt: number)
 			actor.lastSeenPos = NPCPerception.estimatePosition(bestMem, nowClock)
 			actor.lastSeenAt = bestMem.observedAt + (5 - 4) -- approximate legacy timing semantics
 			actor.confidence = bestConf
+			actor.lastSeenUncertainty = bestMem.uncertainty or 8
+			actor.lastSeenVelocity = bestMem.velocity or Vector3.zero
 			if actor.memoryStamp ~= bestMem.observedAt then
 				actor.memoryStamp = bestMem.observedAt
 				actor.investigateNotBefore = nowClock + (actor.investigateDelay or 0)
@@ -1237,6 +1239,8 @@ local function tickActor(model: Model, actor: any, dt: number)
 		else
 			actor.lastSeenPos = nil
 			actor.confidence = 0
+			actor.lastSeenUncertainty = nil
+			actor.lastSeenVelocity = nil
 		end
 	end
 	if target and target.Character then
@@ -1546,7 +1550,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 			NPCLocomotion.stop(actor.locomotion)
 			return
 		end
-		if actor.lastSeenPos and conf >= CONFIDENCE_GIVE_UP and seenAge <= SEARCH_MAX_AGE then
+		if actor.lastSeenPos and conf >= CONFIDENCE_GIVE_UP and seenAge <= SEARCH_MAX_AGE and actor.searchExhaustedStamp ~= actor.memoryStamp then
 			local stimX = math.floor(actor.lastSeenPos.X / 24)
 			local stimZ = math.floor(actor.lastSeenPos.Z / 24)
 			local stimT = math.floor((actor.memoryStamp or nowClock) / 2)
@@ -1603,25 +1607,43 @@ local function tickActor(model: Model, actor: any, dt: number)
 				end
 			else
 				actor.awarenessMode = "search"
-				-- Search: small deterministic wander around the last known position while confidence decays.
-				if (actor.nextSearchStep or 0) <= nowClock then
-					local angle = math.rad((nowClock * 137) % 360) -- deterministic-ish spread, no rng state needed
-					actor.searchDir = Vector3.new(math.cos(angle), 0, math.sin(angle))
-					actor.nextSearchStep = nowClock + 0.9
+				-- Coverage-aware search: expand a coarse possibility area from the last-known position.
+				-- The first probes bias toward the last observed velocity, then golden-angle ring slots
+				-- eliminate distinct areas instead of endlessly wandering back over the same ground.
+				if actor.searchMemoryStamp ~= actor.memoryStamp then
+					actor.searchMemoryStamp = actor.memoryStamp
+					actor.searchStep = 0
+					actor.searchGoal = nil
+					actor.searchGoalDeadline = 0
 				end
-				if actor.searchDir then
-					local probeDist = 4
-					local candidate = root.Position + actor.searchDir * probeDist
-					local seenFlat = Vector3.new(actor.lastSeenPos.X, 0, actor.lastSeenPos.Z)
-					local dCand = (Vector3.new(candidate.X, 0, candidate.Z) - seenFlat).Magnitude
-					local dCur = (Vector3.new(root.Position.X, 0, root.Position.Z) - seenFlat).Magnitude
-					-- anti-stacking: search wanders AROUND the last-known point, not onto it (min 7 studs, unless stepping outward)
-					if dCand <= SEARCH_RADIUS and (dCand >= 7 or dCand > dCur) then
-						actor.locomotion.aimYaw = nil
-						NPCLocomotion.moveTo(actor.locomotion, candidate, "walk", 0.8)
-					else
-						actor.searchDir = -actor.searchDir
+				local uncertainty = actor.lastSeenUncertainty or 8
+				local maxRadius = math.clamp(SEARCH_RADIUS + uncertainty * 0.35 + seenAge * 0.8, SEARCH_RADIUS, 34)
+				local invOrd = (actor.squad and actor.squad.order and actor.squad.order[model]) or 1
+				local toGoal = actor.searchGoal and Vector3.new(actor.searchGoal.X - origin.X, 0, actor.searchGoal.Z - origin.Z) or nil
+				if actor.searchGoal == nil or (toGoal and toGoal.Magnitude < 1.6) or nowClock > (actor.searchGoalDeadline or 0) then
+					actor.searchStep = (actor.searchStep or 0) + 1
+					if actor.searchStep > 18 then
+						-- The squad has plausibly eliminated the immediate possibility area. Let normal
+						-- confidence decay end the search instead of rechecking the same cells forever.
+						actor.searchExhaustedStamp = actor.memoryStamp
+						actor.searchGoal = nil
+						return
 					end
+					local ring = math.floor((actor.searchStep - 1) / 6)
+					local radius = math.min(maxRadius, 7 + ring * 6 + uncertainty * 0.15)
+					local velocity = actor.lastSeenVelocity and actor.lastSeenVelocity * Vector3.new(1, 0, 1) or Vector3.zero
+					local angle
+					if velocity.Magnitude > 3 and actor.searchStep <= 4 then
+						angle = math.atan2(velocity.Z, velocity.X) + (actor.searchStep - 2.5) * 0.55
+					else
+						angle = invOrd * 0.71 + actor.searchStep * 2.399
+					end
+					actor.searchGoal = actor.lastSeenPos + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+					actor.searchGoalDeadline = nowClock + 3.2 + radius * 0.08
+				end
+				if actor.searchGoal then
+					actor.locomotion.aimYaw = nil
+					NPCLocomotion.moveTo(actor.locomotion, actor.searchGoal, "walk", 1.2)
 				end
 			end
 			return
@@ -1634,6 +1656,11 @@ local function tickActor(model: Model, actor: any, dt: number)
 		actor.lastSeenPos = nil
 		actor.lastSeenAt = nil
 		actor.awarenessMode = nil
+		actor.searchGoal = nil
+		actor.searchGoalDeadline = nil
+		actor.searchMemoryStamp = nil
+		actor.searchStep = nil
+		actor.searchExhaustedStamp = nil
 		if memoryStamp and actor.returnedMemoryStamp ~= memoryStamp then
 			actor.returningUntil = nowClock + 3
 			actor.returnedMemoryStamp = memoryStamp
