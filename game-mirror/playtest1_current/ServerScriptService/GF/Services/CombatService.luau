@@ -760,7 +760,11 @@ function CombatService.fire(player: Player, payload: any)
 	-- Shooter identity passed through for player-keyed auditory memory (spec section 18):
 	-- optional parameter, behavior unchanged for positional-only callers.
 	pcall(function()
-		require(script.Parent.EnemyService).hearGunfire(origin, game:GetService("Players"):GetPlayerFromCharacter(character))
+		local noiseRange, noiseLoudness = Weapons.noiseFor(weaponId)
+		require(script.Parent.EnemyService).hearGunfire(origin, game:GetService("Players"):GetPlayerFromCharacter(character), {
+			range = noiseRange,
+			loudness = noiseLoudness,
+		})
 	end)
 	local unit = direction.Unit
 	local isAiming = character:GetAttribute("Aiming") == true

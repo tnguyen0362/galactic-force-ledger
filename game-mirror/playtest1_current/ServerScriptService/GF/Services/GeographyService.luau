@@ -728,13 +728,148 @@ export type GenResult = {
 	memoryBeforeMb: number,
 	memoryAfterMb: number,
 	probes: { number },
+	validation: any?,
+	validationFallback: boolean?,
 }
+
+
+
+-- Validate one spec against conservative gameplay-suitability floors. These thresholds are
+-- intentionally lower than ideal targets: they reject broken/fragmented geography without
+-- flattening away legitimate highland, volcanic, or basin character.
+function GeographyService.validateSpec(spec: GeoSpec, resolution: number?): any
+	local result = GeographyService.analyzeSpec(spec, resolution or 60)
+	local analysis = result.analysis
+	local connectivity = analysis.connectivity
+	local reasons = {}
+	if result.anchors == nil then
+		table.insert(reasons, "no_connected_mission_anchors")
+	else
+		local a = result.anchors
+		local function dist(p: any, q: any): number
+			return math.sqrt((p.x - q.x) ^ 2 + (p.z - q.z) ^ 2)
+		end
+		local lzObjDist = dist(a.lz, a.objective)
+		local objExtDist = dist(a.objective, a.extraction)
+		local r1 = a.routes and a.routes.lzToObjective
+		local r2 = a.routes and a.routes.objectiveToExtraction
+		if lzObjDist < 450 or lzObjDist > 1500 then
+			table.insert(reasons, "bad_objective_distance:" .. string.format("%.0f", lzObjDist))
+		end
+		if not r1 or r1.length > math.max(1400, lzObjDist * 1.8) then
+			table.insert(reasons, "indirect_objective_route:" .. (r1 and string.format("%.0f", r1.length) or "none"))
+		end
+		if objExtDist < 450 or objExtDist > 1800 then
+			table.insert(reasons, "bad_extraction_distance:" .. string.format("%.0f", objExtDist))
+		end
+		if not r2 or r2.length > math.max(2000, objExtDist * 1.65) then
+			table.insert(reasons, "indirect_extraction_route:" .. (r2 and string.format("%.0f", r2.length) or "none"))
+		end
+	end
+	if connectivity.passableFraction < 0.45 then
+		table.insert(reasons, "low_traversable_area:" .. string.format("%.2f", connectivity.passableFraction))
+	end
+	if connectivity.largestFraction < 0.75 then
+		table.insert(reasons, "fragmented_traversal:" .. string.format("%.2f", connectivity.largestFraction))
+	end
+	if #analysis.sites < 120 then
+		table.insert(reasons, "insufficient_placement_sites:" .. tostring(#analysis.sites))
+	end
+	if result.anchors then
+		local TerrainAnalysis = require(script.Parent.TerrainAnalysis)
+		result.patrol = TerrainAnalysis.patrolLoopQuality(analysis, result.anchors.objective)
+	end
+	result.pass = #reasons == 0
+	result.reasons = reasons
+	return result
+end
+
+-- Conservative foundation validation. Rotation and mirror preserve connectivity; the steep
+-- end of the permitted height-scale range is the meaningful worst case for traversal.
+function GeographyService.validateFoundations(resolution: number?): any
+	local results = {}
+	local passed = 0
+	for i = 1, #FOUNDATIONS do
+		local report = GeographyService.validateSpec({
+			foundation = i,
+			rotation = 0,
+			mirror = false,
+			heightScale = 1.05,
+			seed = i,
+		}, resolution)
+		results[i] = report
+		if report.pass then
+			passed += 1
+		end
+	end
+	return { passed = passed, total = #FOUNDATIONS, results = results }
+end
+
+-- Select a gameplay-valid spec before any terrain writes. Validation decodes only the chosen
+-- candidate (~0.1s in Studio) and is cheap compared with multi-second voxel reconstruction.
+-- A deterministic fallback chain preserves seed variety while preventing bad geography from
+-- reaching players.
+function GeographyService.selectValidSpec(spec: GeoSpec): (GeoSpec, any, boolean, any)
+	local initial = GeographyService.validateSpec(spec, 60)
+	if initial.pass then
+		return spec, initial, false, initial
+	end
+	for offset = 1, #FOUNDATIONS - 1 do
+		local idx = ((spec.foundation - 1 + offset) % #FOUNDATIONS) + 1
+		local candidate: GeoSpec = {
+			foundation = idx,
+			rotation = spec.rotation,
+			mirror = spec.mirror,
+			heightScale = math.min(spec.heightScale, 1.02),
+			seed = spec.seed,
+		}
+		local report = GeographyService.validateSpec(candidate, 60)
+		if report.pass then
+			return candidate, report, true, initial
+		end
+	end
+	-- fv1 is the regression reference and passes conservative worst-case validation. Use a
+	-- neutral orientation/scale only when every deterministic alternative failed.
+	local fallback: GeoSpec = {
+		foundation = 1,
+		rotation = 0,
+		mirror = false,
+		heightScale = 1,
+		seed = spec.seed,
+	}
+	local report = GeographyService.validateSpec(fallback, 60)
+	return fallback, report, true, initial
+end
+
+-- Analyze a geographical spec without writing terrain. This is the offline validation path:
+-- decode the foundation, build the orientation-aware sampler, and run placement/connectivity
+-- analysis. Generation-time terrain writes remain separate so bad geography can be measured
+-- or rejected before players pay the cost.
+function GeographyService.analyzeSpec(spec: GeoSpec, resolution: number?): any
+	local f = FOUNDATIONS[spec.foundation]
+	local hf, decodeTime = loadFoundation(f)
+	local sampler = orientedSampler(hf, spec)
+	local TerrainAnalysis = require(script.Parent.TerrainAnalysis)
+	local t = os.clock()
+	local analysis = TerrainAnalysis.analyze(sampler, 2450, resolution or 40)
+	local anchors = TerrainAnalysis.missionAnchors(analysis)
+	return {
+		spec = spec,
+		foundation = f.id,
+		decodeTime = decodeTime,
+		analysisTime = os.clock() - t,
+		analysis = analysis,
+		anchors = anchors,
+	}
+end
 
 function GeographyService.generate(spec: GeoSpec, opts: any?): GenResult
 	local Stats = game:GetService("Stats")
 	local memBefore = Stats:GetTotalMemoryUsageMb()
 	local t0 = os.clock()
 
+	local selectedSpec, validation, validationFallback, initialValidation = GeographyService.selectValidSpec(spec)
+	spec = selectedSpec
 	local f = FOUNDATIONS[spec.foundation]
 	local hf, decodeTime = loadFoundation(f)
 	local sampler = orientedSampler(hf, spec)
@@ -766,6 +901,8 @@ function GeographyService.generate(spec: GeoSpec, opts: any?): GenResult
 		memoryBeforeMb = memBefore,
 		memoryAfterMb = memAfter,
 		probes = probes,
+		validation = validation,
+		validationFallback = validationFallback,
 	}
 	print(string.format(
 		"GeographyService: %s rot%d mirror=%s scale=%.3f | decode=%.1fs write=%.1fs total=%.1fs mem=%.0f->%.0fMB",
@@ -773,6 +910,20 @@ function GeographyService.generate(spec: GeoSpec, opts: any?): GenResult
 		decodeTime, writeTime, result.totalTime, memBefore, memAfter))
 	workspace:SetAttribute("GF_GeoFoundation", f.id)
 	workspace:SetAttribute("GF_GeoSeed", spec.seed)
+	workspace:SetAttribute("GF_GeoValidationPass", validation.pass == true)
+	workspace:SetAttribute("GF_GeoValidationFallback", validationFallback)
+	workspace:SetAttribute("GF_GeoDecodeMs", math.floor(decodeTime * 1000 + 0.5))
+	workspace:SetAttribute("GF_GeoWriteMs", math.floor(writeTime * 1000 + 0.5))
+	workspace:SetAttribute("GF_GeoGenerateMs", math.floor(result.totalTime * 1000 + 0.5))
+	workspace:SetAttribute("GF_GeoValidationMs", math.floor((validation.decodeTime + validation.analysisTime) * 1000 + 0.5))
+	workspace:SetAttribute("GF_GeoMemoryDeltaMb", math.floor((memAfter - memBefore) * 10 + 0.5) / 10)
+	if validationFallback and initialValidation then
+		workspace:SetAttribute("GF_GeoRejectedFoundation", initialValidation.foundation)
+		workspace:SetAttribute("GF_GeoRejectedReasons", table.concat(initialValidation.reasons or {}, ","))
+	else
+		workspace:SetAttribute("GF_GeoRejectedFoundation", "")
+		workspace:SetAttribute("GF_GeoRejectedReasons", "")
+	end
 
 	-- terrain analysis for operation placement (directive section 23): the operation
 	-- generator consumes candidate sites, valley floor, high ground positions. At 40 studs

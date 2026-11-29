@@ -73,11 +73,13 @@ local LootService = require(Services.LootService)
 local ObjectiveService = require(Services.ObjectiveService)
 local ExtractionService = require(Services.ExtractionService)
 local EncounterDirector = require(Services.EncounterDirector)
+local NPCOperations = require(Services.NPCOperations)
 
 -- The station is built first, on purpose: this script used to call StationService at the very end,
 -- so any error above it left the whole game with no shell at all (a boot with zero Station parts).
  -- StationService is idempotent: build() destroys any previous Station before rebuilding.
 require(Services.StationService).start()
+NPCOperations.start()
 
 local function onCharacter(player: Player)
 	SquadService.join(player)

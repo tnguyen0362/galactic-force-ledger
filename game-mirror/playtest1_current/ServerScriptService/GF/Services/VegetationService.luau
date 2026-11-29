@@ -157,7 +157,7 @@ end
 
 -- authored species discovery: Veg_<Biome>_<Role>_A.. (stops at first gap)
 local LETTERS = { "A", "B", "C", "D", "E", "F" }
-type Species = { id: string, height: number, length: number, bottom: number, template: Model?, proto: Model? }
+type Species = { id: string, height: number, length: number, bottom: number, template: Model?, proto: Model?, solid: boolean? }
 type PlaceOpts = { scale: number?, yaw: number?, pitch: number?, sink: number? }
 local specCache: { [string]: { Species } } = {}
 
@@ -262,6 +262,7 @@ local function placeMesh(folder: Instance, sp: Species, x: number, z: number, gy
 				d.Anchored = true
 				d.CanCollide = false
 				d.CanTouch = false
+				d.CanQuery = sp.solid == true -- decorative foliage never blocks rays or becomes walkable ground
 				d.CastShadow = targetH > 12 -- only big silhouettes cast; keeps shadow cost bounded
 			end
 		end
@@ -321,6 +322,62 @@ export type VegOpts = {
 	heightSampler: ((number, number) -> number)?, -- internal generation fast path
 }
 
+-- Measure mission-corridor cover after planting. This is a validation metric, not a spawning
+-- rule: hard cover means collision/query-bearing trees, rocks, or logs; concealment means canopy,
+-- mid-story, or scrub mass. Ground clutter is intentionally excluded because it does not meaningfully
+-- hide infantry. Density is count per 100x100-stud corridor area.
+local function measureCorridorCover(folder: Folder)
+	local lz = Workspace:GetAttribute("GF_AnchorLZ")
+	local objective = Workspace:GetAttribute("GF_AnchorObjective")
+	if typeof(lz) ~= "Vector3" or typeof(objective) ~= "Vector3" then
+		return nil
+	end
+	local dx, dz = objective.X - lz.X, objective.Z - lz.Z
+	local len2 = dx * dx + dz * dz
+	if len2 < 1 then
+		return nil
+	end
+	local halfWidth = 120
+	local hard, concealment, total = 0, 0, 0
+	for _, inst in folder:GetChildren() do
+		local pos
+		if inst:IsA("Model") then
+			pos = inst:GetPivot().Position
+		elseif inst:IsA("BasePart") then
+			pos = inst.Position
+		end
+		if pos then
+			local px, pz = pos.X - lz.X, pos.Z - lz.Z
+			local t = math.clamp((px * dx + pz * dz) / len2, 0, 1)
+			local cx, cz = px - dx * t, pz - dz * t
+			if math.sqrt(cx * cx + cz * cz) <= halfWidth then
+				total += 1
+				local name = inst.Name
+				local isHard = name:find("Rock", 1, true) ~= nil or name:find("Log", 1, true) ~= nil
+				if not isHard and inst:IsA("Model") and inst:FindFirstChild("TrunkCollider", true) then
+					isHard = true
+				end
+				if isHard then
+					hard += 1
+				end
+				if name:find("Canopy", 1, true) or name:find("Mid", 1, true) or name:find("Scrub", 1, true) then
+					concealment += 1
+				end
+			end
+		end
+	end
+	local length = math.sqrt(len2)
+	local areaUnits = math.max(1, length * halfWidth * 2 / 10000)
+	return {
+		total = total,
+		hard = hard,
+		concealment = concealment,
+		hardDensity = hard / areaUnits,
+		concealmentDensity = concealment / areaUnits,
+		corridorLength = length,
+	}
+end
+
 function VegetationService.plant(opts: VegOpts?): Folder
 	local o = opts or {} :: any
 	local seed = o.seed or 4201
@@ -357,6 +414,7 @@ function VegetationService.plant(opts: VegOpts?): Folder
 	local preparedSpecies: { Species } = {}
 	local function prepareSpeciesList(list: { Species }, solid: boolean?)
 		for _, s in list do
+			s.solid = solid == true
 			if s.template and not s.proto then
 				local proto = (s.template :: Model):Clone()
 				proto:SetAttribute("GF_ArtInstance", true)
@@ -365,6 +423,7 @@ function VegetationService.plant(opts: VegOpts?): Folder
 						d.Anchored = true
 						d.CanCollide = solid == true -- rocks / logs collide as their own (hull) mesh
 						d.CanTouch = false
+						d.CanQuery = solid == true -- foliage is visual-only for AI/ballistics; solid rocks/logs remain cover
 						d.CastShadow = false
 					end
 				end
@@ -403,8 +462,10 @@ function VegetationService.plant(opts: VegOpts?): Folder
 		return p
 	end
 	local shrubProto = primitiveProto("Shrub", eco.tint.shrub, Enum.Material.Grass)
+	shrubProto.CanQuery = false
 	local stoneProto = primitiveProto("Stone", eco.tint.stone, Enum.Material.Slate)
 	stoneProto.CanCollide = true -- fallback boulders are solid too
+	stoneProto.CanQuery = true
 
 	-- Runtime geography keeps its decoded heightfield sampler in memory. Use it for the
 	-- seed it generated; baked/procedural fallback paths retain exact terrain raycasts.
@@ -725,6 +786,10 @@ local rng = Random.new(seed + 977)
 
 	folder.Parent = Workspace
 	workspace:SetAttribute("GF_VegCounts", string.format("c%d m%d s%d g%d r%d l%d", counts.Canopy, counts.Mid, counts.Scrub, counts.Ground, counts.Rock, counts.Log))
+	local cover = measureCorridorCover(folder)
+	if cover then
+		workspace:SetAttribute("GF_CorridorCover", string.format("hard%d conc%d total%d hdens%.1f cdens%.1f", cover.hard, cover.concealment, cover.total, cover.hardDensity, cover.concealmentDensity))
+	end
 	print(string.format("VegetationService[%s]: canopy=%d mid=%d scrub=%d ground=%d rock=%d probes=%d species=%d/%d/%d/%d/%d in %.1fs",
 		biomeName, counts.Canopy, counts.Mid, counts.Scrub, counts.Ground, counts.Rock, probes,
 		#sp.Canopy, #sp.Mid, #sp.Scrub, #sp.Ground, #sp.Rock, os.clock() - t0))

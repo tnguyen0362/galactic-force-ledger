@@ -885,8 +885,8 @@ function MissionServerInit.boot(intent: DeployIntent): ()
 
 		-- 2. mission anchors (moved ahead of vegetation so planting can concentrate on the play corridor) from terrain analysis — the fixed legacy positions (0,-120)/(0,120)
 		-- can land inside mountains on generated geography. TerrainAnalysis already scores
-		-- placement-feasible valley-floor sites with a distributed picker enforcing separation;
-		-- LZ and objective take the two best separated lowland sites, extraction the third.
+		-- placement-feasible valley-floor sites, traversal connectivity, and route-aware mission
+		-- anchor selection; LZ/objective/extraction must remain in the same playable component.
 		-- GeographyService analyzes on a spawned task; vegetation normally covers that latency, but
 		-- the anchor write is important enough to allow a small bounded catch-up window.
 		local TerrainAnalysis = require(Services.TerrainAnalysis)
@@ -895,17 +895,19 @@ function MissionServerInit.boot(intent: DeployIntent): ()
 			task.wait(0.25)
 		end
 		local analysis = GeographyService.analysis
-		if analysis and #analysis.valleyFloor >= 3 then
-			local picked = TerrainAnalysis.distributed(analysis.valleyFloor, 3, 300)
-			if #picked >= 3 then
-				Workspace:SetAttribute("GF_AnchorLZ", Vector3.new(picked[1].x, 0, picked[1].z))
-				Workspace:SetAttribute("GF_AnchorObjective", Vector3.new(picked[2].x, 0, picked[2].z))
-				Workspace:SetAttribute("GF_AnchorExtraction", Vector3.new(picked[3].x, 0, picked[3].z))
+		if analysis then
+			local picked = TerrainAnalysis.missionAnchors(analysis)
+			if picked then
+				Workspace:SetAttribute("GF_AnchorLZ", Vector3.new(picked.lz.x, 0, picked.lz.z))
+				Workspace:SetAttribute("GF_AnchorObjective", Vector3.new(picked.objective.x, 0, picked.objective.z))
+				Workspace:SetAttribute("GF_AnchorExtraction", Vector3.new(picked.extraction.x, 0, picked.extraction.z))
 				print(string.format("MissionServer: anchors LZ=%.0f,%.0f obj=%.0f,%.0f ext=%.0f,%.0f",
-					picked[1].x, picked[1].z, picked[2].x, picked[2].z, picked[3].x, picked[3].z))
+					picked.lz.x, picked.lz.z, picked.objective.x, picked.objective.z, picked.extraction.x, picked.extraction.z))
+			else
+				warn("MissionServer: terrain analysis could not supply connected mission anchors")
 			end
 		else
-			warn("MissionServer: insufficient valley-floor sites — arrival falls back to legacy LZ coordinates")
+			warn("MissionServer: terrain analysis unavailable — arrival falls back to legacy LZ coordinates")
 		end
 
 		-- 3. vegetation composition over the generated foundation. Vegetation failure is serious

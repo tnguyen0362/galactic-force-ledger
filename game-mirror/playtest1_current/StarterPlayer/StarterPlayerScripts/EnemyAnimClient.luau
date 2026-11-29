@@ -535,7 +535,8 @@ local function poseRig(model: Model, state: RigState, dt: number)
 	setJoint(state.joints, "AnkleR", CFrame.Angles(sinR * hipAmp * 0.4 - kneeR * 0.5, 0, 0))
 
 	-- cover posture: crouched when holding cover stationary
-	if inCover and not moving then
+	local gfs = model:GetAttribute("GFState")
+	if (gfs == "TakeCover" or gfs == "Overwatch" or gfs == "Suppressed") and not moving then
 		setJoint(state.joints, "HipL", CFrame.Angles(0.55, 0, 0))
 		setJoint(state.joints, "HipR", CFrame.Angles(0.55, 0, 0))
 		setJoint(state.joints, "KneeL", CFrame.Angles(0.9, 0, 0))
@@ -556,10 +557,13 @@ local function poseRig(model: Model, state: RigState, dt: number)
 	-- guard ready-scanning; engage/takecover full combat posture. no independent decisions.
 	-- GFDebugState: client-local art-QA override (set it on the client to preview a stance; the server never writes it)
 	local aiState = model:GetAttribute("GFDebugState") or model:GetAttribute("GFState") or "Engage"
-	local relaxed = aiState == "Patrol" or aiState == "Return" or aiState == "Idle"
-	local investigating = aiState == "Investigate" or aiState == "Search"
+	local movePosture = tostring(model:GetAttribute("GFMovePosture") or "traveling")
+	local cautiousPatrol = (aiState == "Patrol" or aiState == "Idle") and movePosture ~= "traveling"
+	local relaxed = (aiState == "Patrol" or aiState == "Return" or aiState == "Idle") and not cautiousPatrol
+	local investigating = aiState == "Investigate" or aiState == "Search" or aiState == "Suspicious" or cautiousPatrol
 	local guarding = aiState == "Guard"
-	local inCover = aiState == "TakeCover"
+	local inCover = aiState == "TakeCover" or aiState == "Overwatch" or aiState == "Suppressed" -- halted cover/suppression read as a deep crouch
+	local reloading = aiState == "Reloading"
 	local aimYawTarget, aimPitchTarget = 0, 0
 	local targetPos = nil
 	local myPos = pos
@@ -584,8 +588,8 @@ local function poseRig(model: Model, state: RigState, dt: number)
 		end
 	end
 
-	if relaxed then
-		targetPos = nil  -- relaxed states do not track targets — weapon stays lowered, head scans
+	if relaxed or reloading then
+		targetPos = nil  -- relaxed/reload states do not track targets — weapon comes down while hands work
 	end
 	if targetPos then
 		-- yaw of target relative to the enemy's facing
@@ -621,7 +625,7 @@ local function poseRig(model: Model, state: RigState, dt: number)
 			investigating = investigating,
 			guarding = guarding,
 			inCover = inCover,
-			engaged = targetPos ~= nil and bestD < 60,
+			engaged = targetPos ~= nil and bestD < 130, -- was 60: long-range shooters (Marksman 90+) never raised pitch toward the target
 			scanYaw = scanYawH,
 			pos = pos,
 			pivot = pivot,
@@ -649,11 +653,25 @@ local function poseRig(model: Model, state: RigState, dt: number)
 	-- left arm: counter-swings when free, stabilizes weapon when aiming
 	local leftArmBase = aiming and CFrame.Angles(-0.5, 0.5, 0.1) or CFrame.Angles(0, 0, 0.06)
 	setJoint(state.joints, "ShoulderL", leftArmBase * CFrame.Angles(-sinR * armAmp, 0, 0))
-	setJoint(state.joints, "ElbowL", CFrame.Angles(aiming and -0.9 or -0.35, 0, 0))
+	local commandSignalUntil = tonumber(model:GetAttribute("GFCommandSignalUntil")) or 0
+	if workspace:GetServerTimeNow() < commandSignalUntil then
+		-- Order gesture: the signaller lifts the free hand beside the helmet as if keying a radio /
+		-- chopping the squad forward. It is deliberately short and rare, not a constant pose.
+		setJoint(state.joints, "ShoulderL", CFrame.Angles(-0.85, 0.48, 0.28))
+		setJoint(state.joints, "ElbowL", CFrame.Angles(-1.35, 0, 0.18))
+	elseif reloading and not moving then
+		local handCycle = math.sin(os.clock() * 5.5 + state.phase)
+		setJoint(state.joints, "ShoulderL", CFrame.Angles(-0.45 + handCycle * 0.08, 0.35, 0.12))
+		setJoint(state.joints, "ElbowL", CFrame.Angles(-1.05 + handCycle * 0.12, 0, 0))
+	else
+		setJoint(state.joints, "ElbowL", CFrame.Angles(aiming and -0.9 or -0.35, 0, 0))
+	end
 	-- right arm: weapon-hold — raised toward aim pitch, minimal swing
 	local holdPitch = -0.85 - state.aimPitch * 0.7
 	if relaxed then
 		holdPitch = -0.3  -- low carry: weapon angled down across the body
+	elseif reloading then
+		holdPitch = -0.18 -- diagonal low-ready reload posture
 	elseif investigating then
 		holdPitch = -0.6  -- semi-raised: alert but not engaged
 	end
@@ -770,3 +788,4 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 
 print("[EnemyAnimClient] v2-online archetypes=15")
+

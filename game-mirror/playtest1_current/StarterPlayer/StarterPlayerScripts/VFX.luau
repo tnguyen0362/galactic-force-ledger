@@ -119,6 +119,38 @@ local function buildPools()
 		dust.Transparency = seq({ { 0, 0.45 }, { 1, 1 } })
 		dust.SpreadAngle = Vector2.new(26, 26)
 
+		local explosionFlash = makeEmitter(host, FIRE, Color3.fromRGB(255, 226, 150), { { 0, 0.65 }, { 0.3, 6.2 }, { 1, 0 } },
+			NumberRange.new(1.5, 3.5), NumberRange.new(0.10, 0.18), 6)
+		explosionFlash.Name = "explosionFlash"
+		explosionFlash.Transparency = seq({ { 0, 0.02 }, { 1, 1 } })
+		explosionFlash.SpreadAngle = Vector2.new(180, 180)
+
+		local explosionFire = makeEmitter(host, FIRE, Color3.fromRGB(255, 100, 28), { { 0, 1.2 }, { 0.35, 5.8 }, { 1, 10.0 } },
+			NumberRange.new(7, 16), NumberRange.new(0.28, 0.55), 3)
+		explosionFire.Name = "explosionFire"
+		explosionFire.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 230, 150)),
+			ColorSequenceKeypoint.new(0.28, Color3.fromRGB(255, 126, 32)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 38, 18)),
+		})
+		explosionFire.Transparency = seq({ { 0, 0.04 }, { 0.35, 0.16 }, { 1, 1 } })
+		explosionFire.SpreadAngle = Vector2.new(180, 180)
+
+		local explosionSmoke = makeEmitter(host, SMOKE, Color3.fromRGB(52, 47, 43), { { 0, 2.2 }, { 0.35, 7.0 }, { 1, 13.0 } },
+			NumberRange.new(2, 6), NumberRange.new(0.9, 1.65), 2)
+		explosionSmoke.Name = "explosionSmoke"
+		explosionSmoke.Transparency = seq({ { 0, 0.32 }, { 0.35, 0.45 }, { 1, 1 } })
+		explosionSmoke.LightEmission = 0
+		explosionSmoke.LightInfluence = 0.75
+		explosionSmoke.Acceleration = Vector3.new(0, 1.8, 0)
+		explosionSmoke.SpreadAngle = Vector2.new(180, 180)
+
+		local explosionEmber = makeEmitter(host, SPARK, Color3.fromRGB(255, 170, 70), { { 0, 0.22 }, { 1, 0 } },
+			NumberRange.new(18, 34), NumberRange.new(0.32, 0.75), 1.5)
+		explosionEmber.Name = "explosionEmber"
+		explosionEmber.Acceleration = Vector3.new(0, -62, 0)
+		explosionEmber.SpreadAngle = Vector2.new(180, 180)
+
 		local shield = makeEmitter(host, SPARK, Color3.fromRGB(110, 210, 255), { { 0, 0.42 }, { 1, 0 } },
 			NumberRange.new(9, 16), NumberRange.new(0.2, 0.34), 5)
 		shield.SpreadAngle = Vector2.new(60, 60)
@@ -243,23 +275,23 @@ local function emit(kind: string, position: Vector3, normal: Vector3, count: num
 	for _, child in host:GetChildren() do
 		if child:IsA("ParticleEmitter") and child.Name == kind then
 			local saved = child.SpreadAngle
-			if normal.Magnitude > 0.01 then
+			if normal.Magnitude > 0.01 and not string.match(kind, "^explosion") then
 				child.SpreadAngle = Vector2.new(38, 38)
 			end
 			child:Emit(count)
 			child.SpreadAngle = saved
 		end
 	end
-	if kind == "spark" or kind == "flash" then
+	if kind == "spark" or kind == "flash" or kind == "explosionFlash" or kind == "explosionEmber" then
 		local light = host:FindFirstChildOfClass("PointLight")
 		if light then
 			-- scale swells the light for heavy barrels and detonations, then the base
 			-- envelope is restored so the pool never carries a mutated host forward
 			local s = math.max(0.25, tonumber(scale) or 1)
 			local baseRange = 15
-			light.Brightness = (kind == "flash" and 3.4 or 1.8) * s
+			light.Brightness = ((kind == "flash" or kind == "explosionFlash") and 3.4 or 1.8) * s
 			light.Range = baseRange * math.max(1, s)
-			task.delay(0.06, function()
+			task.delay(kind == "explosionFlash" and 0.14 or 0.06, function()
 				if light.Parent then
 					light.Brightness = 0
 					light.Range = baseRange
@@ -268,7 +300,7 @@ local function emit(kind: string, position: Vector3, normal: Vector3, count: num
 		end
 	end
 end
-local ORDER = { "spark", "flash", "dust", "shield" }
+local ORDER = { "spark", "flash", "dust", "explosionFlash", "explosionFire", "explosionSmoke", "explosionEmber", "shield" }
 
 local function nameEmitters()
 	for _, host in hosts do
@@ -447,10 +479,18 @@ function VFX.explosion(position: Vector3, kind: string)
 		Audio.play("launcher_fire", position, 0.7, 1.35)
 	else
 		-- hot thump: flash core, dense sparks, rolling dust — frag/rocket/grenade-shell family
-		local heavy = kind == "RL09"
-		emit("flash", position, up, heavy and 10 or 7, heavy and 2.4 or 1.9)
-		emit("spark", position, up, heavy and 22 or 16)
-		emit("dust", position, up, heavy and 12 or 9)
+		local heavy = kind == "RL09" or kind == "BastionMortar"
+		if heavy then
+			emit("explosionFlash", position, up, 8, 0.85)
+			emit("explosionFire", position, up, 34)
+			emit("explosionSmoke", position, up, 32)
+			emit("explosionEmber", position, up, 34, 1.4)
+			emit("dust", position, up, 8)
+		else
+			emit("flash", position, up, 7, 1.9)
+			emit("spark", position, up, 16)
+			emit("dust", position, up, 9)
+		end
 		Audio.play("launcher_fire", position, heavy and 1.35 or 1.1, heavy and 0.72 or 0.85)
 	end
 	-- camera impulse through the positional channel: strong at the epicentre, gone past the
@@ -458,7 +498,7 @@ function VFX.explosion(position: Vector3, kind: string)
 	task.defer(function()
 		pcall(function()
 			local ctl = require(script.Parent:WaitForChild("CameraCtl"))
-			local intensity = kind == "EMP" and 0.5 or (kind == "RL09" and 0.85 or 0.65)
+			local intensity = kind == "EMP" and 0.5 or ((kind == "RL09" or kind == "BastionMortar") and 0.85 or 0.65)
 			ctl.shakeAt(intensity, position, kind == "EMP" and 46 or 60)
 		end)
 	end)
@@ -643,6 +683,10 @@ do
 			local root = model and (model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart)
 			if not root then return end
 			local isHeavy = windUp >= 0.9 -- charged shots (marksman 1.1s, heavy 1.4s) get the full beam
+			-- ordinary rifles no longer project a videogame targeting lane: weapon posture + report
+			-- carry the cue. Explicit beams are reserved for heavy/charged attacks where the lane is
+			-- a deliberate counterplay mechanic.
+			if not isHeavy then return end
 			local beam = Instance.new("Part")
 			beam.Name = "TelegraphBeam"
 			beam.Anchored = true
@@ -685,24 +729,70 @@ do
 	end
 	local fired = remotes:FindFirstChild("EnemyFired")
 	if fired then
-		fired.OnClientEvent:Connect(function(model, targetPos)
+		fired.OnClientEvent:Connect(function(model, targetPos, projectileSpeed, serverOrigin)
 			if typeof(targetPos) ~= "Vector3" then return end
 			local root = model and model:FindFirstChild("HumanoidRootPart") or (model and model.PrimaryPart)
 			if not root then return end
 			-- shots leave the rifle muzzle, not the head (root + 2.5 studs was head height on the
-			-- R15-fit hero rigs). Rigs without a Rifle part (sentries, constructs) keep the old origin.
-			local origin = root.Position + Vector3.new(0, 2.5, 0)
+			-- R15-fit hero rigs). Projectile calls supply the authoritative server muzzle explicitly.
+			local origin = typeof(serverOrigin) == "Vector3" and serverOrigin or root.Position + Vector3.new(0, 2.5, 0)
 			local rifle = model:FindFirstChild("Rifle", true)
-			if rifle and rifle:IsA("BasePart") then
+			if typeof(serverOrigin) ~= "Vector3" and rifle and rifle:IsA("BasePart") then
 				local look = rifle.CFrame.LookVector
 				local half = rifle.Size.Z * 0.5
 				local a = rifle.Position + look * half
 				local b = rifle.Position - look * half
 				origin = ((a - root.Position).Magnitude >= (b - root.Position).Magnitude) and a or b
 			end
-			-- tracer: a thin violet beam part living 90ms along the shot line
 			local dist = (targetPos - origin).Magnitude
 			if dist < 1 or dist > 300 then return end
+			Audio.play("enemy_fire", origin)
+			local speedNum = tonumber(projectileSpeed)
+			if speedNum and speedNum > 20 then
+				-- Ballistic projectile visual: a compact bolt travels for the same time the server
+				-- waits before applying damage. This is not cosmetic slow-tracer fakery; it is aligned
+				-- with the authoritative firing solution and impact endpoint.
+				local travelTime = math.max(0.03, dist / speedNum)
+				local bolt = Instance.new("Part")
+				bolt.Name = "EnemyProjectile"
+				bolt.Anchored = true
+				bolt.CanCollide = false
+				bolt.CanQuery = false
+				bolt.CanTouch = false
+				bolt.CastShadow = false
+				bolt.Material = Enum.Material.Neon
+				bolt.Color = Color3.fromRGB(190, 118, 255)
+				bolt.Transparency = 0.08
+				bolt.Size = Vector3.new(0.16, 0.16, 1.35)
+				local startCF = CFrame.lookAt(origin, targetPos)
+				bolt.CFrame = startCF
+				bolt.Parent = workspace
+				local TweenService = game:GetService("TweenService")
+				local tween = TweenService:Create(bolt, TweenInfo.new(travelTime, Enum.EasingStyle.Linear), {
+					CFrame = startCF * CFrame.new(0, 0, -dist),
+				})
+				tween.Completed:Connect(function()
+					bolt:Destroy()
+					local flash = Instance.new("Part")
+					flash.Name = "EnemyProjectileImpact"
+					flash.Shape = Enum.PartType.Ball
+					flash.Anchored = true
+					flash.CanCollide = false
+					flash.CanQuery = false
+					flash.CanTouch = false
+					flash.CastShadow = false
+					flash.Material = Enum.Material.Neon
+					flash.Color = Color3.fromRGB(210, 150, 255)
+					flash.Transparency = 0.25
+					flash.Size = Vector3.one * 0.55
+					flash.Position = targetPos
+					flash.Parent = workspace
+					game:GetService("Debris"):AddItem(flash, 0.07)
+				end)
+				tween:Play()
+				return
+			end
+			-- Legacy instant tracer path for sentries/abilities that still call EnemyFired(model, pos).
 			local tracer = Instance.new("Part")
 			tracer.Name = "EnemyTracer"
 			tracer.Anchored = true
@@ -715,6 +805,45 @@ do
 			tracer.CFrame = CFrame.lookAt(origin, targetPos) * CFrame.new(0, 0, -dist / 2)
 			tracer.Parent = workspace
 			game:GetService("Debris"):AddItem(tracer, 0.09)
+		end)
+	end
+	-- GF_ENEMY_ACTION_AUDIO: server-published intent cues. These are deliberately sparse; the
+	-- mapping is audio-only now and can be replaced by authored voice lines without server changes.
+	local actions = remotes:FindFirstChild("EnemyAction")
+	if actions then
+		actions.OnClientEvent:Connect(function(model, action, data)
+			if type(action) ~= "string" then return end
+			local root = model and (model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart)
+			local pos = typeof(data) == "Vector3" and data or (root and root.Position)
+			if action == "reload" then
+				Audio.play("enemy_reload", pos)
+			elseif action == "contact" then
+				Audio.play("enemy_contact", pos)
+			elseif action == "man_down" then
+				Audio.play("enemy_man_down", pos)
+			elseif action == "radio" then
+				Audio.play("enemy_radio", pos)
+			elseif action == "investigate" then
+				Audio.play("enemy_investigate", pos)
+			elseif action == "search" then
+				Audio.play("enemy_search", pos)
+			elseif action == "give_up" then
+				Audio.play("enemy_give_up", pos)
+			elseif action == "flank" then
+				Audio.play("enemy_flank", pos)
+			elseif action == "withdraw" then
+				Audio.play("enemy_withdraw", pos)
+			elseif action == "suppressed" then
+				Audio.play("enemy_suppressed", pos)
+			elseif action == "order_advance" then
+				Audio.play("enemy_order_advance", pos)
+			elseif action == "order_withdraw" then
+				Audio.play("enemy_order_withdraw", pos)
+			elseif action == "lost_target" then
+				Audio.play("enemy_lost_target", pos)
+			elseif action == "grenade" then
+				Audio.play("enemy_grenade", pos)
+			end
 		end)
 	end
 end
@@ -776,7 +905,7 @@ do
 		local conn
 		conn = RunService.RenderStepped:Connect(function()
 			local deadline = tonumber(model:GetAttribute("TransmissionUntil"))
-			if not deadline or os.clock() >= deadline or not model.Parent or not root.Parent then
+			if not deadline or workspace:GetServerTimeNow() >= deadline or not model.Parent or not root.Parent then
 				conn:Disconnect()
 				beam:Destroy()
 				labelAnchor:Destroy()
@@ -819,7 +948,7 @@ do
 				activeSweeps[model] = nil
 				return
 			end
-			local remaining = math.max(0, deadline - os.clock())
+			local remaining = math.max(0, deadline - workspace:GetServerTimeNow())
 			local frac = math.clamp(1 - remaining / 1.6, 0, 1)
 			local radius = 4 + 26 * frac
 			ring.Size = Vector3.new(0.18, radius * 2, radius * 2)

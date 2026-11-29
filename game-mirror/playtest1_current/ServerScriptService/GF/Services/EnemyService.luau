@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 
 local Constants = require(ReplicatedStorage.GF.Shared.Constants)
 local Enemies = require(ReplicatedStorage.GF.Shared.Configs.Enemies)
+local EncounterHierarchy = require(ReplicatedStorage.GF.Shared.Configs.EncounterHierarchy)
 local Difficulties = require(ReplicatedStorage.GF.Shared.Configs.Difficulties)
 local State = require(ServerScriptService.GF.Services.State)
 local VitalsService = require(ServerScriptService.GF.Services.VitalsService)
@@ -15,6 +16,7 @@ local ArtService = require(ServerScriptService.GF.Services.ArtService)
 local Telemetry = require(ServerScriptService.GF.Services.GFTelemetry)
 local NPCLocomotion = require(ServerScriptService.GF.Services.NPCLocomotion)
 local TargetTracker = require(ServerScriptService.GF.Services.TargetTracker)
+local NPCOperations = require(ServerScriptService.GF.Services.NPCOperations)
 
 -- config ids map onto the spec's five archetypes: Scout is the Vanguard implementation,
 -- Officer is the Commander implementation (S06-archetype reconciliation, audit 2026-11-26).
@@ -80,11 +82,39 @@ local LOSS_RATE = 0.8 -- q decay rate when visual contact is broken
 -- measured hitrate vs total sigma: 0.5->83% 0.7->77% 1.0->61% 1.3->24% 1.6->23%.
 -- the earlier values straddled the cliff (Easy 9% vs Normal 77% — huge low-end jump, compressed
 -- top end). these floors target a progressive ladder ~= Easy25/Normal50/Hard68/Extreme82 percent.
-local SIGMA_FLOOR = { Easy = 1.66, Normal = 1.10, Hard = 0.85, Extreme = 0.67 } -- studs at 50 studs baseline; MATRIX-002 analytical fit (MC noise model validated vs engine: sig0.8=83% empirical, targets 25/50/68/82 stationary @45 reference)
+local SIGMA_FLOOR = { Easy = 1.05, Normal = 0.72, Hard = 0.52, Extreme = 0.38 } -- studs at 50 studs baseline; tuned for exposed stationary targets to be highly reliable while movement and cover create survival counterplay
 local SIGMA_INITIAL = 4.2 -- acquisition dispersion at q=0, scaled by (1-q)^1.5 and range
-local HIT_RADIUS = 1.15 -- torso half-extent in studs: error inside this is a hit
+local HIT_RADIUS = 1.3 -- torso half-extent in studs: error inside this is a hit
+-- Enemy energy projectiles are fast enough to remain lethal but slow enough that movement after
+-- trigger pull matters. Speeds are studs/sec; visual flight uses the same value as server delay.
+local PROJECTILE_SPEED = {
+	Rifleman = 245,
+	Scout = 270,
+	Marksman = 340,
+	Heavy = 210,
+	Officer = 250,
+	SpectreAssault = 260,
+	SpectreWeapons = 225,
+	SpectrePrecision = 350,
+	SpectreLeader = 260,
+	SpectreSupport = 240,
+	RevenantAssault = 270,
+	RevenantWeapons = 235,
+	RevenantPrecision = 360,
+	RevenantLeader = 270,
+	RevenantDefense = 225,
+}
+-- Difficulty controls how well soldiers lead moving targets. It never grants perfect future knowledge:
+-- lateral acceleration, dodge rolls, and direction changes after trigger pull still create real misses.
+local PROJECTILE_LEAD = { Easy = 0.45, Normal = 0.62, Hard = 0.78, Extreme = 0.90 }
+local DIFFICULTY_CANONICAL = { easy = "Easy", normal = "Normal", hard = "Hard", extreme = "Extreme" }
+local function canonicalDifficulty(value: any): string
+	return DIFFICULTY_CANONICAL[string.lower(tostring(value or "Normal"))] or "Normal"
+end
 local function difficultyOf(actor: any): string
-	return tostring(actor.def and workspace:GetAttribute("GF_OperationDifficulty") or "Normal")
+	-- External callers occasionally write lowercase difficulty ids. Accuracy must not silently
+	-- collapse to Normal because of casing, especially on Hard/Extreme.
+	return canonicalDifficulty(actor.def and workspace:GetAttribute("GF_OperationDifficulty") or "Normal")
 end
 local function tickAcquisition(actor: any, visible: boolean, dt: number)
 	local diff = difficultyOf(actor)
@@ -104,7 +134,7 @@ local SUPPRESS_DECAY = 0.55 -- per second exponential decay constant
 local SUPPRESS_MAX = 1.0
 local SUPPRESS_ACT = 0.55 -- above this the soldier's behavior visibly changes
 local function tickSuppression(actor: any, dt: number)
-	actor.suppression = (actor.suppression or 0) * math.exp(-SUPPRESS_DECAY * dt)
+	actor.suppression = (actor.suppression or 0) * math.exp(-SUPPRESS_DECAY * (actor.suppressionRecovery or 1) * dt)
 end
 local function addSuppression(actor: any, impulse: number, prof: any)
 	actor.suppression = math.min(SUPPRESS_MAX, (actor.suppression or 0) + impulse * (1 - prof.suppressionShrug))
@@ -112,6 +142,33 @@ end
 local NPCNavigation = require(ServerScriptService.GF.Services.NPCNavigation)
 local NPCPerception = require(ServerScriptService.GF.Services.NPCPerception)
 local NPCSquads = require(ServerScriptService.GF.Services.NPCSquads)
+
+-- tactics pass: an Officer's advance order suspends bounding (everyone moves); otherwise normal fire-team phase
+local function boundPhase(model: Model): string?
+	if NPCSquads.directive(model) == "advance" then
+		return "move"
+	end
+	return NPCSquads.boundingPhase(model)
+end
+
+-- tactics pass: facing gate. Hostiles used to fire on the wind-up timer whether or not the body had finished turning
+-- toward the target, so for a split second they shot while still facing sideways. facingError is the shortest-arc yaw
+-- error (radians) between the locomotion facing and the direction to `to`. GF_NoFacingGate=true disables the gate (A/B).
+local function facingError(actor: any, from: Vector3, to: Vector3): number
+	local loco = actor.locomotion
+	if not loco then
+		return 0
+	end
+	local d = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+	if d.Magnitude < 0.5 then
+		return 0
+	end
+	return math.abs((NPCLocomotion.yawOf(d) - loco.yaw + math.pi) % (2 * math.pi) - math.pi)
+end
+local function facingGateOn(): boolean
+	return workspace:GetAttribute("GF_NoFacingGate") ~= true
+end
+
 
 -- nav-aware movement intent (spec section 14): short hops steer directly; longer moves request
 -- tactical waypoints from the navigation cache. When the cache misses the compute is queued and
@@ -163,12 +220,37 @@ end
 local EnemyService = {}
 
 local TICK = 0.2
+-- Contact reports are meaningful events, not per-tick presentation spam. A spotter retransmits
+-- only when the target/position/time changes materially, and each squad has a small number of
+-- concurrent radio transmissions so eight soldiers seeing the same player do not allocate eight
+-- delayed scans and remote events every think tick.
+local CONTACT_REPORT_INTERVAL = 3.0
+local CONTACT_REPORT_MOVEMENT = 18
+local CONTACT_REPORT_MAX_PARALLEL = 2
+local STATE_PUBLISH_HOLD = 0.75
+local STATE_PUBLISH_IMMEDIATE = {
+	Dead = true,
+	Stunned = true,
+	CallReinforcements = true,
+}
 local actors: { [Model]: any } = {}
 local folder: Folder? = nil
 
--- Perception model (S06-008..014): 110 deg sight cone unless alerted, near proximity bypasses the cone,
--- unsuppressed gunfire alerts within hearing range, stale positions decay with exp(-age/4) confidence.
-local SIGHT_CONE_COS = math.cos(math.rad(55)) -- half-angle of the 110 deg cone
+local attributeWriteCount = 0
+local enemyActionEventCount = 0
+local attributeWriteCounts: { [string]: number } = {}
+local enemyActionEventCounts: { [string]: number } = {}
+
+local function publishAttr(instance: Instance, key: string, value: any)
+	if instance:GetAttribute(key) ~= value then
+		attributeWriteCount += 1
+		attributeWriteCounts[key] = (attributeWriteCounts[key] or 0) + 1
+		instance:SetAttribute(key, value)
+	end
+end
+
+-- Perception model (S06-008..014): evidence accumulation with a very wide peripheral field,
+-- near-proximity presence awareness, weapon-dependent hearing, and uncertainty-aware memory decay.
 local PROXIMITY_RANGE = 14
 local HEARING_RANGE = 90
 local CONFIDENCE_TAU = 4 -- seconds; confidence = exp(-age/4)
@@ -181,8 +263,8 @@ local REACTION_BANDS = {
 	Extreme = { 0.15, 0.35 },
 }
 local CONFIDENCE_GIVE_UP = 0.2 -- below this (~6.4s stale) the actor returns home
-local SEARCH_RADIUS = 14
-local SEARCH_MAX_AGE = 10
+local SEARCH_RADIUS = 18
+local SEARCH_MAX_AGE = 24 -- tactics pass: a disciplined squad hunts a lost contact, it does not shrug it off in 9s
 
 local function getFolder(): Folder
 	if folder and folder.Parent then
@@ -458,7 +540,10 @@ function EnemyService.isStunned(model: Instance, now: number?): boolean
 	model:SetAttribute("EMPStunUntil", nil)
 	return false
 end
-function EnemyService.spawn(enemyId: string, position: Vector3): Model?
+function EnemyService.spawn(enemyId: string, position: Vector3, allowDuringProbe: boolean?): Model?
+	if workspace:GetAttribute("GF_AIProbeIsolation") == true and allowDuringProbe ~= true then
+		return nil
+	end
 	local def = Enemies.get(enemyId)
 	if not def then
 		warn("[GF] unknown enemy " .. tostring(enemyId))
@@ -466,7 +551,24 @@ function EnemyService.spawn(enemyId: string, position: Vector3): Model?
 	end
 	local groundParams = RaycastParams.new()
 	groundParams.FilterType = Enum.RaycastFilterType.Exclude
-	local ground = workspace:Raycast(position + Vector3.new(0, 40, 0), Vector3.new(0, -160, 0), groundParams)
+	groundParams.IgnoreWater = true
+	local spawnIgnore: { Instance } = {}
+	local activeActors = workspace:FindFirstChild("ActiveActors")
+	if activeActors then table.insert(spawnIgnore, activeActors) end
+	local vegetation = workspace:FindFirstChild("GFVegetation")
+	if vegetation then table.insert(spawnIgnore, vegetation) end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr.Character then table.insert(spawnIgnore, plr.Character) end
+	end
+	local ground = nil
+	for _ = 1, 5 do
+		groundParams.FilterDescendantsInstances = spawnIgnore
+		ground = workspace:Raycast(position + Vector3.new(0, 40, 0), Vector3.new(0, -160, 0), groundParams)
+		if not ground or ground.Instance == workspace.Terrain or ground.Instance.CanCollide then
+			break
+		end
+		table.insert(spawnIgnore, ground.Instance:FindFirstAncestorOfClass("Model") or ground.Instance)
+	end
 	-- S06-035: the ray starts 40 studs up, so under a low roof its first hit is the roof's TOP surface and the
 	-- enemy is placed on the ceiling (measured: six of six spawns landed ~31 studs above the player indoors).
 	-- A "ground" above the requested point is never valid ground, so fall back to the requested height.
@@ -487,10 +589,22 @@ function EnemyService.spawn(enemyId: string, position: Vector3): Model?
 	model:SetAttribute("Difficulty", tostring(workspace:GetAttribute("GF_OperationDifficulty") or "Normal"))
 	model:SetAttribute("SpawnSeed", math.random() * 997)
 	local scaleNum = def.tier == "Boss" and 2.2 or (def.tier == "Elite" and 1.25 or 1)
+	-- Controlled per-soldier variance: ordinary soldiers diverge visibly, elite operators remain
+	-- more consistent. These scales alter orientation tempo and recovery, never damage or health.
+	local consistency = def.tier == "Elite" and 0.45 or (def.tier == "Specialist" and 0.75 or 1)
+	local function vary(spread: number): number
+		return 1 + (math.random() * 2 - 1) * spread * consistency
+	end
+	local investigateMean = def.tier == "Elite" and 0.18 or 0.34
+	local investigateSpread = (def.tier == "Elite" and 0.07 or 0.18) * consistency
 	actors[model] = {
+		reactionScale = vary(0.22),
+		suppressionRecovery = vary(0.28) * (def.tier == "Elite" and 1.18 or 1),
+		investigateDelay = math.max(0, investigateMean + (math.random() * 2 - 1) * investigateSpread),
 		def = def,
 		home = position,
 		nextTick = os.clock() + math.random() * TICK,
+		schedulerJitter = math.random(),
 		nextAttack = 0,
 		target = nil :: Player?,
 		telegraphUntil = 0,
@@ -499,6 +613,8 @@ function EnemyService.spawn(enemyId: string, position: Vector3): Model?
 		repositionUntil = 0,
 		repositionDir = nil :: Vector3?,
 		shotsSinceMove = 0,
+		burstsSinceReload = 0,
+		reloadingUntil = 0,
 		deadAt = 0,
 		groundOffset = 3.1 * scaleNum,
 		locomotion = NPCLocomotion.newState(model.PrimaryPart and (model.PrimaryPart :: BasePart).Position or position, 0),
@@ -508,17 +624,154 @@ function EnemyService.spawn(enemyId: string, position: Vector3): Model?
 	return model
 end
 
-local function lineOfSight(from: Vector3, to: Vector3, ignore: { Instance }): boolean
+-- Ballistic LOS. The target itself is already excluded, so ANY hit along the segment is cover.
+-- The old 3-stud endpoint tolerance treated trees/rocks immediately in front of a hidden player
+-- as if they were the target; that is why enemies appeared to shoot straight through hard cover.
+local function raycastObstruction(from: Vector3, to: Vector3, ignore: { Instance }): RaycastResult?
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = ignore
 	params.IgnoreWater = true
-	local delta = to - from
-	local result = workspace:Raycast(from, delta, params)
-	if not result then
-		return true
+	return workspace:Raycast(from, to - from, params)
+end
+
+local function lineOfSight(from: Vector3, to: Vector3, ignore: { Instance }): boolean
+	return raycastObstruction(from, to, ignore) == nil
+end
+
+local function pointSegmentDistance(point: Vector3, a: Vector3, b: Vector3): number
+	local ab = b - a
+	local lenSq = ab:Dot(ab)
+	if lenSq <= 1e-5 then
+		return (point - a).Magnitude
 	end
-	return (result.Position - to).Magnitude < 3
+	local t = math.clamp((point - a):Dot(ab) / lenSq, 0, 1)
+	return (point - (a + ab * t)).Magnitude
+end
+
+-- Server-side muzzle approximation. The visible rig is client-animated, but the invisible weapon
+-- volume is welded to the authoritative body and gives a stable projectile origin.
+local function projectileMuzzle(model: Model, root: BasePart): Vector3
+	local weapon = model:FindFirstChild("Weapon", true) or model:FindFirstChild("Rifle", true)
+	if weapon and weapon:IsA("BasePart") then
+		return weapon.Position + root.CFrame.LookVector * math.max(0.55, weapon.Size.Z * 0.5)
+	end
+	return root.Position + Vector3.new(0, 1.25, 0) + root.CFrame.LookVector * 1.15
+end
+
+-- Diagnostic attributes are useful in dev probes but are not consumed by clients.
+-- Keep them behind GF_AIDebug so normal combat does not pay replication cost for telemetry.
+local function publishDebugAttr(instance: Instance, key: string, value: any)
+	if workspace:GetAttribute("GF_AIDebug") == true then
+		publishAttr(instance, key, value)
+	elseif instance:GetAttribute(key) ~= nil then
+		instance:SetAttribute(key, nil)
+	end
+end
+
+-- Diegetic squad/individual cues. VFX owns sound/presentation; the server only emits intent.
+local function enemyAction(model: Model, action: string, data: any?)
+	local container = ReplicatedStorage:FindFirstChild("GF") and ReplicatedStorage.GF:FindFirstChild("Remotes")
+	local remote = container and container:FindFirstChild("EnemyAction")
+	if remote and remote:IsA("RemoteEvent") then
+		enemyActionEventCount += 1
+		enemyActionEventCounts[action] = (enemyActionEventCounts[action] or 0) + 1
+		remote:FireAllClients(model, action, data)
+	end
+end
+
+-- Readable state transitions are meaningful squad events, not per-actor noise. The first soldier
+-- in a squad to enter a state speaks for the group; subsequent members stay quiet for a few seconds.
+local STATE_CUES = {
+	Investigate = { action = "investigate", cooldown = 7 },
+	Search = { action = "search", cooldown = 7 },
+	Return = { action = "give_up", cooldown = 10 },
+	Flank = { action = "flank", cooldown = 6 },
+	Suppressed = { action = "suppressed", cooldown = 5 },
+}
+
+local function emitSquadCue(model: Model, actor: any, key: string, action: string, cooldown: number)
+	local now = os.clock()
+	local holder: any = actor.squad or actor
+	holder.stateCues = holder.stateCues or {}
+	if now - (holder.stateCues[key] or -999) < cooldown then
+		return
+	end
+	holder.stateCues[key] = now
+	enemyAction(model, action)
+end
+
+local function emitStateCue(model: Model, actor: any, state: string)
+	local cue = STATE_CUES[state]
+	if cue then
+		emitSquadCue(model, actor, "state:" .. state, cue.action, cue.cooldown)
+	end
+end
+
+-- Soft concealment cache. Decorative foliage deliberately does not block bullets, but it should
+-- still affect whether a soldier can visually separate a player from the brush. The map generation
+-- writes thousands of small non-query meshes, so density is cached in coarse cells once per mission.
+local foliageGrid: { [string]: number }? = nil
+local FOLIAGE_CELL = 18
+local function buildFoliageGrid()
+	local grid: { [string]: number } = {}
+	local folder = workspace:FindFirstChild("GFVegetation")
+	if folder then
+		for _, d in folder:GetDescendants() do
+			if d:IsA("BasePart") and not d.CanQuery then
+				local size = d.Size
+				local weight = math.clamp(math.max(size.X, size.Z) / 9, 0.2, 1.8)
+				local key = math.floor(d.Position.X / FOLIAGE_CELL) .. ":" .. math.floor(d.Position.Z / FOLIAGE_CELL)
+				grid[key] = (grid[key] or 0) + weight
+			end
+		end
+	end
+	foliageGrid = grid
+end
+
+local function foliageConcealmentAt(pos: Vector3): number
+	if not foliageGrid then
+		buildFoliageGrid()
+	end
+	local grid = foliageGrid
+	if not grid then
+		return 0
+	end
+	local cx, cz = math.floor(pos.X / FOLIAGE_CELL), math.floor(pos.Z / FOLIAGE_CELL)
+	local sum, cells = 0, 0
+	for dx = -1, 1 do
+		for dz = -1, 1 do
+			sum += grid[(cx + dx) .. ":" .. (cz + dz)] or 0
+			cells += 1
+		end
+	end
+	-- dense brush meaningfully degrades recognition, but never grants invisibility by itself
+	return math.clamp((sum / cells) / 5.5, 0, 0.45)
+end
+
+-- Evaluate whether a flanking lane is hidden from the target. The maneuver is still simple, but
+-- side selection is no longer coin-flip geometry: a lane behind rocks/trunks is preferred.
+local function flankLaneScore(model: Model, targetCharacter: Model, origin: Vector3, targetPos: Vector3, side: number): number
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { model, targetCharacter }
+	params.IgnoreWater = true
+	local flat = (targetPos - origin) * Vector3.new(1, 0, 1)
+	if flat.Magnitude < 1 then
+		return 0
+	end
+	local fwd = flat.Unit
+	local perp = Vector3.new(-fwd.Z, 0, fwd.X) * side
+	local eyeTarget = targetPos + Vector3.new(0, 1.5, 0)
+	local concealed = 0
+	for _, frac in ipairs({ 0.35, 0.65, 1.0 }) do
+		local lane = origin + (fwd * 0.55 + perp * 0.9).Unit * math.min(flat.Magnitude * 0.6, 24) * frac
+		local eye = lane + Vector3.new(0, 1.6, 0)
+		if workspace:Raycast(eyeTarget, eye - eyeTarget, params) then
+			concealed += 1
+		end
+	end
+	return concealed + math.random() * 0.35
 end
 
 local function nearestSentry(model: Model, origin: Vector3, def: any): (Model?, number)
@@ -599,7 +852,9 @@ local function sampleExposure(model: Model, origin: Vector3, character: Model, t
 	if samples == 0 then
 		return 0
 	end
-	return visible / samples
+	local hardExposure = visible / samples
+	-- foliage is soft concealment: it does not stop bullets, but it breaks up the visual silhouette.
+	return hardExposure * (1 - foliageConcealmentAt(targetRoot.Position))
 end
 
 -- perceiveTargets (spec sections 17/20): evidence-accumulation detection with threat selection.
@@ -637,7 +892,8 @@ local function perceiveTargets(model: Model, origin: Vector3, def: any, actor: a
 		if dist > def.sightRange then
 			continue
 		end
-		-- alignment: flat FOV cone. proximity bypasses facing (soldiers feel nearby presence).
+		-- Active visual model: a very wide flat peripheral envelope plus close-range presence.
+		-- Alertness accelerates evidence accumulation; it does not change the geometric envelope.
 		local toTarget = targetRoot.Position - origin
 		local flatTo = Vector3.new(toTarget.X, 0, toTarget.Z)
 		local alignment = -1
@@ -650,7 +906,7 @@ local function perceiveTargets(model: Model, origin: Vector3, def: any, actor: a
 		end
 		-- exposure sampling only when cheap filters pass (spec: expensive checks last)
 		local exposure = 0
-		if alignment >= -0.2 or inProximity then
+		if alignment >= NPCPerception.PERIPHERAL_ALIGNMENT or inProximity then
 			if lineOfSight(origin, targetRoot.Position, { model, character }) then
 				exposure = sampleExposure(model, origin, character, targetRoot)
 			end
@@ -688,72 +944,19 @@ local function perceiveTargets(model: Model, origin: Vector3, def: any, actor: a
 	return best, bestDist
 end
 
-local function nearestVisiblePlayer(model: Model, origin: Vector3, def: any, actor: any?): (Player?, number?)
-	local best: Player? = nil
-	local bestDist = math.huge
-	local bestScore = 0
-	local now = os.clock()
-	local alerted = actor ~= nil and now < (actor.alertedUntil or 0)
-	local forward = model.PrimaryPart and model.PrimaryPart.CFrame.LookVector or Vector3.zAxis
-	for _, player in SpatialGrid.query(origin, def.sightRange) do
-		local character = player.Character
-		if player:GetAttribute("GF_Aboard") == true then
-			continue
-		end
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if not character or not humanoid or humanoid.Health <= 0 then
-			continue
-		end
-		local s = State.get(player)
-		if s and s.downed then
-			continue
-		end
-		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not root then
-			continue
-		end
-		local dist = (root.Position - origin).Magnitude
-		if dist > def.sightRange then
-			continue
-		end
-		-- Sight perception: inside the 110 deg cone unless alerted, or inside near proximity regardless of facing.
-		local inProximity = dist <= PROXIMITY_RANGE
-		if not alerted and not inProximity then
-			local toTarget = (root.Position - origin)
-			local flatTo = Vector3.new(toTarget.X, 0, toTarget.Z)
-			local flatFwd = Vector3.new(forward.X, 0, forward.Z)
-			if flatTo.Magnitude > 0.1 and flatFwd.Magnitude > 0.1 then
-				local cosAngle = flatTo.Unit:Dot(flatFwd.Unit)
-				if cosAngle < SIGHT_CONE_COS then
-					continue
-				end
-			end
-		end
-		if lineOfSight(origin, root.Position, { model, character }) then
-			-- Target scoring (S06-013): visibility + proximity + recency of being attacked by them.
-			local visibility = 1
-			local proximity = 1 - math.clamp(dist / math.max(1, def.sightRange), 0, 1)
-			local threat = 0
-			if actor and actor.recentThreat and actor.recentThreat[player] then
-				local age = now - actor.recentThreat[player]
-				threat = math.exp(-age / 8)
-			end
-			local score = 0.40 * visibility + 0.25 * proximity + 0.20 * threat + 0.15 * 0.5
-			if score > bestScore or (score == bestScore and dist < bestDist) then
-				best = player
-				bestDist = dist
-				bestScore = score
-			end
-		end
-	end
-	return best, bestDist
-end
-
 -- S04-057: corpses collapse and persist 12-25s with collisions off, capped at 12 nearby so a big
 -- fight cannot pile up permanent body physics. When the cap is exceeded the oldest corpse goes early.
 local corpses: { { model: Model, born: number } } = {}
 local CORPSE_CAP = 12
 local function die(model: Model, actor: any)
+	if model.PrimaryPart then
+		local enemyDef = actor.def or Enemies.get(model:GetAttribute("EnemyId") or "Rifleman")
+		NPCOperations.noteCasualty(model.PrimaryPart.Position, {
+			squadId = actor.squad and actor.squad.id or nil,
+			archetype = enemyDef.id,
+			cost = EncounterHierarchy.enemyPressureCost(enemyDef.id),
+		})
+	end
 	NPCNavigation.cleanup(model)
 	NPCSquads.release(model)
 	actor.deadAt = os.clock()
@@ -815,10 +1018,24 @@ local function resolveSpecState(model: Model, actor: any): string
 	if actor.suppressingUntil and now < actor.suppressingUntil then
 		return "Suppress"
 	end
+	if actor.reloadingUntil and now < actor.reloadingUntil then
+		return "Reloading"
+	end
+	-- fighting withdrawal: the moving fire team backs away facing the threat while the holders cover them
+	if actor.withdrawUntil and now < actor.withdrawUntil then
+		return "Withdraw"
+	end
+	-- bounding overwatch (NPCSquads.boundingPhase): the halted fire team crouches and covers the mover
+	if actor.overwatchUntil and now < actor.overwatchUntil then
+		return "Overwatch"
+	end
 	local hasLiveTarget = actor.target ~= nil
 		and actor.target.Character ~= nil
 		and actor.target.Character:FindFirstChild("HumanoidRootPart") ~= nil
 	if hasLiveTarget then
+		if (actor.suppression or 0) >= SUPPRESS_ACT then
+			return "Suppressed"
+		end
 		if actor.coverPos ~= nil and actor.coverAt ~= nil and (now - actor.coverAt) < 6 then
 			local root = model.PrimaryPart
 			if root and (actor.coverPos - root.Position).Magnitude > 2 then
@@ -834,10 +1051,24 @@ local function resolveSpecState(model: Model, actor: any): string
 		end
 		return "Advance"
 	end
+	-- no live target: casualty response is an investigation/search behavior even though the
+	-- casualty site itself is not player memory.
+	if actor.casualtyMode == "search" then
+		return "Search"
+	end
+	if actor.casualtyMode == "investigate" then
+		return "Investigate"
+	end
 	-- no live target: awareness-driven states
 	local conf = actor.confidence or 0
-	if conf > 0.35 and actor.lastSeenPos ~= nil then
+	if actor.lastSeenPos ~= nil and conf >= CONFIDENCE_GIVE_UP then
+		if actor.awarenessMode == "search" then
+			return "Search"
+		end
 		return "Investigate"
+	end
+	if actor.returningUntil and now < actor.returningUntil then
+		return "Return"
 	end
 	if conf > 0.08 then
 		return "Suspicious"
@@ -885,7 +1116,17 @@ local function tickScoutBeacon(model: Model, actor: any, def: any)
 			model:SetAttribute("TransmissionUntil", nil)
 			local root = model.PrimaryPart
 			if root then
-				EnemyService.spawn("Rifleman", root.Position + Vector3.new(5, 0, 3))
+				-- causal reinforcement: the beacon requests a reaction element through the director;
+				-- nobody materializes beside the scout. The element physically moves in from an off-screen origin.
+				pcall(function()
+					require(script.Parent.EncounterDirector).requestWave(root.Position, {
+						sizeHint = 2,
+						radius = 24,
+						reason = "scout_beacon",
+						phase = "contact",
+						lead = 5,
+					})
+				end)
 				workspace:SetAttribute("GF_Reinforcements", (workspace:GetAttribute("GF_Reinforcements") or 0) + 1)
 				workspace:SetAttribute("GF_BeaconCompletions", (workspace:GetAttribute("GF_BeaconCompletions") or 0) + 1)
 				-- scout transmit escalates territorial threat (spec S11 threat triggers)
@@ -944,6 +1185,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 			local a = actors[m]
 			return a and (ARCHETYPE[a.def.id] or "Default") or "Default"
 		end)
+		publishDebugAttr(model, "SquadRole", NPCSquads.roleOf(model)) -- debug/readability: current squad role
 		for player, report in pairs(actor.squad.reportedTargets) do
 			if actor.perception and player.Character then
 				NPCPerception.receiveReport(actor.perception, player, {
@@ -958,7 +1200,37 @@ local function tickActor(model: Model, actor: any, dt: number)
 			end
 		end
 	end
+	local nearestPlayerDist = math.huge
+	for _, plr in ipairs(Players:GetPlayers()) do
+		local proot = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+		if proot and plr:GetAttribute("GF_Aboard") ~= true then
+			nearestPlayerDist = math.min(nearestPlayerDist, ((proot :: BasePart).Position - origin).Magnitude)
+		end
+	end
+	actor.nearestPlayerDist = nearestPlayerDist
 	local target, targetDist = perceiveTargets(model, origin, def, actor, dt)
+	-- Movement noise: sprinting/nearby footsteps create an approximate auditory cue. This is
+	-- deliberately throttled and fuzzy; hearEvent owns the spatial error and never upgrades itself
+	-- into visual-quality knowledge.
+	do
+		local hearNow = os.clock()
+		if hearNow >= (actor.nextMovementHear or 0) then
+			actor.nextMovementHear = hearNow + 1.35 + math.random() * 1.15
+			for _, plr in SpatialGrid.query(origin, 38) do
+				local character = plr.Character
+				local proot = character and character:FindFirstChild("HumanoidRootPart")
+				if proot and plr:GetAttribute("GF_Aboard") ~= true then
+					local vel = (proot :: BasePart).AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+					local speed = vel.Magnitude
+					local dist = ((proot :: BasePart).Position - origin).Magnitude
+					if speed > 11 and dist <= 38 then
+						local loudness = math.clamp((speed / 18) * (1 - dist / 42), 0.12, 0.7)
+						NPCPerception.hearEvent(actor.perception, (proot :: BasePart).Position, dist, loudness, plr)
+					end
+				end
+			end
+		end
+	end
 	-- memory bridge: the legacy investigate/search/return FSM consumes lastSeenPos/confidence.
 	-- Derive those from the richest current memory record so the FSM runs on legitimate,
 	-- uncertainty-aware information (spec section 19) rather than perfect positions.
@@ -980,40 +1252,98 @@ local function tickActor(model: Model, actor: any, dt: number)
 			actor.lastSeenPos = NPCPerception.estimatePosition(bestMem, nowClock)
 			actor.lastSeenAt = bestMem.observedAt + (5 - 4) -- approximate legacy timing semantics
 			actor.confidence = bestConf
+			actor.lastSeenUncertainty = bestMem.uncertainty or 8
+			actor.lastSeenVelocity = bestMem.velocity or Vector3.zero
+			if actor.memoryStamp ~= bestMem.observedAt then
+				actor.memoryStamp = bestMem.observedAt
+				actor.investigateNotBefore = nowClock + (actor.investigateDelay or 0)
+			end
 		else
 			actor.lastSeenPos = nil
 			actor.confidence = 0
+			actor.lastSeenUncertainty = nil
+			actor.lastSeenVelocity = nil
 		end
 	end
 	if target and target.Character then
 		-- radio knowledge sharing (spec section 19/24): a fresh sighting propagates to nearby allies
-		-- after a 0.5s radio delay as a REPORT — preserving the original observation timestamp and
+		-- after a short radio delay as a REPORT — preserving the original observation timestamp and
 		-- uncertainty. Receivers investigate a fuzzy area; nobody gets perfect positions by radio.
+		-- The report itself is event-throttled: continuous visual contact does not mean continuous
+		-- radio traffic, remote events, closures, or full-actor scans.
 		local targetRoot3 = target.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if targetRoot3 and actor.perception.memory[target] then
 			local mem = actor.perception.memory[target]
-			-- squad blackboard (spec section 24): explicit local reports with original timestamps.
-			-- the board is the squad's shared picture — distribution, not truth override.
-			if actor.squad then
-				NPCSquads.postReport(actor.squad, target, mem.position, mem.observedAt, mem.confidence, model)
+			local lastReport = actor.contactReport
+			local movedEnough = true
+			if lastReport and lastReport.position then
+				movedEnough = (mem.position - lastReport.position).Magnitude >= CONTACT_REPORT_MOVEMENT
 			end
-			local myOrigin = origin
-			task.delay(0.5, function()
-				if not model.Parent or model:GetAttribute("Dead") then
-					return -- spotter died or lost contact before the transmission completed
+			local shouldReport = lastReport == nil
+				or lastReport.target ~= target
+				or (nowClock - lastReport.at) >= CONTACT_REPORT_INTERVAL
+				or movedEnough
+			local squad = actor.squad
+			local squadTransmissions = squad and (squad.radioTransmissions or 0) or 0
+			local squadReport = nil
+			if squad then
+				squad.contactReports = squad.contactReports or {}
+				squadReport = squad.contactReports[target]
+			end
+			local squadNeedsReport = true
+			if squadReport then
+				local squadMoved = not squadReport.position or (mem.position - squadReport.position).Magnitude >= CONTACT_REPORT_MOVEMENT
+				squadNeedsReport = (nowClock - squadReport.at) >= CONTACT_REPORT_INTERVAL or squadMoved
+			end
+			if shouldReport and squadNeedsReport and squadTransmissions < CONTACT_REPORT_MAX_PARALLEL then
+				actor.contactReport = {
+					target = target,
+					at = nowClock,
+					position = mem.position,
+				}
+				-- squad blackboard (spec section 24): explicit local reports with original timestamps.
+				-- the board is the squad's shared picture — distribution, not truth override.
+				if squad then
+					NPCSquads.postReport(squad, target, mem.position, mem.observedAt, mem.confidence, model)
+					squad.contactReports[target] = { at = nowClock, position = mem.position }
+					squad.radioTransmissions = squadTransmissions + 1
 				end
-				for other, otherActor in pairs(actors) do
-					if other ~= model and other.Parent and other:GetAttribute("Dead") ~= true then
-						local otherRoot = other.PrimaryPart
-						if otherRoot and (otherRoot.Position - myOrigin).Magnitude <= 100 and otherActor.perception then
-							NPCPerception.receiveReport(otherActor.perception, target, mem)
+				local myOrigin = origin
+				enemyAction(model, "radio", "contact_report")
+				local reportLatency = (0.42 + math.random() * 0.38) * (def.tier == "Elite" and 0.65 or 1)
+				task.delay(reportLatency, function()
+					if squad then
+						squad.radioTransmissions = math.max(0, (squad.radioTransmissions or 0) - 1)
+					end
+					if not model.Parent or model:GetAttribute("Dead") then
+						return -- spotter died before the transmission completed
+					end
+					local currentMem = actor.perception and actor.perception.memory[target]
+					if not currentMem then
+						return -- the spotter no longer has a meaningful report to send
+					end
+					local currentConfidence = NPCPerception.confidenceNow(currentMem, os.clock())
+					if currentConfidence < 0.2 then
+						return -- knowledge decayed below usefulness before the transmission completed
+					end
+					for other, otherActor in pairs(actors) do
+						if other ~= model and other.Parent and other:GetAttribute("Dead") ~= true then
+							local otherRoot = other.PrimaryPart
+							if otherRoot and (otherRoot.Position - myOrigin).Magnitude <= 100 and otherActor.perception then
+								NPCPerception.receiveReport(otherActor.perception, target, mem)
+							end
 						end
 					end
-				end
-			end)
+				end)
+			end
 		end
 	end
-	model:SetAttribute("PerceptionConfidence", math.floor((actor.confidence or 0) * 100) / 100)
+	-- Debug/readability value only. Quantize coarsely enough that ordinary confidence decay does
+	-- not replicate a new attribute value every think tick.
+	if nowClock >= (actor.nextConfidencePublish or 0) then
+		actor.nextConfidencePublish = nowClock + 1.4 + math.random() * 0.7
+		publishDebugAttr(model, "PerceptionConfidence", math.floor((actor.confidence or 0) * 4 + 0.5) / 4)
+	end
 	-- Sentries are destructible: a hostile engages a visible sentry when it is nearer than its player target.
 	local sentry, sentryDist = nearestSentry(model, origin, def)
 	if sentry then
@@ -1120,22 +1450,40 @@ local function tickActor(model: Model, actor: any, dt: number)
 			actor.target = nil
 			actor.engagementStarted = false
 			actor.confidence = math.min(actor.confidence or 0, 0.15) -- low enough to trigger return
-			model:SetAttribute("GFState", "Return")
 		end
 	end
 
+	local previousTarget = actor.target
 	actor.target = target
-	-- spec sec.71: the enemy must VISUALLY aim at its actual legitimate target — replicate the
-	-- target position so the client animator orients correctly instead of nearest-player proxy
-	do
-		local tp = nil
-		if target then
-			local tchar = target.Character or (target.Parent and target.Parent:IsA("Model") and target.Parent)
-			local troot = tchar and tchar:FindFirstChild("HumanoidRootPart")
-			if troot then tp = troot.Position end
+	if previousTarget and not target then
+		local character = previousTarget.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local downed = character and character:GetAttribute("GFDowned") == true
+		if humanoid and humanoid.Health > 0 and not downed then
+			emitSquadCue(model, actor, "event:lost_target", "lost_target", 6)
 		end
-		model:SetAttribute("GFLegitTarget", tp)
 	end
+	if target then
+		actor.awarenessMode = nil
+		actor.returningUntil = nil
+		actor.returnedMemoryStamp = nil
+	end
+	-- squad orders are organizational state, not a direct function of this soldier's private line
+	-- of sight. Publish them even while investigating so target flicker does not erase/re-write them.
+	local squadDirective = NPCSquads.directive(model)
+	local commandDirective = NPCSquads.commandedDirective(model)
+	if NPCSquads.claimDirectiveSignal(model, commandDirective) then
+		publishAttr(model, "GFCommandSignal", commandDirective)
+		publishAttr(model, "GFCommandSignalUntil", workspace:GetServerTimeNow() + 1.15)
+		enemyAction(model, "order_" .. commandDirective)
+	end
+	publishDebugAttr(model, "GFOrder", squadDirective)
+	local movePosture = NPCSquads.movementPosture(model)
+	if movePosture == "traveling" and (NPCOperations.postureAt(origin) ~= "quiet" or (actor.confidence or 0) > 0.08 or (actor.alertedUntil or 0) > os.clock()) then
+		movePosture = "travelingOverwatch"
+	end
+	publishAttr(model, "GFMovePosture", movePosture)
+	actor.retreating = squadDirective == "withdraw"
 
 	if not target then
 		tickAcquisition(actor, false, dt)
@@ -1147,12 +1495,115 @@ local function tickActor(model: Model, actor: any, dt: number)
 		-- on arrival, Return home when confidence decays below the give-up threshold, Guard/idle at home.
 		local conf = actor.confidence or 0
 		local seenAge = nowClock - (actor.lastSeenAt or 0)
-		if actor.lastSeenPos and conf >= CONFIDENCE_GIVE_UP and seenAge <= SEARCH_MAX_AGE then
+
+		actor.casualtyMode = nil
+		-- casualty accountability (public patrol doctrine): a missing/down member is discovered
+		-- after a short delay, investigated as a casualty site, then the squad searches nearby.
+		-- This is deliberately not perfect knowledge of the killer; it is only knowledge of the body.
+		do
+			local cue = NPCSquads.casualtyCue(model)
+			if cue and (nowClock - cue.at) < 75 and (nowClock - cue.at) > 5 then
+				local toCue = Vector3.new(cue.position.X - origin.X, 0, cue.position.Z - origin.Z)
+				local casualtyKey = "casualty:" .. tostring(math.floor(cue.position.X / 24)) .. ":" .. tostring(math.floor(cue.position.Z / 24)) .. ":" .. tostring(math.floor(cue.at / 2))
+				if not NPCSquads.claimInvestigator(model, casualtyKey, 10, 2) then
+					if toCue.Magnitude > 2 then
+						actor.locomotion.aimYaw = NPCLocomotion.yawOf(toCue)
+					end
+					actor.overwatchUntil = nowClock + 0.5
+					NPCLocomotion.stop(actor.locomotion)
+					return
+				end
+				if NPCSquads.claimCasualtyAnnouncement(model) then
+					enemyAction(model, "man_down", cue.position)
+				end
+				if toCue.Magnitude > 7 then
+					actor.casualtyMode = "investigate"
+					actor.locomotion.aimYaw = NPCLocomotion.yawOf(toCue)
+					navMove(actor, model, cue.position, "combat", 4, 2)
+					return
+				end
+				actor.casualtyMode = "search"
+				if (actor.nextSearchStep or 0) <= nowClock then
+					local angle = math.random() * math.pi * 2
+					actor.searchDir = Vector3.new(math.cos(angle), 0, math.sin(angle))
+					actor.nextSearchStep = nowClock + 1.1 + math.random() * 0.7
+				end
+				if actor.searchDir then
+					local candidate = root.Position + actor.searchDir * 5
+					local flatCue = Vector3.new(cue.position.X, 0, cue.position.Z)
+					if (Vector3.new(candidate.X, 0, candidate.Z) - flatCue).Magnitude <= 24 then
+						NPCLocomotion.moveTo(actor.locomotion, candidate, "walk", 1.2)
+					else
+						actor.searchDir = -actor.searchDir
+					end
+				end
+				return
+			end
+		end
+
+		-- Squad mission execution: reinforcement/counterattack elements travel toward the area
+		-- they were ordered into before falling back to territorial patrol. The mission objective
+		-- is a search/response area, not perfect player tracking.
+		do
+			local mission = NPCSquads.mission(model)
+			if mission and mission.objective and mission.state ~= "complete" and not (actor.lastSeenPos and conf >= CONFIDENCE_GIVE_UP) then
+				local objective = mission.objective
+				local toObj = Vector3.new(objective.X - origin.X, 0, objective.Z - origin.Z)
+				if toObj.Magnitude > math.max(12, mission.arriveRadius or 18) then
+					actor.locomotion.aimYaw = toObj.Magnitude < 35 and NPCLocomotion.yawOf(toObj) or nil
+					-- contact likely near the objective: formation/bounding posture; while distant, travelling overwatch pace.
+					navMove(actor, model, objective, toObj.Magnitude > 55 and "relocate" or "combat", 4, 2)
+					return
+				end
+				mission.searchUntil = mission.searchUntil or (nowClock + 18 + math.random() * 10)
+				if nowClock < mission.searchUntil then
+					local ord = (actor.squad and actor.squad.order and actor.squad.order[model]) or 1
+					local ang = ord * 2.399 + math.floor((nowClock + ord) / 3) * 0.7
+					local radius = 9 + (ord % 3) * 6
+					local candidate = objective + Vector3.new(math.cos(ang) * radius, 0, math.sin(ang) * radius)
+					navMove(actor, model, candidate, "walk", 2, 1)
+					return
+				end
+				mission.state = "complete"
+				enemyAction(model, "radio", "objective_secure")
+			end
+		end
+
+		if actor.lastSeenPos and conf >= CONFIDENCE_GIVE_UP and seenAge <= SEARCH_MAX_AGE and nowClock < (actor.investigateNotBefore or 0) then
+			local orient = Vector3.new(actor.lastSeenPos.X - origin.X, 0, actor.lastSeenPos.Z - origin.Z)
+			if orient.Magnitude > 2 then
+				actor.locomotion.aimYaw = NPCLocomotion.yawOf(orient)
+			end
+			NPCLocomotion.stop(actor.locomotion)
+			return
+		end
+		if actor.lastSeenPos and conf >= CONFIDENCE_GIVE_UP and seenAge <= SEARCH_MAX_AGE and actor.searchExhaustedStamp ~= actor.memoryStamp then
+			local stimX = math.floor(actor.lastSeenPos.X / 24)
+			local stimZ = math.floor(actor.lastSeenPos.Z / 24)
+			local stimT = math.floor((actor.memoryStamp or nowClock) / 2)
+			local stimulusKey = tostring(stimX) .. ":" .. tostring(stimZ) .. ":" .. tostring(stimT)
+			if not NPCSquads.claimInvestigator(model, stimulusKey, 8, 2) then
+				local coverDir = Vector3.new(actor.lastSeenPos.X - origin.X, 0, actor.lastSeenPos.Z - origin.Z)
+				if coverDir.Magnitude > 2 then
+					actor.locomotion.aimYaw = NPCLocomotion.yawOf(coverDir)
+				end
+				actor.overwatchUntil = nowClock + 0.5
+				NPCLocomotion.stop(actor.locomotion)
+				return
+			end
 			local toSeen = actor.lastSeenPos - origin
 			local flatSeen = Vector3.new(toSeen.X, 0, toSeen.Z)
-			if flatSeen.Magnitude > 3 then
+			-- tactics pass (anti-stacking): each member investigates its OWN slot on a ring around the last-known
+			-- position (golden-angle spread by squad join order, radius 7-14 studs) instead of all converging on
+			-- the exact point. Measured baseline: members ended 1.4 studs from the player and 0.7 from each other.
+			local invOrd = (actor.squad and actor.squad.order and actor.squad.order[model]) or 1
+			local invAng = invOrd * 2.399
+			local invR = 7 + (invOrd % 3) * 3.5
+			local invGoal = actor.lastSeenPos + Vector3.new(math.cos(invAng) * invR, 0, math.sin(invAng) * invR)
+			local flatGoal = Vector3.new(invGoal.X - origin.X, 0, invGoal.Z - origin.Z)
+			if flatSeen.Magnitude > 5 and flatGoal.Magnitude > 5 then
+				actor.awarenessMode = "investigate"
 				-- Investigate: move to the last known position at full speed.
-				model:SetAttribute("GFState", "Investigate")
 				-- Suppress (S11): a ranged hostile with firm knowledge fires denial lanes at the
 				-- last-known position while closing. Bounded by the shared fire-slot economy, no
 				-- damage to anything — the lane is a readable tracer threat, not a free hit.
@@ -1172,25 +1623,54 @@ local function tickActor(model: Model, actor: any, dt: number)
 						end)
 					end
 				end
-				actor.locomotion.aimYaw = nil -- face the direction of travel while investigating
-				navMove(actor, model, actor.lastSeenPos, "relocate", 2.5, 2)
-			else
-				-- Search: small deterministic wander around the last known position while confidence decays.
-				model:SetAttribute("GFState", "Search")
-				if (actor.nextSearchStep or 0) <= nowClock then
-					local angle = math.rad((nowClock * 137) % 360) -- deterministic-ish spread, no rng state needed
-					actor.searchDir = Vector3.new(math.cos(angle), 0, math.sin(angle))
-					actor.nextSearchStep = nowClock + 0.9
+				-- tactics pass: investigate is a bounding advance on the contact, weapon up and facing it. One
+				-- fire team halts in overwatch while the other moves; small squads simply advance at combat pace.
+				actor.locomotion.aimYaw = NPCLocomotion.yawOf(flatSeen)
+				if boundPhase(model) == "hold" and flatSeen.Magnitude > 12 then
+					actor.overwatchUntil = nowClock + 0.5
+					NPCLocomotion.stop(actor.locomotion)
+				else
+					navMove(actor, model, invGoal, "combat", 2.5, 2)
 				end
-				if actor.searchDir then
-					local probeDist = 4
-					local candidate = root.Position + actor.searchDir * probeDist
-					if (Vector3.new(candidate.X, 0, candidate.Z) - Vector3.new(actor.lastSeenPos.X, 0, actor.lastSeenPos.Z)).Magnitude <= SEARCH_RADIUS then
-						actor.locomotion.aimYaw = nil
-						NPCLocomotion.moveTo(actor.locomotion, candidate, "walk", 0.8)
-					else
-						actor.searchDir = -actor.searchDir
+			else
+				actor.awarenessMode = "search"
+				-- Coverage-aware search: expand a coarse possibility area from the last-known position.
+				-- The first probes bias toward the last observed velocity, then golden-angle ring slots
+				-- eliminate distinct areas instead of endlessly wandering back over the same ground.
+				if actor.searchMemoryStamp ~= actor.memoryStamp then
+					actor.searchMemoryStamp = actor.memoryStamp
+					actor.searchStep = 0
+					actor.searchGoal = nil
+					actor.searchGoalDeadline = 0
+				end
+				local uncertainty = actor.lastSeenUncertainty or 8
+				local maxRadius = math.clamp(SEARCH_RADIUS + uncertainty * 0.35 + seenAge * 0.8, SEARCH_RADIUS, 34)
+				local invOrd = (actor.squad and actor.squad.order and actor.squad.order[model]) or 1
+				local toGoal = actor.searchGoal and Vector3.new(actor.searchGoal.X - origin.X, 0, actor.searchGoal.Z - origin.Z) or nil
+				if actor.searchGoal == nil or (toGoal and toGoal.Magnitude < 1.6) or nowClock > (actor.searchGoalDeadline or 0) then
+					actor.searchStep = (actor.searchStep or 0) + 1
+					if actor.searchStep > (def.tier == "Elite" and 24 or 18) then
+						-- The squad has plausibly eliminated the immediate possibility area. Let normal
+						-- confidence decay end the search instead of rechecking the same cells forever.
+						actor.searchExhaustedStamp = actor.memoryStamp
+						actor.searchGoal = nil
+						return
 					end
+					local ring = math.floor((actor.searchStep - 1) / 6)
+					local radius = math.min(maxRadius, 7 + ring * 6 + uncertainty * 0.15)
+					local velocity = actor.lastSeenVelocity and actor.lastSeenVelocity * Vector3.new(1, 0, 1) or Vector3.zero
+					local angle
+					if velocity.Magnitude > 3 and actor.searchStep <= 4 then
+						angle = math.atan2(velocity.Z, velocity.X) + (actor.searchStep - 2.5) * 0.55
+					else
+						angle = invOrd * 0.71 + actor.searchStep * 2.399
+					end
+					actor.searchGoal = actor.lastSeenPos + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+					actor.searchGoalDeadline = nowClock + 3.2 + radius * 0.08
+				end
+				if actor.searchGoal then
+					actor.locomotion.aimYaw = nil
+					NPCLocomotion.moveTo(actor.locomotion, actor.searchGoal, "walk", 1.2)
 				end
 			end
 			return
@@ -1199,15 +1679,30 @@ local function tickActor(model: Model, actor: any, dt: number)
 		-- stale memory is consumed the moment the actor gives up: reaching this branch means any
 		-- lastSeenPos is below the confidence threshold (a fresh one would have taken the
 		-- investigate branch above). Clearing here lets hearGunfire write new positions again.
+		local memoryStamp = actor.lastSeenAt
 		actor.lastSeenPos = nil
 		actor.lastSeenAt = nil
+		actor.awarenessMode = nil
+		actor.searchGoal = nil
+		actor.searchGoalDeadline = nil
+		actor.searchMemoryStamp = nil
+		actor.searchStep = nil
+		actor.searchExhaustedStamp = nil
+		if memoryStamp and actor.returnedMemoryStamp ~= memoryStamp then
+			actor.returningUntil = nowClock + 3
+			actor.returnedMemoryStamp = memoryStamp
+		end
 		local toHome = actor.home - origin
+		-- patrol wedge (tactics pass): non-leaders hold a slot off the squad leader instead of each walking
+		-- their own phase-offset loop. Beyond 70 studs from the leader a straggler falls back to the old loop.
+		local fLeader, fSlot = NPCSquads.formationSlot(model)
+		local fLeaderRoot = (fLeader ~= nil and fLeader ~= model and fSlot ~= nil) and fLeader.PrimaryPart or nil
+		local following = fLeaderRoot ~= nil and (fLeaderRoot.Position - origin).Magnitude < 70
 		-- territorial structure (spec section 30): the patrol region extends well beyond the exact
 		-- home point. outside ~45 studs the soldier is genuinely away — walk back; inside, the
 		-- patrol loop is the correct territorial presence. the old 4-stud check ping-ponged every
 		-- patroller between outward waypoints and return-home every decision tick.
-		if toHome.Magnitude > 45 then
-			model:SetAttribute("GFState", "Return")
+		if toHome.Magnitude > 45 and not following then
 			actor.locomotion.aimYaw = nil
 			navMove(actor, model, actor.home, "walk", 3, 1)
 		else
@@ -1215,6 +1710,58 @@ local function tickActor(model: Model, actor: any, dt: number)
 			-- generated around their common home, each walking it with a positional phase offset —
 			-- recognizable group movement without rigid formation lock. narrow passages compress
 			-- naturally because each soldier navigates independently to its own phase point.
+			if following then
+				local lr = fLeaderRoot :: BasePart
+				local lk = Vector3.new(lr.CFrame.LookVector.X, 0, lr.CFrame.LookVector.Z)
+				if lk.Magnitude > 0.1 then
+					lk = lk.Unit
+					local rt = Vector3.new(-lk.Z, 0, lk.X)
+					local slot = fSlot :: Vector3
+					local spacingScale = movePosture == "traveling" and 0.85 or (movePosture == "travelingOverwatch" and 1.15 or 1.35)
+					if def.tier == "Elite" then
+						spacingScale *= 1.12
+					end
+					local slotPos = lr.Position + rt * slot.X * spacingScale + lk * slot.Z * spacingScale
+					-- Soft formation deformation: validate the slot lane at low frequency. If terrain
+					-- or a structure cuts across the lane, compress toward the leader instead of
+					-- forcing a rigid parade slot through the obstruction; navigation resolves detail.
+					if nowClock - (actor.slotObstructionCheck or 0) > 1 then
+						actor.slotObstructionCheck = nowClock
+						local ignore = { model, fLeader }
+						local active = workspace:FindFirstChild("ActiveActors")
+						if active then
+							table.insert(ignore, active)
+						end
+						local hit = raycastObstruction(lr.Position + Vector3.new(0, 2.2, 0), slotPos + Vector3.new(0, 2.2, 0), ignore)
+						actor.slotObstructed = hit ~= nil
+					end
+					if actor.slotObstructed then
+						slotPos = lr.Position + (slotPos - lr.Position) * 0.55
+					end
+					local toSlot = Vector3.new(slotPos.X - origin.X, 0, slotPos.Z - origin.Z)
+					if toSlot.Magnitude < 2.5 then
+						local side = slot.X < 0 and -1 or 1
+						local rank = math.max(1, math.floor(math.abs(slot.Z) / 4.2 + 0.5))
+						local scanDir
+						if rank >= 2 then
+							scanDir = (-lk + rt * side * 0.55).Unit
+						else
+							scanDir = (lk + rt * side * 0.8).Unit
+						end
+						actor.locomotion.aimYaw = NPCLocomotion.yawOf(scanDir)
+						NPCLocomotion.stop(actor.locomotion)
+					elseif movePosture == "boundingOverwatch" and boundPhase(model) == "hold" then
+						actor.overwatchUntil = nowClock + 0.5
+						actor.locomotion.aimYaw = NPCLocomotion.yawOf(lk)
+						NPCLocomotion.stop(actor.locomotion)
+					else
+						actor.locomotion.aimYaw = nil
+						local slotSpeed = movePosture == "boundingOverwatch" and "combat" or (toSlot.Magnitude > 9 and "relocate" or "walk")
+						NPCLocomotion.moveTo(actor.locomotion, slotPos, slotSpeed, 1.5)
+					end
+					return
+				end
+			end
 			if not actor.patrolLoop then
 				actor.patrolLoop = generatePatrolLoop(actor.home)
 				-- phase offset by squad membership order hash: stable spread along the loop
@@ -1222,7 +1769,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 			end
 			local loop = actor.patrolLoop
 			if loop and #loop > 0 then
-				model:SetAttribute("GFState", "Patrol")
 				-- scan pause (spec readability): soldiers halt at some waypoints and face outward —
 				-- the patrol reads as soldiers watching their sector, not bots orbiting a track.
 				if (actor.patrolPauseUntil or 0) > nowClock then
@@ -1237,15 +1783,36 @@ local function tickActor(model: Model, actor: any, dt: number)
 				local flatToWp = Vector3.new(wp.X - origin.X, 0, wp.Z - origin.Z)
 				if flatToWp.Magnitude < 3.5 then
 					actor.patrolIndex = (actor.patrolIndex % #loop) + 1
-					if math.random() < 0.35 then
-						actor.patrolPauseUntil = nowClock + 2 + math.random() * 2.5
+					local posture = NPCOperations.postureAt(origin)
+					local pauseChance = posture == "quiet" and 0.35 or (posture == "cautious" and 0.5 or 0.62)
+					if movePosture == "travelingOverwatch" then
+						pauseChance = math.max(pauseChance, 0.55)
+					elseif movePosture == "boundingOverwatch" then
+						pauseChance = math.max(pauseChance, 0.7)
+					end
+					if math.random() < pauseChance then
+						local pauseSpan = movePosture == "traveling" and 2.2 or (movePosture == "travelingOverwatch" and 3.0 or 3.8)
+						actor.patrolPauseUntil = nowClock + 2 + math.random() * pauseSpan
 						return
 					end
 				end
 				actor.locomotion.aimYaw = nil
-				NPCLocomotion.moveTo(actor.locomotion, loop[actor.patrolIndex], "walk", 2.5)
+				local activity = NPCOperations.activityAt(origin)
+				if activity and activity.posture == "aftermath" and (activity.position - origin).Magnitude < 130 and math.random() < 0.14 then
+					-- Aftermath security: patrols occasionally check the last incident area rather than
+					-- resuming an oblivious circular route. They receive only the regional incident position,
+					-- never live hidden-player tracking.
+					local checkPos = activity.position + Vector3.new((math.random() - 0.5) * 16, 0, (math.random() - 0.5) * 16)
+					NPCLocomotion.moveTo(actor.locomotion, checkPos, "combat", 2.0)
+					return
+				end
+				if movePosture == "boundingOverwatch" and boundPhase(model) == "hold" then
+					actor.overwatchUntil = nowClock + 0.5
+					NPCLocomotion.stop(actor.locomotion)
+				else
+					NPCLocomotion.moveTo(actor.locomotion, loop[actor.patrolIndex], movePosture == "boundingOverwatch" and "combat" or "walk", 2.5)
+				end
 			else
-				model:SetAttribute("GFState", "Guard")
 				actor.locomotion.aimYaw = nil
 				NPCLocomotion.stop(actor.locomotion)
 			end
@@ -1273,7 +1840,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 				actor.confidence = 0
 				actor.stuckSince = nil
 				NPCLocomotion.stop(actor.locomotion)
-				model:SetAttribute("GFState", "Return")
 				workspace:SetAttribute("GF_StuckRetreats", (workspace:GetAttribute("GF_StuckRetreats") or 0) + 1)
 				return
 			elseif stuckFor > 2 then
@@ -1282,7 +1848,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 			end
 		end
 	end
-	model:SetAttribute("GFState", "Engage")
 	if not actor.engagementStarted then
 		actor.engagementStarted = true
 		-- First tick of engagement: sample the difficulty reaction band once, so a hostile never
@@ -1301,12 +1866,32 @@ local function tickActor(model: Model, actor: any, dt: number)
 		-- organization improves under leadership, never raw damage. soldiers near their officer
 		-- react up to 25% faster; losing the officer visibly degrades this.
 		local influence = NPCSquads.commanderInfluence(actor.squad, origin)
-		delay = delay * math.clamp(1 - 0.25 * influence, 0.75, 1)
+		delay = delay * math.clamp(1 - 0.25 * influence, 0.75, 1) * (actor.reactionScale or 1)
 		local engNow = os.clock()
 		if engNow < actor.nextAttack or actor.nextAttack == 0 then
 			actor.nextAttack = engNow + delay
 		end
 		model:SetAttribute("ReactionDelay", math.floor(delay * 100) / 100)
+		local cueNow = os.clock()
+		local cueAllowed = cueNow >= (actor.contactCueAt or 0)
+		if actor.squad then
+			actor.squad.contactCues = actor.squad.contactCues or {}
+			local lastSquadCue = actor.squad.contactCues[target] or 0
+			if cueNow - lastSquadCue < 8 then
+				cueAllowed = false
+			end
+		end
+		if cueAllowed and math.random() < 0.65 then
+			actor.contactCueAt = cueNow + 6
+			if actor.squad then
+				actor.squad.contactCues[target] = cueNow
+			end
+			local contactRoot = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+			if contactRoot then
+				NPCOperations.noteContact(contactRoot.Position, "visual_contact")
+			end
+			enemyAction(model, "contact", contactRoot and contactRoot.Position or nil)
+		end
 	end
 
 	local targetCharacter = target.Character
@@ -1319,11 +1904,19 @@ local function tickActor(model: Model, actor: any, dt: number)
 	-- closing, so players face crossing pressure instead of a single-file conga line.
 	-- flanking (spec section 22/24): alternative approaches are squad-limited — one flanker at a
 	-- time per squad so the player faces coherent pressure instead of simultaneous abandons.
-	if (def.speed or 13) >= 16 then
+	-- tactics pass: infantry flank too. A squad of 4+ designates one Rifleman-class flanker (NPCSquads role)
+	-- who swings wide while the rest pin; previously only speed>=16 Vanguards could ever flank.
+	local canFlank = (def.speed or 13) >= 16
+	if not canFlank and NPCSquads.roleOf(model) == "flanker" and NPCSquads.liveCount(model) >= 4 then
+		canFlank = true
+	end
+	if canFlank then
 		if not actor.flankSide then
 			local role = NPCSquads.roleOf(model)
 			if (role == "flanker" or role == "engager") and NPCSquads.requestFlank(model) then
-				actor.flankSide = (math.random() < 0.5) and 1 or -1
+				local left = flankLaneScore(model, targetCharacter, origin, targetRoot.Position, -1)
+				local right = flankLaneScore(model, targetCharacter, origin, targetRoot.Position, 1)
+				actor.flankSide = left > right and -1 or 1
 			end
 		end
 	else
@@ -1338,7 +1931,29 @@ local function tickActor(model: Model, actor: any, dt: number)
 	-- position within 24 studs where world geometry breaks the target's line of sight. Nodes are
 	-- claimed per-enemy so a squad spreads across distinct positions instead of stacking on one rock.
 	-- While relocating it keeps facing the target; once the fire slot opens it sidesteps out to shoot.
-	if flat.Magnitude > def.attackRange * 0.55 and (os.clock() < (actor.nextAttack or 0) - 0.4 or flat.Magnitude > def.attackRange) then
+	-- tactics pass: a flanker that is still swinging wide skips the cover search; the cover block below returns
+	-- early whenever the target is beyond attackRange, which used to pre-empt the arc entirely.
+	local flankSwinging = actor.flankSide ~= nil and flat.Magnitude > def.attackRange * 1.15
+	-- tactics pass: squad directive. "withdraw" = fighting withdrawal by fire teams: movers fall back toward home
+	-- facing the threat; holders drop into overwatch and keep firing (the firing cascade below still runs for them).
+	-- squadDirective was published before target branching; reuse the same organizational decision here.
+	local withdrawing = squadDirective == "withdraw" and flat.Magnitude > 0.1
+	if withdrawing then
+		if boundPhase(model) ~= "hold" then
+			local backDir = -flat.Unit
+			local homeDir = Vector3.new(actor.home.X - origin.X, 0, actor.home.Z - origin.Z)
+			if homeDir.Magnitude > 8 then
+				backDir = (backDir * 0.6 + homeDir.Unit * 0.4).Unit
+			end
+			actor.locomotion.aimYaw = NPCLocomotion.yawOf(flat)
+			actor.withdrawUntil = nowClock + 0.6
+			NPCLocomotion.moveTo(actor.locomotion, origin + backDir * 16, "combat", 2)
+			workspace:SetAttribute("GF_WithdrawTicks", (workspace:GetAttribute("GF_WithdrawTicks") or 0) + 1)
+			return
+		end
+		actor.overwatchUntil = nowClock + 0.5
+	end
+	if not flankSwinging and not withdrawing and flat.Magnitude > def.attackRange * 0.55 and (os.clock() < (actor.nextAttack or 0) - 0.4 or flat.Magnitude > def.attackRange) then
 		-- cover commitment (spec sections 21/23): archetype base duration, extended while suppressed —
 		-- pinned soldiers stay in cover rather than re-exposing; no rapid repetitive peeking.
 		local coverHoldTime = prof.coverCommit * ((actor.suppression or 0) >= SUPPRESS_ACT and 2.2 or 1)
@@ -1350,48 +1965,103 @@ local function tickActor(model: Model, actor: any, dt: number)
 			testParams.FilterDescendantsInstances = { model, targetCharacter }
 			testParams.IgnoreWater = true
 			local chest = targetRoot.Position + Vector3.new(0, 1.5, 0)
+			-- candidate generation has two layers:
+			--   1. local geometric probes (cheap fallback when the area is genuinely bare)
+			--   2. object-aware cover: actual nearby rocks/trunks/walls/props. The soldier is trying
+			--      to use the battlefield, not merely sidestep a fixed number of studs.
+			local candidates: { { pos: Vector3, travel: number, objectAware: boolean } } = {}
 			for _, side in ipairs({ 1, -1 }) do
 				for _, reach in ipairs({ 8, 16, 24 }) do
 					local cand = origin + perp * side * reach + flat.Unit * math.min(flat.Magnitude * 0.4, 12)
-					-- cheap filter first (spec: expensive checks only after inexpensive filtering):
-					-- one ray at chest height must show SOME ballistic obstruction
-					local eyeMid = cand + Vector3.new(0, 1.6, 0)
-					if workspace:Raycast(eyeMid, chest - eyeMid, testParams) then
-						-- full quality evaluation (spec section 21):
-						-- protection: fraction of combat-pose samples (knee/chest/head) obstructed
-						local protected = 0
-						for _, h in ipairs({ 0.6, 1.6, 2.6 }) do
-							local eye = cand + Vector3.new(0, h, 0)
-							if workspace:Raycast(eye, chest - eye, testParams) then
-								protected += 1
+					table.insert(candidates, { pos = cand, travel = reach / 24, objectAware = false })
+				end
+			end
+			local overlap = OverlapParams.new()
+			overlap.FilterType = Enum.RaycastFilterType.Exclude
+			overlap.FilterDescendantsInstances = { model, targetCharacter }
+			overlap.MaxParts = 48
+			local actorsFolder = workspace:FindFirstChild("ActiveActors")
+			for _, part in workspace:GetPartBoundsInRadius(origin, 30, overlap) do
+				if part:IsA("BasePart") and part.CanQuery and part.CanCollide and part.Anchored then
+					local inActors = actorsFolder and part:IsDescendantOf(actorsFolder)
+					local size = part.Size
+					local horizontal = math.max(size.X, size.Z)
+					if not inActors and horizontal >= 1.5 and size.Y >= 1.1 then
+						local away = (part.Position - targetRoot.Position) * Vector3.new(1, 0, 1)
+						if away.Magnitude > 1 then
+							local cand = part.Position + away.Unit * (horizontal * 0.55 + 1.35)
+							local flatFromSelf = (cand - origin) * Vector3.new(1, 0, 1)
+							if flatFromSelf.Magnitude <= 30 then
+								table.insert(candidates, {
+									pos = cand,
+									travel = math.clamp(flatFromSelf.Magnitude / 24, 0.15, 1.25),
+									objectAware = true,
+								})
 							end
-						end
-						local protection = protected / 3
-						-- firing opportunity: from a half-step toward the threat (the natural peek),
-						-- can the soldier actually engage? total concealment is retreat cover, not
-						-- combat cover — unsuitable for sustained fighting per the spec.
-						local peek = cand + flat.Unit * 1.8 + Vector3.new(0, 1.6, 0)
-						local firingOpportunity = workspace:Raycast(peek, chest - peek, testParams) == nil and 1 or 0
-						-- range suitability: gaussian preference for the archetype's engagement distance
-						local candDist = (cand - targetRoot.Position).Magnitude
-						local rangeScore = rangeQuality(candDist, def.attackRange, prof)
-						-- reservation conflict + travel cost
-						local claimed = NPCSquads.coverConflict(model, cand)
-						local travelCost = reach / 24
-						-- utility (spec weights, role-tuned): marksmen prize range+firing, vanguards
-						-- barely use cover at all, rifles want the balanced mix
-						local score = 4.0 * protection
-							+ 3.0 * firingOpportunity
-							+ 2.0 * rangeScore
-							- 1.5 * travelCost
-							- (claimed and 5 or 0)
-						if score > bestScore then
-							bestScore = score
-							bestPos = cand
 						end
 					end
 				end
 			end
+			-- Raycast budget: object-aware cover is preferred, then shorter travel. Only the best
+			-- cheaply shortlisted candidates receive ballistic validation. Without this cap a dense
+			-- forest/rock field could turn one cover decision into hundreds of synchronous raycasts.
+			table.sort(candidates, function(a, b)
+				local sa = (a.objectAware and 0.55 or 0) - 1.5 * a.travel
+				local sb = (b.objectAware and 0.55 or 0) - 1.5 * b.travel
+				return sa > sb
+			end)
+			local rayCount = 0
+			for candidateIndex, entry in ipairs(candidates) do
+				if candidateIndex > 10 or rayCount >= 48 then
+					break
+				end
+				local cand = entry.pos
+				-- cheap filter first (spec: expensive checks only after inexpensive filtering):
+				-- one ray at chest height must show SOME ballistic obstruction
+				local eyeMid = cand + Vector3.new(0, 1.6, 0)
+				rayCount += 1
+				if workspace:Raycast(eyeMid, chest - eyeMid, testParams) then
+					-- full quality evaluation (spec section 21):
+					-- protection: fraction of combat-pose samples (knee/chest/head) obstructed
+					local protected = 0
+					for _, h in ipairs({ 0.6, 1.6, 2.6 }) do
+						local eye = cand + Vector3.new(0, h, 0)
+						rayCount += 1
+						if workspace:Raycast(eye, chest - eye, testParams) then
+							protected += 1
+						end
+					end
+					local protection = protected / 3
+					-- firing opportunity: from a half-step toward the threat (the natural peek),
+					-- can the soldier actually engage? total concealment is retreat cover, not
+					-- combat cover — unsuitable for sustained fighting per the spec.
+					local peek = cand + flat.Unit * 1.8 + Vector3.new(0, 1.6, 0)
+					rayCount += 1
+					local firingOpportunity = workspace:Raycast(peek, chest - peek, testParams) == nil and 1 or 0
+					-- range suitability: gaussian preference for the archetype's engagement distance
+					local candDist = (cand - targetRoot.Position).Magnitude
+					local rangeScore = rangeQuality(candDist, def.attackRange, prof)
+					-- reservation conflict + travel cost
+					local claimed = NPCSquads.coverConflict(model, cand)
+					local travelCost = entry.travel
+					-- utility (spec weights, role-tuned): marksmen prize range+firing, vanguards
+					-- barely use cover at all, rifles want the balanced mix. Object-aware candidates get
+					-- a modest realism bonus because they correspond to recognizable battlefield cover.
+					local score = 4.0 * protection
+						+ 3.0 * firingOpportunity
+						+ 2.0 * rangeScore
+						- 1.5 * travelCost
+						- (claimed and 5 or 0)
+						+ (entry.objectAware and 0.55 or 0)
+					if score > bestScore then
+						bestScore = score
+						bestPos = cand
+					end
+				end
+			end
+			workspace:SetAttribute("GF_CoverQueries", (workspace:GetAttribute("GF_CoverQueries") or 0) + 1)
+			workspace:SetAttribute("GF_CoverCandidates", (workspace:GetAttribute("GF_CoverCandidates") or 0) + #candidates)
+			workspace:SetAttribute("GF_CoverRaycasts", (workspace:GetAttribute("GF_CoverRaycasts") or 0) + rayCount)
 			if bestPos then
 				NPCSquads.claimCover(model, bestPos)
 				actor.coverPos = bestPos
@@ -1401,7 +2071,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 		if actor.coverPos then
 			local toCover = (actor.coverPos - origin) * Vector3.new(1, 0, 1)
 			if toCover.Magnitude > 1.5 then
-				model:SetAttribute("GFState", "TakeCover")
 				-- face the threat while relocating: upper body tracks the target, legs do the walking
 				local targetCharacter2 = target and target.Character
 				local targetRoot2 = targetCharacter2 and targetCharacter2:FindFirstChild("HumanoidRootPart")
@@ -1461,12 +2130,26 @@ local function tickActor(model: Model, actor: any, dt: number)
 		-- approach through the locomotion controller with arrival braking at the engagement
 		-- standoff. flanking fast movers first swing through a perpendicular arc waypoint, then
 		-- close directly once the arc has them on the target's flank.
-		if actor.flankSide and prof.flankArc > 0 and distance > def.attackRange * 1.6 then
+		if actor.flankSide and prof.flankArc > 0 and distance > def.attackRange * (((def.speed or 13) >= 16) and 1.6 or 1.15) then -- tactics pass: infantry flankers start the swing closer in
 			local perp = Vector3.new(-flat.Unit.Z, 0, flat.Unit.X) * actor.flankSide
 			local arcPoint = origin + (flat.Unit * 0.55 + perp * 0.85 * prof.flankArc).Unit * math.min(distance * 0.6, 24)
+			workspace:SetAttribute("GF_FlankArcTicks", (workspace:GetAttribute("GF_FlankArcTicks") or 0) + 1)
+			model:SetAttribute("GFFlankArc", os.clock())
 			NPCLocomotion.moveTo(actor.locomotion, arcPoint, "combat", 2.5)
+		elseif boundPhase(model) == "hold" and distance < def.attackRange * 2.6 then
+			-- bounding overwatch: the other fire team moves while this one halts, crouches and watches
+			actor.overwatchUntil = now + 0.5
+			NPCLocomotion.stop(actor.locomotion)
 		else
 			local targetPos = (targetRoot :: BasePart).Position
+			-- tactics pass: advance in formation. Members approach their own slot (wedge echelon in the leader's frame:
+			-- lateral spread plus rear ranks stopping short) rather than queueing single-file on one line to the target.
+			local _, fOff = NPCSquads.formationSlot(model)
+			if fOff ~= nil and flat.Magnitude > 1 then
+				local fwdU = flat.Unit
+				local perpU = Vector3.new(-fwdU.Z, 0, fwdU.X)
+				targetPos = targetPos + perpU * (fOff.X * 1.4) + fwdU * (fOff.Z * 0.6)
+			end
 			navMove(actor, model, targetPos, "combat", def.attackRange * prof.preferredRange, 3)
 		end
 		return
@@ -1493,13 +2176,78 @@ local function tickActor(model: Model, actor: any, dt: number)
 	-- pace with the upper body tracking the target: readable and interruptible per the spec.
 	local preferredDist = def.attackRange * prof.preferredRange
 	if distance > preferredDist * 1.33 and (actor.suppression or 0) < SUPPRESS_ACT then
-		local closeGoal = root.Position + flat.Unit * math.max(0, distance - preferredDist)
-		NPCLocomotion.moveTo(actor.locomotion, closeGoal, "combat", 1.5)
+		if boundPhase(model) == "hold" then
+			-- fire and maneuver: the holding team plants and fires while the other fire team closes
+			actor.overwatchUntil = now + 0.5
+			NPCLocomotion.stop(actor.locomotion)
+		else
+			local closeGoal = root.Position + flat.Unit * math.max(0, distance - preferredDist)
+			NPCLocomotion.moveTo(actor.locomotion, closeGoal, "combat", 1.5)
+		end
 		-- no return: the firing cascade below still runs — the soldier shoots while closing
 	else
 		NPCLocomotion.stop(actor.locomotion)
 	end
 
+	-- tactics pass: grenade flush. A Rifleman whose target has stayed put (>3.5 s) at 14-42 studs lobs a frag at that
+	-- position. The landing spot is marked by a red disc for 1.8 s (dodgeable: leave the disc), one per squad per 16 s,
+	-- never while the squad is withdrawing. Kill switch: workspace attribute GF_NoEnemyGrenades = true.
+	do
+		local tv = targetRoot.AssemblyLinearVelocity.Magnitude
+		if tv < 3 then
+			actor.stillFor = (actor.stillFor or 0) + dt
+		else
+			actor.stillFor = 0
+		end
+		if def.id == "Rifleman"
+			and workspace:GetAttribute("GF_NoEnemyGrenades") ~= true
+			and (actor.stillFor or 0) > 3.5
+			and distance >= 14
+			and distance <= 42
+			and now >= (actor.nextGrenade or 0)
+			and NPCSquads.directive(model) ~= "withdraw"
+			and NPCSquads.claimGrenade(model)
+		then
+			actor.nextGrenade = now + 20 + math.random() * 8
+			actor.stillFor = 0
+			local impact = targetRoot.Position - Vector3.new(0, 2.5, 0)
+			local mark = Instance.new("Part")
+			mark.Name = "GF_GrenadeMark"
+			mark.Shape = Enum.PartType.Cylinder
+			mark.Size = Vector3.new(0.3, 14, 14)
+			mark.CFrame = CFrame.new(impact) * CFrame.Angles(0, 0, math.rad(90))
+			mark.Anchored = true
+			mark.CanCollide = false
+			mark.CanQuery = false
+			mark.CanTouch = false
+			mark.CastShadow = false
+			mark.Material = Enum.Material.Neon
+			mark.Color = Color3.fromRGB(255, 70, 40)
+			mark.Transparency = 0.55
+			mark.Parent = workspace
+			model:SetAttribute("GrenadeTelegraphUntil", now + 1.8)
+			enemyAction(model, "grenade", impact)
+			ReplicatedStorage.GF.Remotes.EnemyTelegraph:FireAllClients(model, 1.8)
+			workspace:SetAttribute("GF_EnemyGrenades", (workspace:GetAttribute("GF_EnemyGrenades") or 0) + 1)
+			task.delay(1.8, function()
+				mark:Destroy()
+				if not model.Parent then
+					return
+				end
+				model:SetAttribute("GrenadeTelegraphUntil", nil)
+				ReplicatedStorage.GF.Remotes.EnemyFired:FireAllClients(model, impact + Vector3.new(0, 1, 0))
+				for _, plr in ipairs(Players:GetPlayers()) do
+					local pch = plr.Character
+					local proot = pch and pch:FindFirstChild("HumanoidRootPart")
+					local phum = pch and pch:FindFirstChildOfClass("Humanoid")
+					if proot and phum and phum.Health > 0 and ((proot :: BasePart).Position - impact).Magnitude <= 7 then
+						workspace:SetAttribute("GF_EnemyGrenadeHits", (workspace:GetAttribute("GF_EnemyGrenadeHits") or 0) + 1)
+						VitalsService.applyDamage(plr, 20 * (tonumber(model:GetAttribute("DamageMultiplier")) or 1), "EnemyGrenade", impact, model)
+					end
+				end
+			end)
+		end
+	end
 	-- S11 officer energy sweep: the signature crowd-control attack — a clearly telegraphed radial
 	-- burst that punishes clustered squads. Long windup (1.6s) with a published attribute clients
 	-- render as a growing ring; dodging out of the radius is the counterplay.
@@ -1507,7 +2255,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 		if distance <= 34 and now >= (actor.nextSweep or 0) then
 			actor.nextSweep = now + 14 + math.random() * 6
 			actor.sweepUntil = now + 1.6
-			model:SetAttribute("SweepTelegraphUntil", actor.sweepUntil)
+			model:SetAttribute("SweepTelegraphUntil", workspace:GetServerTimeNow() + 1.6)
 			local sweepOrigin = Vector3.new(origin.X, origin.Y, origin.Z)
 			task.delay(1.6, function()
 				if model:GetAttribute("Dead") or not model.Parent then
@@ -1532,7 +2280,9 @@ local function tickActor(model: Model, actor: any, dt: number)
 	end
 	-- Fairness rule: only a couple of hostiles may be firing at once. Measured at the objective, four of them put
 	-- 22 hits into a stationary player in seven seconds, which is a firing squad rather than a fight.
-	if now >= actor.nextAttack and EnemyService.claimFireSlot(model) then
+	local facingOk = (not facingGateOn()) or facingError(actor, origin, targetRoot.Position) <= 0.45
+	local reloading = now < (actor.reloadingUntil or 0)
+	if now >= actor.nextAttack and facingOk and not reloading and EnemyService.claimFireSlot(model) then
 		local auraRate = EnemyService.auraRate(model)
 		model:SetAttribute("AuraRate", auraRate)
 		local cadenceRate = tonumber(model:GetAttribute("CadenceRate")) or 1
@@ -1565,6 +2315,29 @@ local function tickActor(model: Model, actor: any, dt: number)
 				return
 			end
 			debugAttr("GF_LastAttackAttempt", "los-pass")
+			-- facing gate: keep turning toward the target for up to 0.5 s; if the body still is not facing it, hold fire
+			if facingGateOn() then
+				local waited = 0
+				while waited < 0.5 do
+					local tr = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+					if not tr or model:GetAttribute("Dead") or not model.Parent then
+						break
+					end
+					actor.locomotion.aimYaw = NPCLocomotion.yawOf(Vector3.new(tr.Position.X - root.Position.X, 0, tr.Position.Z - root.Position.Z))
+					if facingError(actor, root.Position, tr.Position) <= 0.3 then
+						break
+					end
+					task.wait(0.05)
+					waited += 0.05
+				end
+				local tr2 = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+				if model:GetAttribute("Dead") or not tr2 or facingError(actor, root.Position, tr2.Position) > 0.5 then
+					workspace:SetAttribute("GF_ShotsHeldNotFacing", (workspace:GetAttribute("GF_ShotsHeldNotFacing") or 0) + 1)
+					actor.nextAttack = os.clock() + 0.25
+					EnemyService.releaseFireSlot(model)
+					return
+				end
+			end
 			local d = (stillRoot.Position - root.Position).Magnitude
 			if d > def.attackRange * 1.35 then
 				EnemyService.releaseFireSlot(model)
@@ -1581,6 +2354,17 @@ local function tickActor(model: Model, actor: any, dt: number)
 				local liveRoot = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
 				if not liveRoot or (liveRoot.Position - root.Position).Magnitude > def.attackRange * 1.35 then
 					break
+				end
+				local shotFacingErr = facingError(actor, root.Position, liveRoot.Position)
+				if facingGateOn() and shotFacingErr > 0.6 then
+					break
+				end
+				workspace:SetAttribute("GF_ShotsFired", (workspace:GetAttribute("GF_ShotsFired") or 0) + 1)
+				if shotFacingErr > 0.5 then
+					workspace:SetAttribute("GF_ShotsOffFacing", (workspace:GetAttribute("GF_ShotsOffFacing") or 0) + 1)
+				end
+				if shotFacingErr > (tonumber(workspace:GetAttribute("GF_MaxShotFacingErr")) or 0) then
+					workspace:SetAttribute("GF_MaxShotFacingErr", shotFacingErr)
 				end
 				-- dtShot must be measured BEFORE overwriting lastFiredAt: the OU correlation factor rho
 				-- depends on time since the PREVIOUS shot. previously the assignment came first, making
@@ -1602,6 +2386,16 @@ local function tickActor(model: Model, actor: any, dt: number)
 				-- relative angular velocity (spec formula): omega = ||r x v|| / ||r||^2
 				local relPos = liveRoot.Position - root.Position
 				local relVel = (liveRoot.AssemblyLinearVelocity - Vector3.zero) -- shooter is kinematic
+				-- Assembly velocity can be absent or stale for server-adjusted characters, dodges,
+				-- knockback, and test harness motion. The perception tracker already derives planar
+				-- velocity from observed positions; use it as a fallback rather than treating a moving
+				-- player as stationary.
+				if relVel.Magnitude < 2 and actor.tracking then
+					local trk = actor.tracking[target]
+					if trk then
+						relVel = Vector3.new(trk.vx or 0, 0, trk.vz or 0)
+					end
+				end
 				local omega = 0
 				if relPos.Magnitude > 1 then
 					omega = (relPos:Cross(relVel)).Magnitude / math.max(relPos.Magnitude ^ 2, 1)
@@ -1631,7 +2425,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 				end
 				sigma = (SIGMA_FLOOR[diff] or SIGMA_FLOOR.Normal) * rangeScale
 					+ SIGMA_INITIAL * ((1 - q) ^ 1.5) * rangeScale
-					+ (if useEstimator then trackUnc * 0.8 else omega * dist * 0.7)
+					+ (if useEstimator then trackUnc * 0.8 else omega * dist * 0.08)
 					+ obsUncertainty * (if useEstimator then 0 else 0.18) -- estimator: tracker fully owns staleness (double-count audit)
 					+ (actor.suppression or 0) * 2.2 -- suppressed shooters shake
 				-- calibration hook: swept during difficulty tuning, 1.0 in production
@@ -1644,7 +2438,8 @@ local function tickActor(model: Model, actor: any, dt: number)
 				-- point rather than snapping independently — tracers read as tracking a target.
 				local rho = math.exp(-2.2 * math.min(dtSinceShot, 1))
 				actor.aimErr = (actor.aimErr or Vector3.zero) * rho
-					+ Vector3.new((math.random() - 0.5) * 2, (math.random() - 0.5) * 0.8, (math.random() - 0.5) * 2) * sigma
+					+ Vector3.new((math.random() - 0.5) * 2, (math.random() - 0.5) * 0.8, (math.random() - 0.5) * 2)
+						* sigma * math.sqrt(math.max(0, 1 - rho * rho))
 				local errMag = actor.aimErr.Magnitude
 				local aimPoint = liveRoot.Position
 				if useEstimator and predX then
@@ -1653,55 +2448,110 @@ local function tickActor(model: Model, actor: any, dt: number)
 					errMag = Vector3.new(actor.aimErr.X + biasX, actor.aimErr.Y, actor.aimErr.Z + biasZ).Magnitude
 					aimPoint = Vector3.new(predX, liveRoot.Position.Y, predZ)
 				end
-				local blocked = not lineOfSight(root.Position, liveRoot.Position, { model, liveCharacter })
-				local isHit = (not blocked) and errMag < HIT_RADIUS
-				if Telemetry.enabled() then
-					local sigFloor = (SIGMA_FLOOR[diff] or SIGMA_FLOOR.Normal) * rangeScale
-					local sigAcq = SIGMA_INITIAL * ((1 - q) ^ 1.5) * rangeScale
-					local sigMotion = omega * dist * 0.7
-					local sigObs = obsUncertainty * 0.18
-					local sigSupp = (actor.suppression or 0) * 2.2
-					Telemetry.emit(isHit and "enemy_attack_hit" or "enemy_attack_miss", {
-						enemyId = model.Name,
-						archetype = def.id,
-						difficulty = diff,
-						distance = math.floor(dist * 100 + 0.5) / 100,
-						sigmaFinal = sigma,
-						sigmaFloor = sigFloor,
-						sigmaAcquisition = sigAcq,
-						sigmaMotion = sigMotion,
-						sigmaObsUnc = sigObs,
-						sigmaSuppression = sigSupp,
-						aimErrorMag = math.floor(errMag * 1000 + 0.5) / 1000,
-						acquisitionQ = math.floor(q * 1000 + 0.5) / 1000,
-						blocked = blocked,
-						rolling = rolling,
-						targetVelocityMag = math.floor(relVel.Magnitude * 100 + 0.5) / 100,
-						targetTransverseSpeed = math.floor((omega * dist) * 100 + 0.5) / 100,
-						trackingModel = useEstimator and trackMode or "legacy",
-						trackUnc = math.floor(trackUnc * 1000 + 0.5) / 1000,
-					})
+				-- Projectile flight: the shot is a physical straight-line energy bolt, not an instantaneous
+				-- hitscan dice roll. The firing solution is computed now (including imperfect target lead),
+				-- the bolt is clipped by the first hard obstruction, and damage resolves when it arrives.
+				local muzzle = projectileMuzzle(model, root)
+				local projectileSpeed = PROJECTILE_SPEED[def.id] or 245
+				local leadSkill = PROJECTILE_LEAD[diff] or PROJECTILE_LEAD.Normal
+				if rolling then
+					leadSkill *= 0.55 -- rolls are nonlinear evasive motion, not trackable constant velocity
 				end
-				if isHit then
-					ReplicatedStorage.GF.Remotes.EnemyFired:FireAllClients(model, aimPoint)
-					debugAttr("GF_LastShotPos", liveRoot.Position)
-					local dmgMult = tonumber(model:GetAttribute("DamageMultiplier")) or 1
-					VitalsService.applyDamage(target, def.damage * dmgMult, def.id, liveRoot.Position, model)
-					debugAttr("GF_LastAttackAttempt", "hit")
-					debugAttr("GF_EnemyHits", (workspace:GetAttribute("GF_EnemyHits") or 0) + 1)
-				else
-					-- visible miss: the tracer lands where the aim actually was — correlated error
-					-- means near misses cluster around the target and walk with its motion
-					ReplicatedStorage.GF.Remotes.EnemyFired:FireAllClients(model, aimPoint + (actor.aimErr or Vector3.zero))
-					debugAttr("GF_LastAttackAttempt", rolling and "dodged" or (blocked and "cover" or "miss"))
-					debugAttr("GF_EnemyMisses", (workspace:GetAttribute("GF_EnemyMisses") or 0) + 1)
+				local planarVel = Vector3.new(relVel.X, 0, relVel.Z)
+				local leadPoint = aimPoint
+				local flightTime = math.max(0.03, (leadPoint - muzzle).Magnitude / projectileSpeed)
+				for _ = 1, 2 do
+					leadPoint = aimPoint + planarVel * flightTime * leadSkill
+					flightTime = math.max(0.03, (leadPoint - muzzle).Magnitude / projectileSpeed)
 				end
+				local intendedPoint = leadPoint + (actor.aimErr or Vector3.zero)
+				local obstruction = raycastObstruction(muzzle, intendedPoint, { model, liveCharacter })
+				local blocked = obstruction ~= nil
+				local impactPoint = obstruction and obstruction.Position or intendedPoint
+				flightTime = math.max(0.03, (impactPoint - muzzle).Magnitude / projectileSpeed)
+
+				local sigFloor = (SIGMA_FLOOR[diff] or SIGMA_FLOOR.Normal) * rangeScale
+				local sigAcq = SIGMA_INITIAL * ((1 - q) ^ 1.5) * rangeScale
+				local sigMotion = omega * dist * 0.08
+				local sigObs = obsUncertainty * 0.18
+				local sigSupp = (actor.suppression or 0) * 2.2
+				local telemetryBase = {
+					enemyId = model.Name,
+					archetype = def.id,
+					difficulty = diff,
+					distance = math.floor(dist * 100 + 0.5) / 100,
+					sigmaFinal = sigma,
+					sigmaFloor = sigFloor,
+					sigmaAcquisition = sigAcq,
+					sigmaMotion = sigMotion,
+					sigmaObsUnc = sigObs,
+					sigmaSuppression = sigSupp,
+					aimErrorMag = math.floor(errMag * 1000 + 0.5) / 1000,
+					acquisitionQ = math.floor(q * 1000 + 0.5) / 1000,
+					blocked = blocked,
+					rolling = rolling,
+					targetVelocityMag = math.floor(relVel.Magnitude * 100 + 0.5) / 100,
+					targetTransverseSpeed = math.floor((omega * dist) * 100 + 0.5) / 100,
+					trackingModel = useEstimator and trackMode or "legacy",
+					trackUnc = math.floor(trackUnc * 1000 + 0.5) / 1000,
+					projectileSpeed = projectileSpeed,
+					flightTime = math.floor(flightTime * 1000 + 0.5) / 1000,
+					leadSkill = leadSkill,
+				}
+				local firedFrom = muzzle
+				local firedAtPosition = liveRoot.Position
+				local firedAtClock = os.clock()
+				-- Client presentation receives explicit ballistic parameters. Legacy two-argument calls
+				-- from sentries/abilities still render as instant tracers; this four-argument form is a projectile.
+				ReplicatedStorage.GF.Remotes.EnemyFired:FireAllClients(model, impactPoint, projectileSpeed, firedFrom)
+				workspace:SetAttribute("GF_EnemyProjectiles", (workspace:GetAttribute("GF_EnemyProjectiles") or 0) + 1)
+				task.delay(flightTime, function()
+					local impactCharacter = target.Character
+					local impactRoot = impactCharacter and impactCharacter:FindFirstChild("HumanoidRootPart") :: BasePart?
+					local impactHumanoid = impactCharacter and impactCharacter:FindFirstChildOfClass("Humanoid")
+					local targetAlive = impactRoot ~= nil and impactHumanoid ~= nil and impactHumanoid.Health > 0
+					local closest = math.huge
+					if impactRoot then
+						-- Swept-sphere approximation: the bolt can intersect the torso anywhere along its path,
+						-- not only at the final predicted endpoint. This is intentionally simple and cheap.
+						closest = pointSegmentDistance(impactRoot.Position, firedFrom, impactPoint)
+					end
+					local isHit = (not blocked) and targetAlive and closest <= HIT_RADIUS
+					if Telemetry.enabled() then
+						local payload = table.clone(telemetryBase)
+						payload.closestApproach = math.floor(math.min(closest, 999) * 1000 + 0.5) / 1000
+						payload.targetDisplacement = impactRoot and math.floor((impactRoot.Position - firedAtPosition).Magnitude * 100 + 0.5) / 100 or -1
+						payload.impactLatency = math.floor((os.clock() - firedAtClock) * 1000 + 0.5) / 1000
+						Telemetry.emit(isHit and "enemy_attack_hit" or "enemy_attack_miss", payload)
+					end
+					debugAttr("GF_LastProjectileFlightTime", os.clock() - firedAtClock)
+					if isHit then
+						debugAttr("GF_LastShotPos", impactRoot.Position)
+						local dmgMult = tonumber(model:GetAttribute("DamageMultiplier")) or 1
+						VitalsService.applyDamage(target, def.damage * dmgMult, def.id, impactRoot.Position, model)
+						debugAttr("GF_LastAttackAttempt", "hit")
+						debugAttr("GF_EnemyHits", (workspace:GetAttribute("GF_EnemyHits") or 0) + 1)
+					else
+						debugAttr("GF_LastAttackAttempt", rolling and "dodged" or (blocked and "cover" or "miss"))
+						debugAttr("GF_EnemyMisses", (workspace:GetAttribute("GF_EnemyMisses") or 0) + 1)
+					end
+				end)
 				if interval > 0 and shot < shots then
 					task.wait(interval)
 				end
 			end
 			EnemyService.releaseFireSlot(model)
 			actor.shotsSinceMove = (actor.shotsSinceMove or 0) + 1
+			-- weapon-handling rhythm: count completed firing cycles rather than simulating every
+			-- cartridge. One element naturally pauses to reload while the other maintains fire.
+			actor.burstsSinceReload = (actor.burstsSinceReload or 0) + 1
+			local reloadCycle = (def.id == "Marksman" or def.id == "Heavy") and 4 or 5
+			if actor.burstsSinceReload >= reloadCycle then
+				actor.burstsSinceReload = 0
+				actor.reloadingUntil = os.clock() + 1.55 + math.random() * 1.05
+				publishDebugAttr(model, "GFReloadingUntil", actor.reloadingUntil)
+				enemyAction(model, "reload")
+			end
 			local wantsCover = string.find(string.lower(actor.behavior or ""), "cover") ~= nil
 				or string.find(string.lower(actor.behavior or ""), "guard") ~= nil
 			-- reposition cadence (spec section 27): how many shots before sliding again scales with
@@ -1725,7 +2575,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 				workspace:SetAttribute("GF_Repositions", (workspace:GetAttribute("GF_Repositions") or 0) + 1)
 			end
 		end)
-	elseif now >= actor.nextAttack then
+	elseif now >= actor.nextAttack and facingOk then
 		-- Denied a firing slot. A queued hostile that just stands there reads as broken, so it sidesteps instead -
 		-- this is also the only branch that moves hostiles that never win the slot.
 		actor.holdsSinceMove = (actor.holdsSinceMove or 0) + 1
@@ -1743,9 +2593,19 @@ local function tickActor(model: Model, actor: any, dt: number)
 	end
 end
 
--- Simultaneous-fire budget: at most MAX_FIRING hostiles may be mid-attack at once.
+-- Fire discipline is squad-local, not world-global. The old global cap made distant engagements
+-- suppress each other: two enemies firing anywhere could silence a separate squad fighting here.
+-- A line squad normally keeps roughly two weapons in the air; elite teams coordinate one more.
 local MAX_FIRING = 2
 local firing: { [Model]: number } = {}
+
+local function fireCapFor(model: Model): number
+	local a = actors[model]
+	if a and a.def and (a.def.tier == "Elite" or a.def.tier == "Boss") then
+		return 3
+	end
+	return MAX_FIRING
+end
 
 -- Commander aura: +10% fire rate for allies within 45 studs, no stacking (single nearest Officer is
 -- enough), and it disappears the moment the Officer dies because it reads live models each call.
@@ -1775,11 +2635,17 @@ function EnemyService.claimFireSlot(model: Model): boolean
 	if firing[model] then
 		return false
 	end
+	local selfActor = actors[model]
+	local selfSquad = selfActor and selfActor.squad or nil
 	local count = 0
-	for _ in pairs(firing) do
-		count += 1
+	for other in pairs(firing) do
+		local otherActor = actors[other]
+		if otherActor and otherActor.squad == selfSquad then
+			count += 1
+		end
 	end
-	if count >= MAX_FIRING then
+	local cap = fireCapFor(model)
+	if count >= cap then
 		debugAttr("GF_FireSlotsHeld", count)
 		return false
 	end
@@ -1792,23 +2658,30 @@ function EnemyService.releaseFireSlot(model: Model)
 	firing[model] = nil
 end
 
--- Hearing (S06-008): unsuppressed gunfire within HEARING_RANGE alerts a hostile for several seconds -
+-- Hearing (S06-008): weapon-scaled gunfire noise alerts a hostile for several seconds -
 -- alerted hostiles perceive in all directions and investigate the noise position if idle.
-function EnemyService.hearGunfire(position: Vector3, player: Player?)
+function EnemyService.hearGunfire(position: Vector3, player: Player?, noise: any?)
+	NPCOperations.noteContact(position, "gunfire")
 	pcall(function()
-		require(script.Parent.EncounterDirector).noteGunfire()
+		require(script.Parent.EncounterDirector).noteGunfire(position, noise)
 	end)
 	local now = os.clock()
+	local noiseRange = noise and tonumber(noise.range) or HEARING_RANGE
+	local noiseLoudness = noise and tonumber(noise.loudness) or 1
 	for model, actor in pairs(actors) do
 		if model.Parent and model:GetAttribute("Dead") ~= true and model.PrimaryPart then
 			local dist = (model.PrimaryPart.Position - position).Magnitude
-			if dist <= HEARING_RANGE then
+			if dist <= noiseRange then
 				actor.alertedUntil = now + 8
+				actor.nextTick = math.min(actor.nextTick or math.huge, now + 0.05 + math.random() * 0.1)
 				-- auditory perception (spec section 18): approximate source with distance-scaled
 				-- spatial error and loudness attenuation — never exact positions by sound alone.
 				if actor.perception then
-					local loudness = math.clamp(1 - dist / HEARING_RANGE, 0.15, 1)
-					NPCPerception.hearEvent(actor.perception, position, dist, loudness, player)
+					local loudness = math.clamp((1 - dist / noiseRange) * noiseLoudness, 0.12, 1)
+					-- Far-edge ballistic noise is positional, not identity knowledge. Close/loud shots may
+					-- be associated with a shooter because the enemy can plausibly localize the source.
+					local sourcePlayer = (dist <= noiseRange * 0.58 or loudness >= 0.55) and player or nil
+					NPCPerception.hearEvent(actor.perception, position, dist, loudness, sourcePlayer)
 				end
 				-- nearby gunfire is suppressive pressure even when it misses: rounds cracking within
 				-- a few studs of the position are what pins soldiers (spec section 23).
@@ -1825,15 +2698,37 @@ end
 function EnemyService.noteThreat(model: Model, player: Player)
 	local actor = actors[model]
 	if actor then
+		local now = os.clock()
 		actor.recentThreat = actor.recentThreat or {}
-		actor.recentThreat[player] = os.clock()
-		actor.alertedUntil = os.clock() + 8
+		local visuallyAssociated = actor.target == player
+		if actor.perception and now - (actor.perception.lastVisible[player] or -999) <= 3 then
+			visuallyAssociated = true
+		end
+		if visuallyAssociated then
+			actor.recentThreat[player] = now
+		end
+		actor.alertedUntil = now + 8
+		actor.nextTick = math.min(actor.nextTick or math.huge, now + 0.03 + math.random() * 0.07)
 		-- damage awareness (spec section 17): pain is unambiguous — the soldier knows roughly
 		-- where the fire came from without needing to see the shooter.
-		if actor.perception and player.Character then
+		if actor.perception and player.Character and model.PrimaryPart then
 			local shooterRoot = player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if shooterRoot then
-				NPCPerception.noteDamage(actor.perception, player, shooterRoot.Position)
+				-- Pain gives direction and rough range, not the exact shooter coordinate. Angular and
+				-- range error both grow with distance; close hits are localized much better than long fire.
+				local victimPos = model.PrimaryPart.Position
+				local toShooter = (shooterRoot.Position - victimPos) * Vector3.new(1, 0, 1)
+				local dist = math.max(1, toShooter.Magnitude)
+				local unit = toShooter.Unit
+				local halfAngle = math.rad(math.clamp(10 + dist * 0.16, 12, 36))
+				local angle = (math.random() - 0.5) * 2 * halfAngle
+				local c, sn = math.cos(angle), math.sin(angle)
+				local roughDir = Vector3.new(unit.X * c - unit.Z * sn, 0, unit.X * sn + unit.Z * c)
+				local roughRange = math.max(6, dist * (0.82 + math.random() * 0.36))
+				local estimatedSource = victimPos + roughDir * roughRange
+				local uncertainty = math.clamp(6 + dist * 0.22, 8, 32)
+				local confidence = math.clamp(0.68 - dist / 350, 0.42, 0.68)
+				NPCPerception.noteDamage(actor.perception, visuallyAssociated and player or nil, estimatedSource, uncertainty, confidence)
 			end
 		end
 		-- suppression impulse (spec section 23): actually taking a hit is the strongest pressure event
@@ -1863,9 +2758,34 @@ end
 function EnemyService.callState()
 	local rows = {}
 	for model, state in pairs(calls) do
-		rows[#rows + 1] = (model.Name or "?") .. ":" .. tostring(state.cancelled and "cancelled" or (state.at and "pending" or "idle"))
+		rows[#rows + 1] = (model.Name or "?") .. ":" .. tostring(state.cancelled and "cancelled" or (state.done and "done" or (state.at and "pending" or "idle"))) .. (state.evidence and (":" .. state.evidence) or "")
 	end
 	return table.concat(rows, ",")
+end
+
+
+local function officerCallEvidence(model: Model, actor: any, now: number): string?
+	if actor.target and actor.target.Character then
+		return "contact"
+	end
+	if (actor.confidence or 0) >= 0.25 then
+		return "memory"
+	end
+	if (actor.alertedUntil or 0) > now then
+		return "alarm"
+	end
+	local squad = actor.squad
+	if squad then
+		if squad.casualty and now - squad.casualty.at <= 60 then
+			return "casualty"
+		end
+		for _, report in pairs(squad.reportedTargets or {}) do
+			if now - (report.observedAt or 0) <= 25 and (report.confidence or 0) >= 0.2 then
+				return "squad_report"
+			end
+		end
+	end
+	return nil
 end
 
 function EnemyService.startCalls()
@@ -1899,23 +2819,36 @@ function EnemyService.startCalls()
 						if distance <= CALL_RANGE then
 							state = state or {}
 							calls[model] = state
-							if not state.at and not state.cancelled and not relayCallUsed then
+							local actor = actors[model]
+							local evidence = actor and officerCallEvidence(model, actor, os.clock()) or nil
+							if not state.at and not state.cancelled and not relayCallUsed and evidence then
+								state.evidence = evidence
 								state.at = os.clock() + CALL_TIME
 								model:SetAttribute("CallingUntil", state.at)
-								workspace:SetAttribute("GF_LastCall", model.Name .. ":started")
+								workspace:SetAttribute("GF_LastCall", model.Name .. ":started:" .. evidence)
 							elseif state.at and not state.done and os.clock() >= state.at then
 								if relayCallUsed then
 									state.done = true
 									state.cancelled = true
+									state.at = nil
+									model:SetAttribute("CallingUntil", nil)
 								else
 								state.done = true
+								state.at = nil
 								relayCallUsed = true
 								workspace:SetAttribute("GF_RelayCallUsed", true)
 								model:SetAttribute("CallingUntil", nil)
 								local centre = model.PrimaryPart.Position
-								EnemyService.spawn("Rifleman", centre + Vector3.new(4, 0, 2))
-								EnemyService.spawn("Rifleman", centre + Vector3.new(-4, 0, 2))
-								workspace:SetAttribute("GF_Reinforcements", (workspace:GetAttribute("GF_Reinforcements") or 0) + 2)
+								pcall(function()
+									require(script.Parent.EncounterDirector).requestWave(centre, {
+										sizeHint = 3,
+										radius = 28,
+										reason = "officer_reinforcement",
+										phase = "assault",
+										lead = 5,
+									})
+								end)
+								workspace:SetAttribute("GF_Reinforcements", (workspace:GetAttribute("GF_Reinforcements") or 0) + 1)
 								workspace:SetAttribute("GF_LastCall", model.Name .. ":reinforcements")
 								workspace:SetAttribute("GF_CallCompletedBy", tostring(workspace:GetAttribute("GF_CallCompletedBy") or "") .. model.Name .. "@" .. string.format("%.1f", os.clock()) .. ";")
 								end
@@ -1928,6 +2861,42 @@ function EnemyService.startCalls()
 		end
 	end)
 end
+
+local function cognitionInterval(actor: any): number
+	local now = os.clock()
+	if actor.target
+		or actor.retreating
+		or (actor.telegraphUntil or 0) > now
+		or (actor.reloadingUntil or 0) > now
+		or (actor.beaconUntil or 0) > now
+		or (actor.squad and actor.squad.mission and actor.squad.mission.state ~= "complete")
+	then
+		return TICK
+	end
+	if (actor.confidence or 0) > 0.08 then
+		return 0.3
+	end
+	if actor.nearestPlayerDist == nil then
+		return TICK -- first think after spawn: establish local player distance before applying LOD
+	end
+	local dist = actor.nearestPlayerDist
+	if dist <= 140 then
+		return 0.35
+	elseif dist <= 280 then
+		return 0.65
+	end
+	return 1.0
+end
+
+function EnemyService.debugCostTelemetry()
+	return {
+		attributeWrites = attributeWriteCounts,
+		enemyActions = enemyActionEventCounts,
+	}
+end
+
+local actorPositionsScratch: { [Model]: Vector3 } = {}
+local groundIgnoreScratch: { Instance } = {}
 
 function EnemyService.start()
 	EnemyService.startCalls()
@@ -1942,7 +2911,11 @@ function EnemyService.start()
 		frameCount += 1
 		-- neighbor positions for separation, refreshed every 3rd frame to bound the O(n^2) pass
 		if frameCount % 3 == 1 then
-			local positions = {}
+			-- Reuse the broadphase and per-actor neighbor tables. The previous version allocated
+			-- a positions table plus one table per actor every third frame, which was steady GC
+			-- churn even when the actual pairwise math was cheap.
+			local positions = actorPositionsScratch
+			table.clear(positions)
 			for model, actor in pairs(actors) do
 				local root = model.PrimaryPart
 				if model.Parent and root and not model:GetAttribute("Dead") then
@@ -1954,7 +2927,13 @@ function EnemyService.start()
 				if not myPos then
 					continue
 				end
-				local near = {}
+				local near = actor.locoNeighbors
+				if near then
+					table.clear(near)
+				else
+					near = {}
+					actor.locoNeighbors = near
+				end
 				for other, otherPos in pairs(positions) do
 					if other ~= model then
 						local d = (otherPos - myPos).Magnitude
@@ -1963,9 +2942,30 @@ function EnemyService.start()
 						end
 					end
 				end
-				actor.locoNeighbors = near
 			end
 		end
+		-- Ground probes must never classify combat actors as terrain. ActiveActors contains every
+		-- enemy hit volume including the Bastion; characters are dynamic support no soldier may climb.
+		-- The ignore list changes slowly (mission reset, vegetation creation, respawn), so refresh
+		-- a reused scratch table twice per second rather than allocating it for every actor frame.
+		if frameCount % 30 == 1 or #groundIgnoreScratch == 0 then
+			table.clear(groundIgnoreScratch)
+			table.insert(groundIgnoreScratch, getFolder())
+			local vegetation = workspace:FindFirstChild("GFVegetation")
+			if vegetation then
+				table.insert(groundIgnoreScratch, vegetation)
+			end
+			local fx = workspace:FindFirstChild("GF_FX")
+			if fx then
+				table.insert(groundIgnoreScratch, fx)
+			end
+			for _, plr in ipairs(Players:GetPlayers()) do
+				if plr.Character then
+					table.insert(groundIgnoreScratch, plr.Character)
+				end
+			end
+		end
+		local groundIgnore = groundIgnoreScratch
 		for model, actor in pairs(actors) do
 			local root = model.PrimaryPart
 			if not model.Parent or not root or not actor.locomotion then
@@ -1983,7 +2983,7 @@ function EnemyService.start()
 				root,
 				dt,
 				actor.locoNeighbors or {},
-				{ model },
+				groundIgnore,
 				actor.groundOffset or 3.1
 			)
 			actor.locoStuck = stuck
@@ -2004,16 +3004,25 @@ function EnemyService.start()
 		if closeEnough then withTarget += 1 end
 			if a.lastFiredAt and os.clock() - a.lastFiredAt <= 3 then engaged += 1 end
 		end
-		workspace:SetAttribute("GF_EnemiesEngaged", engaged)
-		workspace:SetAttribute("GF_EnemiesTracked", withTarget)
-		-- scheduler: every actor thinks every tick. The old 14-actor hard break starved actors
-		-- deterministically (no rotation). Cost is bounded by the population cap; tick duration
-		-- is published so Stage 10 simulation tiering works from measurement rather than guesses.
+		publishDebugAttr(workspace, "GF_EnemiesEngaged", engaged)
+		publishDebugAttr(workspace, "GF_EnemiesTracked", withTarget)
+		-- scheduler: actors think on staggered simulation-tier clocks. Engaged/alerted actors stay
+		-- at combat cadence; distant idle garrisons cheapen out rather than consuming the same
+		-- perception/raycast budget as active combatants. Tick cost is published for measurement.
 		local tickStart = os.clock()
 		local ticked = 0
 		for model, actor in actors do
+			-- staggered cognition: actors keep individual think clocks rather than every brain
+			-- firing on the same global 0.2s frame. dt is the actor's real elapsed interval.
+			if tickStart < (actor.nextTick or 0) then
+				continue
+			end
+			local interval = cognitionInterval(actor)
+			actor.nextTick = tickStart + interval + math.random() * math.min(0.18, interval * 0.25)
+			local actorDt = math.clamp(tickStart - (actor.lastThink or (tickStart - step)), 0.08, 1.1)
+			actor.lastThink = tickStart
 			ticked += 1
-			local ok, err = pcall(tickActor, model, actor, step)
+			local ok, err = pcall(tickActor, model, actor, actorDt)
 			if not ok then
 				-- error tolerance: transient failures (a target's character mid-respawn, a raycast
 				-- against a half-streamed world) must not permanently kill the brain. three strikes
@@ -2027,7 +3036,28 @@ function EnemyService.start()
 			else
 				actor.tickErrors = 0
 				if model.Parent then
-					model:SetAttribute("GFState", resolveSpecState(model, actor))
+					local desiredState = resolveSpecState(model, actor)
+					local currentState = model:GetAttribute("GFState")
+					local publishState = desiredState
+					if currentState ~= nil and desiredState ~= currentState and not STATE_PUBLISH_IMMEDIATE[desiredState] then
+						if actor.pendingState == desiredState and tickStart - (actor.pendingStateAt or 0) >= STATE_PUBLISH_HOLD then
+							actor.pendingState = nil
+							actor.pendingStateAt = nil
+						else
+							if actor.pendingState ~= desiredState then
+								actor.pendingState = desiredState
+								actor.pendingStateAt = tickStart
+							end
+							publishState = currentState
+						end
+					else
+						actor.pendingState = nil
+						actor.pendingStateAt = nil
+					end
+					if currentState ~= nil and publishState ~= currentState then
+						emitStateCue(model, actor, publishState)
+					end
+					publishAttr(model, "GFState", publishState)
 					-- spec sec.71 stamp at the UNIVERSAL resolution point — squad-coordinated states
 					-- (Suppress etc.) bypass the per-branch assignment, so stamping there missed them
 					local tp = nil
@@ -2037,12 +3067,28 @@ function EnemyService.start()
 						local troot = tchar and tchar:FindFirstChild("HumanoidRootPart")
 						if troot then tp = troot.Position end
 					end
-					model:SetAttribute("GFLegitTarget", tp)
+					if tp then
+						actor.lastLegitTargetPos = tp
+						actor.lastLegitTargetAt = tickStart
+					elseif actor.lastLegitTargetPos and (actor.confidence or 0) > 0.08 then
+						-- last-known positions are legitimate aim information while memory persists; using
+						-- them also prevents visible/network aim flicker when LOS interrupts briefly.
+						tp = actor.lastLegitTargetPos
+					end
+					local oldTp = model:GetAttribute("GFLegitTarget")
+					local publishTp = tp
+					if tp and oldTp and typeof(tp) == "Vector3" and typeof(oldTp) == "Vector3" and (tp - oldTp).Magnitude < 1 then
+						publishTp = oldTp
+					end
+					publishAttr(model, "GFLegitTarget", publishTp)
 				end
 			end
 		end
 		workspace:SetAttribute("GF_AITickMs", math.floor((os.clock() - tickStart) * 1000 * 100) / 100)
-		workspace:SetAttribute("GF_AITicked", ticked)
+		publishDebugAttr(workspace, "GF_AITicked", ticked)
+		-- cumulative telemetry counters: consumers sample deltas, so no reset race is needed
+		workspace:SetAttribute("GF_AIAttrWrites", attributeWriteCount)
+		workspace:SetAttribute("GF_EnemyActionEvents", enemyActionEventCount)
 	end)
 end
 
@@ -2090,3 +3136,4 @@ end
 require(script.Parent.EnemyAnimation)
 
 return EnemyService
+

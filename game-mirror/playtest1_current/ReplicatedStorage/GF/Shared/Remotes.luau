@@ -22,6 +22,7 @@ Remotes.Names = {
 	"AbilityImpact",
 	"EnemyTelegraph",
 	"EnemyFired",
+	"EnemyAction",
 	"ProjectileFired",
 	"ProjectileDetonated",
 	"RequestDodge",

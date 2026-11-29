@@ -5,6 +5,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Vitals = require(script.Parent.Services.VitalsService)
 local ProfileService = require(script.Parent.Services.ProfileService)
 local EnemyService = require(script.Parent.Services.EnemyService)
+local BossPerception = require(script.Parent.Services.BossPerception)
 local Veyr = {}
 local active = {}
 local REQUIRED_RANK = 3
@@ -121,13 +122,27 @@ local function alivePlayers()
 	end
 	return list
 end
-local function nearest(state)
-	local best, bestDist = nil, math.huge
-	for _, e in ipairs(alivePlayers()) do
-		local d = (e.root.Position - state.root.Position).Magnitude
-		if d < bestDist then best, bestDist = e, d end
+local function sense(state)
+	local result = BossPerception.update(state.perception, state.root, alivePlayers(), {
+		range = 185,
+		memoryDuration = 6,
+		scanInterval = 0.25,
+		predictionTime = 1.25,
+		eyeHeight = 3,
+		ignore = state.model,
+	})
+	if result then
+		state.target = result.entry
+		state.dist = result.distance
+		state.aimPosition = result.position
+		state.targetVisible = result.visible == true
+	else
+		state.target = nil
+		state.dist = math.huge
+		state.aimPosition = nil
+		state.targetVisible = false
 	end
-	return best, bestDist
+	return state.target, state.dist
 end
 local function groundY(pos, model)
 	local params = RaycastParams.new()
@@ -148,6 +163,7 @@ end
 local function burst(state)
 	local target = state.target
 	if not target then return end
+	local aim = state.aimPosition or target.root.Position
 	state.busyUntil = os.clock() + 1.5
 	RS.GF.Remotes.EnemyTelegraph:FireAllClients(state.model, 0.7)
 	for i = 1, 3 do
@@ -156,13 +172,19 @@ local function burst(state)
 			local t = state.target
 			if not t or not t.root.Parent then return end
 			local from = state.root.Position + Vector3.new(0, 2, 0)
-			local params = RaycastParams.new()
-			params.FilterType = Enum.RaycastFilterType.Exclude
-			params.FilterDescendantsInstances = { state.model, t.root.Parent }
-			local blocked = workspace:Raycast(from, t.root.Position - from, params)
-			if not blocked then
-				RS.GF.Remotes.EnemyFired:FireAllClients(state.model, t.root.Position)
-				Vitals.applyDamage(t.player, 26, "VeyrBurst")
+			local jitter = Vector3.new((math.random() - 0.5) * 1.2, 0, (math.random() - 0.5) * 1.2)
+			local shotAt = aim + jitter
+			RS.GF.Remotes.EnemyFired:FireAllClients(state.model, shotAt)
+			-- A burst fired at a stale memory can still hit, but only if the real target is actually
+			-- near that predicted lane; it must not track a hidden player after the trigger pull.
+			if (t.root.Position - shotAt).Magnitude <= 6 then
+				local params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Exclude
+				params.FilterDescendantsInstances = { state.model, t.root.Parent }
+				local blocked = workspace:Raycast(from, t.root.Position - from, params)
+				if not blocked then
+					Vitals.applyDamage(t.player, 26, "VeyrBurst")
+				end
 			end
 		end)
 	end
@@ -170,7 +192,7 @@ end
 local function lance(state)
 	local target = state.target
 	if not target then return end
-	local spot = target.root.Position
+	local spot = state.aimPosition or target.root.Position
 	local mark = Instance.new("Part")
 	mark.Name = "VeyrLanceMark"
 	mark.Shape = Enum.PartType.Cylinder
@@ -285,7 +307,7 @@ local function articulate(state, dt)
 	-- pose inputs: target direction in torso space
 	local yawT, pitchT = 0, 0
 	if state.target and state.target.root and state.target.root.Parent then
-		local toT = state.target.root.Position - root.Position
+		local toT = (state.aimPosition or state.target.root.Position) - root.Position
 		local local_ = F:VectorToObjectSpace(toT)
 		yawT = math.clamp(math.atan2(-local_.X, -local_.Z), -0.7, 0.7)
 		local flat = Vector3.new(local_.X, 0, local_.Z).Magnitude
@@ -354,18 +376,24 @@ local function step(state, dt)
 		RS.GF.Remotes.EnemyTelegraph:FireAllClients(model, 1)
 		summon(state)
 	end
-	workspace:SetAttribute("VeyrHealth", health)
-	workspace:SetAttribute("VeyrShield", model:GetAttribute("Shield"))
 	local now = os.clock()
+	if workspace:GetAttribute("VeyrHealth") ~= health or now - (state.lastHealthPublish or 0) >= 1.0 then
+		state.lastHealthPublish = now
+		workspace:SetAttribute("VeyrHealth", health)
+	end
+	local shield = model:GetAttribute("Shield")
+	if workspace:GetAttribute("VeyrShield") ~= shield or now - (state.lastShieldPublish or 0) >= 1.0 then
+		state.lastShieldPublish = now
+		workspace:SetAttribute("VeyrShield", shield)
+	end
 	if now < state.busyUntil then
 		return
 	end
-	local target, dist = nearest(state)
-	state.target = target
-	state.dist = dist
+	local target, dist = sense(state)
 	if not target then return end
 	local root = state.root
-	local flat = (target.root.Position - root.Position) * Vector3.new(1, 0, 1)
+	local aimPos = state.aimPosition or target.root.Position
+	local flat = (aimPos - root.Position) * Vector3.new(1, 0, 1)
 	if flat.Magnitude > 0.4 then
 		-- bounded turning: bosses rotate at a deliberate rate instead of snapping
 		local wantYaw = math.atan2(-flat.X, -flat.Z)
@@ -381,7 +409,7 @@ local function step(state, dt)
 		return
 	end
 	-- Engagement gate: no burst fire at a squad that is still at the landing zone.
-	local nearestPl, nearestDist = nearest(state)
+	local nearestPl, nearestDist = target, dist
 	local engaged = nearestPl ~= nil and nearestDist < 120
 	if engaged and now >= state.nextBurst then
 		state.nextBurst = now + (phase == 2 and 2.4 or 3.4)
@@ -409,6 +437,7 @@ function Veyr.spawn(position, player)
 		nextBurst = os.clock() + 1.6,
 		nextLance = os.clock() + 8,
 		dead = false,
+		perception = BossPerception.newState(),
 		offsets = offsets,
 	}
 	table.insert(active, state)

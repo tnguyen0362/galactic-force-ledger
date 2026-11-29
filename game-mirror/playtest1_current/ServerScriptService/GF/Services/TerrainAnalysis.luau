@@ -20,6 +20,9 @@ export type Site = {
 	elevation: number,   -- y for convenience
 	region: string,      -- "valley" | "lowland" | "highland" | "peak"
 	score: number,
+	ix: number?,
+	iz: number?,
+	component: number?,
 }
 
 export type Analysis = {
@@ -30,6 +33,19 @@ export type Analysis = {
 	halfExtent: number,
 	minY: number,
 	maxY: number,
+	connectivity: {
+		passableFraction: number,
+		largestFraction: number,
+		componentCount: number,
+		largestComponentId: number,
+	},
+	grid: {
+		n: number,
+		resolution: number,
+		halfExtent: number,
+		passable: { any },
+		component: { any },
+	}?,
 }
 
 -- analyze a heightfield sampler over the extent; resolution 40 studs (fine enough for
@@ -57,6 +73,10 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 	local sites: { Site } = {}
 	local valley: { Site } = {}
 	local high: { Site } = {}
+	local passableGrid = table.create(n)
+	for ix = 0, n - 1 do
+		passableGrid[ix] = table.create(n, false)
+	end
 
 	for ix = 1, n - 2 do
 		for iz = 1, n - 2 do
@@ -84,11 +104,15 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 			elseif band > 0.5 then region = "highland"
 			elseif band > 0.25 then region = "lowland" end
 			-- placement score: flatness dominates, slope rejects
+			-- infantry traversal is broader than installation placement: steep-but-climbable
+			-- ground may connect a valley even when no building pad should be placed there.
+			passableGrid[ix][iz] = slope < 0.75 -- ~37deg: conservative mixed-squad infantry limit (Heavy 38deg, most infantry 42-48deg)
 			if slope < 0.22 and flat > 0.66 then
 				local score = flat * 2 - slope * 3
 				local site: Site = {
 					x = x, z = z, y = h, slope = slope, flatness = flat,
 					elevation = h, region = region, score = score,
+					ix = ix, iz = iz,
 				}
 				table.insert(sites, site)
 				if region == "valley" or region == "lowland" then
@@ -98,6 +122,55 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 					table.insert(high, site)
 				end
 			end
+		end
+	end
+
+	-- Connectivity solve: flood-fill passable cells and label the large traversal components.
+	-- This is the gameplay suitability layer the geogen foundation requires: a valid objective
+	-- pad is not useful if infantry cannot reach it from the landing/extraction side of the map.
+	local componentGrid = table.create(n)
+	for ix = 0, n - 1 do
+		componentGrid[ix] = table.create(n, 0)
+	end
+	local componentCount = 0
+	local largestComponent = 0
+	local largestComponentId = 0
+	local passableCount = 0
+	local interiorCount = 0
+	for ix = 1, n - 2 do
+		for iz = 1, n - 2 do
+			interiorCount += 1
+			if passableGrid[ix][iz] then
+				passableCount += 1
+			end
+			if passableGrid[ix][iz] and componentGrid[ix][iz] == 0 then
+				componentCount += 1
+				local id = componentCount
+				local size = 0
+				local stack = { { ix, iz } }
+				componentGrid[ix][iz] = id
+				while #stack > 0 do
+					local cell = table.remove(stack)
+					local cx, cz = cell[1], cell[2]
+					size += 1
+					for _, nb in ipairs({ { cx - 1, cz }, { cx + 1, cz }, { cx, cz - 1 }, { cx, cz + 1 } }) do
+						local nx, nz = nb[1], nb[2]
+						if nx >= 1 and nx <= n - 2 and nz >= 1 and nz <= n - 2 and passableGrid[nx][nz] and componentGrid[nx][nz] == 0 then
+							componentGrid[nx][nz] = id
+							table.insert(stack, { nx, nz })
+						end
+					end
+				end
+				if size > largestComponent then
+					largestComponent = size
+					largestComponentId = id
+				end
+			end
+		end
+	end
+	for _, site in sites do
+		if site.ix and site.iz then
+			site.component = componentGrid[site.ix][site.iz]
 		end
 	end
 
@@ -113,6 +186,19 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 		halfExtent = halfExtent,
 		minY = minY,
 		maxY = maxY,
+		connectivity = {
+			passableFraction = interiorCount > 0 and (passableCount / interiorCount) or 0,
+			largestFraction = passableCount > 0 and (largestComponent / passableCount) or 0,
+			componentCount = componentCount,
+			largestComponentId = largestComponentId,
+		},
+		grid = {
+			n = n,
+			resolution = res,
+			halfExtent = halfExtent,
+			passable = passableGrid,
+			component = componentGrid,
+		},
 	}
 end
 
@@ -134,6 +220,103 @@ function TerrainAnalysis.distributed(sites: { Site }, count: number, minSeparati
 	return chosen
 end
 
+-- Coarse patrol-loop suitability around a tactical position. A real patrol can deviate around
+-- local obstructions, so this does not require a perfect circle; it measures whether a ring has
+-- enough contiguous passable terrain in the same component to support a believable loop.
+function TerrainAnalysis.patrolLoopQuality(analysis: Analysis, center: Site): any?
+	local grid = analysis.grid
+	if not grid or not center.component then
+		return nil
+	end
+	local function cellAt(x: number, z: number): (number?, number?)
+		local ix = math.floor((x + grid.halfExtent) / grid.resolution)
+		local iz = math.floor((z + grid.halfExtent) / grid.resolution)
+		if ix < 1 or ix > grid.n - 2 or iz < 1 or iz > grid.n - 2 then
+			return nil, nil
+		end
+		return ix, iz
+	end
+	local best = nil
+	for _, radius in ipairs({ 120, 200, 280 }) do
+		local pass = 0
+		local contiguous = 0
+		local run = 0
+		local samples = {}
+		for step = 0, 15 do
+			local angle = step / 16 * math.pi * 2
+			local x = center.x + math.cos(angle) * radius
+			local z = center.z + math.sin(angle) * radius
+			local ix, iz = cellAt(x, z)
+			local ok = ix ~= nil and grid.passable[ix][iz] and grid.component[ix][iz] == center.component
+			samples[step + 1] = ok
+			if ok then pass += 1 end
+		end
+		-- circular longest contiguous run
+		for step = 1, 32 do
+			if samples[((step - 1) % 16) + 1] then
+				run += 1
+				contiguous = math.max(contiguous, run)
+			else
+				run = 0
+			end
+		end
+		contiguous = math.min(contiguous, 16)
+		local q = {
+			radius = radius,
+			passableFraction = pass / 16,
+			contiguousFraction = contiguous / 16,
+		}
+		if not best or q.contiguousFraction > best.contiguousFraction or (q.contiguousFraction == best.contiguousFraction and q.passableFraction > best.passableFraction) then
+			best = q
+		end
+	end
+	return best
+end
+
+-- Uniform-cost route estimate over the connectivity grid. This is intentionally conservative:
+-- it proves a navigable corridor exists and measures its coarse length, but it is not a final
+-- NPC path. NPCNavigation still performs detailed pathfinding over the generated world.
+function TerrainAnalysis.routeEstimate(analysis: Analysis, fromSite: Site, toSite: Site): { length: number, cells: number }?
+	local grid = analysis.grid
+	if not grid or not fromSite.ix or not fromSite.iz or not toSite.ix or not toSite.iz then
+		return nil
+	end
+	local n = grid.n
+	local sx, sz = fromSite.ix, fromSite.iz
+	local gx, gz = toSite.ix, toSite.iz
+	if not grid.passable[sx][sz] or not grid.passable[gx][gz] then
+		return nil
+	end
+	local dist = table.create(n)
+	for ix = 0, n - 1 do
+		dist[ix] = table.create(n, -1)
+	end
+	local queue = table.create(n * n)
+	local head, tail = 1, 1
+	queue[tail] = { sx, sz }
+	tail += 1
+	dist[sx][sz] = 0
+	while head < tail do
+		local cell = queue[head]
+		head += 1
+		local cx, cz = cell[1], cell[2]
+		if cx == gx and cz == gz then
+			local steps = dist[cx][cz]
+			return { length = steps * grid.resolution, cells = steps + 1 }
+		end
+		local nd = dist[cx][cz] + 1
+		for _, nb in ipairs({ { cx - 1, cz }, { cx + 1, cz }, { cx, cz - 1 }, { cx, cz + 1 } }) do
+			local nx, nz = nb[1], nb[2]
+			if nx >= 1 and nx <= n - 2 and nz >= 1 and nz <= n - 2 and grid.passable[nx][nz] and dist[nx][nz] < 0 then
+				dist[nx][nz] = nd
+				queue[tail] = { nx, nz }
+				tail += 1
+			end
+		end
+	end
+	return nil
+end
+
 -- Mission anchors: LZ on the best lowland site, objective 620-950 studs away (HD2-style push from
 -- the drop to the objective), extraction on a third site apart from both. Falls back to wider bands
 -- instead of failing. Returns nil when the analysis has too few sites.
@@ -148,24 +331,95 @@ function TerrainAnalysis.missionAnchors(analysis: Analysis): { lz: Site, objecti
 		end
 		return if #out >= 12 then out else list
 	end
-	local sites = inner(analysis.sites)
-	local valley = inner(analysis.valleyFloor)
+	-- Anchors should come from the dominant traversal continent whenever possible. A scenic but
+	-- isolated mesa pad must not become the LZ merely because it is flat; that strands the whole op.
+	local function dominant(list: { Site }): { Site }
+		local id = analysis.connectivity and analysis.connectivity.largestComponentId or 0
+		if id == 0 then
+			return list
+		end
+		local out = {}
+		for _, site in list do
+			if site.component == id then
+				table.insert(out, site)
+			end
+		end
+		return if #out >= 3 then out else list
+	end
+	local sites = inner(dominant(analysis.sites))
+	local valley = inner(dominant(analysis.valleyFloor))
 	local pool = valley
 	if #pool < 1 then pool = sites end
 	if #pool < 1 or #sites < 3 then
 		return nil
 	end
 	local lz = pool[1]
-	local objective = TerrainAnalysis.nearest(valley, lz.x, lz.z, 620, 950)
-		or TerrainAnalysis.nearest(sites, lz.x, lz.z, 620, 950)
-		or TerrainAnalysis.nearest(sites, lz.x, lz.z, 450, 1500)
-		or TerrainAnalysis.nearest(sites, lz.x, lz.z, 250, nil)
+	-- Prefer objective/extraction sites in the same traversal component as the LZ. If the
+	-- component cannot supply enough candidates, fall back rather than failing generation.
+	local function connectedToLz(list: { Site }): { Site }
+		if not lz.component then
+			return list
+		end
+		local out = {}
+		for _, site in list do
+			if site.component == lz.component then
+				table.insert(out, site)
+			end
+		end
+		return if #out >= 3 then out else list
+	end
+	local connectedValley = connectedToLz(valley)
+	local connectedSites = connectedToLz(sites)
+
+	-- Route-aware nearest-site selection. Straight-line closeness is meaningless when a basin wall
+	-- forces a multi-kilometre detour, so evaluate only the nearest handful and penalize indirect
+	-- corridors. The small candidate cap keeps this cheap enough for boot-time analysis.
+	local function routedNearest(list: { Site }, x: number, z: number, minDist: number?, maxDist: number?): (Site?, any?)
+		local candidates = {}
+		for _, site in list do
+			local d = math.sqrt((site.x - x) ^ 2 + (site.z - z) ^ 2)
+			if (not minDist or d >= minDist) and (not maxDist or d <= maxDist) then
+				table.insert(candidates, { site = site, direct = d })
+			end
+		end
+		table.sort(candidates, function(a, b) return a.direct < b.direct end)
+		local bestSite: Site? = nil
+		local bestRoute = nil
+		local bestScore = math.huge
+		for i = 1, math.min(12, #candidates) do
+			local c = candidates[i]
+			local route = TerrainAnalysis.routeEstimate(analysis, lz, c.site)
+			if route then
+				local score = c.direct + math.max(0, route.length - c.direct * 1.35) * 2
+				if score < bestScore then
+					bestScore = score
+					bestSite = c.site
+					bestRoute = route
+				end
+			end
+		end
+		if bestSite then
+			return bestSite, bestRoute
+		end
+		return TerrainAnalysis.nearest(list, x, z, minDist, maxDist), nil
+	end
+
+	local objective, lzObjectiveRoute = routedNearest(connectedValley, lz.x, lz.z, 620, 950)
+	if not objective then
+		objective, lzObjectiveRoute = routedNearest(connectedSites, lz.x, lz.z, 620, 950)
+	end
+	if not objective then
+		objective, lzObjectiveRoute = routedNearest(connectedSites, lz.x, lz.z, 450, 1500)
+	end
+	if not objective then
+		objective, lzObjectiveRoute = routedNearest(connectedSites, lz.x, lz.z, 250, nil)
+	end
 	if not objective then
 		return nil
 	end
 	local extraction: Site? = nil
 	local bestD = math.huge
-	for _, s in sites do
+	for _, s in connectedSites do
 		local dl = math.sqrt((s.x - lz.x) ^ 2 + (s.z - lz.z) ^ 2)
 		local dobj = math.sqrt((s.x - objective.x) ^ 2 + (s.z - objective.z) ^ 2)
 		if dl >= 350 and dobj >= 450 and dl < bestD then
@@ -179,7 +433,15 @@ function TerrainAnalysis.missionAnchors(analysis: Analysis): { lz: Site, objecti
 	if not extraction then
 		return nil
 	end
-	return { lz = lz, objective = objective, extraction = extraction }
+	return {
+		lz = lz,
+		objective = objective,
+		extraction = extraction,
+		routes = {
+			lzToObjective = lzObjectiveRoute or TerrainAnalysis.routeEstimate(analysis, lz, objective),
+			objectiveToExtraction = TerrainAnalysis.routeEstimate(analysis, objective, extraction),
+		},
+	}
 end
 
 -- find a site nearest to a target position meeting constraints
