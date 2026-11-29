@@ -761,6 +761,17 @@ Caveat: systems are compile-validated and behaviorally probed in Studio, but sti
 
 Phase 4/5 status: **core complete; playtest tuning remains**.
 
+Post-Phase-5 combat regression, 32-actor ring at 45 studs, 10-second steady sample:
+
+```text
+attribute writes: ~39.8/sec
+EnemyAction events: ~4.0/sec
+engaged actors: 31 cumulative engagements observed
+action mix: radio=21, lost_target=10, contact=9, investigate=8, grenade=5
+```
+
+This remains broadly in line with the earlier hardened mixed-battlefield cost envelope, but combat readability cues meaningfully increase event traffic versus idle patrol. Future tuning should reduce cue frequency only if live playtests find it noisy or network cost becomes significant.
+
 ---
 
 # 10. Validation scenarios
