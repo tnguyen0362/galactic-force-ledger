@@ -14,6 +14,9 @@ end
 local ServerScriptService = game:GetService("ServerScriptService")
 local Players = game:GetService("Players")
 local EnemyService = require(ServerScriptService.GF.Services.EnemyService)
+local EncounterDirector = require(ServerScriptService.GF.Services.EncounterDirector)
+local CombatService = require(ServerScriptService.GF.Services.CombatService)
+local NPCSquads = require(ServerScriptService.GF.Services.NPCSquads)
 
 local function parseVec(s: string): Vector3?
 	local parts = string.split(s, ",")
@@ -41,6 +44,102 @@ local verbs = {}
 
 verbs.ping = function()
 	return "pong"
+end
+
+-- noise|x,y,z — inject a game-VM gunfire auditory event at a position. This exists because
+-- execute_luau runs in a separate plugin module registry and cannot stimulate the real AI VM.
+verbs.noise = function(posStr: string)
+	local pos = parseVec(posStr)
+	if not pos then
+		return "bad pos"
+	end
+	EnemyService.hearGunfire(pos, Players:GetPlayers()[1])
+	return "noise"
+end
+
+-- squadprobe — compact realism-layer readback: mission inheritance, reload states, casualties.
+verbs.squadprobe = function()
+	local actors = EnemyService.debugActors()
+	local total, missions, reloading, casualties, orders = 0, 0, 0, 0, 0
+	local states: { [string]: number } = {}
+	for m, a in pairs(actors) do
+		if m.Parent and not m:GetAttribute("Dead") then
+			total += 1
+			if a.squad and a.squad.mission then missions += 1 end
+			if (a.reloadingUntil or 0) > os.clock() then reloading += 1 end
+			if a.squad and a.squad.casualty then casualties += 1 end
+			if m:GetAttribute("GFOrder") then orders += 1 end
+			local st = tostring(m:GetAttribute("GFState"))
+			states[st] = (states[st] or 0) + 1
+		end
+	end
+	local bits = {}
+	for k, v in pairs(states) do table.insert(bits, k .. "=" .. v) end
+	table.sort(bits)
+	return string.format("total=%d missions=%d reloading=%d casualtySquads=%d orders=%d states=%s", total, missions, reloading, casualties, orders, table.concat(bits, ","))
+end
+
+-- wave|x,y,z — request a real EncounterDirector event response. This exercises the same
+-- wave planner/mission inheritance path as alarms instead of hand-spawning a squad.
+verbs.wave = function(posStr: string)
+	local pos = parseVec(posStr)
+	if not pos then
+		return "bad pos"
+	end
+	local ok = EncounterDirector.requestWave(pos, {
+		sizeHint = 4,
+		radius = 8,
+		lead = 0.7,
+		silent = true,
+		reason = "dev_verify_qrf",
+	})
+	return ok and "wave requested" or "wave rejected"
+end
+
+-- killnear|x,y,z — kill the nearest live enemy through CombatService so casualty logic,
+-- rewards, squad-loss bookkeeping, and corpse discovery all follow the real damage path.
+verbs.killnear = function(posStr: string)
+	local pos = parseVec(posStr)
+	if not pos then
+		return "bad pos"
+	end
+	local best, bd = nil, math.huge
+	for model, _ in pairs(EnemyService.debugActors()) do
+		if model.Parent and model.PrimaryPart and not model:GetAttribute("Dead") then
+			local d = (model.PrimaryPart.Position - pos).Magnitude
+			if d < bd then best, bd = model, d end
+		end
+	end
+	if not best then return "no enemy" end
+	CombatService.damageEnemy(best, 99999, nil, "Head", 1, { id = "dev_verify" })
+	return "killed " .. best.Name
+end
+
+-- missiontest|x,y,z — spawn a small squad and assign it a real squad mission 95 studs north.
+-- This verifies the movement/order execution layer independently of economy seats, which can be
+-- legitimately occupied by the opening garrison/boss in the live mission.
+verbs.missiontest = function(posStr: string)
+	local pos = parseVec(posStr)
+	if not pos then return "bad pos" end
+	local objective = pos + Vector3.new(0, 0, -95)
+	local spawned = {}
+	for i = 1, 4 do
+		local off = Vector3.new((i - 2.5) * 4, 0, (i % 2) * 4)
+		local m = EnemyService.spawn("Rifleman", pos + off)
+		if m then
+			NPCSquads.setMission(m, {
+				kind = "dev_verify_move",
+				objective = objective,
+				origin = pos,
+				reason = "dev_verify_move",
+				arriveRadius = 12,
+				state = "move",
+				issuedAt = os.clock(),
+			})
+			table.insert(spawned, m)
+		end
+	end
+	return "mission squad=" .. tostring(#spawned)
 end
 
 -- spawn|EnemyId|x,y,z  — spawn through the REAL game-VM EnemyService
@@ -94,6 +193,38 @@ verbs.teleport = function(posStr: string)
 	return "no character"
 end
 
+-- holdat|x,y,z — pin the test player at a position for a few seconds. This is stronger than
+-- teleport: client prediction cannot pull the measurement rig back while a controlled LOS/accuracy
+-- window is running. Always pair with holdoff. Studio-only bridge; never production gameplay.
+local holdConn: RBXScriptConnection? = nil
+verbs.holdat = function(posStr: string)
+	local pos = parseVec(posStr)
+	if not pos then
+		return "bad pos"
+	end
+	if holdConn then
+		holdConn:Disconnect()
+		holdConn = nil
+	end
+	holdConn = RunService.Heartbeat:Connect(function()
+		local proot = playerRoot()
+		if proot then
+			proot.CFrame = CFrame.new(pos)
+			proot.AssemblyLinearVelocity = Vector3.zero
+			proot.AssemblyAngularVelocity = Vector3.zero
+		end
+	end)
+	return "holding"
+end
+
+verbs.holdoff = function()
+	if holdConn then
+		holdConn:Disconnect()
+		holdConn = nil
+	end
+	return "hold off"
+end
+
 -- networkown — server takes physics ownership of the player assembly (required for server-driven movement)
 verbs.networkown = function()
 	local proot = playerRoot()
@@ -104,6 +235,16 @@ verbs.networkown = function()
 		proot:SetNetworkOwner(nil)
 	end)
 	return ok and "owned" or ("err " .. tostring(err):sub(1, 60))
+end
+
+-- unanchor — release the player root after arrival/god-mode harness pinning so server-driven movement works.
+verbs.unanchor = function()
+	local proot = playerRoot()
+	if not proot then
+		return "no root"
+	end
+	proot.Anchored = false
+	return "unanchored"
 end
 
 -- healon / healoff — invulnerability loop for measurement windows
@@ -179,7 +320,11 @@ verbs.movepattern = function(speedStr: string, strafeStr: string, stillStr: stri
 		local perp = Vector3.new(-toEnemy.Unit.Z, 0, toEnemy.Unit.X)
 		local sign = (elapsed % (halfP * 2)) < halfP and 1 or -1
 		local v = perp * sign * speed
-		proot.AssemblyLinearVelocity = Vector3.new(v.X, proot.AssemblyLinearVelocity.Y, v.Z)
+		-- Kinematic harness motion: client prediction/server humanoid physics otherwise damps a pure
+		-- velocity write back to near zero. CFrame-stepping is test-only and gives the AI a real
+		-- moving positional track while AssemblyLinearVelocity exposes the intended motion vector.
+		proot.CFrame = proot.CFrame + v * (1 / 60)
+		proot.AssemblyLinearVelocity = Vector3.new(v.X, 0, v.Z)
 	end)
 	return string.format("movement on speed=%.1f strafe=%.0fs still=%.0fs half=%.2fs", speed, strafeT, stillT, halfP)
 end
@@ -236,6 +381,7 @@ verbs.drain = function(nStr: string?)
 	local maxN = tonumber(nStr) or 2000
 	local events = drain:Invoke(maxN)
 	local rows = {}
+	local enemyHits, enemyMisses = 0, 0
 	for _, ev in ipairs(events) do
 		if ev.eventType == "shot_fired" or ev.eventType == "hit_registered" or ev.eventType == "enemy_killed" then
 			local row = ev.eventType:upper()
@@ -246,20 +392,25 @@ verbs.drain = function(nStr: string?)
 			end
 			table.insert(rows, row)
 		elseif ev.eventType == "enemy_attack_hit" or ev.eventType == "enemy_attack_miss" then
+			if ev.eventType == "enemy_attack_hit" then enemyHits += 1 else enemyMisses += 1 end
 			local row = string.format("%s;d=%.1f;sig=%.2f;sf=%.2f;sa=%.2f;sm=%.2f;so=%.2f;ss=%.2f;err=%.2f;q=%.2f;vel=%.1f;tv=%.1f;roll=%s;blk=%s",
 				ev.eventType == "enemy_attack_hit" and "HIT" or "MISS",
 				ev.distance or -1, ev.sigmaFinal or -1, ev.sigmaFloor or -1, ev.sigmaAcquisition or -1,
 				ev.sigmaMotion or -1, ev.sigmaObsUnc or -1, ev.sigmaSuppression or -1,
 				ev.aimErrorMag or -1, ev.acquisitionQ or -1, ev.targetVelocityMag or -1,
 				ev.targetTransverseSpeed or -1, tostring(ev.rolling), tostring(ev.blocked))
-			row = row .. string.format(";t=%.2f;tm=%s", ev.serverTimestamp or -1, tostring(ev.trackingModel or "?"))
+			row = row .. string.format(";t=%.2f;tm=%s;ft=%.3f;ca=%.2f;disp=%.2f;lead=%.2f", ev.serverTimestamp or -1, tostring(ev.trackingModel or "?"), ev.impactLatency or ev.flightTime or -1, ev.closestApproach or -1, ev.targetDisplacement or -1, ev.leadSkill or -1)
 			table.insert(rows, row)
 		end
 	end
 	if #rows == 0 then
 		return "empty"
 	end
-	return table.concat(rows, string.char(10))
+	local summary = ""
+	if enemyHits + enemyMisses > 0 then
+		summary = string.format("SUMMARY;shots=%d;hits=%d;hitrate=%.2f\n", enemyHits + enemyMisses, enemyHits, enemyHits / math.max(1, enemyHits + enemyMisses))
+	end
+	return summary .. table.concat(rows, string.char(10))
 end
 
 -- actorprobe — readback of game-VM actor state for verification
