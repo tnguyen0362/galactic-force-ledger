@@ -1475,6 +1475,15 @@ local function tickActor(model: Model, actor: any, dt: number)
 			local cue = NPCSquads.casualtyCue(model)
 			if cue and (nowClock - cue.at) < 75 and (nowClock - cue.at) > 5 then
 				local toCue = Vector3.new(cue.position.X - origin.X, 0, cue.position.Z - origin.Z)
+				local casualtyKey = "casualty:" .. tostring(math.floor(cue.position.X / 24)) .. ":" .. tostring(math.floor(cue.position.Z / 24)) .. ":" .. tostring(math.floor(cue.at / 2))
+				if not NPCSquads.claimInvestigator(model, casualtyKey, 10, 2) then
+					if toCue.Magnitude > 2 then
+						actor.locomotion.aimYaw = NPCLocomotion.yawOf(toCue)
+					end
+					actor.overwatchUntil = nowClock + 0.5
+					NPCLocomotion.stop(actor.locomotion)
+					return
+				end
 				if NPCSquads.claimCasualtyAnnouncement(model) then
 					enemyAction(model, "man_down", cue.position)
 				end
@@ -1656,9 +1665,33 @@ local function tickActor(model: Model, actor: any, dt: number)
 					local slot = fSlot :: Vector3
 					local spacingScale = movePosture == "traveling" and 0.85 or (movePosture == "travelingOverwatch" and 1.15 or 1.35)
 					local slotPos = lr.Position + rt * slot.X * spacingScale + lk * slot.Z * spacingScale
+					-- Soft formation deformation: validate the slot lane at low frequency. If terrain
+					-- or a structure cuts across the lane, compress toward the leader instead of
+					-- forcing a rigid parade slot through the obstruction; navigation resolves detail.
+					if nowClock - (actor.slotObstructionCheck or 0) > 1 then
+						actor.slotObstructionCheck = nowClock
+						local ignore = { model, fLeader }
+						local active = workspace:FindFirstChild("ActiveActors")
+						if active then
+							table.insert(ignore, active)
+						end
+						local hit = raycastObstruction(lr.Position + Vector3.new(0, 2.2, 0), slotPos + Vector3.new(0, 2.2, 0), ignore)
+						actor.slotObstructed = hit ~= nil
+					end
+					if actor.slotObstructed then
+						slotPos = lr.Position + (slotPos - lr.Position) * 0.55
+					end
 					local toSlot = Vector3.new(slotPos.X - origin.X, 0, slotPos.Z - origin.Z)
 					if toSlot.Magnitude < 2.5 then
-						actor.locomotion.aimYaw = NPCLocomotion.yawOf(lk)
+						local side = slot.X < 0 and -1 or 1
+						local rank = math.max(1, math.floor(math.abs(slot.Z) / 4.2 + 0.5))
+						local scanDir
+						if rank >= 2 then
+							scanDir = (-lk + rt * side * 0.55).Unit
+						else
+							scanDir = (lk + rt * side * 0.8).Unit
+						end
+						actor.locomotion.aimYaw = NPCLocomotion.yawOf(scanDir)
 						NPCLocomotion.stop(actor.locomotion)
 					elseif movePosture == "boundingOverwatch" and boundPhase(model) == "hold" then
 						actor.overwatchUntil = nowClock + 0.5
