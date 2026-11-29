@@ -655,6 +655,16 @@ local function projectileMuzzle(model: Model, root: BasePart): Vector3
 	return root.Position + Vector3.new(0, 1.25, 0) + root.CFrame.LookVector * 1.15
 end
 
+-- Diagnostic attributes are useful in dev probes but are not consumed by clients.
+-- Keep them behind GF_AIDebug so normal combat does not pay replication cost for telemetry.
+local function publishDebugAttr(instance: Instance, key: string, value: any)
+	if workspace:GetAttribute("GF_AIDebug") == true then
+		publishAttr(instance, key, value)
+	elseif instance:GetAttribute(key) ~= nil then
+		instance:SetAttribute(key, nil)
+	end
+end
+
 -- Diegetic squad/individual cues. VFX owns sound/presentation; the server only emits intent.
 local function enemyAction(model: Model, action: string, data: any?)
 	local container = ReplicatedStorage:FindFirstChild("GF") and ReplicatedStorage.GF:FindFirstChild("Remotes")
@@ -1163,7 +1173,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 			local a = actors[m]
 			return a and (ARCHETYPE[a.def.id] or "Default") or "Default"
 		end)
-		publishAttr(model, "SquadRole", NPCSquads.roleOf(model)) -- debug/readability: current squad role
+		publishDebugAttr(model, "SquadRole", NPCSquads.roleOf(model)) -- debug/readability: current squad role
 		for player, report in pairs(actor.squad.reportedTargets) do
 			if actor.perception and player.Character then
 				NPCPerception.receiveReport(actor.perception, player, {
@@ -1320,7 +1330,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 	-- not replicate a new attribute value every think tick.
 	if nowClock >= (actor.nextConfidencePublish or 0) then
 		actor.nextConfidencePublish = nowClock + 1.4 + math.random() * 0.7
-		publishAttr(model, "PerceptionConfidence", math.floor((actor.confidence or 0) * 4 + 0.5) / 4)
+		publishDebugAttr(model, "PerceptionConfidence", math.floor((actor.confidence or 0) * 4 + 0.5) / 4)
 	end
 	-- Sentries are destructible: a hostile engages a visible sentry when it is nearer than its player target.
 	local sentry, sentryDist = nearestSentry(model, origin, def)
@@ -1455,7 +1465,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 		publishAttr(model, "GFCommandSignalUntil", workspace:GetServerTimeNow() + 1.15)
 		enemyAction(model, "order_" .. commandDirective)
 	end
-	publishAttr(model, "GFOrder", squadDirective)
+	publishDebugAttr(model, "GFOrder", squadDirective)
 	local movePosture = NPCSquads.movementPosture(model)
 	if movePosture == "traveling" and (NPCOperations.postureAt(origin) ~= "quiet" or (actor.confidence or 0) > 0.08 or (actor.alertedUntil or 0) > os.clock()) then
 		movePosture = "travelingOverwatch"
@@ -3059,7 +3069,7 @@ function EnemyService.start()
 			end
 		end
 		workspace:SetAttribute("GF_AITickMs", math.floor((os.clock() - tickStart) * 1000 * 100) / 100)
-		publishAttr(workspace, "GF_AITicked", ticked)
+		publishDebugAttr(workspace, "GF_AITicked", ticked)
 		-- cumulative telemetry counters: consumers sample deltas, so no reset race is needed
 		workspace:SetAttribute("GF_AIAttrWrites", attributeWriteCount)
 		workspace:SetAttribute("GF_EnemyActionEvents", enemyActionEventCount)
