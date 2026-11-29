@@ -134,7 +134,7 @@ local SUPPRESS_DECAY = 0.55 -- per second exponential decay constant
 local SUPPRESS_MAX = 1.0
 local SUPPRESS_ACT = 0.55 -- above this the soldier's behavior visibly changes
 local function tickSuppression(actor: any, dt: number)
-	actor.suppression = (actor.suppression or 0) * math.exp(-SUPPRESS_DECAY * dt)
+	actor.suppression = (actor.suppression or 0) * math.exp(-SUPPRESS_DECAY * (actor.suppressionRecovery or 1) * dt)
 end
 local function addSuppression(actor: any, impulse: number, prof: any)
 	actor.suppression = math.min(SUPPRESS_MAX, (actor.suppression or 0) + impulse * (1 - prof.suppressionShrug))
@@ -586,7 +586,18 @@ function EnemyService.spawn(enemyId: string, position: Vector3): Model?
 	model:SetAttribute("Difficulty", tostring(workspace:GetAttribute("GF_OperationDifficulty") or "Normal"))
 	model:SetAttribute("SpawnSeed", math.random() * 997)
 	local scaleNum = def.tier == "Boss" and 2.2 or (def.tier == "Elite" and 1.25 or 1)
+	-- Controlled per-soldier variance: ordinary soldiers diverge visibly, elite operators remain
+	-- more consistent. These scales alter orientation tempo and recovery, never damage or health.
+	local consistency = def.tier == "Elite" and 0.45 or (def.tier == "Specialist" and 0.75 or 1)
+	local function vary(spread: number): number
+		return 1 + (math.random() * 2 - 1) * spread * consistency
+	end
+	local investigateMean = def.tier == "Elite" and 0.18 or 0.34
+	local investigateSpread = (def.tier == "Elite" and 0.07 or 0.18) * consistency
 	actors[model] = {
+		reactionScale = vary(0.22),
+		suppressionRecovery = vary(0.28),
+		investigateDelay = math.max(0, investigateMean + (math.random() * 2 - 1) * investigateSpread),
 		def = def,
 		home = position,
 		nextTick = os.clock() + math.random() * TICK,
@@ -665,20 +676,22 @@ local STATE_CUES = {
 	Suppressed = { action = "suppressed", cooldown = 5 },
 }
 
-local function emitStateCue(model: Model, actor: any, state: string)
-	local cue = STATE_CUES[state]
-	if not cue then
-		return
-	end
+local function emitSquadCue(model: Model, actor: any, key: string, action: string, cooldown: number)
 	local now = os.clock()
 	local holder: any = actor.squad or actor
 	holder.stateCues = holder.stateCues or {}
-	local key = "state:" .. state
-	if now - (holder.stateCues[key] or -999) < cue.cooldown then
+	if now - (holder.stateCues[key] or -999) < cooldown then
 		return
 	end
 	holder.stateCues[key] = now
-	enemyAction(model, cue.action)
+	enemyAction(model, action)
+end
+
+local function emitStateCue(model: Model, actor: any, state: string)
+	local cue = STATE_CUES[state]
+	if cue then
+		emitSquadCue(model, actor, "state:" .. state, cue.action, cue.cooldown)
+	end
 end
 
 -- Soft concealment cache. Decorative foliage deliberately does not block bullets, but it should
@@ -1217,6 +1230,10 @@ local function tickActor(model: Model, actor: any, dt: number)
 			actor.lastSeenPos = NPCPerception.estimatePosition(bestMem, nowClock)
 			actor.lastSeenAt = bestMem.observedAt + (5 - 4) -- approximate legacy timing semantics
 			actor.confidence = bestConf
+			if actor.memoryStamp ~= bestMem.observedAt then
+				actor.memoryStamp = bestMem.observedAt
+				actor.investigateNotBefore = nowClock + (actor.investigateDelay or 0)
+			end
 		else
 			actor.lastSeenPos = nil
 			actor.confidence = 0
@@ -1409,7 +1426,16 @@ local function tickActor(model: Model, actor: any, dt: number)
 		end
 	end
 
+	local previousTarget = actor.target
 	actor.target = target
+	if previousTarget and not target then
+		local character = previousTarget.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local downed = character and character:GetAttribute("GFDowned") == true
+		if humanoid and humanoid.Health > 0 and not downed then
+			emitSquadCue(model, actor, "event:lost_target", "lost_target", 6)
+		end
+	end
 	if target then
 		actor.awarenessMode = nil
 		actor.returningUntil = nil
@@ -1498,6 +1524,14 @@ local function tickActor(model: Model, actor: any, dt: number)
 			end
 		end
 
+		if actor.lastSeenPos and conf >= CONFIDENCE_GIVE_UP and seenAge <= SEARCH_MAX_AGE and nowClock < (actor.investigateNotBefore or 0) then
+			local orient = Vector3.new(actor.lastSeenPos.X - origin.X, 0, actor.lastSeenPos.Z - origin.Z)
+			if orient.Magnitude > 2 then
+				actor.locomotion.aimYaw = NPCLocomotion.yawOf(orient)
+			end
+			NPCLocomotion.stop(actor.locomotion)
+			return
+		end
 		if actor.lastSeenPos and conf >= CONFIDENCE_GIVE_UP and seenAge <= SEARCH_MAX_AGE then
 			local toSeen = actor.lastSeenPos - origin
 			local flatSeen = Vector3.new(toSeen.X, 0, toSeen.Z)
@@ -1707,7 +1741,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 		-- organization improves under leadership, never raw damage. soldiers near their officer
 		-- react up to 25% faster; losing the officer visibly degrades this.
 		local influence = NPCSquads.commanderInfluence(actor.squad, origin)
-		delay = delay * math.clamp(1 - 0.25 * influence, 0.75, 1)
+		delay = delay * math.clamp(1 - 0.25 * influence, 0.75, 1) * (actor.reactionScale or 1)
 		local engNow = os.clock()
 		if engNow < actor.nextAttack or actor.nextAttack == 0 then
 			actor.nextAttack = engNow + delay
@@ -2067,6 +2101,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 			mark.Transparency = 0.55
 			mark.Parent = workspace
 			model:SetAttribute("GrenadeTelegraphUntil", now + 1.8)
+			enemyAction(model, "grenade", impact)
 			ReplicatedStorage.GF.Remotes.EnemyTelegraph:FireAllClients(model, 1.8)
 			workspace:SetAttribute("GF_EnemyGrenades", (workspace:GetAttribute("GF_EnemyGrenades") or 0) + 1)
 			task.delay(1.8, function()
