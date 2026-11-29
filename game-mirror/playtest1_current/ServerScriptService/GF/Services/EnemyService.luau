@@ -2534,7 +2534,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 			if actor.burstsSinceReload >= reloadCycle then
 				actor.burstsSinceReload = 0
 				actor.reloadingUntil = os.clock() + 1.55 + math.random() * 1.05
-				publishAttr(model, "GFReloadingUntil", actor.reloadingUntil)
+				publishDebugAttr(model, "GFReloadingUntil", actor.reloadingUntil)
 				enemyAction(model, "reload")
 			end
 			local wantsCover = string.find(string.lower(actor.behavior or ""), "cover") ~= nil
@@ -2989,8 +2989,8 @@ function EnemyService.start()
 		if closeEnough then withTarget += 1 end
 			if a.lastFiredAt and os.clock() - a.lastFiredAt <= 3 then engaged += 1 end
 		end
-		publishAttr(workspace, "GF_EnemiesEngaged", engaged)
-		publishAttr(workspace, "GF_EnemiesTracked", withTarget)
+		publishDebugAttr(workspace, "GF_EnemiesEngaged", engaged)
+		publishDebugAttr(workspace, "GF_EnemiesTracked", withTarget)
 		-- scheduler: actors think on staggered simulation-tier clocks. Engaged/alerted actors stay
 		-- at combat cadence; distant idle garrisons cheapen out rather than consuming the same
 		-- perception/raycast budget as active combatants. Tick cost is published for measurement.
