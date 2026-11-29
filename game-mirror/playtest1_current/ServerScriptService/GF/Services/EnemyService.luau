@@ -655,6 +655,33 @@ local function enemyAction(model: Model, action: string, data: any?)
 	end
 end
 
+-- Readable state transitions are meaningful squad events, not per-actor noise. The first soldier
+-- in a squad to enter a state speaks for the group; subsequent members stay quiet for a few seconds.
+local STATE_CUES = {
+	Investigate = { action = "investigate", cooldown = 7 },
+	Search = { action = "search", cooldown = 7 },
+	Return = { action = "give_up", cooldown = 10 },
+	Flank = { action = "flank", cooldown = 6 },
+	Withdraw = { action = "withdraw", cooldown = 7 },
+	Suppressed = { action = "suppressed", cooldown = 5 },
+}
+
+local function emitStateCue(model: Model, actor: any, state: string)
+	local cue = STATE_CUES[state]
+	if not cue then
+		return
+	end
+	local now = os.clock()
+	local holder: any = actor.squad or actor
+	holder.stateCues = holder.stateCues or {}
+	local key = "state:" .. state
+	if now - (holder.stateCues[key] or -999) < cue.cooldown then
+		return
+	end
+	holder.stateCues[key] = now
+	enemyAction(model, cue.action)
+end
+
 -- Soft concealment cache. Decorative foliage deliberately does not block bullets, but it should
 -- still affect whether a soldier can visually separate a player from the brush. The map generation
 -- writes thousands of small non-query meshes, so density is cached in coarse cells once per mission.
@@ -980,6 +1007,9 @@ local function resolveSpecState(model: Model, actor: any): string
 		and actor.target.Character ~= nil
 		and actor.target.Character:FindFirstChild("HumanoidRootPart") ~= nil
 	if hasLiveTarget then
+		if (actor.suppression or 0) >= SUPPRESS_ACT then
+			return "Suppressed"
+		end
 		if actor.coverPos ~= nil and actor.coverAt ~= nil and (now - actor.coverAt) < 6 then
 			local root = model.PrimaryPart
 			if root and (actor.coverPos - root.Position).Magnitude > 2 then
@@ -997,8 +1027,14 @@ local function resolveSpecState(model: Model, actor: any): string
 	end
 	-- no live target: awareness-driven states
 	local conf = actor.confidence or 0
-	if conf > 0.35 and actor.lastSeenPos ~= nil then
+	if actor.lastSeenPos ~= nil and conf >= CONFIDENCE_GIVE_UP then
+		if actor.awarenessMode == "search" then
+			return "Search"
+		end
 		return "Investigate"
+	end
+	if actor.returningUntil and now < actor.returningUntil then
+		return "Return"
 	end
 	if conf > 0.08 then
 		return "Suspicious"
@@ -1375,6 +1411,11 @@ local function tickActor(model: Model, actor: any, dt: number)
 	end
 
 	actor.target = target
+	if target then
+		actor.awarenessMode = nil
+		actor.returningUntil = nil
+		actor.returnedMemoryStamp = nil
+	end
 	-- squad orders are organizational state, not a direct function of this soldier's private line
 	-- of sight. Publish them even while investigating so target flicker does not erase/re-write them.
 	local squadDirective = NPCSquads.directive(model)
@@ -1464,6 +1505,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 			local invGoal = actor.lastSeenPos + Vector3.new(math.cos(invAng) * invR, 0, math.sin(invAng) * invR)
 			local flatGoal = Vector3.new(invGoal.X - origin.X, 0, invGoal.Z - origin.Z)
 			if flatSeen.Magnitude > 3 and flatGoal.Magnitude > 3 then
+				actor.awarenessMode = "investigate"
 				-- Investigate: move to the last known position at full speed.
 				-- Suppress (S11): a ranged hostile with firm knowledge fires denial lanes at the
 				-- last-known position while closing. Bounded by the shared fire-slot economy, no
@@ -1494,6 +1536,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 					navMove(actor, model, invGoal, "combat", 2.5, 2)
 				end
 			else
+				actor.awarenessMode = "search"
 				-- Search: small deterministic wander around the last known position while confidence decays.
 				if (actor.nextSearchStep or 0) <= nowClock then
 					local angle = math.rad((nowClock * 137) % 360) -- deterministic-ish spread, no rng state needed
@@ -1521,8 +1564,14 @@ local function tickActor(model: Model, actor: any, dt: number)
 		-- stale memory is consumed the moment the actor gives up: reaching this branch means any
 		-- lastSeenPos is below the confidence threshold (a fresh one would have taken the
 		-- investigate branch above). Clearing here lets hearGunfire write new positions again.
+		local memoryStamp = actor.lastSeenAt
 		actor.lastSeenPos = nil
 		actor.lastSeenAt = nil
+		actor.awarenessMode = nil
+		if memoryStamp and actor.returnedMemoryStamp ~= memoryStamp then
+			actor.returningUntil = nowClock + 3
+			actor.returnedMemoryStamp = memoryStamp
+		end
 		local toHome = actor.home - origin
 		-- patrol wedge (tactics pass): non-leaders hold a slot off the squad leader instead of each walking
 		-- their own phase-offset loop. Beyond 70 studs from the leader a straggler falls back to the old loop.
@@ -2839,6 +2888,9 @@ function EnemyService.start()
 					else
 						actor.pendingState = nil
 						actor.pendingStateAt = nil
+					end
+					if currentState ~= nil and publishState ~= currentState then
+						emitStateCue(model, actor, publishState)
 					end
 					publishAttr(model, "GFState", publishState)
 					-- spec sec.71 stamp at the UNIVERSAL resolution point — squad-coordinated states

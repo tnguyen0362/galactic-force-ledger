@@ -56,6 +56,14 @@ local EVENTS = {
 	enemy_radio    = { id = "rbxassetid://125936069924801",                  pitch = { 0.96, 1.05 }, volume = 0.11, range = 55 },
 	enemy_contact  = { id = "rbxassetid://129955246336577",                  pitch = { 0.95, 1.04 }, volume = 0.12, range = 60 },
 	enemy_man_down = { id = "rbxassetid://135558595024778",                  pitch = { 0.94, 1.02 }, volume = 0.18, range = 80 },
+	-- Placeholder readability cues reuse the approved radio/contact beds with distinct envelopes.
+	-- Replace these with authored lines when the voice pack arrives; server cue semantics will not change.
+	enemy_investigate = { id = "rbxassetid://125936069924801",               pitch = { 0.88, 0.96 }, volume = 0.10, range = 58 },
+	enemy_search     = { id = "rbxassetid://125936069924801",                pitch = { 0.76, 0.84 }, volume = 0.10, range = 58 },
+	enemy_give_up    = { id = "rbxassetid://125936069924801",                pitch = { 0.68, 0.76 }, volume = 0.09, range = 55 },
+	enemy_flank      = { id = "rbxassetid://129955246336577",                pitch = { 1.08, 1.16 }, volume = 0.11, range = 62 },
+	enemy_withdraw   = { id = "rbxassetid://125936069924801",                pitch = { 0.82, 0.90 }, volume = 0.11, range = 62 },
+	enemy_suppressed = { id = "rbxassetid://129955246336577",                pitch = { 0.78, 0.86 }, volume = 0.12, range = 52 },
 	player_hurt    = { id = "rbxasset://sounds/bass.wav",                pitch = { 0.72, 0.88 }, volume = 0.24, range = 40 },
 	reload         = { id = "rbxasset://sounds/switch3.wav",             pitch = { 0.95, 1.05 }, volume = 0.32, range = 45 },
 	reload_start   = { id = "rbxasset://sounds/clickfast.wav",           pitch = { 1.00, 1.10 }, volume = 0.30, range = 45 },

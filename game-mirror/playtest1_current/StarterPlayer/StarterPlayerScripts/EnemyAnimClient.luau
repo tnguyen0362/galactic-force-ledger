@@ -536,7 +536,7 @@ local function poseRig(model: Model, state: RigState, dt: number)
 
 	-- cover posture: crouched when holding cover stationary
 	local gfs = model:GetAttribute("GFState")
-	if (gfs == "TakeCover" or gfs == "Overwatch") and not moving then
+	if (gfs == "TakeCover" or gfs == "Overwatch" or gfs == "Suppressed") and not moving then
 		setJoint(state.joints, "HipL", CFrame.Angles(0.55, 0, 0))
 		setJoint(state.joints, "HipR", CFrame.Angles(0.55, 0, 0))
 		setJoint(state.joints, "KneeL", CFrame.Angles(0.9, 0, 0))
@@ -558,9 +558,9 @@ local function poseRig(model: Model, state: RigState, dt: number)
 	-- GFDebugState: client-local art-QA override (set it on the client to preview a stance; the server never writes it)
 	local aiState = model:GetAttribute("GFDebugState") or model:GetAttribute("GFState") or "Engage"
 	local relaxed = aiState == "Patrol" or aiState == "Return" or aiState == "Idle"
-	local investigating = aiState == "Investigate" or aiState == "Search"
+	local investigating = aiState == "Investigate" or aiState == "Search" or aiState == "Suspicious"
 	local guarding = aiState == "Guard"
-	local inCover = aiState == "TakeCover" or aiState == "Overwatch" -- Overwatch = halted fire team, deep crouch
+	local inCover = aiState == "TakeCover" or aiState == "Overwatch" or aiState == "Suppressed" -- halted cover/suppression read as a deep crouch
 	local reloading = aiState == "Reloading"
 	local aimYawTarget, aimPitchTarget = 0, 0
 	local targetPos = nil

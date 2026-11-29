@@ -823,6 +823,18 @@ do
 				Audio.play("enemy_man_down", pos)
 			elseif action == "radio" then
 				Audio.play("enemy_radio", pos)
+			elseif action == "investigate" then
+				Audio.play("enemy_investigate", pos)
+			elseif action == "search" then
+				Audio.play("enemy_search", pos)
+			elseif action == "give_up" then
+				Audio.play("enemy_give_up", pos)
+			elseif action == "flank" then
+				Audio.play("enemy_flank", pos)
+			elseif action == "withdraw" then
+				Audio.play("enemy_withdraw", pos)
+			elseif action == "suppressed" then
+				Audio.play("enemy_suppressed", pos)
 			end
 		end)
 	end
