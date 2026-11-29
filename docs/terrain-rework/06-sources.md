@@ -1,6 +1,6 @@
 # Source index
 
-This document collects the principal sources used for the Helldivers 2 terrain case study. Sources are grouped by reliability.
+This document collects the principal sources used for the Helldivers 2 and ARC Raiders terrain/environment case studies. Sources are grouped by reliability.
 
 ## Reliability categories
 
@@ -211,7 +211,122 @@ These are useful for emotional/pacing analysis, not exact mechanics.
 
 ---
 
-# 6. Roblox implementation references
+# 6. ARC Raiders references
+
+These sources support the ARC Raiders case study. As with Helldivers, official and firsthand-developer material should guide production decisions; community material is useful for player perception and implementation details but should be verified before copying exact values.
+
+## Official Embark material
+
+- Everything you need to know about ARC Raiders — https://arcraiders.com/news/everything-you-need-to-know
+
+- Refining Risk and Reward — https://arcraiders.com/news/risk-and-reward-blog
+
+- Soundscapes of ARC Raiders — https://arcraiders.com/news/soundscapes-blog
+
+- Map-condition tracker — https://arcraiders.com/map-conditions
+
+- New Map Conditions — https://arcraiders.com/news/new-map-conditions
+
+- Surviving the Hurricane — https://arcraiders.com/news/surviving-the-hurricane-map-condition
+
+- December/Cold Snap announcement — https://arcraiders.com/news/whats-coming-in-the-december-update
+
+- Cold Snap developer tips — https://arcraiders.com/news/winter-condition-dev-top-tips
+
+- Evolution of ARC Raiders documentary hub — https://arcraiders.com/news/evolution-of-arc-raiders-documentary
+
+- EP1 — Finding ARC Raiders — https://www.youtube.com/watch?v=tdorU3sjt_0
+
+- EP2 — The Life of a Raider — https://www.youtube.com/watch?v=ST_fD5NL_pg
+
+- S2 EP3 — Building New Maps — https://www.youtube.com/watch?v=s9WvQf4y7Yk
+
+- Building ARC Machines — https://www.youtube.com/watch?v=DRlhpzc7ImA
+
+- Creating Frozen Trail / Pendola Pass reference — https://www.youtube.com/watch?v=ki6rkrTSGm4
+
+## Official technology and production references
+
+- Epic/Unreal developer interview — https://www.unrealengine.com/developer-interviews/embark-studios-build-the-award-winning-arc-raiders-with-unreal-engine
+
+- NVIDIA launch technology article — https://www.nvidia.com/en-us/geforce/news/arc-raiders-dlss-4-multi-frame-generation-out-now/
+
+- Early Embark UE4 exploration post — https://medium.com/embarkstudios/an-update-from-embark-5f7a58ff1551
+
+- Photogrammetry at Embark, part 1 — https://medium.com/embarkstudios/photogrammetry-at-embark-part-1-88142f2e036e
+
+- Working with photogrammetry in practice — https://medium.com/embarkstudios/working-with-photogrammetry-in-practice-1f9dada77606
+
+- From photos to in-game assets — https://medium.com/embarkstudios/from-photos-to-in-game-assets-23c2f5e5d08
+
+- One-click photogrammetry — https://medium.com/embarkstudios/one-click-photogrammetry-17e24f63f4f4
+
+- GDC 2023 landscape talk — https://www.youtube.com/watch?v=CKN3ee2uNDE
+  - https://www.gdcvault.com/play/1029010/Creating-Realistic-Landscapes-in-Unreal
+
+- Embark Asset Processor — https://www.sidefx.com/learn/talks/embark-asset-processor/
+
+- Building Creator technical breakdown — https://www.sidefx.com/community/making-the-procedural-buildings-of-the-finals-using-houdini/
+
+- NDC 2026 art-content pipeline report — https://www.4gamer.net/games/609/G060942/20260617013/
+
+## Developer interviews and postmortem-adjacent reporting
+
+- Virgil Watkins Kotaku interview — https://kotaku.com/arc-raiders-embark-extraction-virgil-watkins-interview-2000639879
+
+- Virgil Watkins/Bence Pajor PC Gamer interview — https://www.pcgamer.com/games/third-person-shooter/arc-raiders-full-interview-nobody-whatsoever-thought-wed-have-this-many-players/
+
+- Patrick Söderlund/Owen Mahoney GamesBeat interview — https://gamesbeat.com/inside-arc-raiders-a-candid-interview-with-game-leaders-patrick-soderlund-and-owen-mahoney-while-playing-live/
+
+- The Game Business production/pivot interview — https://www.thegamebusiness.com/p/arc-raiders-the-game-that-dares-to
+
+- Real-world map topography reporting — https://www.pcgamer.com/games/action/huh-arc-raiders-maps-are-heavily-based-on-real-world-locations-spaceport-is-tenerife/
+
+- Third-person camera rationale — https://www.pcgamer.com/games/third-person-shooter/dont-count-on-arc-raiders-ever-getting-a-first-person-mode-once-you-start-being-able-to-put-your-face-right-up-against-an-asset-it-kind-of-falls-apart/
+
+- PvP as tension/spice — https://www.gamesradar.com/games/third-person-shooter/pvp-is-the-reason-arc-raiders-works-love-it-or-hate-it-even-embarks-design-lead-says-it-adds-the-spice/
+
+- Proximity-chat/social design — https://www.pockettactics.com/arc-raiders/interview-proximity-chat
+
+- Stella Montis/map design interview — https://www.pockettactics.com/arc-raiders/stella-montis
+
+## Selected ARC Raiders patch references
+
+- Patch 1.13.0 — https://arcraiders.com/news/patch-notes-1-13-0
+
+- Patch 1.17.0 — https://arcraiders.com/news/shrouded-sky-patch-notes-1-17-0
+
+- Patch 1.22.0 — https://arcraiders.com/news/patch-notes-1-22-0
+
+- Patch 1.29.0 — https://arcraiders.com/news/patch-notes-1-29-0
+
+- Live Update 1.39.0 — https://arcraiders.com/news/live-update-1-39-0
+
+- Live Update 1.42.0 — https://arcraiders.com/news/live-update-1-42-0
+
+- Frozen Trail 2.0 — https://arcraiders.com/news/frozen-trail-2-0-update
+
+- Live Update 2.6.0 — https://arcraiders.com/news/live-update-2-6-0
+
+## Community technical/player-analysis references
+
+- Digital Foundry rendering/performance analysis — https://www.digitalfoundry.net/reviews/arc-raiders-pc-strips-back-ue5-features-for-performance
+
+- PCGamesHardware technical analysis — https://www.pcgameshardware.de/Arc-Raiders-Spiel-73530/Specials/Release-Test-Gameplay-UE5-Raytracing-1484964/2/
+
+- PC Gamer foliage-settings report — https://www.pcgamer.com/games/third-person-shooter/psa-look-out-sweaty-pvpers-arc-raiders-foliage-looks-a-little-different-depending-on-your-graphics-settings/
+
+- Movement/ledge-grab testing — https://www.youtube.com/watch?v=JhL9U1JVsIs
+
+- Cold Snap community timing test — https://screenrant.com/arc-raiders-cold-snap-frostbite-guide/
+
+- ARC Raiders wiki — https://arcraiders.wiki/wiki/ARC_Raiders_Wiki
+
+Use community material for hypotheses and player experience, not exact production constants.
+
+---
+
+# 7. Roblox implementation references
 
 These are relevant if the terrain-rework plan is implemented in Galactic Force.
 
@@ -238,7 +353,7 @@ These are relevant if the terrain-rework plan is implemented in Galactic Force.
 
 ---
 
-# 7. Use guidance
+# 8. Use guidance
 
 When implementing the rework:
 

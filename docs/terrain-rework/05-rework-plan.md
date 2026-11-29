@@ -729,9 +729,163 @@ And the engine can answer:
 
 ---
 
-# 13. Final principle
+# 13. ARC Raiders addendum: stable geography, decision density, and extraction topology
 
-The terrain rework should not aim to imitate Helldivers content. It should aim to inherit the deeper design discipline:
+The ARC Raiders case study adds a second reference model that complements rather than replaces the Helldivers-derived plan.
+
+Helldivers 2 primarily teaches:
+
+```text
+semi-procedural battlefield assembly
++ systemic biome/hazard mechanics
++ authored tactical stamps
+```
+
+ARC Raiders primarily teaches:
+
+```text
+persistent/semi-persistent authored geography
++ dynamic mission state inside that geography
++ terrain as information/exposure/commitment economy
+```
+
+## Additional principles to incorporate
+
+### 1. Prefer semi-stable spatial skeletons where practical
+
+Purely regenerated terrain prevents players from building deep spatial mastery. Galactic Force does not need static MMO-like maps, but it should consider stable or semi-stable macro-regions with changing mission state.
+
+Candidate structure:
+
+```text
+stable macro terrain / route skeleton
++ rotating objective sites
++ changing faction occupation
++ dynamic weather/conditions
++ changing extraction availability
++ variable patrol/value intensity
+```
+
+### 2. Rotate state rather than relying only on regeneration
+
+A strong Veyra-7 region can remain fresh through changes in:
+
+- enemy occupation;
+- objective selection;
+- extraction routes;
+- weather lifecycle;
+- access to caves/interiors/subregions;
+- support interference;
+- patrol density and composition;
+- local resource/objective value.
+
+This is a middle ground between Helldivers-style mission regeneration and ARC Raiders-style persistent extraction arenas.
+
+### 3. Build decision density, not merely visual density
+
+A jungle, base, or interior is dense only if it creates decisions:
+
+- fast/open versus slow/concealed approach;
+- loud breach versus quiet bypass;
+- high-ground information versus low-ground concealment;
+- hold objective versus rotate early;
+- noisy support use versus silent manual execution.
+
+Prop count alone does not create tactical depth.
+
+### 4. Treat sound as gameplay information and cost
+
+Important state-based sounds should be distinct and readable:
+
+- enemy type/state;
+- extraction activation;
+- heavy movement;
+- support weapon preparation;
+- weather transitions;
+- wildlife/ambient alarms;
+- machinery and doors.
+
+Where stealth or enemy reaction matters, player noise should also be meaningful.
+
+### 5. Evaluate cover as information, not only protection
+
+Because Galactic Force is third-person, cover can provide information before exposure. Stamp validation should consider:
+
+- who can observe an entrance before entering;
+- whether defenders receive unavoidable free information;
+- whether attackers have alternate routes or utility;
+- whether cover creates stalemates rather than tactical choices.
+
+### 6. Preserve vertical cost
+
+High ground should provide information and overwatch, but should not be free power. Costs can include:
+
+- exposure/silhouette;
+- long or noisy descent;
+- predictable exits;
+- limited retreat routes;
+- stamina/traversal cost;
+- vulnerability while climbing or descending.
+
+### 7. Prototype branching extraction topology
+
+The current plan already treats extraction as a mission-critical tactical stamp. ARC Raiders suggests extending it into a route-choice system:
+
+```text
+multiple possible extraction sites or modes
++ different noise/time/resource costs
++ extraction availability changes over mission time
++ terrain/biome-specific extraction infrastructure
++ counterplay built into every extraction arena
+```
+
+For co-op PvE, pressure should not require full extraction-shooter inventory loss. It can instead use mission rewards, casualty/reinforcement pressure, time-limited objectives, support availability, enemy escalation, or narrative consequences.
+
+Possible extraction profiles:
+
+| Profile | Cost | Benefit | Risk |
+|---|---|---|---|
+| Loud public extraction | time and noise | reliable/available | enemy escalation and exposure |
+| Quiet prepared extraction | resources/objective completion | reduced attention | limited availability or long setup |
+| Improvised emergency extraction | high cost or penalty | escape valve | reduced rewards or increased casualties |
+
+### 8. Test worst-case information parity
+
+Mechanically relevant readability must survive:
+
+- darkness;
+- rain/fog;
+- dense vegetation;
+- low graphics settings;
+- mobile/small displays;
+- heavy combat audio;
+- vertical occlusion.
+
+If foliage, darkness, or sound cues are part of gameplay, quality settings must not silently delete them.
+
+## Updated combined target model
+
+```text
+GeoGen / semi-stable macro terrain
++ authoritative BiomeDefinition
++ Battlefield-style tactical validation
++ formal mission-site TacticalStamps
++ stable landmarks and route skeletons
++ dynamic mission conditions
++ dynamic weather events
++ faction occupation overlays
++ rotating objective/value/enemy states
++ branching extraction topology
++ mechanically meaningful concealment/traversal/audio
+```
+
+The first implementation priority remains the same: unify the architecture and prove Jungle as a systemic biome. ARC Raiders primarily changes the longer-term frame: terrain should be a persistent strategic object whose mission state changes, not merely a disposable generated backdrop.
+
+---
+
+# 14. Final principle
+
+The terrain rework should not aim to imitate Helldivers or ARC Raiders content. It should aim to inherit the deeper design discipline:
 
 > Terrain is a systemic participant in combat, not a backdrop.
 
