@@ -2536,9 +2536,34 @@ end
 function EnemyService.callState()
 	local rows = {}
 	for model, state in pairs(calls) do
-		rows[#rows + 1] = (model.Name or "?") .. ":" .. tostring(state.cancelled and "cancelled" or (state.at and "pending" or "idle"))
+		rows[#rows + 1] = (model.Name or "?") .. ":" .. tostring(state.cancelled and "cancelled" or (state.done and "done" or (state.at and "pending" or "idle"))) .. (state.evidence and (":" .. state.evidence) or "")
 	end
 	return table.concat(rows, ",")
+end
+
+
+local function officerCallEvidence(model: Model, actor: any, now: number): string?
+	if actor.target and actor.target.Character then
+		return "contact"
+	end
+	if (actor.confidence or 0) >= 0.25 then
+		return "memory"
+	end
+	if (actor.alertedUntil or 0) > now then
+		return "alarm"
+	end
+	local squad = actor.squad
+	if squad then
+		if squad.casualty and now - squad.casualty.at <= 60 then
+			return "casualty"
+		end
+		for _, report in pairs(squad.reportedTargets or {}) do
+			if now - (report.observedAt or 0) <= 25 and (report.confidence or 0) >= 0.2 then
+				return "squad_report"
+			end
+		end
+	end
+	return nil
 end
 
 function EnemyService.startCalls()
@@ -2572,16 +2597,22 @@ function EnemyService.startCalls()
 						if distance <= CALL_RANGE then
 							state = state or {}
 							calls[model] = state
-							if not state.at and not state.cancelled and not relayCallUsed then
+							local actor = actors[model]
+							local evidence = actor and officerCallEvidence(model, actor, os.clock()) or nil
+							if not state.at and not state.cancelled and not relayCallUsed and evidence then
+								state.evidence = evidence
 								state.at = os.clock() + CALL_TIME
 								model:SetAttribute("CallingUntil", state.at)
-								workspace:SetAttribute("GF_LastCall", model.Name .. ":started")
+								workspace:SetAttribute("GF_LastCall", model.Name .. ":started:" .. evidence)
 							elseif state.at and not state.done and os.clock() >= state.at then
 								if relayCallUsed then
 									state.done = true
 									state.cancelled = true
+									state.at = nil
+									model:SetAttribute("CallingUntil", nil)
 								else
 								state.done = true
+								state.at = nil
 								relayCallUsed = true
 								workspace:SetAttribute("GF_RelayCallUsed", true)
 								model:SetAttribute("CallingUntil", nil)
@@ -2595,7 +2626,7 @@ function EnemyService.startCalls()
 										lead = 5,
 									})
 								end)
-								workspace:SetAttribute("GF_Reinforcements", (workspace:GetAttribute("GF_Reinforcements") or 0) + 2)
+								workspace:SetAttribute("GF_Reinforcements", (workspace:GetAttribute("GF_Reinforcements") or 0) + 1)
 								workspace:SetAttribute("GF_LastCall", model.Name .. ":reinforcements")
 								workspace:SetAttribute("GF_CallCompletedBy", tostring(workspace:GetAttribute("GF_CallCompletedBy") or "") .. model.Name .. "@" .. string.format("%.1f", os.clock()) .. ";")
 								end

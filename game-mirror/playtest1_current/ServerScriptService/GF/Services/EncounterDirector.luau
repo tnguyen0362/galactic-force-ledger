@@ -1052,6 +1052,7 @@ local function executePendingWave(now: number)
 	if placed > 0 then
 		wavesLaunched += 1
 		workspace:SetAttribute("GF_WavesLaunched", wavesLaunched)
+		workspace:SetAttribute("GF_ReinforcementActorsSpawned", (tonumber(workspace:GetAttribute("GF_ReinforcementActorsSpawned")) or 0) + placed)
 		nextWaveAt = now + waveInterval(wave.phase)
 	else
 		nextWaveAt = now + 6
@@ -1088,15 +1089,9 @@ local function missionTick(now: number, difficulty: string)
 			setMissionPhase("assault", "hack_complete")
 		end
 	end
-	-- Scout beacons and Officer relay calls still spawn inside EnemyService (another lane). Count
-	-- those already-materialized reinforcements against the mission budget here so bypass spawns
-	-- shrink future director waves instead of silently exceeding the patrol budget.
-	local reinforcements = tonumber(workspace:GetAttribute("GF_Reinforcements")) or 0
-	if reinforcements > (EncounterDirector.lastReinforcementCount or 0) then
-		spawnedThisMission += reinforcements - (EncounterDirector.lastReinforcementCount or 0)
-		EncounterDirector.lastReinforcementCount = reinforcements
-	end
-
+	-- Reinforcement actors are accounted exactly where composed waves materialize above. The legacy
+	-- GF_Reinforcements attribute is a diagnostic count of completed scout/officer calls, not an
+	-- assumed wave size, and must not be charged against the spawn budget.
 	if workspace:GetAttribute("GF_ExtractionCalled") == true or workspace:GetAttribute("GF_EmergencyExtraction") == true then
 		setMissionPhase("extraction", workspace:GetAttribute("GF_EmergencyExtraction") == true and "emergency_extraction" or "extraction_called")
 	elseif missionPhase == "recon" then
