@@ -17,6 +17,7 @@ local EnemyService = require(ServerScriptService.GF.Services.EnemyService)
 local EncounterDirector = require(ServerScriptService.GF.Services.EncounterDirector)
 local CombatService = require(ServerScriptService.GF.Services.CombatService)
 local NPCSquads = require(ServerScriptService.GF.Services.NPCSquads)
+local NPCPerception = require(ServerScriptService.GF.Services.NPCPerception)
 
 local function parseVec(s: string): Vector3?
 	local parts = string.split(s, ",")
@@ -453,6 +454,63 @@ verbs.costprobe = function()
 		return prefix .. ":" .. table.concat(bits, ",")
 	end
 	return top(telemetry.attributeWrites, "attrs") .. " " .. top(telemetry.enemyActions, "actions")
+end
+
+
+-- hitnear|x,y,z|amount — nonlethal damage through the real combat path with the local player as
+-- attacker. Used to verify that damage memory is directional/uncertain rather than exact tracking.
+verbs.hitnear = function(posStr: string, amountStr: string?)
+	local pos = parseVec(posStr)
+	if not pos then return "bad pos" end
+	local amount = tonumber(amountStr or "") or 20
+	local best, bd = nil, math.huge
+	for model, _ in pairs(EnemyService.debugActors()) do
+		if model.Parent and model.PrimaryPart and not model:GetAttribute("Dead") then
+			local d = (model.PrimaryPart.Position - pos).Magnitude
+			if d < bd then best, bd = model, d end
+		end
+	end
+	if not best then return "no enemy" end
+	local attacker = Players:GetPlayers()[1]
+	CombatService.damageEnemy(best, amount, attacker, "Torso", 1, { id = "dev_verify" })
+	return "hit " .. best.Name
+end
+
+-- memoryprobe|x,y,z — inspect nearest live enemy target-memory quality without exposing the
+-- module table outside the game VM. Reports anonymous audio separately from player-keyed memories.
+verbs.memoryprobe = function(posStr: string)
+	local pos = parseVec(posStr)
+	if not pos then return "bad pos" end
+	local best, bd = nil, math.huge
+	for model, actor in pairs(EnemyService.debugActors()) do
+		if model.Parent and model.PrimaryPart and not model:GetAttribute("Dead") then
+			local d = (model.PrimaryPart.Position - pos).Magnitude
+			if d < bd then best, bd = model, d end
+		end
+	end
+	if not best then return "no enemy" end
+	local actor = EnemyService.debugActors()[best]
+	local proot = playerRoot()
+	local bits = {}
+	for key, mem in pairs(actor.perception and actor.perception.memory or {}) do
+		local keyType = typeof(key) == "Instance" and key.ClassName or tostring(key)
+		local err = proot and (mem.position - proot.Position).Magnitude or -1
+		table.insert(bits, string.format("%s:%s conf=%.2f unc=%.1f err=%.1f", keyType, tostring(mem.obsType), NPCPerception.confidenceNow(mem, os.clock()), mem.uncertainty, err))
+	end
+	if #bits == 0 then return "no memory" end
+	return table.concat(bits, " | ")
+end
+
+-- noiseex|x,y,z|range|loudness|known — controlled auditory stimulus with explicit weapon-noise
+-- parameters. known=1 passes player identity; known=0 creates anonymous positional audio memory.
+verbs.noiseex = function(posStr: string, rangeStr: string?, loudStr: string?, knownStr: string?)
+	local pos = parseVec(posStr)
+	if not pos then return "bad pos" end
+	local range = tonumber(rangeStr or "") or 90
+	local loudness = tonumber(loudStr or "") or 1
+	local known = knownStr ~= "0"
+	EnemyService.hearGunfire(pos, known and Players:GetPlayers()[1] or nil, { range = range, loudness = loudness })
+	return "noiseex"
 end
 
 -- actorprobe — readback of game-VM actor state for verification
