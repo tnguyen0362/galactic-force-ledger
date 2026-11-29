@@ -542,6 +542,30 @@ A playtester should be able to describe what the enemy believes:
 
 ---
 
+## 6.5 Phase 3 validation log — 2026-11-29 Studio probes
+
+Implemented the core readability/presentation pass:
+
+- investigate/search/give-up/flank/suppressed transitions emit squad-throttled cues;
+- lost-target and grenade-warning cues are explicit;
+- officer advance/withdraw orders are blackboard transitions with a short signal lead, rare radio cues, and a replicated hand-to-helmet command gesture;
+- suppressed soldiers use deep-cover posture;
+- suspicious/investigating soldiers use alert scanning posture;
+- reaction latency, investigate orientation delay, suppression recovery, scan phase, and squad bounding tempo now include controlled variance, with elite operators varying less.
+
+Controlled probes:
+
+```text
+hidden noise sequence: Investigate -> Search -> Return -> Idle
+cue counts: investigate=1, search=1, give_up=1
+officer squad: bound -> advance signal -> advance movement (~3s) -> bound
+visual interruption: lost_target=1 followed by Investigate
+```
+
+Phase 3 status: **core complete**. Authored voice replacement, final animation polish, and broader playtest tuning remain follow-up work, but the server now exposes readable intent/state transitions through bounded cues rather than hidden behavior.
+
+---
+
 # 7. Phase 4 — doctrinal small-unit behavior
 
 Goal: ordinary squads visibly behave like organized teams.
