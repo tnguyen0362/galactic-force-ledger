@@ -362,3 +362,14 @@ When implementing the rework:
 3. Do not copy exact community-reported numeric values without local verification.
 4. Treat reverse engineering as hypothesis-generating evidence.
 5. Prefer explicit, testable Galactic Force rules over approximate imitation of opaque HD2 behavior.
+
+## Geogen foundation additions
+
+- Procedural Generation of Landscapes with Water Bodies Using Artificial Drainage Basins — drainage-first landscape generation and heightmap pipeline: https://cgvr.cs.uni-bremen.de/papers/cgi22/TR.pdf
+- Large-scale Terrain Authoring through Interactive Erosion Simulation — uplift/stream-power erosion and hydrologically consistent authoring: https://dl.acm.org/doi/full/10.1145/3592787
+- Terrain generation using procedural models based on hydrology — river-first construction trees and watershed composition: https://dl.acm.org/doi/10.1145/2461912.2461996
+- Realtime Procedural Terrain Generation — erosion performance and game-suitability connectivity/buildability metrics: https://web.mit.edu/cesium/Public/terrain.pdf
+- Physically-based analytical erosion for fast terrain generation — analytical stream-power erosion and terrain aging: https://doi.org/10.1111/cgf.15033
+- Red Blob Games, Terrain from noise — elevation/moisture biome construction: https://www.redblobgames.com/maps/terrain-from-noise/
+- Roblox Creator Hub, Instance streaming and performance design: https://create.roblox.com/docs/en-us/workspace/streaming.md and https://create.roblox.com/docs/performance-optimization/design
+
