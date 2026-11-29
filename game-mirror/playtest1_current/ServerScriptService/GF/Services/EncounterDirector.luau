@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EnemyService = require(script.Parent.EnemyService)
 local ObjectiveService = require(script.Parent.ObjectiveService)
 local NPCSquads = require(script.Parent.NPCSquads)
+local NPCOperations = require(script.Parent.NPCOperations)
 local Enemies = require(ReplicatedStorage.GF.Shared.Configs.Enemies)
 local EncounterHierarchy = require(ReplicatedStorage.GF.Shared.Configs.EncounterHierarchy)
 local EncounterDirector = {}
@@ -17,6 +18,10 @@ local spawnedThisMission = 0
 -- the count climbed 5 -> 13 -> 17 -> 21 without limit. This budget bounds a whole mission. The value is a
 -- tunable multiple of the concurrency cap, not a balance figure invented here.
 local MISSION_SPAWN_BUDGET = MAX_ACTIVE * 4
+-- Garrisons (site defenders, opening patrols, roaming patrol squads) are PLACEMENTS, not reinforcements: they stand
+-- in the world from the start, so they live under their own cap and are excluded from the wave economy's
+-- concurrency count. Before this every placement competed with waves for a solo cap of 4, which is why the map was empty.
+local GARRISON_CAP = 64
 
 -- Reinforcement economy (S06-036..044): player-scaled concurrent cap, threat-costed spawns, alert-driven
 -- token refill, phase scalar, off-screen validated spawn positions. The flat MAX_ACTIVE above stays as an
@@ -102,7 +107,11 @@ end
 -- is carved out of the spawn cap before regular waves draw from it, so the arena never starves the boss.
 function EncounterDirector.bossSeats(): number
 	if workspace:GetAttribute("BastionActive") == true or workspace:GetAttribute("VeyrActive") == true then
-		return EncounterHierarchy.enemyPressureCost("BastionWalker") + 4 -- boss body plus escort seats
+		-- The boss itself is not an EnemyService infantry actor and does not consume activeCount().
+		-- Reserve only escort headroom: enough pressure remains for a minimum two-man reaction team,
+		-- but not a full infantry wave on top of a boss. The old 6+4 reserve silently meant
+		-- "no reinforcements ever during any boss", which read as the faction forgetting the battle.
+		return 2
 	end
 	return 0
 end
@@ -336,24 +345,67 @@ function EncounterDirector.isSpawnPointValid(position: Vector3): boolean
 	return true
 end
 
+-- Placement rule for garrisons: they stand in the world from the start, so unlike a wave they need no off-screen
+-- validation or 65-140 stud band (that band rejected every far site). They only must not materialize on a player.
+local function garrisonSpawnOk(position: Vector3): boolean
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and player:GetAttribute("GF_Aboard") ~= true and (root.Position - position).Magnitude < 55 then
+			return false
+		end
+	end
+	return true
+end
+
 function EncounterDirector.economyStats()
 	return { tokens = math.floor(tokens * 100) / 100, alert = math.floor(alert), cap = EncounterDirector.activeCap(currentDifficulty()), phase = phaseScalar() }
 end
 local function groundAt(position: Vector3): Vector3?
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { workspace:FindFirstChild("ActiveActors") }
-	local hit = workspace:Raycast(position + Vector3.new(0, 120, 0), Vector3.new(0, -260, 0), params)
+	params.IgnoreWater = true
+	local ignore = { workspace:FindFirstChild("ActiveActors") }
+	local vegetation = workspace:FindFirstChild("GFVegetation")
+	if vegetation then table.insert(ignore, vegetation) end
+	for _, player in ipairs(Players:GetPlayers()) do
+		if player.Character then table.insert(ignore, player.Character) end
+	end
+	local hit = nil
+	for _ = 1, 5 do
+		params.FilterDescendantsInstances = ignore
+		hit = workspace:Raycast(position + Vector3.new(0, 120, 0), Vector3.new(0, -260, 0), params)
+		if not hit or hit.Instance == workspace.Terrain or hit.Instance.CanCollide then
+			break
+		end
+		table.insert(ignore, hit.Instance:FindFirstAncestorOfClass("Model") or hit.Instance)
+	end
 	return hit and hit.Position or nil
 end
+local function garrisonLive(): number
+	local folder = workspace:FindFirstChild("ActiveActors")
+	local n = 0
+	if folder then
+		for _, model in folder:GetChildren() do
+			-- Reinforcement capacity is for forces that enter because of the fight. Actors that belong
+			-- to the pre-existing battlespace (garrisons, objective posts, dormant patrols, commanders)
+			-- must not consume QRF seats merely by existing. GFPlacement marks that ownership explicitly.
+			if (model:GetAttribute("GFGarrison") == true or model:GetAttribute("GFPlacement") == true)
+				and model:GetAttribute("Dead") ~= true then
+				n += 1
+			end
+		end
+	end
+	return n
+end
+
 local function activeCount(): number
-	return EnemyService.count()
+	return math.max(0, EnemyService.count() - garrisonLive())
 end
 
 local function committedCount(): number
 	-- A telegraphed wave has already promised its seats. Counting the reservation prevents the
 	-- trickle spawner and the wave executor from both spending the same concurrency headroom.
-	return EnemyService.count() + reservedSeats
+	return activeCount() + reservedSeats
 end
 local function standardIds(): { string }
 	local ids = {}
@@ -369,7 +421,29 @@ end
 -- Hostiles never spawn closer than this to the landing zone; the drop must be survivable.
 local SAFE_LANDING_RADIUS = 70
 
-local postponedSpawns: { { center: Vector3, radius: number, count: number, attempts: number } } = {}
+local postponedSpawns: { { center: Vector3, radius: number, count: number, attempts: number, placement: boolean?, garrison: boolean? } } = {}
+local postponedRetryScheduled = false
+local function schedulePostponedRetry()
+	if postponedRetryScheduled or #postponedSpawns == 0 then
+		return
+	end
+	postponedRetryScheduled = true
+	task.delay(0.75, function()
+		postponedRetryScheduled = false
+		local retry = table.remove(postponedSpawns, 1)
+		if retry then
+			EncounterDirector.spawnAround(retry.center, retry.radius, retry.count, {
+				immediate = true,
+				placement = retry.placement == true,
+				garrison = retry.garrison == true,
+				retryAttempts = retry.attempts or 0,
+			})
+		end
+		if #postponedSpawns > 0 then
+			schedulePostponedRetry()
+		end
+	end)
+end
 
 -- The station deck floats at Y~760 above the terrain. Altitude alone can't separate it from
 -- legitimate high ground: generated geography has real peaks exceeding 400 studs, and a pure
@@ -419,26 +493,23 @@ function EncounterDirector.spawnAround(center: Vector3, radius: number, count: n
 		})
 		return 0
 	end
-	-- drain postponed spawns first: each retry gets a fresh validity roll as players move
-	if #postponedSpawns > 0 then
-		local retry = table.remove(postponedSpawns, 1)
-		if retry then
-			task.defer(function()
-				EncounterDirector.spawnAround(retry.center, retry.radius, retry.count, { immediate = true })
-			end)
-		end
-	end
 	local ids = standardIds()
 	if #ids == 0 then
 		return 0
 	end
 	local placed = 0
 	for i = 1, count do
-		if committedCount() >= MAX_ACTIVE or committedCount() >= math.max(0, EncounterDirector.activeCap(currentDifficulty()) - EncounterDirector.bossSeats()) then
-			break
-		end
-		if spawnedThisMission + reservedSeats >= MISSION_SPAWN_BUDGET then
-			break
+		if opts.garrison == true then
+			if garrisonLive() >= GARRISON_CAP then
+				break
+			end
+		else
+			if committedCount() >= MAX_ACTIVE or committedCount() >= math.max(0, EncounterDirector.activeCap(currentDifficulty()) - EncounterDirector.bossSeats()) then
+				break
+			end
+			if spawnedThisMission + reservedSeats >= MISSION_SPAWN_BUDGET then
+				break
+			end
 		end
 		local angle = (i / count) * math.pi * 2 + math.random() * 0.4
 		local offset = Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
@@ -453,12 +524,21 @@ function EncounterDirector.spawnAround(center: Vector3, radius: number, count: n
 		end
 		if ground then
 			-- Off-screen spawn validation (S06-044): never materialize inside a player's sightline or comfort radius.
-			if not EncounterDirector.isSpawnPointValid(ground) then
+			if not (opts.garrison == true and garrisonSpawnOk(ground) or (opts.garrison ~= true and EncounterDirector.isSpawnPointValid(ground))) then
 				-- S06-045: no safe spawn right now — postpone rather than pop into view or vanish.
 				-- The retry queue re-attempts each wave tick and gives up after 8 tries, which only
 				-- happens when the squad camps a fully exposed position (a deliberate player win).
-				if (postponedSpawns[1] and postponedSpawns[1].attempts or 0) < 8 then
-					table.insert(postponedSpawns, { center = center, radius = radius + 6, count = 1, attempts = (postponedSpawns[1] and postponedSpawns[1].attempts or 0) + 1 })
+				local retryAttempts = (tonumber(opts.retryAttempts) or 0) + 1
+				if retryAttempts <= 8 then
+					table.insert(postponedSpawns, {
+						center = center,
+						radius = radius + 6,
+						count = 1,
+						attempts = retryAttempts,
+						placement = opts.placement == true,
+						garrison = opts.garrison == true,
+					})
+					schedulePostponedRetry()
 				end
 				continue
 			end
@@ -483,12 +563,21 @@ function EncounterDirector.spawnAround(center: Vector3, radius: number, count: n
 			-- Post-opening event responses no longer reach this branch; they use composed waves.
 			local isPlacement = opts.immediate == true or openingPlacement
 			if isPlacement or tokens >= cost then
-				if EnemyService.spawn(id, ground + Vector3.new(0, 3, 0)) then
-					if not isPlacement then
-						tokens -= cost
+				local spawnedModel = EnemyService.spawn(id, ground + Vector3.new(0, 3, 0))
+				if spawnedModel then
+					if opts.placement == true then
+						spawnedModel:SetAttribute("GFPlacement", true)
+					end
+					if opts.garrison == true then
+						spawnedModel:SetAttribute("GFGarrison", true)
+						spawnedModel:SetAttribute("GFPlacement", true)
+					else
+						if not isPlacement then
+							tokens -= cost
+						end
+						spawnedThisMission += 1
 					end
 					placed += 1
-					spawnedThisMission += 1
 				end
 			end
 		end
@@ -773,18 +862,21 @@ local function planWave(now: number, difficulty: string)
 		math.max(0, MISSION_SPAWN_BUDGET - spawnedThisMission)
 	)
 	if seatsOpen < 2 then
+		workspace:SetAttribute("GF_WavePlannerBlock", "seats_open:" .. tostring(seatsOpen) .. " active:" .. tostring(activeCount()) .. " cap:" .. tostring(EncounterDirector.activeCap(difficulty)))
 		restoreEvent()
 		nextWaveAt = now + 5
 		return
 	end
 	local anchor = eventRequest and eventRequest.center or waveAnchor(phaseForWave)
 	if not anchor then
+		workspace:SetAttribute("GF_WavePlannerBlock", "no_anchor")
 		restoreEvent()
 		return
 	end
 	local origin = findWaveOrigin(anchor, phaseForWave)
 	if not origin then
 		-- Players sometimes hold fully exposed ground. That is a player win: delay, do not pop in.
+		workspace:SetAttribute("GF_WavePlannerBlock", "no_valid_origin")
 		restoreEvent()
 		nextWaveAt = now + 5
 		return
@@ -792,13 +884,25 @@ local function planWave(now: number, difficulty: string)
 
 	local phaseCostCap = phaseForWave == "extraction" and 7.2 or (phaseForWave == "assault" and 5.8 or 4.2)
 	phaseCostCap += escalationTier * 0.45
+	-- regional command memory: a repeatedly contested area receives a more deliberate response,
+	-- while quiet regions do not magically overcommit the entire planetary force.
+	local regionalPressure = NPCOperations.pressureAt(anchor)
+	local reinforcementPolicy = NPCOperations.reinforcementPolicyAt(anchor)
+	if regionalPressure >= 2 then
+		phaseCostCap += 0.8
+	end
+	phaseCostCap += tonumber(reinforcementPolicy.costBonus) or 0
+	workspace:SetAttribute("GF_WaveMemoryPosture", reinforcementPolicy.posture)
+	workspace:SetAttribute("GF_WaveMemoryAttrition", reinforcementPolicy.attrition)
 	local maxCost = math.min(tokens, phaseCostCap)
 	if maxCost < 2 then
+		workspace:SetAttribute("GF_WavePlannerBlock", "insufficient_tokens")
 		restoreEvent()
 		nextWaveAt = now + 4
 		return
 	end
-	local requestedMembers = eventRequest and math.min(5, eventRequest.sizeHint + 1) or 5
+	local requestedMembers = eventRequest and math.min(5, eventRequest.sizeHint + 1) or (regionalPressure >= 2 and 6 or 5)
+	requestedMembers = math.max(2, requestedMembers + (tonumber(reinforcementPolicy.memberBonus) or 0))
 	local members, cost = NPCSquads.composeWave({
 		phase = phaseForWave,
 		escalation = escalationTier,
@@ -810,6 +914,7 @@ local function planWave(now: number, difficulty: string)
 		seed = math.floor(os.clock() * 1000) + waveSerial * 97,
 	})
 	if #members < 2 or cost <= 0 then
+		workspace:SetAttribute("GF_WavePlannerBlock", "composition_failed")
 		restoreEvent()
 		nextWaveAt = now + 4
 		return
@@ -818,6 +923,7 @@ local function planWave(now: number, difficulty: string)
 	waveSerial += 1
 	local emergency = workspace:GetAttribute("GF_EmergencyExtraction") == true
 	local lead = phaseForWave == "extraction" and (emergency and 4.5 or 5.5) or (eventRequest and (eventRequest.lead or 6.0) or WAVE_TELEGRAPH_LEAD)
+	lead = math.clamp(lead * (tonumber(reinforcementPolicy.leadMultiplier) or 1), 2.5, 9.0)
 	tokens -= cost
 	reservedSeats += #members
 	pendingWave = {
@@ -838,6 +944,7 @@ local function planWave(now: number, difficulty: string)
 		table.insert(ids, member.id)
 	end
 	local comp = compositionLabel(members)
+	workspace:SetAttribute("GF_WavePlannerBlock", nil)
 	workspace:SetAttribute("GF_WaveIncoming", true)
 	workspace:SetAttribute("GF_WaveId", waveSerial)
 	workspace:SetAttribute("GF_WaveETA", math.floor(lead * 10) / 10)
@@ -908,6 +1015,28 @@ local function executePendingWave(now: number)
 			if model then
 				model:SetAttribute("GF_WaveId", wave.id)
 				model:SetAttribute("GF_WaveRole", member.role)
+				-- causal mission injection: the squad inherits WHY it exists and WHERE it is going.
+				-- The objective is an area to search/pressure, not perfect hidden-player tracking.
+				local fuzz = Vector3.new((math.random() - 0.5) * 18, 0, (math.random() - 0.5) * 18)
+				NPCSquads.setMission(model, {
+					kind = wave.phase == "assault" and "counterattack" or (wave.reason == "scout_beacon" and "reaction" or "reinforcement"),
+					objective = wave.target + fuzz,
+					origin = wave.origin,
+					reason = wave.reason,
+					phase = wave.phase,
+					arriveRadius = 18,
+					state = "move",
+					issuedAt = os.clock(),
+				})
+				model:SetAttribute("GF_SquadMission", wave.reason)
+				local squad = NPCSquads.squadOf(model)
+				NPCOperations.noteCommitment(wave.target, {
+					squadId = squad and squad.id or nil,
+					cost = EncounterDirector.threatCost(member.id),
+					kind = wave.reason,
+					waveId = wave.id,
+					firstInWave = placed == 0,
+				})
 				placed += 1
 				spawnedThisMission += 1
 				spentCost += EncounterDirector.threatCost(member.id)
@@ -1078,6 +1207,72 @@ local function canSeeConsole(from: Vector3, console: Vector3): boolean
 	return hit == nil
 end
 
+-- Roaming forest patrols (owner feedback: "I wish I saw more troops spawn in the forest"). Squads of three are placed along
+-- the route between the landing zone and the objective, spread to either side of it, plus one covering the extraction
+-- route. They are garrisons (own cap, no wave budget): patrol loops around their spawn point, engage on contact, and
+-- are what a squad meets while crossing the map. Placement avoids the drop zone, the objective compound, extraction
+-- and each other.
+function EncounterDirector.placeForestPatrols(lz: Vector3, objective: Vector3): number
+	local rand = Random.new(math.floor(tonumber(workspace:GetAttribute("GF_MissionSeed")) or 1) + 331)
+	local ext = workspace:GetAttribute("GF_AnchorExtraction")
+	local delta = Vector3.new(objective.X - lz.X, 0, objective.Z - lz.Z)
+	local len = delta.Magnitude
+	if len < 150 then
+		return 0
+	end
+	local fwd = delta / len
+	local side = Vector3.new(-fwd.Z, 0, fwd.X)
+	local chosen: { Vector3 } = {}
+	local function farFromAll(p: Vector3, minD: number): boolean
+		for _, c in ipairs(chosen) do
+			if (Vector3.new(p.X - c.X, 0, p.Z - c.Z)).Magnitude < minD then
+				return false
+			end
+		end
+		return true
+	end
+	local function consider(p: Vector3): boolean
+		local flat = function(a: Vector3, b: Vector3)
+			return (Vector3.new(a.X - b.X, 0, a.Z - b.Z)).Magnitude
+		end
+		if flat(p, lz) < 150 or flat(p, objective) < 110 then
+			return false
+		end
+		if typeof(ext) == "Vector3" and flat(p, ext :: Vector3) < 90 then
+			return false
+		end
+		return farFromAll(p, 95)
+	end
+	for _, f in ipairs({ 0.2, 0.36, 0.52, 0.68, 0.82 }) do
+		for _ = 1, 10 do
+			local lateral = (rand:NextNumber() * 2 - 1) * 130
+			local p = lz + fwd * (len * f) + side * lateral
+			if consider(p) then
+				table.insert(chosen, p)
+				break
+			end
+		end
+	end
+	-- one squad on the extraction approach, so the walk to the ship is not free
+	if typeof(ext) == "Vector3" then
+		for _ = 1, 10 do
+			local a = rand:NextNumber() * math.pi * 2
+			local p = (ext :: Vector3) + Vector3.new(math.cos(a), 0, math.sin(a)) * (110 + rand:NextNumber() * 50)
+			if consider(p) then
+				table.insert(chosen, p)
+				break
+			end
+		end
+	end
+	local placed = 0
+	for _, p in ipairs(chosen) do
+		placed += EncounterDirector.spawnAround(p, 12, 3, { immediate = true, garrison = true, reason = "forest_patrol" })
+	end
+	workspace:SetAttribute("GF_ForestPatrolSquads", #chosen)
+	workspace:SetAttribute("GF_ForestPatrolTroops", placed)
+	return placed
+end
+
 function EncounterDirector.spawnPosts(center: Vector3, count: number): number
 	if not missionGrounded(center) then
 		return 0
@@ -1101,7 +1296,9 @@ function EncounterDirector.spawnPosts(center: Vector3, count: number): number
 					local farEnough = typeof(lz) ~= "Vector3" or (ground - (lz :: Vector3)).Magnitude > SAFE_LANDING_RADIUS
 					if farEnough and activeCount() < MAX_ACTIVE + 2 and spawnedThisMission < MISSION_SPAWN_BUDGET then
 						local id = (placed == 0) and "Marksman" or "Rifleman"
-						if EnemyService.spawn(id, ground + Vector3.new(0, 3, 0)) then
+						local post = EnemyService.spawn(id, ground + Vector3.new(0, 3, 0))
+						if post then
+							post:SetAttribute("GFPlacement", true)
 							placed += 1
 							spawnedThisMission += 1
 							workspace:SetAttribute("GF_PostLOS", placed)
@@ -1208,7 +1405,7 @@ local function zoneWatcher()
 						print(string.format("[GF] battlefield zone activated kind=%s at %.0f,%.0f", z.kind, z.x, z.z))
 						local center = Vector3.new(z.x, root.Position.Y, z.z)
 						task.defer(function()
-							EncounterDirector.spawnAround(center, z.radius, z.size, { immediate = true, reason = "battlefield_garrison" })
+							EncounterDirector.spawnAround(center, z.radius, z.size, { immediate = true, reason = "battlefield_garrison", placement = true })
 						end)
 						break
 					end
@@ -1267,6 +1464,8 @@ function EncounterDirector.beginMission(): ()
 					workspace:SetAttribute("GF_EconomyCap", stats.cap)
 					workspace:SetAttribute("GF_EconomyPhaseScalar", stats.phase)
 					workspace:SetAttribute("GF_EconomyPhase", missionPhase)
+					workspace:SetAttribute("GF_ReinforcementActive", activeCount())
+					workspace:SetAttribute("GF_BattlespaceTroops", garrisonLive())
 				end
 			end
 		end)
@@ -1301,11 +1500,20 @@ function EncounterDirector.beginMission(): ()
 		if sabotage == "SABOTAGE_RELAY" then
 			local commander = EnemyService.spawn("Officer", center + Vector3.new(10, 3, 10))
 			if commander then
+				commander:SetAttribute("GFPlacement", true)
 				spawnedThisMission += 1
 				workspace:SetAttribute("GF_RelayCommander", true)
 			end
 		end
-		EncounterDirector.spawnAround(center, 34, PATROL_COUNT, { immediate = true, reason = "opening_patrol" })
+		EncounterDirector.spawnAround(center, 34, PATROL_COUNT, { immediate = true, garrison = true, reason = "opening_patrol" })
+		do
+			local lzForPatrols = workspace:GetAttribute("GF_LZ")
+			if typeof(lzForPatrols) == "Vector3" and workspace:GetAttribute("GF_NoForestPatrols") ~= true then
+				task.delay(1.5, function()
+					EncounterDirector.placeForestPatrols(lzForPatrols :: Vector3, center)
+				end)
+			end
+		end
 		-- Bosses are not pickets: measured 40/35/30 damage from BastionMortar and repeated 26 from VeyrBurst
 		-- landing on the squad within seconds of a drop, before anything could be done. They are pulled back
 		-- beyond artillery range of the landing zone so a mission starts with a chance.
@@ -1328,7 +1536,7 @@ function EncounterDirector.beginMission(): ()
 			EncounterDirector.spawnBoss(awayFromLz(center + Vector3.new(0, 0, -55), 220))
 		end
 	else
-		EncounterDirector.spawnAround(Vector3.new(0, 0, -120), 34, PATROL_COUNT, { immediate = true, reason = "opening_patrol" })
+		EncounterDirector.spawnAround(Vector3.new(0, 0, -120), 34, PATROL_COUNT, { immediate = true, reason = "opening_patrol", placement = true })
 		if ObjectiveService.getTemplate() ~= "ELIM_WALKER" then
 			EncounterDirector.spawnBoss(Vector3.new(0, 0, -175))
 		end
@@ -1355,3 +1563,4 @@ function EncounterDirector.stats()
 	}
 end
 return EncounterDirector
+

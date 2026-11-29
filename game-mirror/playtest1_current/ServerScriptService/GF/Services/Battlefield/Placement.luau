@@ -132,16 +132,26 @@ function Placement.scoreCandidate(grid, x, z, yaw, template, archetypeId, existi
 	if heightRange > rangeLimit then
 		return -999, nil, "cliff_bisect:" .. string.format("%.0f", heightRange)
 	end
-	-- hard constraint: overlap with existing installations (center distance vs summed radii)
+	-- hard constraint: real edge-to-edge separation from existing installations. Center distance
+	-- is only the measurement; installations need walkable/clear ground between their footprints,
+	-- with larger works receiving larger operational buffers.
+	local function edgeClearance(a: any, b: any): number
+		if a.family == "primary" or b.family == "primary" then return 110 end
+		if a.family == "base" or b.family == "base" then return 80 end
+		if a.family == "outpost" or b.family == "outpost" then return 60 end
+		return 45
+	end
 	local overlapPenalty = 0
 	for _, e in existing do
 		local d = math.sqrt((e.x - x) ^ 2 + (e.z - z) ^ 2)
-		local minD = (e.template.footprintRadius + template.footprintRadius) * 0.85
-		if d < minD * 0.6 then
+		local footprintSum = e.template.footprintRadius + template.footprintRadius
+		local hardD = footprintSum + 8 -- eight studs or less is physically merged/encroaching
+		local clearD = footprintSum + edgeClearance(e.template, template)
+		if d < hardD then
 			return -999, nil, "hard_overlap"
 		end
-		if d < minD then
-			overlapPenalty = math.max(overlapPenalty, 1 - (d - minD * 0.6) / (minD * 0.4))
+		if d < clearD then
+			overlapPenalty = math.max(overlapPenalty, (clearD - d) / math.max(clearD - hardD, 1))
 		end
 	end
 	-- hard constraint: sightline spec

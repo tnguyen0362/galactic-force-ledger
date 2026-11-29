@@ -189,6 +189,208 @@ function OperationService.validateGraph(nodes: { ObjectiveNode }): (boolean, str
 	return true, nil
 end
 
+-- ============ operation-site spacing ============
+-- Physical objective sites are installations, not invisible objective markers. The terrain
+-- analysis grid samples every 40 studs, so without an explicit separation pass several logical
+-- objectives can snap onto neighboring flat spots and read as one crowded base. These rules use
+-- real footprint radii plus a navigable edge gap; center distance alone is not the constraint.
+local SITE_FOOTPRINT_RADIUS: { [string]: number } = {
+	stronghold = 85,
+	shield_generator = 30,
+	comms_relay = 35,
+	supply_cache = 20,
+	artillery = 30,
+	extraction_pad = 30,
+}
+local OBJECTIVE_EDGE_GAP = 150 -- minimum walkable ground between installation footprints
+local OBJECTIVE_CENTER_FLOOR = 420 -- even two small sites should remain distinct battlefield locations
+local EXTRACTION_EDGE_GAP = 110
+local DEPLOYMENT_EDGE_GAP = 90
+
+local function siteFootprint(siteType: string): number
+	return SITE_FOOTPRINT_RADIUS[siteType] or 30
+end
+
+local function planarDistance(a: Vector3, b: Vector3): number
+	local dx, dz = a.X - b.X, a.Z - b.Z
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+local function objectivePairDistance(radiusA: number, radiusB: number): number
+	return math.max(OBJECTIVE_CENTER_FLOOR, radiusA + radiusB + OBJECTIVE_EDGE_GAP)
+end
+
+local function clearanceSlack(pos: Vector3, radius: number, fixed: { any }): number
+	local worst = math.huge
+	for _, f in fixed do
+		local required
+		if f.kind == "objective" then
+			required = objectivePairDistance(radius, f.radius)
+		elseif f.kind == "extraction" then
+			required = radius + f.radius + EXTRACTION_EDGE_GAP
+		else
+			required = radius + f.radius + DEPLOYMENT_EDGE_GAP
+		end
+		worst = math.min(worst, planarDistance(pos, f.pos) - required)
+	end
+	return worst
+end
+
+local function siteVector(s: any): Vector3
+	return Vector3.new(s.x, s.y, s.z)
+end
+
+-- Greedy repair pass. Primary positions are anchored first, then required nodes, then optional
+-- nodes; later/lower-priority nodes are repaired around the locations already established.
+-- Candidates remain near their intended route position when possible, but may use the whole map
+-- rather than collapsing two installations together on sparse geography.
+local function enforceOperationSpacing(def: OperationDefinition, analysis: any)
+	-- Some operations are two phases of the same installation (activate then defend, capture
+	-- then eliminate). Those nodes intentionally share a site and must move as one group;
+	-- unrelated nodes that merely snapped together do not get this exemption.
+	local function dependsOn(a: ObjectiveNode, b: ObjectiveNode): boolean
+		if a.requires and table.find(a.requires, b.id) then return true end
+		if a.requiresAny then
+			for _, set in a.requiresAny do
+				if table.find(set, b.id) then return true end
+			end
+		end
+		return false
+	end
+	local function directlyLinked(a: ObjectiveNode, b: ObjectiveNode): boolean
+		return dependsOn(a, b) or dependsOn(b, a)
+	end
+	local function colocatedPhase(a: ObjectiveNode, b: ObjectiveNode): boolean
+		return a.siteType == b.siteType
+			and planarDistance(a.position, b.position) < 5
+			and directlyLinked(a, b)
+	end
+
+	local count = #def.objectives
+	local parent = table.create(count)
+	for i = 1, count do parent[i] = i end
+	local function root(i: number): number
+		while parent[i] ~= i do
+			parent[i] = parent[parent[i]]
+			i = parent[i]
+		end
+		return i
+	end
+	local function union(a: number, b: number)
+		local ra, rb = root(a), root(b)
+		if ra ~= rb then parent[rb] = ra end
+	end
+	for i = 1, count - 1 do
+		for j = i + 1, count do
+			if colocatedPhase(def.objectives[i], def.objectives[j]) then
+				union(i, j)
+			end
+		end
+	end
+
+	local groupsByRoot = {}
+	for index, node in ipairs(def.objectives) do
+		local r = root(index)
+		groupsByRoot[r] = groupsByRoot[r] or { nodes = {}, indices = {}, priority = 2, firstIndex = index }
+		local g = groupsByRoot[r]
+		table.insert(g.nodes, node)
+		table.insert(g.indices, index)
+		local priority = 1
+		if node.id == def.primaryObjective then priority = 0 end
+		if node.optional then priority = 2 end
+		g.priority = math.min(g.priority, priority)
+		g.firstIndex = math.min(g.firstIndex, index)
+	end
+	local entries = {}
+	for _, g in groupsByRoot do table.insert(entries, g) end
+	table.sort(entries, function(a, b)
+		if a.priority ~= b.priority then return a.priority < b.priority end
+		return a.firstIndex < b.firstIndex
+	end)
+
+	local fixed = {
+		{ id = "extraction", kind = "extraction", pos = def.extractionRegion, radius = SITE_FOOTPRINT_RADIUS.extraction_pad },
+		{ id = "deployment", kind = "deployment", pos = def.deploymentRegion, radius = 30 },
+	}
+	local repairs, unresolved = 0, 0
+	local notes = {}
+
+	local function findCandidate(radius: number, desired: Vector3, rangeLimit: number)
+		local bestSite: any = nil
+		local bestScore = -math.huge
+		for _, s in ipairs(analysis.sites) do
+			local candidate = siteVector(s)
+			local desiredDist = planarDistance(candidate, desired)
+			if desiredDist <= rangeLimit and clearanceSlack(candidate, radius, fixed) >= 0 then
+				-- prefer good flat sites near the authored tactical position; score is only a tiebreak
+				local score = s.score - desiredDist / 1500
+				if score > bestScore then
+					bestScore = score
+					bestSite = s
+				end
+			end
+		end
+		return bestSite
+	end
+
+	for _, group in ipairs(entries) do
+		local leader = group.nodes[1]
+		local radius = 0
+		local ids = {}
+		for _, node in group.nodes do
+			radius = math.max(radius, siteFootprint(node.siteType))
+			table.insert(ids, node.id)
+		end
+		local desired = leader.position
+		if clearanceSlack(desired, radius, fixed) < 0 then
+			local chosen: any = nil
+			for _, rangeLimit in ipairs({ 900, 1600, math.huge }) do
+				chosen = findCandidate(radius, desired, rangeLimit)
+				if chosen then break end
+			end
+			if chosen then
+				local pos = siteVector(chosen)
+				for _, node in group.nodes do node.position = pos end
+				repairs += 1
+				table.insert(notes, table.concat(ids, "+") .. "->clear")
+			else
+				unresolved += 1
+				table.insert(notes, table.concat(ids, "+") .. "->crowded")
+			end
+		end
+		table.insert(fixed, {
+			id = table.concat(ids, "+"),
+			kind = "objective",
+			pos = leader.position,
+			radius = radius,
+		})
+	end
+
+	-- Verification metrics are center distance AND edge clearance across distinct installation
+	-- locations. Intentional same-site phases are excluded because they are one physical site.
+	local minCenter, minEdge = math.huge, math.huge
+	local distinctPairs = 0
+	for i = 1, count - 1 do
+		for j = i + 1, count do
+			local a, b = def.objectives[i], def.objectives[j]
+			local d = planarDistance(a.position, b.position)
+			if not (d < 5 and directlyLinked(a, b)) then
+				distinctPairs += 1
+				minCenter = math.min(minCenter, d)
+				minEdge = math.min(minEdge, d - siteFootprint(a.siteType) - siteFootprint(b.siteType))
+			end
+		end
+	end
+	if distinctPairs == 0 then
+		minCenter, minEdge = 0, 0
+	end
+	Workspace:SetAttribute("GF_OpSiteMinCenterDistance", math.floor(minCenter + 0.5))
+	Workspace:SetAttribute("GF_OpSiteMinEdgeClearance", math.floor(minEdge + 0.5))
+	Workspace:SetAttribute("GF_OpSiteSpacingRepairs", repairs)
+	Workspace:SetAttribute("GF_OpSiteSpacingPass", unresolved == 0)
+	Workspace:SetAttribute("GF_OpSiteSpacingNotes", table.concat(notes, ","))
+end
+
 -- ============ operation generation ============
 
 -- reference operation: Conquest - Stronghold (directive section 45). deployment ~1km
@@ -939,7 +1141,11 @@ function OperationService.generate(seed: number, variant: string, difficulty: st
 	local geographyId = tostring(Workspace:GetAttribute("GF_GeoFoundation") or "unknown")
 	-- reference operation: the validated Conquest-Stronghold generator
 	if variant == "CONQUEST_DOMINION" or variant == nil then
-		return generateConquestStronghold(seed, difficulty, analysis, geographyId)
+		local def = generateConquestStronghold(seed, difficulty, analysis, geographyId)
+		if def then
+			enforceOperationSpacing(def, analysis)
+		end
+		return def
 	end
 	-- expansion families: shared skeleton, per-template DAG shape
 	local meta = TEMPLATE_META[variant]
@@ -962,7 +1168,7 @@ function OperationService.generate(seed: number, variant: string, difficulty: st
 	end
 	local objectives = gen(seed, fr)
 	if not objectives then return nil end
-	return {
+	local def: OperationDefinition = {
 		operationId = string.format("OP-%d", seed),
 		operationSeed = seed,
 		generatorVersion = GENERATOR_VERSION,
@@ -978,6 +1184,8 @@ function OperationService.generate(seed: number, variant: string, difficulty: st
 		missionTimeLimit = 1500,
 		circumstance = pickCircumstance(seed, difficulty),
 	}
+	enforceOperationSpacing(def, analysis)
+	return def
 end
 
 -- compose the player-facing objective picture: nearest available objective as the marker,
