@@ -761,6 +761,18 @@ Caveat: systems are compile-validated and behaviorally probed in Studio, but sti
 
 Phase 4/5 status: **core complete; playtest tuning remains**.
 
+Isolated validation follow-up:
+
+```text
+audio investigation: Investigate -> Search -> Search -> Return -> Suspicious
+casualty response: Investigate | Investigate | Overwatch with one man_down cue
+sole survivor after 3/4 casualties: withdraw/Retreat
+probe isolation: exactly 4 controlled riflemen after clearing, no organic contamination
+```
+
+Fixes exposed by isolation: audio investigations now reach Search instead of skipping directly to Return; casualty response publishes Investigate/Search rather than Idle; sole survivors can withdraw instead of being forced into bound because fire-team withdrawal previously required two live members.
+
+
 Post-Phase-5 combat regression, 32-actor ring at 45 studs, 10-second steady sample:
 
 ```text
