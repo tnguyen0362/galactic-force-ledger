@@ -1586,7 +1586,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 			local invR = 7 + (invOrd % 3) * 3.5
 			local invGoal = actor.lastSeenPos + Vector3.new(math.cos(invAng) * invR, 0, math.sin(invAng) * invR)
 			local flatGoal = Vector3.new(invGoal.X - origin.X, 0, invGoal.Z - origin.Z)
-			if flatSeen.Magnitude > 3 and flatGoal.Magnitude > 3 then
+			if flatSeen.Magnitude > 5 and flatGoal.Magnitude > 5 then
 				actor.awarenessMode = "investigate"
 				-- Investigate: move to the last known position at full speed.
 				-- Suppress (S11): a ranged hostile with firm knowledge fires denial lanes at the
