@@ -490,24 +490,77 @@ end
 --   "bound"   : default fire-team bounding.
 local ORDER_CYCLE = 16 -- seconds between Officer surges
 local ORDER_SURGE = 5 -- seconds a surge lasts
+local ORDER_SIGNAL_LEAD = 0.7 -- readable order first, coordinated movement a beat later
+
 function NPCSquads.directive(model: Model): string
 	local sq = NPCSquads.squadOf(model)
 	if not sq then
 		return "bound"
 	end
 	local live = liveSorted(sq)
-	if #live < 2 then
-		return "bound"
+	local desired = "bound"
+	if #live >= 2 then
+		local cmdr = sq.commander
+		local cmdrAlive = cmdr ~= nil and cmdr.Parent ~= nil and not cmdr:GetAttribute("Dead")
+		if NPCSquads.lossPressure(sq) >= (cmdrAlive and 0.7 or 0.4) then
+			desired = "withdraw"
+		elseif cmdrAlive and #live >= 3 then
+			local cyclePos = (os.clock() + sq.id * 3) % ORDER_CYCLE
+			-- Do not begin a surge too late in its window: the order lead exists so soldiers can
+			-- visibly receive the command before movement, and a tail-end order would otherwise
+			-- produce a signal with no behavioral follow-through.
+			if cyclePos < ORDER_SURGE and cyclePos + ORDER_SIGNAL_LEAD < ORDER_SURGE then
+				desired = "advance"
+			end
+		end
 	end
+	local now = os.clock()
+	if sq.currentDirective ~= desired then
+		sq.previousDirective = sq.currentDirective or "bound"
+		sq.currentDirective = desired
+		sq.directiveChangedAt = now
+		sq.directiveSerial = (sq.directiveSerial or 0) + 1
+	end
+	-- Advance/withdraw are orders, not instantaneous hive-mind state. Hold the previous posture
+	-- briefly so the officer signal is visible before the squad changes movement.
+	if (desired == "advance" or desired == "withdraw") and now - (sq.directiveChangedAt or 0) < ORDER_SIGNAL_LEAD then
+		return sq.previousDirective or "bound"
+	end
+	return desired
+end
+
+
+function NPCSquads.commandedDirective(model: Model): string
+	local sq = NPCSquads.squadOf(model)
+	return (sq and sq.currentDirective) or "bound"
+end
+
+-- One squad member claims the visible/audible order signal. Prefer the living commander; leaderless
+-- squads fall back to their senior remaining member for withdrawal traffic.
+function NPCSquads.claimDirectiveSignal(model: Model, directive: string): boolean
+	if directive ~= "advance" and directive ~= "withdraw" then
+		return false
+	end
+	local sq = NPCSquads.squadOf(model)
+	if not sq then
+		return false
+	end
+	local signaller: Model? = nil
 	local cmdr = sq.commander
-	local cmdrAlive = cmdr ~= nil and cmdr.Parent ~= nil and not cmdr:GetAttribute("Dead")
-	if NPCSquads.lossPressure(sq) >= (cmdrAlive and 0.7 or 0.4) then
-		return "withdraw"
+	if cmdr and cmdr.Parent and not cmdr:GetAttribute("Dead") then
+		signaller = cmdr
+	else
+		local live = liveSorted(sq)
+		signaller = live[1]
 	end
-	if cmdrAlive and #live >= 3 and ((os.clock() + sq.id * 3) % ORDER_CYCLE) < ORDER_SURGE then
-		return "advance"
+	if signaller ~= model then
+		return false
 	end
-	return "bound"
+	if sq.directiveSignalSerial == (sq.directiveSerial or 0) then
+		return false
+	end
+	sq.directiveSignalSerial = sq.directiveSerial or 0
+	return true
 end
 
 -- grenade flush limiter (tactics pass): at most one thrown frag per squad per cooldown, so a squad lobbing at a

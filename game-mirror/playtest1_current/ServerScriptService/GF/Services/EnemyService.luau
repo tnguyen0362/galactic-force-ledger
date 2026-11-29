@@ -662,7 +662,6 @@ local STATE_CUES = {
 	Search = { action = "search", cooldown = 7 },
 	Return = { action = "give_up", cooldown = 10 },
 	Flank = { action = "flank", cooldown = 6 },
-	Withdraw = { action = "withdraw", cooldown = 7 },
 	Suppressed = { action = "suppressed", cooldown = 5 },
 }
 
@@ -1419,6 +1418,12 @@ local function tickActor(model: Model, actor: any, dt: number)
 	-- squad orders are organizational state, not a direct function of this soldier's private line
 	-- of sight. Publish them even while investigating so target flicker does not erase/re-write them.
 	local squadDirective = NPCSquads.directive(model)
+	local commandDirective = NPCSquads.commandedDirective(model)
+	if NPCSquads.claimDirectiveSignal(model, commandDirective) then
+		publishAttr(model, "GFCommandSignal", commandDirective)
+		publishAttr(model, "GFCommandSignalUntil", os.clock() + 1.15)
+		enemyAction(model, "order_" .. commandDirective)
+	end
 	publishAttr(model, "GFOrder", squadDirective)
 
 	if not target then

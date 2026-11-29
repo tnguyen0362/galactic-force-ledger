@@ -835,6 +835,10 @@ do
 				Audio.play("enemy_withdraw", pos)
 			elseif action == "suppressed" then
 				Audio.play("enemy_suppressed", pos)
+			elseif action == "order_advance" then
+				Audio.play("enemy_order_advance", pos)
+			elseif action == "order_withdraw" then
+				Audio.play("enemy_order_withdraw", pos)
 			end
 		end)
 	end

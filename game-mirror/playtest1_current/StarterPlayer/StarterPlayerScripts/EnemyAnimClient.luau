@@ -651,7 +651,13 @@ local function poseRig(model: Model, state: RigState, dt: number)
 	-- left arm: counter-swings when free, stabilizes weapon when aiming
 	local leftArmBase = aiming and CFrame.Angles(-0.5, 0.5, 0.1) or CFrame.Angles(0, 0, 0.06)
 	setJoint(state.joints, "ShoulderL", leftArmBase * CFrame.Angles(-sinR * armAmp, 0, 0))
-	if reloading and not moving then
+	local commandSignalUntil = tonumber(model:GetAttribute("GFCommandSignalUntil")) or 0
+	if os.clock() < commandSignalUntil then
+		-- Order gesture: the signaller lifts the free hand beside the helmet as if keying a radio /
+		-- chopping the squad forward. It is deliberately short and rare, not a constant pose.
+		setJoint(state.joints, "ShoulderL", CFrame.Angles(-0.85, 0.48, 0.28))
+		setJoint(state.joints, "ElbowL", CFrame.Angles(-1.35, 0, 0.18))
+	elseif reloading and not moving then
 		local handCycle = math.sin(os.clock() * 5.5 + state.phase)
 		setJoint(state.joints, "ShoulderL", CFrame.Angles(-0.45 + handCycle * 0.08, 0.35, 0.12))
 		setJoint(state.joints, "ElbowL", CFrame.Angles(-1.05 + handCycle * 0.12, 0, 0))

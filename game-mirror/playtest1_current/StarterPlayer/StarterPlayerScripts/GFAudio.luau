@@ -64,6 +64,8 @@ local EVENTS = {
 	enemy_flank      = { id = "rbxassetid://129955246336577",                pitch = { 1.08, 1.16 }, volume = 0.11, range = 62 },
 	enemy_withdraw   = { id = "rbxassetid://125936069924801",                pitch = { 0.82, 0.90 }, volume = 0.11, range = 62 },
 	enemy_suppressed = { id = "rbxassetid://129955246336577",                pitch = { 0.78, 0.86 }, volume = 0.12, range = 52 },
+	enemy_order_advance = { id = "rbxassetid://125936069924801",             pitch = { 1.02, 1.10 }, volume = 0.12, range = 68 },
+	enemy_order_withdraw = { id = "rbxassetid://125936069924801",            pitch = { 0.72, 0.80 }, volume = 0.13, range = 70 },
 	player_hurt    = { id = "rbxasset://sounds/bass.wav",                pitch = { 0.72, 0.88 }, volume = 0.24, range = 40 },
 	reload         = { id = "rbxasset://sounds/switch3.wav",             pitch = { 0.95, 1.05 }, volume = 0.32, range = 45 },
 	reload_start   = { id = "rbxasset://sounds/clickfast.wav",           pitch = { 1.00, 1.10 }, volume = 0.30, range = 45 },
