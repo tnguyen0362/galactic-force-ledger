@@ -230,8 +230,12 @@ local CONTACT_REPORT_MAX_PARALLEL = 2
 local actors: { [Model]: any } = {}
 local folder: Folder? = nil
 
+local attributeWriteCount = 0
+local enemyActionEventCount = 0
+
 local function publishAttr(instance: Instance, key: string, value: any)
 	if instance:GetAttribute(key) ~= value then
+		attributeWriteCount += 1
 		instance:SetAttribute(key, value)
 	end
 end
@@ -637,6 +641,7 @@ local function enemyAction(model: Model, action: string, data: any?)
 	local container = ReplicatedStorage:FindFirstChild("GF") and ReplicatedStorage.GF:FindFirstChild("Remotes")
 	local remote = container and container:FindFirstChild("EnemyAction")
 	if remote and remote:IsA("RemoteEvent") then
+		enemyActionEventCount += 1
 		remote:FireAllClients(model, action, data)
 	end
 end
@@ -2824,6 +2829,9 @@ function EnemyService.start()
 		end
 		workspace:SetAttribute("GF_AITickMs", math.floor((os.clock() - tickStart) * 1000 * 100) / 100)
 		publishAttr(workspace, "GF_AITicked", ticked)
+		-- cumulative telemetry counters: consumers sample deltas, so no reset race is needed
+		workspace:SetAttribute("GF_AIAttrWrites", attributeWriteCount)
+		workspace:SetAttribute("GF_EnemyActionEvents", enemyActionEventCount)
 	end)
 end
 
