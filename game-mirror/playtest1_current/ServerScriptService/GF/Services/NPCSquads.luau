@@ -37,6 +37,15 @@ export type SquadBlackboard = {
 	lastRolePass: number,
 	commander: Model?, -- the squad's Officer if any
 	flankerActive: Model?, -- the member currently executing an alternative approach
+	order: { [Model]: number }, -- stable join order (formation slots + bounding teams)
+	orderCount: number,
+	-- realism layer: explicit mission, casualty memory, and squad-local timing. These fields are
+	-- data-only here; EnemyService interprets them so the blackboard remains lightweight.
+	mission: any?,
+	casualty: { position: Vector3, at: number, model: Model? }?,
+	casualtyAnnounced: boolean?,
+	phaseOffset: number,
+	boundPeriod: number,
 }
 
 local squads: { [number]: SquadBlackboard } = {}
@@ -59,6 +68,13 @@ local function newSquad(position: Vector3): SquadBlackboard
 		lastRolePass = 0,
 		commander = nil,
 		flankerActive = nil,
+		order = {},
+		orderCount = 0,
+		mission = nil,
+		casualty = nil,
+		casualtyAnnounced = false,
+		phaseOffset = math.random() * 8,
+		boundPeriod = 2.7 + math.random() * 1.2,
 	}
 	squads[nextId] = sq
 	return sq
@@ -94,6 +110,8 @@ function NPCSquads.assign(model: Model, position: Vector3, archetype: string): S
 	end
 	local sq = best or newSquad(position)
 	sq.members[model] = true
+	sq.orderCount += 1
+	sq.order[model] = sq.orderCount
 	sq.centre = position -- newest member position keeps the centre honest during formation
 	membership[model] = sq.id
 	if archetype == "Commander" and not sq.commander then
@@ -107,6 +125,36 @@ function NPCSquads.squadOf(model: Model): SquadBlackboard?
 	return id and squads[id] or nil
 end
 
+-- Squad mission blackboard entry. EncounterDirector/operations write intent here once; members
+-- consume the same objective instead of inventing unrelated local goals at their spawn point.
+function NPCSquads.setMission(model: Model, mission: any)
+	local sq = NPCSquads.squadOf(model)
+	if sq then
+		sq.mission = mission
+	end
+end
+
+function NPCSquads.mission(model: Model): any?
+	local sq = NPCSquads.squadOf(model)
+	return sq and sq.mission or nil
+end
+
+-- Casualty cue: the blackboard remembers where a member went down. EnemyService applies the
+-- discovery delay/search behavior; this module only preserves the fact and one-announcement claim.
+function NPCSquads.casualtyCue(model: Model): any?
+	local sq = NPCSquads.squadOf(model)
+	return sq and sq.casualty or nil
+end
+
+function NPCSquads.claimCasualtyAnnouncement(model: Model): boolean
+	local sq = NPCSquads.squadOf(model)
+	if not sq or sq.casualtyAnnounced then
+		return false
+	end
+	sq.casualtyAnnounced = true
+	return true
+end
+
 -- ---------------------------------------------------------------------------
 -- loss tracking: death releases everything the member held and records the loss.
 -- Commander elimination is readable battlefield information: the squad loses coordination
@@ -114,6 +162,7 @@ end
 -- ---------------------------------------------------------------------------
 function NPCSquads.release(model: Model)
 	local id = membership[model]
+	local casualtyPosition = model.PrimaryPart and model.PrimaryPart.Position or nil
 	membership[model] = nil
 	if not id then
 		return
@@ -136,6 +185,10 @@ function NPCSquads.release(model: Model)
 	end
 	sq.recentLosses += 1
 	sq.lossTimer = os.clock()
+	if casualtyPosition then
+		sq.casualty = { position = casualtyPosition, at = os.clock(), model = model }
+		sq.casualtyAnnounced = false
+	end
 	-- empty squads dissolve
 	local any = false
 	for _ in pairs(sq.members) do
@@ -205,7 +258,8 @@ function NPCSquads.reevaluateRoles(sq: SquadBlackboard, archetypeOf: (Model) -> 
 		sq.roles[sq.commander] = "leader"
 	end
 	assignBest("precision", 2)
-	assignBest("flanker", 2)
+	-- a squad of 4+ can spare an infantry flanker (fire team on the pinning element, one swings wide)
+	assignBest("flanker", #live >= 4 and 1.4 or 2)
 	assignBest("anchor", 1.5)
 	-- everyone else: default pressure role
 	for _, m in ipairs(live) do
@@ -213,6 +267,102 @@ function NPCSquads.reevaluateRoles(sq: SquadBlackboard, archetypeOf: (Model) -> 
 			sq.roles[m] = "engager"
 		end
 	end
+end
+
+-- ---------------------------------------------------------------------------
+-- fire-team maneuver (public small-unit doctrine: traveling overwatch/bounding overwatch). Live
+-- members form two contiguous elements rather than odd/even individuals, and each squad owns a
+-- jittered clock. The old global epoch made every squad on the map swap on the same metronome.
+-- ---------------------------------------------------------------------------
+
+local function liveSorted(sq: SquadBlackboard): { Model }
+	local t: { Model } = {}
+	for m in pairs(sq.members) do
+		if m.Parent and not m:GetAttribute("Dead") then
+			t[#t + 1] = m
+		end
+	end
+	table.sort(t, function(a, b)
+		return (sq.order[a] or 0) < (sq.order[b] or 0)
+	end)
+	return t
+end
+
+function NPCSquads.liveCount(model: Model): number
+	local sq = NPCSquads.squadOf(model)
+	if not sq then
+		return 1
+	end
+	return #liveSorted(sq)
+end
+
+-- cohesive element assignment: first half is the support/base element, second half the maneuver
+-- element. This is still lightweight, but unlike parity assignment it keeps teams contiguous and
+-- readable instead of interleaving individuals through the squad.
+function NPCSquads.fireTeam(model: Model): string?
+	local sq = NPCSquads.squadOf(model)
+	if not sq then
+		return nil
+	end
+	local live = liveSorted(sq)
+	local idx = table.find(live, model)
+	if not idx then
+		return nil
+	end
+	return idx <= math.ceil(#live / 2) and "A" or "B"
+end
+
+-- "move" | "hold" | nil (no bounding for this member: squad too small)
+function NPCSquads.boundingPhase(model: Model): string?
+	local sq = NPCSquads.squadOf(model)
+	if not sq then
+		return nil
+	end
+	local live = liveSorted(sq)
+	if #live < 3 then
+		return nil
+	end
+	local idx = table.find(live, model)
+	if not idx then
+		return nil
+	end
+	local split = math.ceil(#live / 2)
+	local teamIndex = idx <= split and 0 or 1
+	local epoch = math.floor((os.clock() + (sq.phaseOffset or 0)) / math.max(2.2, sq.boundPeriod or 3.2))
+	return ((epoch % 2) == teamIndex) and "move" or "hold"
+end
+
+-- patrol wedge: leader (commander, else first live member) walks the loop; the rest keep a slot in
+-- the leader's frame, echeloned back-left / back-right. Returns (leader, offset) with offset in the
+-- leader's local frame (x = right, z = forward, negative = behind). Leader gets offset nil.
+function NPCSquads.formationSlot(model: Model): (Model?, Vector3?)
+	local sq = NPCSquads.squadOf(model)
+	if not sq then
+		return nil, nil
+	end
+	local live = liveSorted(sq)
+	if #live < 2 then
+		return nil, nil
+	end
+	local leader = live[1]
+	if sq.commander and sq.commander.Parent and not sq.commander:GetAttribute("Dead") then
+		leader = sq.commander
+	end
+	if leader == model then
+		return leader, nil
+	end
+	local k = 0
+	for _, m in ipairs(live) do
+		if m ~= leader then
+			k += 1
+			if m == model then
+				break
+			end
+		end
+	end
+	local rank = math.ceil(k / 2)
+	local side = (k % 2 == 1) and -1 or 1
+	return leader, Vector3.new(side * rank * 4.6, 0, -rank * 4.2)
 end
 
 function NPCSquads.roleOf(model: Model): string
@@ -330,6 +480,49 @@ function NPCSquads.lossPressure(sq: SquadBlackboard?): number
 	local age = os.clock() - sq.lossTimer
 	local decay = math.exp(-age / 45)
 	return math.min(1, sq.recentLosses * 0.3) * decay
+end
+
+-- squad directive (tactics pass): one stateless decision per squad that every member reads.
+--   "withdraw": the squad has taken losses (pressure above a threshold, higher when an Officer steadies
+--               them) and falls back by fire teams: movers retreat toward home while the holders cover them.
+--   "advance" : a living Officer (squad of 3+) orders a short surge every cycle: bounding is suspended and
+--               the whole squad closes together. Visible as the replicated attribute GFOrder on every member.
+--   "bound"   : default fire-team bounding.
+local ORDER_CYCLE = 16 -- seconds between Officer surges
+local ORDER_SURGE = 5 -- seconds a surge lasts
+function NPCSquads.directive(model: Model): string
+	local sq = NPCSquads.squadOf(model)
+	if not sq then
+		return "bound"
+	end
+	local live = liveSorted(sq)
+	if #live < 2 then
+		return "bound"
+	end
+	local cmdr = sq.commander
+	local cmdrAlive = cmdr ~= nil and cmdr.Parent ~= nil and not cmdr:GetAttribute("Dead")
+	if NPCSquads.lossPressure(sq) >= (cmdrAlive and 0.7 or 0.4) then
+		return "withdraw"
+	end
+	if cmdrAlive and #live >= 3 and ((os.clock() + sq.id * 3) % ORDER_CYCLE) < ORDER_SURGE then
+		return "advance"
+	end
+	return "bound"
+end
+
+-- grenade flush limiter (tactics pass): at most one thrown frag per squad per cooldown, so a squad lobbing at a
+-- player who has gone to ground reads as one deliberate flush rather than a barrage.
+local grenadeAt: { [number]: number } = {}
+local GRENADE_SQUAD_COOLDOWN = 16
+function NPCSquads.claimGrenade(model: Model): boolean
+	local sq = NPCSquads.squadOf(model)
+	local id = sq and sq.id or -1
+	local now = os.clock()
+	if now < (grenadeAt[id] or 0) then
+		return false
+	end
+	grenadeAt[id] = now + GRENADE_SQUAD_COOLDOWN
+	return true
 end
 
 -- ---------------------------------------------------------------------------
@@ -507,3 +700,4 @@ function NPCSquads.debugCount(): number
 end
 
 return NPCSquads
+
