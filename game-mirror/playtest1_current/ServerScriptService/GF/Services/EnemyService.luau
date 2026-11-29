@@ -2443,12 +2443,12 @@ function EnemyService.releaseFireSlot(model: Model)
 	firing[model] = nil
 end
 
--- Hearing (S06-008): unsuppressed gunfire within HEARING_RANGE alerts a hostile for several seconds -
+-- Hearing (S06-008): weapon-scaled gunfire noise alerts a hostile for several seconds -
 -- alerted hostiles perceive in all directions and investigate the noise position if idle.
 function EnemyService.hearGunfire(position: Vector3, player: Player?, noise: any?)
 	NPCOperations.noteContact(position, "gunfire")
 	pcall(function()
-		require(script.Parent.EncounterDirector).noteGunfire()
+		require(script.Parent.EncounterDirector).noteGunfire(position, noise)
 	end)
 	local now = os.clock()
 	local noiseRange = noise and tonumber(noise.range) or HEARING_RANGE

@@ -155,9 +155,12 @@ local function raiseAlert(amount: number, source: string, cap: number?)
 	publishAlert()
 end
 
--- EnemyService forwards unsuppressed ballistic noise here. Gunfire is evidence, not an instant alarm:
+-- EnemyService forwards ballistic noise here. Gunfire is evidence, not an instant alarm:
 -- a few loud shots start Investigating, sustained fighting/decaying evidence pushes Mobilizing.
-function EncounterDirector.noteGunfire(position: Vector3?)
+-- Weapon noise shapes strategic escalation just as it shapes local hearing: a suppressed or
+-- short-ranged weapon is still evidence, but it does not create the same theater pressure as
+-- sustained machine-gun, launcher, or marksman fire.
+function EncounterDirector.noteGunfire(position: Vector3?, noise: any?)
 	-- Rate-limit individual ballistic noise: one shot is evidence, sustained fire is escalation.
 	-- Without this, any automatic weapon hit Lockdown in a few seconds purely through event count.
 	local now = os.clock()
@@ -165,7 +168,10 @@ function EncounterDirector.noteGunfire(position: Vector3?)
 		return
 	end
 	lastGunfireAlarmAt = now
-	raiseAlert(2.8, "gunfire", 58)
+	local loudness = noise and tonumber(noise.loudness) or 1
+	local range = noise and tonumber(noise.range) or 90
+	local amount = 2.8 * math.clamp(loudness, 0.25, 1.35) * math.clamp(range / 90, 0.65, 1.45)
+	raiseAlert(amount, "gunfire", 58)
 end
 
 -- Integration point for other lanes: silent objective interactions should use noteEvidence, while
