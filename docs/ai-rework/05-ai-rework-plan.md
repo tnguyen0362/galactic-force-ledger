@@ -387,6 +387,57 @@ Phase 2 is complete when infantry and bosses share a consistent “no raw hidden
 
 ---
 
+## 5.6 Phase 2 validation log — 2026-11-29 Studio probes
+
+Implemented and committed the first information-boundary pass:
+
+- weapon configs now carry `noiseRange` and `noiseLoudness`, with optional suppression plumbing;
+- local hearing uses per-weapon noise rather than one fixed radius;
+- distant/quiet ballistic noise creates anonymous positional audio memory instead of identifying a hidden player;
+- close/loud noise may create player-associated audio memory, but still with positional uncertainty;
+- damage now creates approximate directional memory with range-dependent angular error, uncertainty, and confidence rather than exact shooter-position knowledge;
+- strategic gunfire escalation is weighted by weapon loudness/range rather than treating every shot identically;
+- officer relay calls require causal evidence: contact, memory, alarm, casualty, or credible squad report;
+- reinforcement spawn accounting no longer charges assumed wave sizes; composed-wave actors are counted when they actually materialize;
+- Bastion and Veyr now use a shared line-of-sight sensor plus short-lived predicted memory rather than omniscient nearest-player control.
+
+Controlled real-server memory probe:
+
+```text
+before: no memory
+hit1: hit Rifleman
+after_damage: Player:damage conf=0.43 unc=22.2 err=8.4
+after_anon_noise: anonymous_sound:audio conf=0.28 unc=27.6 err=14.5
+after_known_noise: Player:audio conf=0.49 unc=15.2 err=5.2
+```
+
+A second controlled sequence produced damage memory with approximately 22 studs of uncertainty and a materially inaccurate estimated source rather than exact tracking.
+
+Officer relay probe:
+
+```text
+no evidence: CallingUntil=nil, GF_LastCall=nil
+after nearby auditory alarm: CallingUntil set
+after channel time: GF_RelayCallUsed=true, evidence=alarm
+```
+
+Boss probe results were positive but environment-sensitive:
+
+- a Bastion outside sensor range remained idle;
+- after exposure it acquired the player through the sensor/memory path;
+- when visibility was imperfect it retained positional memory rather than exact hidden tracking;
+- after memory decayed it dropped the target instead of pursuing hidden truth.
+
+The boss probe environment included vegetation, a test platform, and an organically spawned distant Bastion, so exact movement measurements were noisy. The important validation signal was the transition from no target → bounded memory → expired memory, with no runtime errors.
+
+Remaining Phase 2 caveats:
+
+- damage memory is still keyed by the attacking player identity even though its position is approximate; if the intended rule is stricter anonymity for unseen shooters, that requires another design pass;
+- visual-perception consistency is only partially cleaned up: the unused legacy cone helper was removed, but the active evidence-accumulation model still needs one concise documented rule and final reconciliation;
+- noise-weighted theater escalation is implemented but not yet quantitatively tuned through controlled alert-threshold probes.
+
+---
+
 # 6. Phase 3 — readability and presentation
 
 Goal: players can perceive what enemies believe and intend.
