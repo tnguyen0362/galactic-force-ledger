@@ -413,6 +413,26 @@ verbs.drain = function(nStr: string?)
 	return summary .. table.concat(rows, string.char(10))
 end
 
+
+-- costprobe — cumulative AI replication/action counters grouped by key/action. Consumers diff
+-- successive samples; cumulative counters avoid reset races with ongoing combat.
+verbs.costprobe = function()
+	local telemetry = EnemyService.debugCostTelemetry()
+	local function top(tbl, prefix)
+		local rows = {}
+		for key, count in pairs(tbl) do
+			table.insert(rows, { key = key, count = count })
+		end
+		table.sort(rows, function(a, b) return a.count > b.count end)
+		local bits = {}
+		for i = 1, math.min(10, #rows) do
+			table.insert(bits, rows[i].key .. "=" .. rows[i].count)
+		end
+		return prefix .. ":" .. table.concat(bits, ",")
+	end
+	return top(telemetry.attributeWrites, "attrs") .. " " .. top(telemetry.enemyActions, "actions")
+end
+
 -- actorprobe — readback of game-VM actor state for verification
 verbs.actorprobe = function()
 	local actors = EnemyService.debugActors()

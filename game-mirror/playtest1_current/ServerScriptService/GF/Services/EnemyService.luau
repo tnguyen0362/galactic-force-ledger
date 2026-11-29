@@ -232,10 +232,13 @@ local folder: Folder? = nil
 
 local attributeWriteCount = 0
 local enemyActionEventCount = 0
+local attributeWriteCounts: { [string]: number } = {}
+local enemyActionEventCounts: { [string]: number } = {}
 
 local function publishAttr(instance: Instance, key: string, value: any)
 	if instance:GetAttribute(key) ~= value then
 		attributeWriteCount += 1
+		attributeWriteCounts[key] = (attributeWriteCounts[key] or 0) + 1
 		instance:SetAttribute(key, value)
 	end
 end
@@ -642,6 +645,7 @@ local function enemyAction(model: Model, action: string, data: any?)
 	local remote = container and container:FindFirstChild("EnemyAction")
 	if remote and remote:IsA("RemoteEvent") then
 		enemyActionEventCount += 1
+		enemyActionEventCounts[action] = (enemyActionEventCounts[action] or 0) + 1
 		remote:FireAllClients(model, action, data)
 	end
 end
@@ -2661,6 +2665,13 @@ local function cognitionInterval(actor: any): number
 		return 0.65
 	end
 	return 1.0
+end
+
+function EnemyService.debugCostTelemetry()
+	return {
+		attributeWrites = attributeWriteCounts,
+		enemyActions = enemyActionEventCounts,
+	}
 end
 
 local actorPositionsScratch: { [Model]: Vector3 } = {}
