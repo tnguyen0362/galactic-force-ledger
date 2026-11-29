@@ -40,16 +40,31 @@ local function regionFor(pos: Vector3)
 	return r
 end
 
-local function publishRegionalState(r: any)
-	workspace:SetAttribute("GF_RegionalContacts", r.contacts)
-	workspace:SetAttribute("GF_RegionalCasualties", r.casualties)
-	workspace:SetAttribute("GF_RegionalLossCost", math.floor((r.lossCost or 0) * 10) / 10)
-	workspace:SetAttribute("GF_RegionalCommittedCost", math.floor((r.committedCost or 0) * 10) / 10)
+local lastRegionalPublishAt = 0
+local lastRegionalContactPublishAt = 0
+local lastRegionalContactPos: Vector3? = nil
+
+local function publishAttr(key: string, value: any)
+	if workspace:GetAttribute(key) ~= value then
+		workspace:SetAttribute(key, value)
+	end
+end
+
+local function publishRegionalState(r: any, force: boolean?)
+	local now = os.clock()
+	if not force and now - lastRegionalPublishAt < 1.0 then
+		return -- exact memory stays server-side; replicated debug state is rate-limited
+	end
+	lastRegionalPublishAt = now
+	publishAttr("GF_RegionalContacts", r.contacts)
+	publishAttr("GF_RegionalCasualties", r.casualties)
+	publishAttr("GF_RegionalLossCost", math.floor((r.lossCost or 0) * 10) / 10)
+	publishAttr("GF_RegionalCommittedCost", math.floor((r.committedCost or 0) * 10) / 10)
 	local squadCount = 0
 	for _ in pairs(r.squads or {}) do
 		squadCount += 1
 	end
-	workspace:SetAttribute("GF_RegionalSquadsCommitted", squadCount)
+	publishAttr("GF_RegionalSquadsCommitted", squadCount)
 end
 
 function NPCOperations.noteContact(pos: Vector3, kind: string?)
@@ -62,8 +77,14 @@ function NPCOperations.noteContact(pos: Vector3, kind: string?)
 	end
 	r.lastAt = os.clock()
 	r.lastPos = pos
-	workspace:SetAttribute("GF_RegionalContact", pos)
-	workspace:SetAttribute("GF_RegionalContactKind", kind or "contact")
+	local now = os.clock()
+	local moved = not lastRegionalContactPos or (pos - lastRegionalContactPos).Magnitude >= 20
+	if now - lastRegionalContactPublishAt >= 1.0 or moved then
+		lastRegionalContactPublishAt = now
+		lastRegionalContactPos = pos
+		publishAttr("GF_RegionalContact", pos)
+		publishAttr("GF_RegionalContactKind", kind or "contact")
+	end
 	publishRegionalState(r)
 end
 
@@ -210,7 +231,7 @@ function NPCOperations.start()
 					active += 1
 				end
 			end
-			workspace:SetAttribute("GF_RegionalMemoryCells", active)
+			publishAttr("GF_RegionalMemoryCells", active)
 		end
 	end)
 end

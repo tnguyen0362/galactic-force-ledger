@@ -2518,6 +2518,7 @@ function EnemyService.hearGunfire(position: Vector3, player: Player?)
 			local dist = (model.PrimaryPart.Position - position).Magnitude
 			if dist <= HEARING_RANGE then
 				actor.alertedUntil = now + 8
+				actor.nextTick = math.min(actor.nextTick or math.huge, now + 0.05 + math.random() * 0.1)
 				-- auditory perception (spec section 18): approximate source with distance-scaled
 				-- spatial error and loudness attenuation — never exact positions by sound alone.
 				if actor.perception then
@@ -2542,6 +2543,7 @@ function EnemyService.noteThreat(model: Model, player: Player)
 		actor.recentThreat = actor.recentThreat or {}
 		actor.recentThreat[player] = os.clock()
 		actor.alertedUntil = os.clock() + 8
+		actor.nextTick = math.min(actor.nextTick or math.huge, os.clock() + 0.03 + math.random() * 0.07)
 		-- damage awareness (spec section 17): pain is unambiguous — the soldier knows roughly
 		-- where the fire came from without needing to see the shooter.
 		if actor.perception and player.Character then

@@ -989,9 +989,14 @@ local function step(state, dt)
 		explode(model.PrimaryPart.Position, 12, Color3.fromRGB(255, 120, 72))
 		RS.GF.Remotes.EnemyTelegraph:FireAllClients(model, 1.2)
 	end
-	workspace:SetAttribute("BossHealth", health)
-	workspace:SetAttribute("BossPhase", phase)
 	local now = os.clock()
+	if workspace:GetAttribute("BossHealth") ~= health or now - (state.lastBossHealthPublish or 0) >= 1.0 then
+		state.lastBossHealthPublish = now
+		workspace:SetAttribute("BossHealth", health)
+	end
+	if workspace:GetAttribute("BossPhase") ~= phase then
+		workspace:SetAttribute("BossPhase", phase)
+	end
 	local stagger = model:GetAttribute("Stagger")
 	if stagger > now then
 		return

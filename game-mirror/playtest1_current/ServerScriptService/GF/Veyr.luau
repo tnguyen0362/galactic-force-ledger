@@ -354,9 +354,16 @@ local function step(state, dt)
 		RS.GF.Remotes.EnemyTelegraph:FireAllClients(model, 1)
 		summon(state)
 	end
-	workspace:SetAttribute("VeyrHealth", health)
-	workspace:SetAttribute("VeyrShield", model:GetAttribute("Shield"))
 	local now = os.clock()
+	if workspace:GetAttribute("VeyrHealth") ~= health or now - (state.lastHealthPublish or 0) >= 1.0 then
+		state.lastHealthPublish = now
+		workspace:SetAttribute("VeyrHealth", health)
+	end
+	local shield = model:GetAttribute("Shield")
+	if workspace:GetAttribute("VeyrShield") ~= shield or now - (state.lastShieldPublish or 0) >= 1.0 then
+		state.lastShieldPublish = now
+		workspace:SetAttribute("VeyrShield", shield)
+	end
 	if now < state.busyUntil then
 		return
 	end
