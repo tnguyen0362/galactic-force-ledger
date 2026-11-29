@@ -249,9 +249,8 @@ local function publishAttr(instance: Instance, key: string, value: any)
 	end
 end
 
--- Perception model (S06-008..014): 110 deg sight cone unless alerted, near proximity bypasses the cone,
--- unsuppressed gunfire alerts within hearing range, stale positions decay with exp(-age/4) confidence.
-local SIGHT_CONE_COS = math.cos(math.rad(55)) -- half-angle of the 110 deg cone
+-- Perception model (S06-008..014): evidence accumulation with a very wide peripheral field,
+-- near-proximity presence awareness, weapon-dependent hearing, and uncertainty-aware memory decay.
 local PROXIMITY_RANGE = 14
 local HEARING_RANGE = 90
 local CONFIDENCE_TAU = 4 -- seconds; confidence = exp(-age/4)
@@ -882,67 +881,6 @@ local function perceiveTargets(model: Model, origin: Vector3, def: any, actor: a
 			local persistence = (actor.target == player) and 0.18 or 0
 			local score = 0.30 * threat + 0.25 * exposure + 0.20 * distanceSuitability + 0.25 * 1.0 + persistence
 			if score > bestScore then
-				best = player
-				bestDist = dist
-				bestScore = score
-			end
-		end
-	end
-	return best, bestDist
-end
-
-local function nearestVisiblePlayer(model: Model, origin: Vector3, def: any, actor: any?): (Player?, number?)
-	local best: Player? = nil
-	local bestDist = math.huge
-	local bestScore = 0
-	local now = os.clock()
-	local alerted = actor ~= nil and now < (actor.alertedUntil or 0)
-	local forward = model.PrimaryPart and model.PrimaryPart.CFrame.LookVector or Vector3.zAxis
-	for _, player in SpatialGrid.query(origin, def.sightRange) do
-		local character = player.Character
-		if player:GetAttribute("GF_Aboard") == true then
-			continue
-		end
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if not character or not humanoid or humanoid.Health <= 0 then
-			continue
-		end
-		local s = State.get(player)
-		if s and s.downed then
-			continue
-		end
-		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not root then
-			continue
-		end
-		local dist = (root.Position - origin).Magnitude
-		if dist > def.sightRange then
-			continue
-		end
-		-- Sight perception: inside the 110 deg cone unless alerted, or inside near proximity regardless of facing.
-		local inProximity = dist <= PROXIMITY_RANGE
-		if not alerted and not inProximity then
-			local toTarget = (root.Position - origin)
-			local flatTo = Vector3.new(toTarget.X, 0, toTarget.Z)
-			local flatFwd = Vector3.new(forward.X, 0, forward.Z)
-			if flatTo.Magnitude > 0.1 and flatFwd.Magnitude > 0.1 then
-				local cosAngle = flatTo.Unit:Dot(flatFwd.Unit)
-				if cosAngle < SIGHT_CONE_COS then
-					continue
-				end
-			end
-		end
-		if lineOfSight(origin, root.Position, { model, character }) then
-			-- Target scoring (S06-013): visibility + proximity + recency of being attacked by them.
-			local visibility = 1
-			local proximity = 1 - math.clamp(dist / math.max(1, def.sightRange), 0, 1)
-			local threat = 0
-			if actor and actor.recentThreat and actor.recentThreat[player] then
-				local age = now - actor.recentThreat[player]
-				threat = math.exp(-age / 8)
-			end
-			local score = 0.40 * visibility + 0.25 * proximity + 0.20 * threat + 0.15 * 0.5
-			if score > bestScore or (score == bestScore and dist < bestDist) then
 				best = player
 				bestDist = dist
 				bestScore = score
@@ -2507,23 +2445,28 @@ end
 
 -- Hearing (S06-008): unsuppressed gunfire within HEARING_RANGE alerts a hostile for several seconds -
 -- alerted hostiles perceive in all directions and investigate the noise position if idle.
-function EnemyService.hearGunfire(position: Vector3, player: Player?)
+function EnemyService.hearGunfire(position: Vector3, player: Player?, noise: any?)
 	NPCOperations.noteContact(position, "gunfire")
 	pcall(function()
 		require(script.Parent.EncounterDirector).noteGunfire()
 	end)
 	local now = os.clock()
+	local noiseRange = noise and tonumber(noise.range) or HEARING_RANGE
+	local noiseLoudness = noise and tonumber(noise.loudness) or 1
 	for model, actor in pairs(actors) do
 		if model.Parent and model:GetAttribute("Dead") ~= true and model.PrimaryPart then
 			local dist = (model.PrimaryPart.Position - position).Magnitude
-			if dist <= HEARING_RANGE then
+			if dist <= noiseRange then
 				actor.alertedUntil = now + 8
 				actor.nextTick = math.min(actor.nextTick or math.huge, now + 0.05 + math.random() * 0.1)
 				-- auditory perception (spec section 18): approximate source with distance-scaled
 				-- spatial error and loudness attenuation — never exact positions by sound alone.
 				if actor.perception then
-					local loudness = math.clamp(1 - dist / HEARING_RANGE, 0.15, 1)
-					NPCPerception.hearEvent(actor.perception, position, dist, loudness, player)
+					local loudness = math.clamp((1 - dist / noiseRange) * noiseLoudness, 0.12, 1)
+					-- Far-edge ballistic noise is positional, not identity knowledge. Close/loud shots may
+					-- be associated with a shooter because the enemy can plausibly localize the source.
+					local sourcePlayer = (dist <= noiseRange * 0.58 or loudness >= 0.55) and player or nil
+					NPCPerception.hearEvent(actor.perception, position, dist, loudness, sourcePlayer)
 				end
 				-- nearby gunfire is suppressive pressure even when it misses: rounds cracking within
 				-- a few studs of the position are what pins soldiers (spec section 23).
@@ -2546,10 +2489,24 @@ function EnemyService.noteThreat(model: Model, player: Player)
 		actor.nextTick = math.min(actor.nextTick or math.huge, os.clock() + 0.03 + math.random() * 0.07)
 		-- damage awareness (spec section 17): pain is unambiguous — the soldier knows roughly
 		-- where the fire came from without needing to see the shooter.
-		if actor.perception and player.Character then
+		if actor.perception and player.Character and model.PrimaryPart then
 			local shooterRoot = player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if shooterRoot then
-				NPCPerception.noteDamage(actor.perception, player, shooterRoot.Position)
+				-- Pain gives direction and rough range, not the exact shooter coordinate. Angular and
+				-- range error both grow with distance; close hits are localized much better than long fire.
+				local victimPos = model.PrimaryPart.Position
+				local toShooter = (shooterRoot.Position - victimPos) * Vector3.new(1, 0, 1)
+				local dist = math.max(1, toShooter.Magnitude)
+				local unit = toShooter.Unit
+				local halfAngle = math.rad(math.clamp(10 + dist * 0.16, 12, 36))
+				local angle = (math.random() - 0.5) * 2 * halfAngle
+				local c, sn = math.cos(angle), math.sin(angle)
+				local roughDir = Vector3.new(unit.X * c - unit.Z * sn, 0, unit.X * sn + unit.Z * c)
+				local roughRange = math.max(6, dist * (0.82 + math.random() * 0.36))
+				local estimatedSource = victimPos + roughDir * roughRange
+				local uncertainty = math.clamp(6 + dist * 0.22, 8, 32)
+				local confidence = math.clamp(0.68 - dist / 350, 0.42, 0.68)
+				NPCPerception.noteDamage(actor.perception, player, estimatedSource, uncertainty, confidence)
 			end
 		end
 		-- suppression impulse (spec section 23): actually taking a hit is the strongest pressure event

@@ -29,6 +29,7 @@ local UNCERTAINTY_BASE = 0.45 -- floor uncertainty even for a fresh direct sight
 local PREDICTION_MAX_AGE = 2.5 -- velocity extrapolation is bounded: soldiers anticipate a few
 -- seconds of continued movement, not indefinite travel
 local REPORT_CONFIDENCE_CAP = 0.65 -- allied reports never exceed this confidence
+local ANONYMOUS_SOUND_KEY = "anonymous_sound"
 local PERIPHERAL_ALIGNMENT = -0.2 -- cos(theta) floor for any visual detection at all (~101 deg half-angle)
 
 export type TargetMemory = {
@@ -37,13 +38,13 @@ export type TargetMemory = {
 	observedAt: number,
 	confidence: number, -- confidence AT observation time; decayed on read
 	uncertainty: number, -- spatial uncertainty at observation time (studs)
-	obsType: string, -- "visual" | "audio" | "report"
+	obsType: string, -- "visual" | "audio" | "report" | "damage"
 	threat: number, -- damage-driven hostility weighting
 }
 
 export type PerceptionState = {
 	evidence: { [Player]: number },
-	memory: { [Player]: TargetMemory },
+	memory: { [any]: TargetMemory },
 	alertness: number, -- 0 relaxed .. 1 combat-alert; raised by contact/events, slow decay
 	lastVisible: { [Player]: number }, -- os.clock() of last direct visual contact
 }
@@ -138,27 +139,36 @@ end
 -- loudness 0..1 is the event strength after conceptual attenuation, computed by the caller.
 -- ---------------------------------------------------------------------------
 function NPCPerception.hearEvent(state: PerceptionState, sourcePosition: Vector3, distance: number, loudness: number, player: Player?)
-	-- spatial error grows with distance: nearby gunfire is located well, distant fire is a direction
+	-- spatial error grows with distance: nearby gunfire is located well, distant fire is a direction.
+	-- When the caller cannot honestly associate the sound with a specific shooter, keep a positional
+	-- anonymous memory instead: soldiers can investigate the noise without knowing which player made it.
 	local spatialError = 3 + distance * 0.25
-	local jitter = Vector3.new((math.random() - 0.5) * spatialError, 0, (math.random() - 0.5) * spatialError)
 	local confidence = math.clamp(0.35 + loudness * 0.4, 0.2, 0.75)
-	-- auditory never overrides a fresher visual observation of the same player
-	if player then
-		local existing = state.memory[player]
-		if existing and existing.obsType == "visual" and (os.clock() - existing.observedAt) < 3 then
+	local key: any = player or ANONYMOUS_SOUND_KEY
+	if player == nil then
+		spatialError *= 1.45
+		confidence *= 0.78
+	end
+	local jitter = Vector3.new((math.random() - 0.5) * spatialError, 0, (math.random() - 0.5) * spatialError)
+	local existing = state.memory[key]
+	-- auditory never overrides fresher higher-quality knowledge of the same player. Damage memory
+	-- is not visual-quality position data, but it is still firmer evidence than a separate noise.
+	if player and existing then
+		local age = os.clock() - existing.observedAt
+		if (existing.obsType == "visual" and age < 3) or (existing.obsType == "damage" and age < 5) then
 			state.alertness = math.min(1, state.alertness + 0.25)
 			return
 		end
-		state.memory[player] = {
-			position = sourcePosition + jitter,
-			velocity = Vector3.zero,
-			observedAt = os.clock(),
-			confidence = confidence,
-			uncertainty = spatialError,
-			obsType = "audio",
-			threat = (existing and existing.threat) or 0,
-		}
 	end
+	state.memory[key] = {
+		position = sourcePosition + jitter,
+		velocity = Vector3.zero,
+		observedAt = os.clock(),
+		confidence = confidence,
+		uncertainty = spatialError,
+		obsType = "audio",
+		threat = (existing and existing.threat) or 0,
+	}
 	state.alertness = math.min(1, state.alertness + 0.3)
 end
 
@@ -186,18 +196,21 @@ end
 
 -- damage awareness: being shot is unambiguous evidence of a hostile in a direction.
 -- Soldiers don't need to see their shooter to know roughly where fire came from.
-function NPCPerception.noteDamage(state: PerceptionState, player: Player, estimatedSource: Vector3)
+function NPCPerception.noteDamage(state: PerceptionState, player: Player, estimatedSource: Vector3, uncertainty: number?, confidence: number?)
 	local existing = state.memory[player]
+	local spatialUncertainty = math.max(6, uncertainty or 10)
 	state.memory[player] = {
-		position = estimatedSource + Vector3.new((math.random() - 0.5) * 8, 0, (math.random() - 0.5) * 8),
+		position = estimatedSource,
 		velocity = Vector3.zero,
 		observedAt = os.clock(),
-		confidence = 0.8, -- pain is convincing but not precise
-		uncertainty = 8,
-		obsType = "visual", -- treated as firm knowledge for response purposes
+		confidence = math.clamp(confidence or 0.55, 0.25, 0.75), -- pain is convincing but not precise
+		uncertainty = spatialUncertainty,
+		obsType = "damage",
 		threat = ((existing and existing.threat) or 0) + 1,
 	}
-	state.evidence[player] = math.max(state.evidence[player] or 0, DETECT_THRESHOLD) -- damage fully detects
+	-- damage proves hostile contact and removes any recognition delay if the shooter becomes visible,
+	-- but it does not create exact hidden-position knowledge by itself.
+	state.evidence[player] = math.max(state.evidence[player] or 0, DETECT_THRESHOLD)
 	state.alertness = 1
 end
 
