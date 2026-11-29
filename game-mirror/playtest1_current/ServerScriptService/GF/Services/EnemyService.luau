@@ -1258,7 +1258,17 @@ local function tickActor(model: Model, actor: any, dt: number)
 				or movedEnough
 			local squad = actor.squad
 			local squadTransmissions = squad and (squad.radioTransmissions or 0) or 0
-			if shouldReport and squadTransmissions < CONTACT_REPORT_MAX_PARALLEL then
+			local squadReport = nil
+			if squad then
+				squad.contactReports = squad.contactReports or {}
+				squadReport = squad.contactReports[target]
+			end
+			local squadNeedsReport = true
+			if squadReport then
+				local squadMoved = not squadReport.position or (mem.position - squadReport.position).Magnitude >= CONTACT_REPORT_MOVEMENT
+				squadNeedsReport = (nowClock - squadReport.at) >= CONTACT_REPORT_INTERVAL or squadMoved
+			end
+			if shouldReport and squadNeedsReport and squadTransmissions < CONTACT_REPORT_MAX_PARALLEL then
 				actor.contactReport = {
 					target = target,
 					at = nowClock,
@@ -1268,6 +1278,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 				-- the board is the squad's shared picture — distribution, not truth override.
 				if squad then
 					NPCSquads.postReport(squad, target, mem.position, mem.observedAt, mem.confidence, model)
+					squad.contactReports[target] = { at = nowClock, position = mem.position }
 					squad.radioTransmissions = squadTransmissions + 1
 				end
 				local myOrigin = origin
@@ -1408,7 +1419,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 			actor.target = nil
 			actor.engagementStarted = false
 			actor.confidence = math.min(actor.confidence or 0, 0.15) -- low enough to trigger return
-			publishAttr(model, "GFState", "Return")
 		end
 	end
 
@@ -1450,12 +1460,10 @@ local function tickActor(model: Model, actor: any, dt: number)
 					enemyAction(model, "man_down", cue.position)
 				end
 				if toCue.Magnitude > 7 then
-					publishAttr(model, "GFState", "Investigate")
 					actor.locomotion.aimYaw = NPCLocomotion.yawOf(toCue)
 					navMove(actor, model, cue.position, "combat", 4, 2)
 					return
 				end
-				publishAttr(model, "GFState", "Search")
 				if (actor.nextSearchStep or 0) <= nowClock then
 					local angle = math.random() * math.pi * 2
 					actor.searchDir = Vector3.new(math.cos(angle), 0, math.sin(angle))
@@ -1483,7 +1491,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 				local objective = mission.objective
 				local toObj = Vector3.new(objective.X - origin.X, 0, objective.Z - origin.Z)
 				if toObj.Magnitude > math.max(12, mission.arriveRadius or 18) then
-					publishAttr(model, "GFState", mission.kind == "counterattack" and "Advance" or "MoveToContact")
 					actor.locomotion.aimYaw = toObj.Magnitude < 35 and NPCLocomotion.yawOf(toObj) or nil
 					-- contact likely near the objective: formation/bounding posture; while distant, travelling overwatch pace.
 					navMove(actor, model, objective, toObj.Magnitude > 55 and "relocate" or "combat", 4, 2)
@@ -1491,7 +1498,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 				end
 				mission.searchUntil = mission.searchUntil or (nowClock + 18 + math.random() * 10)
 				if nowClock < mission.searchUntil then
-					publishAttr(model, "GFState", "Search")
 					local ord = (actor.squad and actor.squad.order and actor.squad.order[model]) or 1
 					local ang = ord * 2.399 + math.floor((nowClock + ord) / 3) * 0.7
 					local radius = 9 + (ord % 3) * 6
@@ -1517,7 +1523,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 			local flatGoal = Vector3.new(invGoal.X - origin.X, 0, invGoal.Z - origin.Z)
 			if flatSeen.Magnitude > 3 and flatGoal.Magnitude > 3 then
 				-- Investigate: move to the last known position at full speed.
-				publishAttr(model, "GFState", "Investigate")
 				-- Suppress (S11): a ranged hostile with firm knowledge fires denial lanes at the
 				-- last-known position while closing. Bounded by the shared fire-slot economy, no
 				-- damage to anything — the lane is a readable tracer threat, not a free hit.
@@ -1548,7 +1553,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 				end
 			else
 				-- Search: small deterministic wander around the last known position while confidence decays.
-				publishAttr(model, "GFState", "Search")
 				if (actor.nextSearchStep or 0) <= nowClock then
 					local angle = math.rad((nowClock * 137) % 360) -- deterministic-ish spread, no rng state needed
 					actor.searchDir = Vector3.new(math.cos(angle), 0, math.sin(angle))
@@ -1588,7 +1592,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 		-- patrol loop is the correct territorial presence. the old 4-stud check ping-ponged every
 		-- patroller between outward waypoints and return-home every decision tick.
 		if toHome.Magnitude > 45 and not following then
-			publishAttr(model, "GFState", "Return")
 			actor.locomotion.aimYaw = nil
 			navMove(actor, model, actor.home, "walk", 3, 1)
 		else
@@ -1605,7 +1608,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 					local slot = fSlot :: Vector3
 					local slotPos = lr.Position + rt * slot.X + lk * slot.Z
 					local toSlot = Vector3.new(slotPos.X - origin.X, 0, slotPos.Z - origin.Z)
-					publishAttr(model, "GFState", "Patrol")
 					if toSlot.Magnitude < 2.5 then
 						actor.locomotion.aimYaw = NPCLocomotion.yawOf(lk)
 						NPCLocomotion.stop(actor.locomotion)
@@ -1623,7 +1625,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 			end
 			local loop = actor.patrolLoop
 			if loop and #loop > 0 then
-				publishAttr(model, "GFState", "Patrol")
 				-- scan pause (spec readability): soldiers halt at some waypoints and face outward —
 				-- the patrol reads as soldiers watching their sector, not bots orbiting a track.
 				if (actor.patrolPauseUntil or 0) > nowClock then
@@ -1652,13 +1653,11 @@ local function tickActor(model: Model, actor: any, dt: number)
 					-- resuming an oblivious circular route. They receive only the regional incident position,
 					-- never live hidden-player tracking.
 					local checkPos = activity.position + Vector3.new((math.random() - 0.5) * 16, 0, (math.random() - 0.5) * 16)
-					publishAttr(model, "GFState", "AreaSearch")
 					NPCLocomotion.moveTo(actor.locomotion, checkPos, "combat", 2.0)
 					return
 				end
 				NPCLocomotion.moveTo(actor.locomotion, loop[actor.patrolIndex], "walk", 2.5)
 			else
-				publishAttr(model, "GFState", "Guard")
 				actor.locomotion.aimYaw = nil
 				NPCLocomotion.stop(actor.locomotion)
 			end
@@ -1686,7 +1685,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 				actor.confidence = 0
 				actor.stuckSince = nil
 				NPCLocomotion.stop(actor.locomotion)
-				publishAttr(model, "GFState", "Return")
 				workspace:SetAttribute("GF_StuckRetreats", (workspace:GetAttribute("GF_StuckRetreats") or 0) + 1)
 				return
 			elseif stuckFor > 2 then
@@ -1695,7 +1693,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 			end
 		end
 	end
-	publishAttr(model, "GFState", "Engage")
 	if not actor.engagementStarted then
 		actor.engagementStarted = true
 		-- First tick of engagement: sample the difficulty reaction band once, so a hostile never
@@ -1909,7 +1906,6 @@ local function tickActor(model: Model, actor: any, dt: number)
 		if actor.coverPos then
 			local toCover = (actor.coverPos - origin) * Vector3.new(1, 0, 1)
 			if toCover.Magnitude > 1.5 then
-				publishAttr(model, "GFState", "TakeCover")
 				-- face the threat while relocating: upper body tracks the target, legs do the walking
 				local targetCharacter2 = target and target.Character
 				local targetRoot2 = targetCharacter2 and targetCharacter2:FindFirstChild("HumanoidRootPart")
