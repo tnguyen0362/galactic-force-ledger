@@ -128,7 +128,7 @@ verbs.missiontest = function(posStr: string)
 	local spawned = {}
 	for i = 1, 4 do
 		local off = Vector3.new((i - 2.5) * 4, 0, (i % 2) * 4)
-		local m = EnemyService.spawn("Rifleman", pos + off)
+		local m = EnemyService.spawn("Rifleman", pos + off, true)
 		if m then
 			NPCSquads.setMission(m, {
 				kind = "dev_verify_move",
@@ -151,7 +151,7 @@ verbs.spawn = function(enemyId: string, posStr: string)
 	if not pos then
 		return "bad pos"
 	end
-	local m = EnemyService.spawn(enemyId, pos)
+	local m = EnemyService.spawn(enemyId, pos, true)
 	if not m then
 		return "spawn nil"
 	end
@@ -173,7 +173,7 @@ verbs.spawnring = function(countStr: string, radiusStr: string?)
 	local spawned = 0
 	for i = 1, count do
 		local angle = math.rad(i * 360 / count)
-		local m = EnemyService.spawn("Rifleman", Vector3.new(math.cos(angle) * radius, 84, math.sin(angle) * radius))
+		local m = EnemyService.spawn("Rifleman", Vector3.new(math.cos(angle) * radius, 84, math.sin(angle) * radius), true)
 		if m then
 			spawned += 1
 			local proot = playerRoot()

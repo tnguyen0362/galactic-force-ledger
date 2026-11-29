@@ -540,7 +540,10 @@ function EnemyService.isStunned(model: Instance, now: number?): boolean
 	model:SetAttribute("EMPStunUntil", nil)
 	return false
 end
-function EnemyService.spawn(enemyId: string, position: Vector3): Model?
+function EnemyService.spawn(enemyId: string, position: Vector3, allowDuringProbe: boolean?): Model?
+	if workspace:GetAttribute("GF_AIProbeIsolation") == true and allowDuringProbe ~= true then
+		return nil
+	end
 	local def = Enemies.get(enemyId)
 	if not def then
 		warn("[GF] unknown enemy " .. tostring(enemyId))
@@ -1480,6 +1483,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 		movePosture = "travelingOverwatch"
 	end
 	publishAttr(model, "GFMovePosture", movePosture)
+	actor.retreating = squadDirective == "withdraw"
 
 	if not target then
 		tickAcquisition(actor, false, dt)

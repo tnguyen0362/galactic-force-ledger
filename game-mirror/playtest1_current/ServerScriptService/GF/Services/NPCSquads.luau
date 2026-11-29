@@ -565,7 +565,7 @@ function NPCSquads.directive(model: Model): string
 	end
 	local live = liveSorted(sq)
 	local desired = "bound"
-	if #live >= 2 then
+	if #live >= 1 then
 		local cmdr = sq.commander
 		local cmdrAlive = cmdr ~= nil and cmdr.Parent ~= nil and not cmdr:GetAttribute("Dead")
 		if NPCSquads.lossPressure(sq) >= (cmdrAlive and 0.7 or 0.4) then
