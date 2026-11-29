@@ -435,11 +435,26 @@ Boss probe results were positive but environment-sensitive:
 
 The boss probe environment included vegetation, a test platform, and an organically spawned distant Bastion, so exact movement measurements were noisy. The important validation signal was the transition from no target → bounded memory → expired memory, with no runtime errors.
 
-Remaining Phase 2 caveats:
+Follow-up validation after stricter attribution and visual reconciliation:
 
-- damage memory is still keyed by the attacking player identity even though its position is approximate; if the intended rule is stricter anonymity for unseen shooters, that requires another design pass;
-- visual-perception consistency has been reconciled around a wide peripheral envelope plus close-range presence, with alertness affecting recognition speed rather than cone geometry;
-- noise-weighted theater escalation is implemented but not yet quantitatively tuned through controlled alert-threshold probes.
+```text
+hidden damage: anonymous_damage:damage conf=0.44 unc=21.5 err=16.1
+visible shooter: Player:visual conf=0.96 unc=0.5 err=0.0
+rear at 60 studs: no memory
+rear within close presence: Player:visual conf=0.96 unc=0.5
+quiet theater noise (range 60, loudness 0.5): alert 0 after one shot
+loud theater noise (range 145, loudness 1.3): alert 5 after one shot
+```
+
+Interpretation:
+
+- unseen damage no longer identifies the attacking player; it creates anonymous directional memory;
+- visible shooters are still legitimately identified and tracked while visible;
+- fresh visual memory is not degraded by lower-quality pain estimates;
+- rear stealth works at range, while close-range presence is detectable;
+- theater escalation measurably distinguishes quiet/short-ranged noise from loud/long-ranged noise.
+
+Phase 2 status: **complete**. Infantry and bosses now share the same broad contract: behavior may use sensory evidence, memory, reports, and causal alarms, but not raw hidden-player truth. Exact tuning should continue during Phase 3-5 playtests.
 
 ---
 
