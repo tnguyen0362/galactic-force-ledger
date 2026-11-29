@@ -2483,10 +2483,17 @@ end
 function EnemyService.noteThreat(model: Model, player: Player)
 	local actor = actors[model]
 	if actor then
+		local now = os.clock()
 		actor.recentThreat = actor.recentThreat or {}
-		actor.recentThreat[player] = os.clock()
-		actor.alertedUntil = os.clock() + 8
-		actor.nextTick = math.min(actor.nextTick or math.huge, os.clock() + 0.03 + math.random() * 0.07)
+		local visuallyAssociated = actor.target == player
+		if actor.perception and now - (actor.perception.lastVisible[player] or -999) <= 3 then
+			visuallyAssociated = true
+		end
+		if visuallyAssociated then
+			actor.recentThreat[player] = now
+		end
+		actor.alertedUntil = now + 8
+		actor.nextTick = math.min(actor.nextTick or math.huge, now + 0.03 + math.random() * 0.07)
 		-- damage awareness (spec section 17): pain is unambiguous — the soldier knows roughly
 		-- where the fire came from without needing to see the shooter.
 		if actor.perception and player.Character and model.PrimaryPart then
@@ -2506,7 +2513,7 @@ function EnemyService.noteThreat(model: Model, player: Player)
 				local estimatedSource = victimPos + roughDir * roughRange
 				local uncertainty = math.clamp(6 + dist * 0.22, 8, 32)
 				local confidence = math.clamp(0.68 - dist / 350, 0.42, 0.68)
-				NPCPerception.noteDamage(actor.perception, player, estimatedSource, uncertainty, confidence)
+				NPCPerception.noteDamage(actor.perception, visuallyAssociated and player or nil, estimatedSource, uncertainty, confidence)
 			end
 		end
 		-- suppression impulse (spec section 23): actually taking a hit is the strongest pressure event

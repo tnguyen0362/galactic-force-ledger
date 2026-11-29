@@ -30,6 +30,7 @@ local PREDICTION_MAX_AGE = 2.5 -- velocity extrapolation is bounded: soldiers an
 -- seconds of continued movement, not indefinite travel
 local REPORT_CONFIDENCE_CAP = 0.65 -- allied reports never exceed this confidence
 local ANONYMOUS_SOUND_KEY = "anonymous_sound"
+local ANONYMOUS_DAMAGE_KEY = "anonymous_damage"
 local PERIPHERAL_ALIGNMENT = -0.2 -- cos(theta) floor for any visual detection at all (~101 deg half-angle)
 
 export type TargetMemory = {
@@ -194,12 +195,23 @@ function NPCPerception.receiveReport(state: PerceptionState, player: Player, rep
 	state.alertness = math.min(1, state.alertness + 0.2)
 end
 
--- damage awareness: being shot is unambiguous evidence of a hostile in a direction.
--- Soldiers don't need to see their shooter to know roughly where fire came from.
-function NPCPerception.noteDamage(state: PerceptionState, player: Player, estimatedSource: Vector3, uncertainty: number?, confidence: number?)
-	local existing = state.memory[player]
+-- damage awareness: being shot is unambiguous evidence of hostile fire from a direction.
+-- It is not automatic shooter identification. Unless the caller has already established visual
+-- association, store anonymous directional memory; once the shooter is visually recognized the
+-- same pain evidence can become player-keyed.
+function NPCPerception.noteDamage(state: PerceptionState, player: Player?, estimatedSource: Vector3, uncertainty: number?, confidence: number?)
+	local key: any = player or ANONYMOUS_DAMAGE_KEY
+	local existing = state.memory[key]
+	if existing and existing.obsType == "visual" and os.clock() - existing.observedAt < 1.5 then
+		existing.threat = (existing.threat or 0) + 1
+		if player then
+			state.evidence[player] = math.max(state.evidence[player] or 0, DETECT_THRESHOLD)
+		end
+		state.alertness = 1
+		return
+	end
 	local spatialUncertainty = math.max(6, uncertainty or 10)
-	state.memory[player] = {
+	state.memory[key] = {
 		position = estimatedSource,
 		velocity = Vector3.zero,
 		observedAt = os.clock(),
@@ -208,9 +220,11 @@ function NPCPerception.noteDamage(state: PerceptionState, player: Player, estima
 		obsType = "damage",
 		threat = ((existing and existing.threat) or 0) + 1,
 	}
-	-- damage proves hostile contact and removes any recognition delay if the shooter becomes visible,
-	-- but it does not create exact hidden-position knowledge by itself.
-	state.evidence[player] = math.max(state.evidence[player] or 0, DETECT_THRESHOLD)
+	if player then
+		-- recognized incoming fire removes recognition delay for that visible shooter, but still does
+		-- not create exact hidden-position knowledge by itself.
+		state.evidence[player] = math.max(state.evidence[player] or 0, DETECT_THRESHOLD)
+	end
 	state.alertness = 1
 end
 
