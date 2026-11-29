@@ -557,8 +557,10 @@ local function poseRig(model: Model, state: RigState, dt: number)
 	-- guard ready-scanning; engage/takecover full combat posture. no independent decisions.
 	-- GFDebugState: client-local art-QA override (set it on the client to preview a stance; the server never writes it)
 	local aiState = model:GetAttribute("GFDebugState") or model:GetAttribute("GFState") or "Engage"
-	local relaxed = aiState == "Patrol" or aiState == "Return" or aiState == "Idle"
-	local investigating = aiState == "Investigate" or aiState == "Search" or aiState == "Suspicious"
+	local movePosture = tostring(model:GetAttribute("GFMovePosture") or "traveling")
+	local cautiousPatrol = (aiState == "Patrol" or aiState == "Idle") and movePosture ~= "traveling"
+	local relaxed = (aiState == "Patrol" or aiState == "Return" or aiState == "Idle") and not cautiousPatrol
+	local investigating = aiState == "Investigate" or aiState == "Search" or aiState == "Suspicious" or cautiousPatrol
 	local guarding = aiState == "Guard"
 	local inCover = aiState == "TakeCover" or aiState == "Overwatch" or aiState == "Suppressed" -- halted cover/suppression read as a deep crouch
 	local reloading = aiState == "Reloading"

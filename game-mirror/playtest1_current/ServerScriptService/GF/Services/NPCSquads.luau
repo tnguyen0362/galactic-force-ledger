@@ -365,6 +365,72 @@ function NPCSquads.formationSlot(model: Model): (Model?, Vector3?)
 	return leader, Vector3.new(side * rank * 4.6, 0, -rank * 4.2)
 end
 
+
+-- Evidence-driven movement posture. This is deliberately squad-level: patrol movement, spacing,
+-- scan posture, and bounding decisions should read as one element rather than independent bots.
+-- traveling           = contact unlikely, efficient territorial movement
+-- travelingOverwatch  = contact possible, wider spacing and more scanning
+-- boundingOverwatch   = contact expected/recent, one element moves while another holds security
+function NPCSquads.movementPosture(model: Model): string
+	local sq = NPCSquads.squadOf(model)
+	if not sq then
+		return "traveling"
+	end
+	local now = os.clock()
+	local directive = sq.currentDirective or "bound"
+	if directive == "advance" or directive == "withdraw" then
+		return "boundingOverwatch"
+	end
+	if sq.casualty and now - sq.casualty.at <= 45 then
+		return "boundingOverwatch"
+	end
+	for _, report in pairs(sq.reportedTargets or {}) do
+		if now - (report.observedAt or 0) <= 25 and (report.confidence or 0) >= 0.2 then
+			return "travelingOverwatch"
+		end
+	end
+	local mission = sq.mission
+	if mission and mission.state ~= "complete" then
+		return "travelingOverwatch"
+	end
+	return "traveling"
+end
+
+-- Investigator restraint: a noise/body stimulus is checked by one or two soldiers while the
+-- rest of the squad holds security. Claims expire so death, distraction, or search exhaustion
+-- allows a replacement investigator instead of permanently freezing the squad.
+function NPCSquads.claimInvestigator(model: Model, stimulusKey: string, holdTime: number?, maxInvestigators: number?): boolean
+	local sq = NPCSquads.squadOf(model)
+	if not sq then
+		return true
+	end
+	sq.investigators = sq.investigators or {}
+	local claims = sq.investigators[stimulusKey]
+	if not claims then
+		claims = {}
+		sq.investigators[stimulusKey] = claims
+	end
+	local now = os.clock()
+	local expiry = now + (holdTime or 8)
+	local count = 0
+	for member, untilAt in pairs(claims) do
+		if not member.Parent or member:GetAttribute("Dead") or untilAt < now then
+			claims[member] = nil
+		else
+			count += 1
+		end
+	end
+	if claims[model] then
+		claims[model] = expiry
+		return true
+	end
+	if count >= (maxInvestigators or 2) then
+		return false
+	end
+	claims[model] = expiry
+	return true
+end
+
 function NPCSquads.roleOf(model: Model): string
 	local sq = NPCSquads.squadOf(model)
 	return (sq and sq.roles[model]) or "engager"

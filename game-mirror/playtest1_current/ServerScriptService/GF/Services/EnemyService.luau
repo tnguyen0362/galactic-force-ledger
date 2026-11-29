@@ -1451,6 +1451,11 @@ local function tickActor(model: Model, actor: any, dt: number)
 		enemyAction(model, "order_" .. commandDirective)
 	end
 	publishAttr(model, "GFOrder", squadDirective)
+	local movePosture = NPCSquads.movementPosture(model)
+	if movePosture == "traveling" and (NPCOperations.postureAt(origin) ~= "quiet" or (actor.confidence or 0) > 0.08 or (actor.alertedUntil or 0) > os.clock()) then
+		movePosture = "travelingOverwatch"
+	end
+	publishAttr(model, "GFMovePosture", movePosture)
 
 	if not target then
 		tickAcquisition(actor, false, dt)
@@ -1533,6 +1538,19 @@ local function tickActor(model: Model, actor: any, dt: number)
 			return
 		end
 		if actor.lastSeenPos and conf >= CONFIDENCE_GIVE_UP and seenAge <= SEARCH_MAX_AGE then
+			local stimX = math.floor(actor.lastSeenPos.X / 24)
+			local stimZ = math.floor(actor.lastSeenPos.Z / 24)
+			local stimT = math.floor((actor.memoryStamp or nowClock) / 2)
+			local stimulusKey = tostring(stimX) .. ":" .. tostring(stimZ) .. ":" .. tostring(stimT)
+			if not NPCSquads.claimInvestigator(model, stimulusKey, 8, 2) then
+				local coverDir = Vector3.new(actor.lastSeenPos.X - origin.X, 0, actor.lastSeenPos.Z - origin.Z)
+				if coverDir.Magnitude > 2 then
+					actor.locomotion.aimYaw = NPCLocomotion.yawOf(coverDir)
+				end
+				actor.overwatchUntil = nowClock + 0.5
+				NPCLocomotion.stop(actor.locomotion)
+				return
+			end
 			local toSeen = actor.lastSeenPos - origin
 			local flatSeen = Vector3.new(toSeen.X, 0, toSeen.Z)
 			-- tactics pass (anti-stacking): each member investigates its OWN slot on a ring around the last-known
@@ -1636,14 +1654,20 @@ local function tickActor(model: Model, actor: any, dt: number)
 					lk = lk.Unit
 					local rt = Vector3.new(-lk.Z, 0, lk.X)
 					local slot = fSlot :: Vector3
-					local slotPos = lr.Position + rt * slot.X + lk * slot.Z
+					local spacingScale = movePosture == "traveling" and 0.85 or (movePosture == "travelingOverwatch" and 1.15 or 1.35)
+					local slotPos = lr.Position + rt * slot.X * spacingScale + lk * slot.Z * spacingScale
 					local toSlot = Vector3.new(slotPos.X - origin.X, 0, slotPos.Z - origin.Z)
 					if toSlot.Magnitude < 2.5 then
 						actor.locomotion.aimYaw = NPCLocomotion.yawOf(lk)
 						NPCLocomotion.stop(actor.locomotion)
+					elseif movePosture == "boundingOverwatch" and boundPhase(model) == "hold" then
+						actor.overwatchUntil = nowClock + 0.5
+						actor.locomotion.aimYaw = NPCLocomotion.yawOf(lk)
+						NPCLocomotion.stop(actor.locomotion)
 					else
 						actor.locomotion.aimYaw = nil
-						NPCLocomotion.moveTo(actor.locomotion, slotPos, toSlot.Magnitude > 9 and "relocate" or "walk", 1.5)
+						local slotSpeed = movePosture == "boundingOverwatch" and "combat" or (toSlot.Magnitude > 9 and "relocate" or "walk")
+						NPCLocomotion.moveTo(actor.locomotion, slotPos, slotSpeed, 1.5)
 					end
 					return
 				end
@@ -1671,8 +1695,14 @@ local function tickActor(model: Model, actor: any, dt: number)
 					actor.patrolIndex = (actor.patrolIndex % #loop) + 1
 					local posture = NPCOperations.postureAt(origin)
 					local pauseChance = posture == "quiet" and 0.35 or (posture == "cautious" and 0.5 or 0.62)
+					if movePosture == "travelingOverwatch" then
+						pauseChance = math.max(pauseChance, 0.55)
+					elseif movePosture == "boundingOverwatch" then
+						pauseChance = math.max(pauseChance, 0.7)
+					end
 					if math.random() < pauseChance then
-						actor.patrolPauseUntil = nowClock + 2 + math.random() * (posture == "quiet" and 2.5 or 3.5)
+						local pauseSpan = movePosture == "traveling" and 2.2 or (movePosture == "travelingOverwatch" and 3.0 or 3.8)
+						actor.patrolPauseUntil = nowClock + 2 + math.random() * pauseSpan
 						return
 					end
 				end
@@ -1686,7 +1716,12 @@ local function tickActor(model: Model, actor: any, dt: number)
 					NPCLocomotion.moveTo(actor.locomotion, checkPos, "combat", 2.0)
 					return
 				end
-				NPCLocomotion.moveTo(actor.locomotion, loop[actor.patrolIndex], "walk", 2.5)
+				if movePosture == "boundingOverwatch" and boundPhase(model) == "hold" then
+					actor.overwatchUntil = nowClock + 0.5
+					NPCLocomotion.stop(actor.locomotion)
+				else
+					NPCLocomotion.moveTo(actor.locomotion, loop[actor.patrolIndex], movePosture == "boundingOverwatch" and "combat" or "walk", 2.5)
+				end
 			else
 				actor.locomotion.aimYaw = nil
 				NPCLocomotion.stop(actor.locomotion)
