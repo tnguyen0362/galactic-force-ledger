@@ -3,6 +3,7 @@ local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Vitals = require(script.Parent.Services.VitalsService)
+local BossPerception = require(script.Parent.Services.BossPerception)
 local Bastion = {}
 local active = {}
 local FXFolder = nil
@@ -235,7 +236,7 @@ local function updateArtRig(state, dt)
 	local pitchTarget = 0
 	local target = state.target
 	if rig.turret and target and target.root and target.root.Parent then
-		local localTarget = base:PointToObjectSpace(target.root.Position)
+		local localTarget = base:PointToObjectSpace(state.aimPosition or target.root.Position)
 		local delta = localTarget - rig.turret.pivotOffset.Position
 		local flat = Vector3.new(delta.X, 0, delta.Z)
 		if flat.Magnitude > 0.5 then
@@ -842,24 +843,25 @@ function Bastion.cullVfx(): number
 	return culled
 end
 -- Culls any boss VFX that outlived its owner (mission end, respawn, module teardown).
-local function nearest(state)
-	local best, bestDist = nil, math.huge
-	for _, entry in ipairs(alivePlayers()) do
-		local d = (entry.root.Position - state.root.Position).Magnitude
-		if d < bestDist then best, bestDist = entry, d end
-	end
-	return best, bestDist
-end
 local function retarget(state)
-	local target, dist = nearest(state)
-	state.target = target
-	state.dist = dist
-	return target, dist
+	local result = BossPerception.update(state.perception, state.root, alivePlayers(), {
+		range = 175,
+		memoryDuration = 7,
+		scanInterval = 0.25,
+		predictionTime = 1.5,
+		eyeHeight = 10,
+		ignore = state.model,
+	})
+	state.target = result and result.entry or nil
+	state.dist = result and result.distance or math.huge
+	state.aimPosition = result and result.position or nil
+	state.targetVisible = result and result.visible == true or false
+	return state.target, state.dist
 end
 local function startMortar(state)
 	local t = state.target
 	if not t then return end
-	local aim = t.root.Position
+	local aim = state.aimPosition or t.root.Position
 	local impacts = {}
 	for i = 1, 3 do
 		local spread = (i == 1) and 0 or 14
@@ -892,10 +894,11 @@ local function startLaser(state)
 	local t = state.target
 	if not t then return end
 	local origin = state.root.Position + Vector3.new(0, 10, 0)
-	local dir = (t.root.Position - origin)
+	local aim = state.aimPosition or t.root.Position
+	local dir = (aim - origin)
 	local length = math.min(dir.Magnitude + 20, 150)
 	local target = origin + dir.Unit * length
-	marker(t.root.Position, 4, 1.2, Color3.fromRGB(255, 64, 64))
+	marker(aim, 4, 1.2, Color3.fromRGB(255, 64, 64))
 	state.busyUntil = os.clock() + 3.1
 	task.delay(1.2, function()
 		if state.dead then return end
@@ -1004,7 +1007,8 @@ local function step(state, dt)
 	local target, dist = retarget(state)
 	if not target then return end
 	local root = state.root
-	local flat = (target.root.Position - root.Position) * Vector3.new(1, 0, 1)
+	local aimPos = state.aimPosition or target.root.Position
+	local flat = (aimPos - root.Position) * Vector3.new(1, 0, 1)
 	if flat.Magnitude > 0.5 then
 		root.CFrame = CFrame.lookAt(root.Position, root.Position + flat.Unit, Vector3.yAxis)
 	end
@@ -1222,6 +1226,7 @@ function Bastion.spawn(position)
 		legs = legs,
 		rig = artRig,
 		target = nil,
+		perception = BossPerception.newState(),
 		dist = 999,
 		speed = 6.5,
 		busyUntil = 0,
@@ -1262,6 +1267,7 @@ function Bastion.start()
 			else
 				local ok, err = pcall(step, state, stepDt)
 				if not ok then
+					state.lastError = tostring(err)
 					warn("[GF] bastion tick error: " .. tostring(err))
 				end
 				if state.dead and os.clock() - (state.deadAt or 0) > 8 then
@@ -1271,6 +1277,15 @@ function Bastion.start()
 		end
 	end)
 end
+function Bastion.debugActive()
+	local rows = {}
+	for _, state in ipairs(active) do
+		local aim = state.aimPosition and string.format("%.1f,%.1f,%.1f", state.aimPosition.X, state.aimPosition.Y, state.aimPosition.Z) or "nil"
+		rows[#rows + 1] = string.format("target=%s dist=%.1f visible=%s aim=%s err=%s", state.target and tostring(state.target.player) or "nil", tonumber(state.dist) or -1, tostring(state.targetVisible), aim, tostring(state.lastError))
+	end
+	return table.concat(rows, ";")
+end
+
 function Bastion.count()
 	local n = 0
 	for _, s in ipairs(active) do
