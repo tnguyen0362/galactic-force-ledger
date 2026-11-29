@@ -20,6 +20,9 @@ export type Site = {
 	elevation: number,   -- y for convenience
 	region: string,      -- "valley" | "lowland" | "highland" | "peak"
 	score: number,
+	ix: number?,
+	iz: number?,
+	component: number?,
 }
 
 export type Analysis = {
@@ -30,6 +33,11 @@ export type Analysis = {
 	halfExtent: number,
 	minY: number,
 	maxY: number,
+	connectivity: {
+		passableFraction: number,
+		largestFraction: number,
+		componentCount: number,
+	},
 }
 
 -- analyze a heightfield sampler over the extent; resolution 40 studs (fine enough for
@@ -57,6 +65,10 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 	local sites: { Site } = {}
 	local valley: { Site } = {}
 	local high: { Site } = {}
+	local passableGrid = table.create(n)
+	for ix = 0, n - 1 do
+		passableGrid[ix] = table.create(n, false)
+	end
 
 	for ix = 1, n - 2 do
 		for iz = 1, n - 2 do
@@ -84,11 +96,15 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 			elseif band > 0.5 then region = "highland"
 			elseif band > 0.25 then region = "lowland" end
 			-- placement score: flatness dominates, slope rejects
+			-- infantry traversal is broader than installation placement: steep-but-climbable
+			-- ground may connect a valley even when no building pad should be placed there.
+			passableGrid[ix][iz] = slope < 0.55
 			if slope < 0.22 and flat > 0.66 then
 				local score = flat * 2 - slope * 3
 				local site: Site = {
 					x = x, z = z, y = h, slope = slope, flatness = flat,
 					elevation = h, region = region, score = score,
+					ix = ix, iz = iz,
 				}
 				table.insert(sites, site)
 				if region == "valley" or region == "lowland" then
@@ -98,6 +114,51 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 					table.insert(high, site)
 				end
 			end
+		end
+	end
+
+	-- Connectivity solve: flood-fill passable cells and label the large traversal components.
+	-- This is the gameplay suitability layer the geogen foundation requires: a valid objective
+	-- pad is not useful if infantry cannot reach it from the landing/extraction side of the map.
+	local componentGrid = table.create(n)
+	for ix = 0, n - 1 do
+		componentGrid[ix] = table.create(n, 0)
+	end
+	local componentCount = 0
+	local largestComponent = 0
+	local passableCount = 0
+	local interiorCount = 0
+	for ix = 1, n - 2 do
+		for iz = 1, n - 2 do
+			interiorCount += 1
+			if passableGrid[ix][iz] then
+				passableCount += 1
+			end
+			if passableGrid[ix][iz] and componentGrid[ix][iz] == 0 then
+				componentCount += 1
+				local id = componentCount
+				local size = 0
+				local stack = { { ix, iz } }
+				componentGrid[ix][iz] = id
+				while #stack > 0 do
+					local cell = table.remove(stack)
+					local cx, cz = cell[1], cell[2]
+					size += 1
+					for _, nb in ipairs({ { cx - 1, cz }, { cx + 1, cz }, { cx, cz - 1 }, { cx, cz + 1 } }) do
+						local nx, nz = nb[1], nb[2]
+						if nx >= 1 and nx <= n - 2 and nz >= 1 and nz <= n - 2 and passableGrid[nx][nz] and componentGrid[nx][nz] == 0 then
+							componentGrid[nx][nz] = id
+							table.insert(stack, { nx, nz })
+						end
+					end
+				end
+				largestComponent = math.max(largestComponent, size)
+			end
+		end
+	end
+	for _, site in sites do
+		if site.ix and site.iz then
+			site.component = componentGrid[site.ix][site.iz]
 		end
 	end
 
@@ -113,6 +174,11 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 		halfExtent = halfExtent,
 		minY = minY,
 		maxY = maxY,
+		connectivity = {
+			passableFraction = interiorCount > 0 and (passableCount / interiorCount) or 0,
+			largestFraction = passableCount > 0 and (largestComponent / passableCount) or 0,
+			componentCount = componentCount,
+		},
 	}
 end
 
@@ -156,10 +222,26 @@ function TerrainAnalysis.missionAnchors(analysis: Analysis): { lz: Site, objecti
 		return nil
 	end
 	local lz = pool[1]
-	local objective = TerrainAnalysis.nearest(valley, lz.x, lz.z, 620, 950)
-		or TerrainAnalysis.nearest(sites, lz.x, lz.z, 620, 950)
-		or TerrainAnalysis.nearest(sites, lz.x, lz.z, 450, 1500)
-		or TerrainAnalysis.nearest(sites, lz.x, lz.z, 250, nil)
+	-- Prefer objective/extraction sites in the same traversal component as the LZ. If the
+	-- component cannot supply enough candidates, fall back rather than failing generation.
+	local function connectedToLz(list: { Site }): { Site }
+		if not lz.component then
+			return list
+		end
+		local out = {}
+		for _, site in list do
+			if site.component == lz.component then
+				table.insert(out, site)
+			end
+		end
+		return if #out >= 3 then out else list
+	end
+	local connectedValley = connectedToLz(valley)
+	local connectedSites = connectedToLz(sites)
+	local objective = TerrainAnalysis.nearest(connectedValley, lz.x, lz.z, 620, 950)
+		or TerrainAnalysis.nearest(connectedSites, lz.x, lz.z, 620, 950)
+		or TerrainAnalysis.nearest(connectedSites, lz.x, lz.z, 450, 1500)
+		or TerrainAnalysis.nearest(connectedSites, lz.x, lz.z, 250, nil)
 	if not objective then
 		return nil
 	end
