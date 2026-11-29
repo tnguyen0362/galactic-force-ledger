@@ -37,6 +37,7 @@ export type Analysis = {
 		passableFraction: number,
 		largestFraction: number,
 		componentCount: number,
+		largestComponentId: number,
 	},
 }
 
@@ -98,7 +99,7 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 			-- placement score: flatness dominates, slope rejects
 			-- infantry traversal is broader than installation placement: steep-but-climbable
 			-- ground may connect a valley even when no building pad should be placed there.
-			passableGrid[ix][iz] = slope < 0.55
+			passableGrid[ix][iz] = slope < 0.75 -- ~37deg: conservative mixed-squad infantry limit (Heavy 38deg, most infantry 42-48deg)
 			if slope < 0.22 and flat > 0.66 then
 				local score = flat * 2 - slope * 3
 				local site: Site = {
@@ -126,6 +127,7 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 	end
 	local componentCount = 0
 	local largestComponent = 0
+	local largestComponentId = 0
 	local passableCount = 0
 	local interiorCount = 0
 	for ix = 1, n - 2 do
@@ -152,7 +154,10 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 						end
 					end
 				end
-				largestComponent = math.max(largestComponent, size)
+				if size > largestComponent then
+					largestComponent = size
+					largestComponentId = id
+				end
 			end
 		end
 	end
@@ -178,6 +183,7 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 			passableFraction = interiorCount > 0 and (passableCount / interiorCount) or 0,
 			largestFraction = passableCount > 0 and (largestComponent / passableCount) or 0,
 			componentCount = componentCount,
+			largestComponentId = largestComponentId,
 		},
 	}
 end
@@ -214,8 +220,23 @@ function TerrainAnalysis.missionAnchors(analysis: Analysis): { lz: Site, objecti
 		end
 		return if #out >= 12 then out else list
 	end
-	local sites = inner(analysis.sites)
-	local valley = inner(analysis.valleyFloor)
+	-- Anchors should come from the dominant traversal continent whenever possible. A scenic but
+	-- isolated mesa pad must not become the LZ merely because it is flat; that strands the whole op.
+	local function dominant(list: { Site }): { Site }
+		local id = analysis.connectivity and analysis.connectivity.largestComponentId or 0
+		if id == 0 then
+			return list
+		end
+		local out = {}
+		for _, site in list do
+			if site.component == id then
+				table.insert(out, site)
+			end
+		end
+		return if #out >= 3 then out else list
+	end
+	local sites = inner(dominant(analysis.sites))
+	local valley = inner(dominant(analysis.valleyFloor))
 	local pool = valley
 	if #pool < 1 then pool = sites end
 	if #pool < 1 or #sites < 3 then

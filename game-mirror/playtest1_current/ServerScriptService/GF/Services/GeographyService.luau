@@ -730,6 +730,76 @@ export type GenResult = {
 	probes: { number },
 }
 
+
+
+-- Validate one spec against conservative gameplay-suitability floors. These thresholds are
+-- intentionally lower than ideal targets: they reject broken/fragmented geography without
+-- flattening away legitimate highland, volcanic, or basin character.
+function GeographyService.validateSpec(spec: GeoSpec, resolution: number?): any
+	local result = GeographyService.analyzeSpec(spec, resolution or 60)
+	local analysis = result.analysis
+	local connectivity = analysis.connectivity
+	local reasons = {}
+	if result.anchors == nil then
+		table.insert(reasons, "no_connected_mission_anchors")
+	end
+	if connectivity.passableFraction < 0.45 then
+		table.insert(reasons, "low_traversable_area:" .. string.format("%.2f", connectivity.passableFraction))
+	end
+	if connectivity.largestFraction < 0.75 then
+		table.insert(reasons, "fragmented_traversal:" .. string.format("%.2f", connectivity.largestFraction))
+	end
+	if #analysis.sites < 120 then
+		table.insert(reasons, "insufficient_placement_sites:" .. tostring(#analysis.sites))
+	end
+	result.pass = #reasons == 0
+	result.reasons = reasons
+	return result
+end
+
+-- Conservative foundation validation. Rotation and mirror preserve connectivity; the steep
+-- end of the permitted height-scale range is the meaningful worst case for traversal.
+function GeographyService.validateFoundations(resolution: number?): any
+	local results = {}
+	local passed = 0
+	for i = 1, #FOUNDATIONS do
+		local report = GeographyService.validateSpec({
+			foundation = i,
+			rotation = 0,
+			mirror = false,
+			heightScale = 1.05,
+			seed = i,
+		}, resolution)
+		results[i] = report
+		if report.pass then
+			passed += 1
+		end
+	end
+	return { passed = passed, total = #FOUNDATIONS, results = results }
+end
+
+-- Analyze a geographical spec without writing terrain. This is the offline validation path:
+-- decode the foundation, build the orientation-aware sampler, and run placement/connectivity
+-- analysis. Generation-time terrain writes remain separate so bad geography can be measured
+-- or rejected before players pay the cost.
+function GeographyService.analyzeSpec(spec: GeoSpec, resolution: number?): any
+	local f = FOUNDATIONS[spec.foundation]
+	local hf, decodeTime = loadFoundation(f)
+	local sampler = orientedSampler(hf, spec)
+	local TerrainAnalysis = require(script.Parent.TerrainAnalysis)
+	local t = os.clock()
+	local analysis = TerrainAnalysis.analyze(sampler, 2450, resolution or 40)
+	local anchors = TerrainAnalysis.missionAnchors(analysis)
+	return {
+		spec = spec,
+		foundation = f.id,
+		decodeTime = decodeTime,
+		analysisTime = os.clock() - t,
+		analysis = analysis,
+		anchors = anchors,
+	}
+end
+
 function GeographyService.generate(spec: GeoSpec, opts: any?): GenResult
 	local Stats = game:GetService("Stats")
 	local memBefore = Stats:GetTotalMemoryUsageMb()
