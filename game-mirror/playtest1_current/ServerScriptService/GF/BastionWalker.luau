@@ -20,6 +20,9 @@ local DARK = Color3.fromRGB(46, 50, 58)
 local STEEL = Color3.fromRGB(96, 106, 120)
 local RUST = Color3.fromRGB(112, 74, 56)
 local AMBER = Color3.fromRGB(255, 176, 64)
+local FIRE_TEXTURE = "rbxasset://textures/particles/fire_main.dds"
+local SMOKE_TEXTURE = "rbxasset://textures/particles/smoke_main.dds"
+local SPARK_TEXTURE = "rbxasset://textures/particles/sparkles_main.dds"
 local function part(model, name, size, cf, color, material, shape)
 	local p = Instance.new("Part")
 	p.Name = name
@@ -40,6 +43,235 @@ local function weakpoint(model, name, size, cf, mult)
 	p:SetAttribute("WeakPoint", mult)
 	p:SetAttribute("WeakGlow", true)
 	return p
+end
+
+local POD_L_PARTS = {
+	"Cube.899", "Cube.900", "Cube.901", "PodBelly_L", "PodBody_L", "Cube.902", "Cube.898", "Cube.894",
+	"Cube.892", "Cube.893", "Cylinder.663", "Cylinder.662",
+	"RingSeg_L_0", "RingSeg_L_1", "RingSeg_L_2", "RingSeg_L_3", "Cube.895", "Cube.896", "Cube.897",
+	"Cylinder.664", "Cylinder.665", "Cylinder.666", "Cylinder.667", "Cylinder.668", "Cylinder.669",
+	"Cube.885", "Cube.886", "Cylinder.650", "Cylinder.653", "Cylinder.651", "Cylinder.654", "Cylinder.652", "Cylinder.655",
+	"ShellA_L", "ShellB_L", "ShellC_L", "Cube.882", "Cube.883", "Cube.884",
+}
+local POD_R_PARTS = {
+	"Cube.910", "Cube.911", "Cube.912", "PodBelly_R", "PodBody_R", "Cube.913", "Cube.909", "Cube.905",
+	"Cube.903", "Cube.904", "Cylinder.671", "Cylinder.670",
+	"RingSeg_R_0", "RingSeg_R_1", "RingSeg_R_2", "RingSeg_R_3", "Cube.906", "Cube.907", "Cube.908",
+	"Cylinder.672", "Cylinder.673", "Cylinder.674", "Cylinder.675", "Cylinder.676", "Cylinder.677",
+	"Cube.890", "Cube.891", "Cylinder.656", "Cylinder.659", "Cylinder.657", "Cylinder.660", "Cylinder.658", "Cylinder.661",
+	"ShellA_R", "ShellB_R", "ShellC_R", "Cube.887", "Cube.888", "Cube.889",
+}
+local TURRET_STATIC_PARTS = {
+	"Cube.914", "Cube.915", "Cube.916", "Cube.917", "Cube.918", "Cube.919", "Cube.920", "Cube.921",
+	"Cylinder.678", "Cylinder.679", "Cylinder.680", "Cylinder.681", "Cylinder.693",
+}
+local GAT_SPIN_PARTS = {
+	"Cylinder.682", "Cylinder.683", "Cylinder.684", "Cylinder.685", "Cylinder.686", "Cylinder.687",
+	"Cylinder.688", "Cylinder.689", "Cylinder.690", "Cylinder.691", "Cylinder.692",
+}
+local GAT_BARREL_NAMES = { "Cylinder.682", "Cylinder.683", "Cylinder.684", "Cylinder.685", "Cylinder.686", "Cylinder.687" }
+local POD_TUBE_NAMES = {
+	"Cylinder.664", "Cylinder.672", "Cylinder.665", "Cylinder.673", "Cylinder.666", "Cylinder.674",
+	"Cylinder.667", "Cylinder.675", "Cylinder.668", "Cylinder.676", "Cylinder.669", "Cylinder.677",
+}
+local function applyBastionPalette(partInstance)
+	if not partInstance:IsA("MeshPart") then return end
+	local name = partInstance.Name
+	partInstance.Material = Enum.Material.SmoothPlastic
+	if name == "ChevronLines" then
+		partInstance.Color = Color3.fromRGB(255, 132, 34)
+		partInstance.Material = Enum.Material.Neon
+	elseif name == "ChestCore" then
+		partInstance.Color = Color3.fromRGB(54, 59, 49)
+	elseif string.find(name, "^Shell") or string.find(name, "^PodBody") then
+		partInstance.Color = Color3.fromRGB(61, 68, 49)
+	elseif string.find(name, "^PodBelly") or string.find(name, "^RingSeg") then
+		partInstance.Color = Color3.fromRGB(43, 48, 39)
+	elseif string.find(name, "^Cylinder") then
+		partInstance.Color = Color3.fromRGB(30, 34, 39)
+		partInstance.Material = Enum.Material.Metal
+	elseif string.find(name, "^Cube") then
+		partInstance.Color = Color3.fromRGB(53, 59, 46)
+	elseif string.find(name, "^Foot") or string.find(name, "^Shin") then
+		partInstance.Color = Color3.fromRGB(35, 39, 35)
+	else
+		partInstance.Color = Color3.fromRGB(48, 54, 43)
+	end
+end
+local function countMeshParts(model)
+	local count = 0
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("MeshPart") then
+			count += 1
+		end
+	end
+	return count
+end
+local function captureArtRig(model, root)
+	local rig = {
+		all = {},
+		animated = {},
+		podTubes = {},
+	}
+	local entries = {}
+	local byName = {}
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") and d.Name ~= "RootPart" and d.Name ~= "Core" then
+			local entry = { part = d, offset = root.CFrame:ToObjectSpace(d.CFrame) }
+			entries[d] = entry
+			byName[d.Name] = d
+			table.insert(rig.all, entry)
+		end
+	end
+	local function makeGroup(names, pivotName)
+		local pivotPart = byName[pivotName]
+		if not pivotPart then
+			return nil
+		end
+		local pivotOffset = root.CFrame:ToObjectSpace(pivotPart.CFrame)
+		local group = { pivotPart = pivotPart, pivotOffset = pivotOffset, entries = {} }
+		for _, name in ipairs(names) do
+			local partInstance = byName[name]
+			local entry = partInstance and entries[partInstance]
+			if entry then
+				table.insert(group.entries, { part = partInstance, entry = entry, rel = pivotOffset:ToObjectSpace(entry.offset) })
+			end
+		end
+		return group
+	end
+	rig.podL = makeGroup(POD_L_PARTS, "Cylinder.663")
+	rig.podR = makeGroup(POD_R_PARTS, "Cylinder.671")
+	rig.turret = makeGroup(TURRET_STATIC_PARTS, "Cylinder.678")
+	rig.gat = makeGroup(GAT_SPIN_PARTS, "Cylinder.688")
+	if rig.gat and rig.turret then
+		rig.gat.pivotRelToTurret = rig.turret.pivotOffset:ToObjectSpace(rig.gat.pivotOffset)
+	end
+	local function mark(group)
+		if not group then return end
+		for _, item in ipairs(group.entries) do
+			rig.animated[item.part] = true
+		end
+	end
+	mark(rig.podL)
+	mark(rig.podR)
+	mark(rig.turret)
+	mark(rig.gat)
+	for _, name in ipairs(POD_TUBE_NAMES) do
+		if byName[name] then
+			table.insert(rig.podTubes, byName[name])
+		end
+	end
+	rig.muzzlePart = byName["Cylinder.692"]
+	rig.gatBarrels = {}
+	for _, name in ipairs(GAT_BARREL_NAMES) do
+		if byName[name] then table.insert(rig.gatBarrels, byName[name]) end
+	end
+	local bottom = math.huge
+	local bodyCenter = Vector3.zero
+	local bodyCenterCount = 0
+	local bodyParts = { ChestCore = true, Pelvis = true, Foot_L = true, Foot_R = true, Shin_L = true, Shin_R = true }
+	for _, entry in ipairs(rig.all) do
+		if entry.part:IsA("MeshPart") then
+			if bodyParts[entry.part.Name] then
+				bodyCenter += root.CFrame:PointToObjectSpace(entry.part.Position)
+				bodyCenterCount += 1
+			end
+			local half = entry.part.Size * 0.5
+			for sx = -1, 1, 2 do
+				for sy = -1, 1, 2 do
+					for sz = -1, 1, 2 do
+						local world = entry.part.CFrame * Vector3.new(half.X * sx, half.Y * sy, half.Z * sz)
+						bottom = math.min(bottom, world.Y)
+					end
+				end
+			end
+		end
+	end
+	rig.verticalShift = (root.Position.Y - 11.5) - bottom
+	if bodyCenterCount > 0 then
+		local center = bodyCenter / bodyCenterCount
+		rig.horizontalShift = Vector3.new(-center.X, 0, -center.Z)
+	else
+		rig.horizontalShift = Vector3.zero
+	end
+	model:SetAttribute("GF_RigArtParts", #rig.all)
+	model:SetAttribute("GF_RigVerticalShift", rig.verticalShift)
+	model:SetAttribute("GF_RigPodLParts", rig.podL and #rig.podL.entries or 0)
+	model:SetAttribute("GF_RigPodRParts", rig.podR and #rig.podR.entries or 0)
+	model:SetAttribute("GF_RigTurretParts", rig.turret and #rig.turret.entries or 0)
+	model:SetAttribute("GF_RigGatParts", rig.gat and #rig.gat.entries or 0)
+	model:SetAttribute("GF_RigPodTubes", #rig.podTubes)
+	return rig
+end
+local function approachAngle(current, target, maxDelta)
+	local delta = target - current
+	if math.abs(delta) <= maxDelta then
+		return target
+	end
+	return current + math.sign(delta) * maxDelta
+end
+local function applyRigGroup(base, group, rotation)
+	if not group then return end
+	local joint = base * group.pivotOffset * rotation
+	for _, item in ipairs(group.entries) do
+		item.part.CFrame = joint * item.rel
+	end
+end
+local function trackRigOverlay(rig, root, overlay)
+	if not rig or not overlay then return end
+	table.insert(rig.all, { part = overlay, offset = root.CFrame:ToObjectSpace(overlay.CFrame), overlay = true })
+end
+local function updateArtRig(state, dt)
+	local rig = state.rig
+	if not rig or state.dead or not state.root or not state.root.Parent then return end
+	local base = state.root.CFrame
+	local now = os.clock()
+	local podTarget = 0
+	if now < (state.mortarPoseUntil or 0) then
+		podTarget = math.rad(24)
+	end
+	state.podPitch = approachAngle(state.podPitch or 0, podTarget, dt * math.rad(140))
+	local yawTarget = 0
+	local pitchTarget = 0
+	local target = state.target
+	if rig.turret and target and target.root and target.root.Parent then
+		local localTarget = base:PointToObjectSpace(target.root.Position)
+		local delta = localTarget - rig.turret.pivotOffset.Position
+		local flat = Vector3.new(delta.X, 0, delta.Z)
+		if flat.Magnitude > 0.5 then
+			yawTarget = math.clamp(-math.atan2(delta.X, -delta.Z), math.rad(-95), math.rad(95))
+			pitchTarget = math.clamp(math.atan2(delta.Y, flat.Magnitude), math.rad(-12), math.rad(35))
+		end
+	end
+	local aimRate = (now < (state.cannonSpinUntil or 0)) and math.rad(190) or math.rad(90)
+	state.turretYaw = approachAngle(state.turretYaw or 0, yawTarget, dt * aimRate)
+	state.turretPitch = approachAngle(state.turretPitch or 0, pitchTarget, dt * aimRate)
+	if now < (state.cannonSpinUntil or 0) then
+		state.gatSpinSpeed = math.min(32, (state.gatSpinSpeed or 0) + dt * 38)
+	else
+		state.gatSpinSpeed = math.max(0, (state.gatSpinSpeed or 0) - dt * 20)
+	end
+	state.gatSpinAngle = ((state.gatSpinAngle or 0) + (state.gatSpinSpeed or 0) * dt * math.pi * 2) % (math.pi * 2)
+	local horizontalShift = rig.horizontalShift or Vector3.zero
+	local artBase = base * CFrame.new(horizontalShift.X, rig.verticalShift or 0, horizontalShift.Z)
+	for _, entry in ipairs(rig.all) do
+		if not rig.animated[entry.part] then
+			entry.part.CFrame = (entry.overlay and base or artBase) * entry.offset
+		end
+	end
+	applyRigGroup(artBase, rig.podL, CFrame.Angles(state.podPitch or 0, 0, 0))
+	applyRigGroup(artBase, rig.podR, CFrame.Angles(state.podPitch or 0, 0, 0))
+	if rig.turret then
+		local turretRotation = CFrame.Angles(0, state.turretYaw or 0, 0) * CFrame.Angles(state.turretPitch or 0, 0, 0)
+		applyRigGroup(artBase, rig.turret, turretRotation)
+		if rig.gat and rig.gat.pivotRelToTurret then
+			local turretJoint = artBase * rig.turret.pivotOffset * turretRotation
+			local gatJoint = turretJoint * rig.gat.pivotRelToTurret * CFrame.Angles(0, 0, state.gatSpinAngle or 0)
+			for _, item in ipairs(rig.gat.entries) do
+				item.part.CFrame = gatJoint * item.rel
+			end
+		end
+	end
 end
 local function buildLegacy(position)
 	local model = Instance.new("Model")
@@ -115,7 +347,19 @@ end
 local function groundAt(pos)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	for _, m in ipairs(active) do params.FilterDescendantsInstances = { m.model } end
+	local exclusions = {}
+	for _, state in ipairs(active) do
+		if state.model and state.model.Parent then table.insert(exclusions, state.model) end
+	end
+	for _, pl in ipairs(Players:GetPlayers()) do
+		if pl.Character then table.insert(exclusions, pl.Character) end
+	end
+	local vegetation = workspace:FindFirstChild("GFVegetation")
+	if vegetation then table.insert(exclusions, vegetation) end
+	local fx = workspace:FindFirstChild("GF_FX")
+	if fx then table.insert(exclusions, fx) end
+	params.FilterDescendantsInstances = exclusions
+	params.IgnoreWater = true
 	local hit = workspace:Raycast(pos + Vector3.new(0, 60, 0), Vector3.new(0, -200, 0), params)
 	return hit and hit.Position.Y or pos.Y
 end
@@ -141,28 +385,79 @@ local function blast(center, radius, damage, source)
 	end
 end
 local function marker(center, radius, life, color)
-	local ring = Instance.new("Part")
-	ring.Name = "BossTelegraph"
-	ring.Shape = Enum.PartType.Cylinder
-	ring.Size = Vector3.new(0.2, radius * 2, radius * 2)
-	ring.CFrame = CFrame.new(center) * CFrame.Angles(0, 0, math.rad(90))
-	ring.Color = color
-	ring.Material = Enum.Material.Neon
-	ring.Transparency = 0.55
-	ring.Anchored = true
-	ring.CanCollide = false
-	ring.CanQuery = false
-	ring.Parent = fxFolder()
-	task.delay(life, function()
-		if ring.Parent then ring:Destroy() end
+	local anchor = Instance.new("Part")
+	anchor.Name = "BossTelegraph"
+	anchor.Size = Vector3.new(0.2, 0.2, 0.2)
+	anchor.CFrame = CFrame.new(center)
+	anchor.Transparency = 1
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.Parent = fxFolder()
+
+	local fill = Instance.new("Part")
+	fill.Name = "BossTelegraphFill"
+	fill.Shape = Enum.PartType.Cylinder
+	fill.Size = Vector3.new(0.055, radius * 1.72, radius * 1.72)
+	fill.CFrame = CFrame.new(center + Vector3.new(0, 0.015, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	fill.Color = color
+	fill.Material = Enum.Material.Neon
+	fill.Transparency = 0.88
+	fill.Anchored = true
+	fill.CanCollide = false
+	fill.CanQuery = false
+	fill.CastShadow = false
+	fill.Parent = fxFolder()
+
+	local segments = {}
+	local count = 16
+	for i = 1, count do
+		local segment = Instance.new("Part")
+		segment.Name = "BossTelegraphSegment"
+		segment.Size = Vector3.new(math.max(1.2, radius * 0.34), 0.1, 0.28)
+		segment.Color = color
+		segment.Material = Enum.Material.Neon
+		segment.Transparency = 0.18
+		segment.Anchored = true
+		segment.CanCollide = false
+		segment.CanQuery = false
+		segment.CastShadow = false
+		segment.Parent = fxFolder()
+		segments[i] = segment
+	end
+	task.spawn(function()
+		local started = os.clock()
+		while os.clock() - started < life do
+			local elapsed = os.clock() - started
+			local spin = elapsed * 0.45
+			local pulse = math.sin(elapsed * 10) * 0.08
+			for i, segment in ipairs(segments) do
+				if not segment.Parent then break end
+				local angle = (i / count) * math.pi * 2 + spin
+				local radial = Vector3.new(math.cos(angle), 0, math.sin(angle))
+				local tangent = Vector3.new(-math.sin(angle), 0, math.cos(angle))
+				segment.CFrame = CFrame.fromMatrix(center + radial * radius + Vector3.new(0, 0.08, 0), tangent, Vector3.yAxis)
+				segment.Transparency = math.clamp(0.24 + pulse, 0.1, 0.45)
+			end
+			if fill.Parent then
+				fill.Transparency = math.clamp(0.88 - pulse * 0.35, 0.82, 0.92)
+			end
+			task.wait(0.04)
+		end
+		for _, segment in ipairs(segments) do
+			if segment.Parent then segment:Destroy() end
+		end
+		if fill.Parent then fill:Destroy() end
+		if anchor.Parent then anchor:Destroy() end
 	end)
-	return ring
+	return anchor
 end
-local function beam(from, to, life, color)
+local function beam(from, to, life, color, thickness)
 	local dist = (to - from).Magnitude
+	local width = thickness or 0.8
 	local p = Instance.new("Part")
 	p.Name = "BossBeam"
-	p.Size = Vector3.new(0.8, 0.8, dist)
+	p.Size = Vector3.new(width, width, dist)
 	p.CFrame = CFrame.lookAt(from, to) * CFrame.new(0, 0, -dist / 2)
 	p.Color = color
 	p.Material = Enum.Material.Neon
@@ -175,31 +470,356 @@ local function beam(from, to, life, color)
 	end)
 	return p
 end
+local function explosionParticles(pos, radius, color)
+	local host = Instance.new("Part")
+	host.Name = "BossExplosionFX"
+	host.Size = Vector3.new(0.2, 0.2, 0.2)
+	host.CFrame = CFrame.new(pos)
+	host.Transparency = 1
+	host.Anchored = true
+	host.CanCollide = false
+	host.CanQuery = false
+	host.Parent = fxFolder()
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = radius * 2.3
+	light.Brightness = 5
+	light.Parent = host
+	local function emitter(texture, particleColor, sizePairs, transparencyPairs, speed, life, count, lightEmission)
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = texture
+		e.Color = ColorSequence.new(particleColor)
+		local sizeKeys, transKeys = {}, {}
+		for _, pair in ipairs(sizePairs) do table.insert(sizeKeys, NumberSequenceKeypoint.new(pair[1], pair[2])) end
+		for _, pair in ipairs(transparencyPairs) do table.insert(transKeys, NumberSequenceKeypoint.new(pair[1], pair[2])) end
+		e.Size = NumberSequence.new(sizeKeys)
+		e.Transparency = NumberSequence.new(transKeys)
+		e.Speed = speed
+		e.Lifetime = life
+		e.Rate = 0
+		e.Enabled = false
+		e.Rotation = NumberRange.new(0, 360)
+		e.RotSpeed = NumberRange.new(-180, 180)
+		e.SpreadAngle = Vector2.new(180, 180)
+		e.LightEmission = lightEmission
+		e.Parent = host
+		e:Emit(count)
+	end
+	emitter(FIRE_TEXTURE, color, {{0,radius*0.22},{0.35,radius*0.72},{1,radius*0.18}}, {{0,0.08},{1,1}}, NumberRange.new(radius*0.45,radius*0.9), NumberRange.new(0.24,0.48), math.clamp(math.floor(radius*2),12,30), 1)
+	emitter(SMOKE_TEXTURE, Color3.fromRGB(58,54,50), {{0,radius*0.35},{1,radius*1.35}}, {{0,0.42},{1,1}}, NumberRange.new(radius*0.18,radius*0.42), NumberRange.new(0.75,1.35), math.clamp(math.floor(radius*1.5),8,22), 0.05)
+	emitter(SPARK_TEXTURE, Color3.fromRGB(255,190,92), {{0,0.22},{1,0.02}}, {{0,0},{1,0.65}}, NumberRange.new(radius*1.5,radius*2.7), NumberRange.new(0.35,0.72), math.clamp(math.floor(radius*2.2),14,34), 1)
+	for _, e in ipairs(host:GetChildren()) do
+		if e:IsA("ParticleEmitter") and e.Texture == SPARK_TEXTURE then
+			e.Acceleration = Vector3.new(0,-82,0)
+		end
+	end
+	task.delay(2.2, function()
+		if host.Parent then host:Destroy() end
+	end)
+end
 local function explode(pos, radius, color)
+	local detonated = RS.GF.Remotes and RS.GF.Remotes:FindFirstChild("ProjectileDetonated")
+	if detonated then
+		detonated:FireAllClients(pos, "BastionMortar")
+	else
+		explosionParticles(pos, radius, color)
+	end
+	for i = 1, 8 do
+		local debris = Instance.new((i % 2 == 0) and "WedgePart" or "Part")
+		debris.Name = "BossDebris"
+		debris.Size = Vector3.new(
+			0.22 + math.random() * 0.34,
+			0.16 + math.random() * 0.28,
+			0.24 + math.random() * 0.42
+		)
+		debris.CFrame = CFrame.new(pos + Vector3.new(0, 0.4, 0)) * CFrame.Angles(math.random() * math.pi, math.random() * math.pi, math.random() * math.pi)
+		debris.Color = (i == 1) and color or ((i % 3 == 0) and Color3.fromRGB(92, 58, 38) or Color3.fromRGB(32, 30, 28))
+		debris.Material = (i % 3 == 0) and Enum.Material.CorrodedMetal or Enum.Material.Slate
+		debris.Anchored = true
+		debris.CanCollide = false
+		debris.CanQuery = false
+		debris.CastShadow = false
+		debris.Parent = fxFolder()
+		local angle = math.random() * math.pi * 2
+		local velocity = Vector3.new(math.cos(angle) * (6 + math.random() * 8), 10 + math.random() * 8, math.sin(angle) * (6 + math.random() * 8))
+		local spin = Vector3.new(math.random(-10, 10), math.random(-10, 10), math.random(-10, 10))
+		task.spawn(function()
+			local cf = debris.CFrame
+			for step = 1, 16 do
+				local dt = 0.038
+				velocity = velocity - Vector3.new(0, 34 * dt, 0)
+				cf = (cf + velocity * dt) * CFrame.Angles(spin.X * dt, spin.Y * dt, spin.Z * dt)
+				debris.CFrame = cf
+				debris.Transparency = math.max(0, (step - 7) / 9)
+				task.wait(dt)
+			end
+			if debris.Parent then debris:Destroy() end
+		end)
+	end
+
+	local ringParts = {}
+	local ringCount = 16
+	for i = 1, ringCount do
+		local segment = Instance.new("Part")
+		segment.Name = "BossShockSegment"
+		segment.Size = Vector3.new(1, 0.12, 0.26)
+		segment.Color = color
+		segment.Material = Enum.Material.Neon
+		segment.Transparency = 0.14
+		segment.Anchored = true
+		segment.CanCollide = false
+		segment.CanQuery = false
+		segment.CastShadow = false
+		segment.Parent = fxFolder()
+		ringParts[i] = segment
+	end
+	task.spawn(function()
+		for step = 1, 9 do
+			local ringRadius = radius * (0.35 + step * 0.18)
+			local alpha = 0.14 + step * 0.085
+			for i, segment in ipairs(ringParts) do
+				local angle = (i / ringCount) * math.pi * 2
+				local radial = Vector3.new(math.cos(angle), 0, math.sin(angle))
+				local tangent = Vector3.new(-math.sin(angle), 0, math.cos(angle))
+				segment.Size = Vector3.new(math.max(0.8, ringRadius * 0.55), 0.12, 0.26)
+				segment.CFrame = CFrame.fromMatrix(pos + radial * ringRadius + Vector3.new(0, 0.2, 0), tangent, Vector3.yAxis)
+				segment.Transparency = math.min(1, alpha)
+			end
+			task.wait(0.032)
+		end
+		for _, segment in ipairs(ringParts) do
+			if segment.Parent then segment:Destroy() end
+		end
+	end)
 	local burst = Instance.new("Part")
 	burst.Name = "BossBlast"
 	burst.Shape = Enum.PartType.Ball
-	burst.Size = Vector3.new(radius, radius, radius)
-	burst.CFrame = CFrame.new(pos)
+	burst.Size = Vector3.new(radius * 0.26, radius * 0.26, radius * 0.26)
+	burst.CFrame = CFrame.new(pos + Vector3.new(0, radius * 0.12, 0))
 	burst.Color = color
 	burst.Material = Enum.Material.Neon
-	burst.Transparency = 0.25
+	burst.Transparency = 0.3
 	burst.Anchored = true
 	burst.CanCollide = false
 	burst.CanQuery = false
+	burst.CastShadow = false
 	burst.Parent = fxFolder()
 	-- Hard deadline independent of the expand loop: when the boss is torn down mid-animation the
 	-- spawning coroutine dies with it and these parts used to survive forever as translucent orange
 	-- spheres. Three of them were found enclosing the station spawn.
 	burst:SetAttribute("GFVfxBorn", os.clock())
-	task.delay(0.9, function() if burst.Parent then burst:Destroy() end end)
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = radius * 0.9
+	light.Brightness = 0.45
+	light.Parent = burst
+	task.delay(0.7, function() if burst.Parent then burst:Destroy() end end)
 	task.spawn(function()
-		for i = 1, 10 do
-			burst.Size = burst.Size + Vector3.new(radius * 0.22, radius * 0.22, radius * 0.22)
-			burst.Transparency = math.min(1, 0.25 + i * 0.075)
-			task.wait(0.05)
+		for i = 1, 7 do
+			burst.Size = burst.Size + Vector3.new(radius * 0.055, radius * 0.045, radius * 0.055)
+			burst.Transparency = math.min(1, 0.3 + i * 0.11)
+			light.Brightness = math.max(0, 0.45 - i * 0.07)
+			task.wait(0.04)
 		end
 		if burst.Parent then burst:Destroy() end
+	end)
+
+	local scorch = Instance.new("Part")
+	scorch.Name = "BossScorch"
+	scorch.Shape = Enum.PartType.Cylinder
+	scorch.Size = Vector3.new(0.07, radius * 1.18, radius * 1.18)
+	scorch.CFrame = CFrame.new(pos + Vector3.new(0, 0.09, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	scorch.Color = Color3.fromRGB(17, 15, 13)
+	scorch.Material = Enum.Material.SmoothPlastic
+	scorch.Transparency = 0.62
+	scorch.Anchored = true
+	scorch.CanCollide = false
+	scorch.CanQuery = false
+	scorch.CastShadow = false
+	scorch.Parent = fxFolder()
+	task.spawn(function()
+		for step = 1, 14 do
+			task.wait(0.22)
+			if scorch.Parent then
+				scorch.Transparency = math.min(1, 0.62 + step * 0.028)
+			end
+		end
+		if scorch.Parent then scorch:Destroy() end
+	end)
+end
+
+local function rotateVectorY(v, angle)
+	local c, sn = math.cos(angle), math.sin(angle)
+	return Vector3.new(v.X * c + v.Z * sn, v.Y, v.Z * c - v.X * sn)
+end
+local function missileOrigins(state, count)
+	local origins = {}
+	if state.rig and #state.rig.podTubes > 0 then
+		for i = 1, count do
+			local tube = state.rig.podTubes[((i - 1) % #state.rig.podTubes) + 1]
+			origins[i] = tube.CFrame.Position
+		end
+		return origins
+	end
+	local fallback = { "MortarTube-1", "MortarTube0", "MortarTube1" }
+	for i = 1, count do
+		local tube = state.model:FindFirstChild(fallback[((i - 1) % #fallback) + 1])
+		origins[i] = tube and tube.CFrame.Position or state.root.Position + Vector3.new(0, 8, 0)
+	end
+	return origins
+end
+local function bezierPoint(a, c, b, t)
+	local u = 1 - t
+	return u * u * a + 2 * u * t * c + t * t * b
+end
+local function launchMissileVisual(state, from, target, duration)
+	local missile = Instance.new("Part")
+	missile.Name = "BossMissile"
+	missile.Size = Vector3.new(0.42, 0.42, 1.5)
+	missile.Color = Color3.fromRGB(255, 142, 54)
+	missile.Material = Enum.Material.Neon
+	missile.Anchored = true
+	missile.CanCollide = false
+	missile.CanQuery = false
+	missile.Parent = fxFolder()
+	missile:SetAttribute("GFVfxBorn", os.clock())
+	local smoke = Instance.new("ParticleEmitter")
+	smoke.Name = "MissileSmoke"
+	smoke.Texture = SMOKE_TEXTURE
+	smoke.Color = ColorSequence.new(Color3.fromRGB(92, 88, 82))
+	smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.28), NumberSequenceKeypoint.new(1, 1.15) })
+	smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0.95) })
+	smoke.Lifetime = NumberRange.new(0.35, 0.65)
+	smoke.Rate = 42
+	smoke.Speed = NumberRange.new(0.4, 1.2)
+	smoke.RotSpeed = NumberRange.new(-90, 90)
+	smoke.LightEmission = 0.15
+	smoke.Parent = missile
+	local flame = Instance.new("ParticleEmitter")
+	flame.Name = "MissileFlame"
+	flame.Texture = FIRE_TEXTURE
+	flame.Color = ColorSequence.new(Color3.fromRGB(255, 92, 32))
+	flame.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.34), NumberSequenceKeypoint.new(1, 0.05) })
+	flame.Lifetime = NumberRange.new(0.12, 0.22)
+	flame.Rate = 34
+	flame.Speed = NumberRange.new(0.2, 0.8)
+	flame.LightEmission = 1
+	flame.Parent = missile
+	local distance = (target - from).Magnitude
+	local control = (from + target) * 0.5 + Vector3.new(0, math.clamp(distance * 0.28, 10, 28), 0)
+	local started = os.clock()
+	task.delay(duration + 0.5, function()
+		if missile.Parent then missile:Destroy() end
+	end)
+	task.spawn(function()
+		while os.clock() - started < duration do
+			if state.dead then break end
+			local t = math.clamp((os.clock() - started) / duration, 0, 1)
+			local pos = bezierPoint(from, control, target, t)
+			local ahead = bezierPoint(from, control, target, math.min(1, t + 0.025))
+			if (ahead - pos).Magnitude > 0.01 then
+				missile.CFrame = CFrame.lookAt(pos, ahead)
+			else
+				missile.CFrame = CFrame.new(pos)
+			end
+			task.wait(0.03)
+		end
+		if missile.Parent then missile:Destroy() end
+	end)
+end
+local function muzzleCFrame(state)
+	if state.rig and state.rig.muzzlePart and state.rig.muzzlePart.Parent then
+		return state.rig.muzzlePart.CFrame
+	end
+	local emitter = state.model:FindFirstChild("Emitter")
+	if emitter and emitter:IsA("BasePart") then
+		return emitter.CFrame
+	end
+	return state.root.CFrame
+end
+local function muzzleFlash(position)
+	local flash = Instance.new("Part")
+	flash.Name = "BossMuzzleFlash"
+	flash.Shape = Enum.PartType.Ball
+	flash.Size = Vector3.new(0.7, 0.7, 0.7)
+	flash.CFrame = CFrame.new(position)
+	flash.Color = Color3.fromRGB(255, 82, 34)
+	flash.Material = Enum.Material.Neon
+	flash.Transparency = 0.15
+	flash.Anchored = true
+	flash.CanCollide = false
+	flash.CanQuery = false
+	flash.Parent = fxFolder()
+	task.delay(0.035, function()
+		if flash.Parent then flash:Destroy() end
+	end)
+end
+local function cannonTracer(state, origin, direction)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { state.model }
+	params.IgnoreWater = true
+	local hit = workspace:Raycast(origin, direction * 80, params)
+	local endpoint = hit and hit.Position or origin + direction * 80
+	beam(origin, endpoint, 0.035, Color3.fromRGB(255, 82, 34), 0.12)
+end
+local function startCannon(state)
+	local model = state.model
+	state.cannonSpinUntil = os.clock() + 2.8
+	state.busyUntil = os.clock() + 2.9
+	task.spawn(function()
+		task.wait(1.3)
+		if state.dead or not model.Parent or not model.PrimaryPart then return end
+		local muzzle = muzzleCFrame(state)
+		local origin = muzzle.Position
+		local baseForward = muzzle.LookVector
+		local losParams = RaycastParams.new()
+		losParams.FilterType = Enum.RaycastFilterType.Exclude
+		losParams.FilterDescendantsInstances = { model }
+		losParams.IgnoreWater = true
+		for pulse = 1, 3 do
+			if state.dead or not model.Parent or not model.PrimaryPart then break end
+			local sweepOffset = (pulse - 2) * math.rad(50)
+			local pulseDirection = rotateVectorY(baseForward, sweepOffset)
+			local barrels = (state.rig and state.rig.gatBarrels and #state.rig.gatBarrels > 0) and state.rig.gatBarrels or nil
+			for shot = 1, 6 do
+				local shotOrigin = origin
+				if barrels then
+					local barrel = barrels[((shot + pulse - 2) % #barrels) + 1]
+					if barrel and barrel.Parent then
+						shotOrigin = barrel.Position + barrel.CFrame.LookVector * (barrel.Size.Z * 0.5)
+					end
+				end
+				local spread = math.rad(math.random(-18, 18) / 10)
+				local direction = rotateVectorY(pulseDirection, spread)
+				direction = (direction + Vector3.new(0, (math.random() - 0.5) * 0.018, 0)).Unit
+				muzzleFlash(shotOrigin)
+				cannonTracer(state, shotOrigin, direction)
+				task.wait(0.042)
+			end
+			local flatDirection = Vector3.new(pulseDirection.X, 0, pulseDirection.Z)
+			if flatDirection.Magnitude > 0.1 then
+				flatDirection = flatDirection.Unit
+				local cosHalfArc = math.cos(math.rad(80))
+				for _, plr in ipairs(Players:GetPlayers()) do
+					local character = plr.Character
+					local playerRoot = character and character:FindFirstChild("HumanoidRootPart")
+					if playerRoot and (playerRoot.Position - origin).Magnitude < 70 then
+						local flatTo = Vector3.new(playerRoot.Position.X - origin.X, 0, playerRoot.Position.Z - origin.Z)
+						if flatTo.Magnitude > 1 and flatTo.Unit:Dot(flatDirection) >= cosHalfArc then
+							losParams.FilterDescendantsInstances = { model, character }
+							local hit = workspace:Raycast(origin, playerRoot.Position + Vector3.new(0, 1.5, 0) - origin, losParams)
+							if hit == nil then
+								Vitals.applyDamage(plr, 20, "BastionCannon", origin, model)
+							end
+						end
+					end
+				end
+			end
+			if pulse < 3 then
+				task.wait(0.5)
+			end
+		end
 	end)
 end
 
@@ -208,7 +828,7 @@ function Bastion.cullVfx(): number
 	local culled = 0
 	local now = os.clock()
 	for _, d in ipairs(workspace:GetDescendants()) do
-		if (d.Name == "BossBlast" or d.Name == "BossBeam") and d:IsA("BasePart") then
+		if (d.Name == "BossBlast" or d.Name == "BossBeam" or d.Name == "BossMissile") and d:IsA("BasePart") then
 			local born = tonumber(d:GetAttribute("GFVfxBorn")) or 0
 			if now - born > 1.2 then
 				d:Destroy()
@@ -240,28 +860,33 @@ local function startMortar(state)
 	local t = state.target
 	if not t then return end
 	local aim = t.root.Position
-	local landings = {}
+	local impacts = {}
 	for i = 1, 3 do
 		local spread = (i == 1) and 0 or 14
 		local offset = Vector3.new(math.random(-spread, spread), 0, math.random(-spread, spread))
-		if i == 1 then
-			landings[i] = aim
-		else
-			landings[i] = aim + offset
-		end
-		marker(landings[i], 12, 1.7, Color3.fromRGB(255, 96, 72))
+		local pos = (i == 1) and aim or aim + offset
+		local gy = groundAt(pos)
+		impacts[i] = Vector3.new(pos.X, gy + 0.4, pos.Z)
+		marker(impacts[i], 12, 1.98, Color3.fromRGB(255, 96, 72))
 	end
 	state.busyUntil = os.clock() + 2.3
-	task.delay(1.7, function()
-		if state.dead then return end
-		for i = 1, 3 do
-			local pos = landings[i]
-			local gy = groundAt(pos)
-			local at = Vector3.new(pos.X, gy + 0.4, pos.Z)
-			explode(at, 7, Color3.fromRGB(255, 132, 64))
+	workspace:SetAttribute("GF_BastionMortarVolleys", (workspace:GetAttribute("GF_BastionMortarVolleys") or 0) + 1)
+	local origins = missileOrigins(state, 3)
+	local ripple = { 0, 0.13, 0.26 }
+	for i = 1, 3 do
+		task.spawn(function()
+			task.wait(ripple[i])
+			if not state.dead then
+				launchMissileVisual(state, origins[i], impacts[i], 1.7)
+			end
+		end)
+		task.delay(1.7 + ripple[i], function()
+			if state.dead then return end
+			local at = impacts[i]
+			explode(at, 7, Color3.fromRGB(255, 112, 38))
 			blast(at, 12, 46, "BastionMortar")
-		end
-	end)
+		end)
+	end
 end
 local function startLaser(state)
 	local t = state.target
@@ -404,56 +1029,7 @@ local function step(state, dt)
 	if dist < 70 and now >= (state.nextCannon or 0) then
 		table.insert(ready, { id = "SweepingCannon", weight = 2.8, fire = function()
 			state.nextCannon = now + 6 / (state.aggressionMult or 1)
-			task.spawn(function()
-				local players = game:GetService("Players"):GetPlayers()
-				task.wait(1.3) -- the tell: a rising whine and barrel glow, always 1.3s
-				-- legitimacy fix (spec scenario D): the cannon sweeps a forward arc, not an
-				-- omnidirectional radius. counterplay exists — flank the walker, get behind it,
-				-- or break line of sight during the telegraph and the pulses cannot reach you.
-				local losParams = RaycastParams.new()
-				losParams.FilterType = Enum.RaycastFilterType.Exclude
-				losParams.FilterDescendantsInstances = { model }
-				losParams.IgnoreWater = true
-				for pulse = 1, 3 do
-					if not model.Parent or not model.PrimaryPart then
-						break
-					end
-					local origin = model.PrimaryPart.Position
-					local forward = model.PrimaryPart.CFrame.LookVector
-					-- each pulse sweeps the arc: bearings rotate across a 150-degree frontal fan
-					local sweepOffset = (pulse - 2) * math.rad(50)
-					local cosHalfArc = math.cos(math.rad(80))
-					for _, plr in ipairs(players) do
-						local root = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
-						if root and (root.Position - origin).Magnitude < 70 then
-							local to = (root.Position - origin)
-							local flatTo = Vector3.new(to.X, 0, to.Z)
-							local flatFwd = Vector3.new(forward.X, 0, forward.Z)
-							if flatTo.Magnitude > 1 and flatFwd.Magnitude > 0.1 then
-								-- rotate facing by the sweep offset for this pulse
-								local c, sn = math.cos(sweepOffset), math.sin(sweepOffset)
-								local rx = flatFwd.X * c - flatFwd.Z * sn
-								local rz = flatFwd.X * sn + flatFwd.Z * c
-								local dot = (flatTo.Unit).X * rx + (flatTo.Unit).Z * rz
-								if dot >= cosHalfArc then
-									-- line of sight: cover and terrain genuinely protect
-									local eye = origin + Vector3.new(0, 8, 0)
-									local hit = workspace:Raycast(eye, root.Position + Vector3.new(0, 1.5, 0) - eye, losParams)
-									if hit == nil then
-										local humanoid = plr.Character:FindFirstChild("Humanoid")
-										if humanoid then
-											humanoid:TakeDamage(20)
-										end
-									end
-								end
-							end
-						end
-					end
-					if pulse < 3 then
-						task.wait(0.5)
-					end
-				end
-			end)
+			startCannon(state)
 		end })
 	end
 
@@ -504,9 +1080,28 @@ local function step(state, dt)
 	if dist > 20 then
 		local stepDist = state.speed * dt
 		local move = flat.Unit * math.min(stepDist, dist - 18)
-		local next = root.Position + move
-		local gy = groundAt(next)
-		root.CFrame = CFrame.new(Vector3.new(next.X, gy + 11.5, next.Z)) * (root.CFrame - root.CFrame.Position)
+		local wanted = root.Position + move
+		local gy = groundAt(wanted)
+		local footY = root.Position.Y - 11.5
+		local climb = gy - footY
+		local nextX, nextZ = wanted.X, wanted.Z
+		local targetFootY = gy
+		-- A siege walker can step over broken terrain, but it cannot scale a tree, barricade,
+		-- or foliage mesh as though the world were a staircase. Block the horizontal step instead.
+		if climb > 3.4 then
+			nextX, nextZ = root.Position.X, root.Position.Z
+			targetFootY = footY
+		end
+		-- Rate-limit vertical contact. This preserves weight on voxel terraces and recovers
+		-- cleanly if a bad probe ever leaves the walker airborne.
+		local dy = targetFootY - footY
+		local newFootY
+		if dy >= 0 then
+			newFootY = footY + math.min(dy, 10 * dt)
+		else
+			newFootY = footY + math.max(dy, -math.clamp((-dy) * 3.5, 8, 26) * dt)
+		end
+		root.CFrame = CFrame.new(Vector3.new(nextX, newFootY + 11.5, nextZ)) * (root.CFrame - root.CFrame.Position)
 		state.walkPhase = (state.walkPhase or 0) + dt * 5
 		for _, leg in ipairs(state.legs) do
 			local swing = math.sin(state.walkPhase + leg.phase) * 0.7
@@ -540,7 +1135,18 @@ function Bastion.build(position)
 	end
 	local model = template:Clone()
 	model.Name = "BastionWalker"
-	pcall(function() model:ScaleTo(1.35) end) -- ~23 studs, legacy presence
+	local packageLink = model:FindFirstChildOfClass("PackageLink")
+	if packageLink then packageLink:Destroy() end
+	local meshPartCount = countMeshParts(model)
+	local initialPoses = model:FindFirstChild("InitialPoses")
+	if initialPoses then initialPoses:Destroy() end
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.Name = string.gsub(d.Name, "_mesh%.%d+$", "")
+			applyBastionPalette(d)
+		end
+	end
+	pcall(function() model:ScaleTo(3.55) end) -- posed art matches the 15-stud gameplay hull
 	model:PivotTo(CFrame.new(position))
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") then
@@ -555,23 +1161,32 @@ function Bastion.build(position)
 	core:SetAttribute("Armor", 0.35)
 	core:SetAttribute("ArmorFactor", 0.65)
 	model.PrimaryPart = core
+	model:SetAttribute("GF_RigMeshParts", meshPartCount)
+	local artRig = captureArtRig(model, core)
 	-- weapon hardpoints (invisible anchors the attack code reads): pods=mortar, turret=laser
 	local rack = part(model, "MortarRack", Vector3.new(4, 1.5, 3), base * CFrame.new(0, 17.5, -1), RUST)
+	trackRigOverlay(artRig, core, rack)
 	rack.Transparency = 1
 	rack:SetAttribute("ComponentHP", 600)
 	rack:SetAttribute("ComponentId", "Mortar")
 	for i = -1, 1 do
 		local t = part(model, "MortarTube" .. tostring(i), Vector3.new(1.2, 1.2, 3), base * CFrame.new(i * 1.7, 18.2, 2.5), DARK)
+		trackRigOverlay(artRig, core, t)
 		t.Transparency = 1
 	end
 	local emitter = part(model, "Emitter", Vector3.new(2, 2, 2), base * CFrame.new(-4.5, 19.5, 3.5), AMBER, Enum.Material.Neon)
+	trackRigOverlay(artRig, core, emitter)
 	emitter.Transparency = 1
 	emitter:SetAttribute("ComponentHP", 450)
 	emitter:SetAttribute("ComponentId", "Laser")
 	-- weakpoints: the amber canopy face is the natural crit + rear joint, per design study
-	weakpoint(model, "WeakPoint_Rear", Vector3.new(4, 3, 1), base * CFrame.new(0, 13, -3.6), 2.0)
-	weakpoint(model, "WeakPoint_JointL", Vector3.new(1.9, 1.9, 1.9), base * CFrame.new(-2.6, 8.5, 0), 2.0)
-	weakpoint(model, "WeakPoint_JointR", Vector3.new(1.9, 1.9, 1.9), base * CFrame.new(2.6, 8.5, 0), 2.0)
+	local rearWeak = weakpoint(model, "WeakPoint_Rear", Vector3.new(4, 3, 1), base * CFrame.new(0, 13, -3.6), 2.0)
+	local jointWeakL = weakpoint(model, "WeakPoint_JointL", Vector3.new(1.9, 1.9, 1.9), base * CFrame.new(-2.6, 8.5, 0), 2.0)
+	local jointWeakR = weakpoint(model, "WeakPoint_JointR", Vector3.new(1.9, 1.9, 1.9), base * CFrame.new(2.6, 8.5, 0), 2.0)
+	for _, weak in ipairs({ rearWeak, jointWeakL, jointWeakR }) do
+		weak.Transparency = 1
+		trackRigOverlay(artRig, core, weak)
+	end
 	model:SetAttribute("Health", 3600)
 	model:SetAttribute("MaxHealth", 3600)
 	model:SetAttribute("Shield", 0)
@@ -592,14 +1207,15 @@ function Bastion.build(position)
 		end
 		model.Parent = folder
 	end
-	return model, {}
+	return model, {}, artRig
 end
 function Bastion.spawn(position)
-	local model, legs = Bastion.build(position)
+	local model, legs, artRig = Bastion.build(position)
 	local state = {
 		model = model,
 		root = model.PrimaryPart,
 		legs = legs,
+		rig = artRig,
 		target = nil,
 		dist = 999,
 		speed = 6.5,
@@ -621,18 +1237,31 @@ end
 function Bastion.start()
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt)
+		for _, state in ipairs(active) do
+			if state.rig then
+				local ok, err = pcall(updateArtRig, state, dt)
+				if not ok and not state.rigWarned then
+					state.rigWarned = true
+					warn("[GF] bastion rig error: " .. tostring(err))
+				end
+			end
+		end
 		acc = acc + dt
 		if acc < 0.1 then return end
 		local stepDt = acc
 		acc = 0
 		for i = #active, 1, -1 do
 			local state = active[i]
-			local ok, err = pcall(step, state, stepDt)
-			if not ok then
-				warn("[GF] bastion tick error: " .. tostring(err))
-			end
-			if state.dead and os.clock() - (state.deadAt or 0) > 8 then
+			if not state.model or not state.model.Parent or not state.root or not state.root.Parent then
 				table.remove(active, i)
+			else
+				local ok, err = pcall(step, state, stepDt)
+				if not ok then
+					warn("[GF] bastion tick error: " .. tostring(err))
+				end
+				if state.dead and os.clock() - (state.deadAt or 0) > 8 then
+					table.remove(active, i)
+				end
 			end
 		end
 	end)
@@ -646,3 +1275,4 @@ function Bastion.count()
 end
 Bastion.start()
 return Bastion
+
