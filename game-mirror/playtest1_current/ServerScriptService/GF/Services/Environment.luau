@@ -77,6 +77,15 @@ local PRESETS: { [string]: Preset } = {
 -- The station needs stars but part-based stars sit outside streaming range and never reach the
 -- client. A Sky with StarCount gives a starfield for free; the station preset swaps in the space
 -- skybox, the mission preset restores the default sky.
+local WAR_SKYBOX = {
+	SkyboxBk = "rbxassetid://135894382757102",
+	SkyboxDn = "rbxassetid://74284922272825",
+	SkyboxFt = "rbxassetid://132790080597457",
+	SkyboxLf = "rbxassetid://130113895280637",
+	SkyboxRt = "rbxassetid://139661221078235",
+	SkyboxUp = "rbxassetid://140661960462066",
+}
+
 local SPACE_SKYBOX = {
 	SkyboxBk = "rbxassetid://159454299",
 	SkyboxDn = "rbxassetid://159454296",
@@ -177,17 +186,13 @@ function Environment.apply(zone: string)
 		-- the station's only view of space, so the sky needs density, not a token starfield.
 		sky.StarCount = 20000		sky.CelestialBodiesShown = false
 	else
-		-- Spec S27 overrides the old nebula decision: Veyra-7 is a habitable frontier world with a
-		-- pale blue-green sky and dusty cream horizon, not a nebula-veiled void. The violet drift
-		-- came from keeping the space skybox planetside; removing the Sky object lets the engine
-		-- render its daylight dome, which the blue-green Atmosphere then shifts toward the spec
-		-- palette. The original objection ("snow under blue sky", V402) was a TERRAIN tint problem,
-		-- fixed below with the spec palette rather than by darkening the sky.
-		-- Empty texture strings do NOT clear a skybox: the renderer keeps the last valid texture
-		-- and the nebula survived every blanking attempt (probe 2026-11: client bk="" yet nebula
-		-- rendered). Destroying the Sky object is the only thing that restores the engine daylight
-		-- dome, proven in capture v2026_sky_delete_test. The station branch recreates it on return.
-		sky:Destroy()
+		-- Active-war skybox authored for Veyra-7. Keep the Sky object alive through mission
+		-- biome/weather application: BiomeLook owns lighting and atmosphere, not cube faces.
+		for key, id in WAR_SKYBOX do
+			(sky :: any)[key] = id
+		end
+		sky.StarCount = 0
+		sky.CelestialBodiesShown = true
 	end
 	-- Terrain palette. Measured at the relay and the beacon: white ground with pale rocks under a
 	-- blue sky. Voxel terrain keeps its own material colours, so re-tinting it is the only way the
