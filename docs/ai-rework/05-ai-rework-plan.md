@@ -248,6 +248,55 @@ Phase 1 is complete when the system can explain its own cost and the worst spam/
 
 ---
 
+
+## 4.6 Phase 1 validation log — 2026-11-29 Studio probes
+
+Controlled Studio probes used `GFDevBridge` on the Missions place with a stationary heal-looping test player on a platform and batch-spawned Rifleman rings. The mission continued spawning some operation/garrison actors during long probes, so actor totals below include both the controlled ring and pre-existing/distant battlefield actors; treat them as mixed battlefield-cost measurements rather than isolated unit tests.
+
+### Replication/action reduction after hardening
+
+32 ring actors, approximately 73 total actors in the game VM:
+
+| Metric | Before coalescing pass | After coalescing pass |
+|---|---:|---:|
+| dirty attribute writes | ~125 writes/sec | ~25 writes/sec |
+| `EnemyAction` remote events | ~6.9 events/sec | ~2.2 events/sec |
+| AI tick average | ~0.94 ms | ~0.81 ms |
+| AI tick max | ~1.19 ms | ~1.20 ms |
+
+Largest remaining write sources after coalescing were coarse `PerceptionConfidence`, hysteretic `GFState`, and low-frequency workspace counters. `GFOrder` churn was nearly eliminated by treating squad orders as organizational state rather than line-of-sight-dependent state.
+
+### 64 ring actors, approximately 103 total actors
+
+| Metric | Measured |
+|---|---:|
+| dirty attribute writes | ~46.8 writes/sec |
+| `EnemyAction` remote events | ~3.5 events/sec |
+| cover queries | ~1.5/sec |
+| cover candidates | ~9.1/sec |
+| cover raycasts | ~17.9/sec |
+| AI tick average | ~1.63 ms |
+| AI tick approximate p95 | ~1.92 ms |
+| AI tick max | ~1.94 ms |
+| actors ticked per scheduler batch | ~42.5 avg |
+
+Interpretation:
+
+- the cover-raycast cap is active and visible in telemetry;
+- simulation tiers are reducing universal cognition: 103 total actors did not produce 103 full-rate decisions per batch;
+- mixed 100-actor battlefield cost is currently around 2 ms/server AI batch in Studio, before boss/vehicle/heavy-objective stress;
+- radio/contact cue frequency is now bounded but still needs presentation-quality evaluation with real audio.
+
+### Current Phase 1 caveats
+
+- The probes are controlled combat-ring measurements, not full mission-completion validation.
+- Existing operation/garrison spawning was not fully disabled, so exact per-ring isolation is approximate.
+- Boss sensor/memory behavior remains a Phase 2 information-boundary task.
+- Cover evaluation is capped but not yet fully time-sliced across multiple simultaneous decisions.
+- Exact reinforcement accounting and officer-call causality remain open.
+
+---
+
 # 5. Phase 2 — information-boundary consistency
 
 Goal: enemies act on plausible information rather than hidden state.
