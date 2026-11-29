@@ -601,6 +601,7 @@ function EnemyService.spawn(enemyId: string, position: Vector3): Model?
 		def = def,
 		home = position,
 		nextTick = os.clock() + math.random() * TICK,
+		schedulerJitter = math.random(),
 		nextAttack = 0,
 		target = nil :: Player?,
 		telegraphUntil = 0,
