@@ -775,6 +775,10 @@ function GeographyService.validateSpec(spec: GeoSpec, resolution: number?): any
 	if #analysis.sites < 120 then
 		table.insert(reasons, "insufficient_placement_sites:" .. tostring(#analysis.sites))
 	end
+	if result.anchors then
+		local TerrainAnalysis = require(script.Parent.TerrainAnalysis)
+		result.patrol = TerrainAnalysis.patrolLoopQuality(analysis, result.anchors.objective)
+	end
 	result.pass = #reasons == 0
 	result.reasons = reasons
 	return result

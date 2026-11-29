@@ -334,7 +334,18 @@ memory delta: ~33.6 MB
 GF_TerrainReady: true
 ```
 
-This is not yet complete biome generation or cover-density validation. It is the first working proof that geography can be rejected before players pay the voxel-write cost, using gameplay metrics rather than visual inspection alone.
+The validation layer now also records coarse patrol-loop suitability around the objective and post-planting mission-corridor cover metrics. The first Forest corridor measurement on validated fallback seed `2` was:
+
+```text
+vegetation: canopy=2400 mid=1900 scrub=3800 ground=3400 rock=650 log=420
+corridor cover: hard=670 concealment=1001 total=1489
+hard density: ~45 per 100x100 studs
+concealment density: ~67 per 100x100 studs
+```
+
+The patrol metric currently passes all valid foundations and is therefore a useful sanity check rather than a strong rejection signal. Cover density is measured but not yet gated; target ranges need biome-specific playtest calibration before becoming validation failures.
+
+This is not yet complete biome generation. It is the first working proof that geography can be rejected before players pay the voxel-write cost, using gameplay metrics rather than visual inspection alone.
 
 ---
 

@@ -42,7 +42,9 @@ export type Analysis = {
 	grid: {
 		n: number,
 		resolution: number,
+		halfExtent: number,
 		passable: { any },
+		component: { any },
 	}?,
 }
 
@@ -193,7 +195,9 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 		grid = {
 			n = n,
 			resolution = res,
+			halfExtent = halfExtent,
 			passable = passableGrid,
+			component = componentGrid,
 		},
 	}
 end
@@ -214,6 +218,59 @@ function TerrainAnalysis.distributed(sites: { Site }, count: number, minSeparati
 		if ok then table.insert(chosen, s) end
 	end
 	return chosen
+end
+
+-- Coarse patrol-loop suitability around a tactical position. A real patrol can deviate around
+-- local obstructions, so this does not require a perfect circle; it measures whether a ring has
+-- enough contiguous passable terrain in the same component to support a believable loop.
+function TerrainAnalysis.patrolLoopQuality(analysis: Analysis, center: Site): any?
+	local grid = analysis.grid
+	if not grid or not center.component then
+		return nil
+	end
+	local function cellAt(x: number, z: number): (number?, number?)
+		local ix = math.floor((x + grid.halfExtent) / grid.resolution)
+		local iz = math.floor((z + grid.halfExtent) / grid.resolution)
+		if ix < 1 or ix > grid.n - 2 or iz < 1 or iz > grid.n - 2 then
+			return nil, nil
+		end
+		return ix, iz
+	end
+	local best = nil
+	for _, radius in ipairs({ 120, 200, 280 }) do
+		local pass = 0
+		local contiguous = 0
+		local run = 0
+		local samples = {}
+		for step = 0, 15 do
+			local angle = step / 16 * math.pi * 2
+			local x = center.x + math.cos(angle) * radius
+			local z = center.z + math.sin(angle) * radius
+			local ix, iz = cellAt(x, z)
+			local ok = ix ~= nil and grid.passable[ix][iz] and grid.component[ix][iz] == center.component
+			samples[step + 1] = ok
+			if ok then pass += 1 end
+		end
+		-- circular longest contiguous run
+		for step = 1, 32 do
+			if samples[((step - 1) % 16) + 1] then
+				run += 1
+				contiguous = math.max(contiguous, run)
+			else
+				run = 0
+			end
+		end
+		contiguous = math.min(contiguous, 16)
+		local q = {
+			radius = radius,
+			passableFraction = pass / 16,
+			contiguousFraction = contiguous / 16,
+		}
+		if not best or q.contiguousFraction > best.contiguousFraction or (q.contiguousFraction == best.contiguousFraction and q.passableFraction > best.passableFraction) then
+			best = q
+		end
+	end
+	return best
 end
 
 -- Uniform-cost route estimate over the connectivity grid. This is intentionally conservative:
