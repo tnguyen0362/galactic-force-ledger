@@ -469,6 +469,9 @@ local function missionGrounded(position: Vector3): boolean
 end
 
 function EncounterDirector.spawnAround(center: Vector3, radius: number, count: number, options: any?): number
+	if workspace:GetAttribute("GF_AIProbeIsolation") == true then
+		return 0
+	end
 	if not missionGrounded(center) then
 		return 0
 	end
@@ -822,6 +825,10 @@ function EncounterDirector.requestWave(center: Vector3, options: any?): boolean
 end
 
 local function planWave(now: number, difficulty: string)
+	if workspace:GetAttribute("GF_AIProbeIsolation") == true then
+		clearPendingWave()
+		return
+	end
 	if pendingWave then
 		return
 	end
@@ -999,6 +1006,10 @@ local function memberSpawnPosition(wave: any, member: any): Vector3?
 end
 
 local function executePendingWave(now: number)
+	if workspace:GetAttribute("GF_AIProbeIsolation") == true then
+		clearPendingWave()
+		return
+	end
 	local wave = pendingWave
 	if not wave or now < wave.spawnAt then
 		return

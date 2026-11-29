@@ -412,6 +412,14 @@ verbs.platform = function(posStr: string, sizeStr: string?)
 	return "platform built"
 end
 
+-- probeisolation|on/off — suppress director/objective spawning so controlled AI probes are not
+-- contaminated by organic reinforcement or garrison pressure. Explicit bridge spawn verbs still work.
+verbs.probeisolation = function(mode: string?)
+	local on = mode ~= "off"
+	workspace:SetAttribute("GF_AIProbeIsolation", on)
+	return "probeisolation " .. tostring(on)
+end
+
 -- difficulty|Normal — set operation difficulty attribute
 verbs.difficulty = function(d: string)
 	workspace:SetAttribute("GF_OperationDifficulty", d)
