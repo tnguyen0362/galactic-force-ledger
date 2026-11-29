@@ -768,6 +768,14 @@ attribute writes: ~39.8/sec
 EnemyAction events: ~4.0/sec
 engaged actors: 31 cumulative engagements observed
 action mix: radio=21, lost_target=10, contact=9, investigate=8, grenade=5
+
+64-actor combat ring, same setup:
+
+```text
+attribute writes: ~57.9/sec
+EnemyAction events: ~8.2/sec
+action mix: radio=45, contact=20, lost_target=18, investigate=17, grenade=9
+```
 ```
 
 This remains broadly in line with the earlier hardened mixed-battlefield cost envelope, but combat readability cues meaningfully increase event traffic versus idle patrol. Future tuning should reduce cue frequency only if live playtests find it noisy or network cost becomes significant.
