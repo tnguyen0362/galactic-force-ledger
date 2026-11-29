@@ -908,6 +908,11 @@ function GeographyService.generate(spec: GeoSpec, opts: any?): GenResult
 	workspace:SetAttribute("GF_GeoSeed", spec.seed)
 	workspace:SetAttribute("GF_GeoValidationPass", validation.pass == true)
 	workspace:SetAttribute("GF_GeoValidationFallback", validationFallback)
+	workspace:SetAttribute("GF_GeoDecodeMs", math.floor(decodeTime * 1000 + 0.5))
+	workspace:SetAttribute("GF_GeoWriteMs", math.floor(writeTime * 1000 + 0.5))
+	workspace:SetAttribute("GF_GeoGenerateMs", math.floor(result.totalTime * 1000 + 0.5))
+	workspace:SetAttribute("GF_GeoValidationMs", math.floor((validation.decodeTime + validation.analysisTime) * 1000 + 0.5))
+	workspace:SetAttribute("GF_GeoMemoryDeltaMb", math.floor((memAfter - memBefore) * 10 + 0.5) / 10)
 	if validationFallback and initialValidation then
 		workspace:SetAttribute("GF_GeoRejectedFoundation", initialValidation.foundation)
 		workspace:SetAttribute("GF_GeoRejectedReasons", table.concat(initialValidation.reasons or {}, ","))

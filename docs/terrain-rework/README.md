@@ -27,7 +27,7 @@ This folder collects the Helldivers 2 terrain case study, the ARC Raiders extrac
 
 7. [ARC Raiders terrain/environment case study](07-arc-raiders-case-study.md) — stable-geography design, procedural-assisted authorship, information/exposure/commitment terrain, sound, dynamic mission state, and extraction topology.
 
-8. [Geogen foundations](08-geogen-foundations.md) — causal geomorphology, climate-weighted biomes, gameplay suitability fields, Roblox generation constraints, and the first vertical-slice recommendation.
+8. [Geogen foundations](08-geogen-foundations.md) — causal geomorphology, climate-weighted biomes, gameplay suitability fields, Roblox generation constraints, first vertical-slice recommendation, and the implemented runtime-geography validation checkpoint.
 
 ## Executive conclusion
 

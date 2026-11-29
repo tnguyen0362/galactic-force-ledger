@@ -299,6 +299,43 @@ Do not start with:
 
 Those are scaling layers. The first target is causal, playable, measurable geography.
 
+
+---
+
+## 9. Implemented runtime-geography validation checkpoint
+
+The existing `GeographyService`/`TerrainAnalysis` path now implements the first gameplay-suitability layer rather than a parallel prototype:
+
+- coarse passability grid derived from mixed-infantry slope limits;
+- flood-filled traversal connected components;
+- dominant-component LZ/objective/extraction anchor selection;
+- coarse navigable route estimates between mission anchors;
+- conservative validation gates for traversable area, fragmentation, placement-site supply, objective distance, and route indirectness;
+- deterministic fallback to another foundation before any terrain writes when a seed selects unsuitable geography;
+- generation cost telemetry published as workspace attributes.
+
+Fresh Server validation at worst-case height scale passed **7/9** foundations outright:
+
+- `fv3` rejected for an excessively distant objective;
+- `fv7` rejected for an overly indirect extraction route;
+- deterministic fallback validation mapped `fv3 -> fv4` and `fv7 -> fv8` with valid anchors.
+
+A full pinned generation boot for rejected seed `2` validated the runtime path:
+
+```text
+selected foundation: fv3
+generated foundation: fv4
+rejection: bad_objective_distance:1732
+validation cost: ~61 ms
+decode cost: ~49 ms
+terrain write cost: ~1843 ms
+total generation cost: ~2053 ms
+memory delta: ~33.6 MB
+GF_TerrainReady: true
+```
+
+This is not yet complete biome generation or cover-density validation. It is the first working proof that geography can be rejected before players pay the voxel-write cost, using gameplay metrics rather than visual inspection alone.
+
 ---
 
 ## 8. Bottom line
