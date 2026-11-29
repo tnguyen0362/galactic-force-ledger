@@ -18,6 +18,8 @@ local EncounterDirector = require(ServerScriptService.GF.Services.EncounterDirec
 local CombatService = require(ServerScriptService.GF.Services.CombatService)
 local NPCSquads = require(ServerScriptService.GF.Services.NPCSquads)
 local NPCPerception = require(ServerScriptService.GF.Services.NPCPerception)
+local BastionWalker = require(ServerScriptService.GF.BastionWalker)
+local Veyr = require(ServerScriptService.GF.Veyr)
 
 local function parseVec(s: string): Vector3?
 	local parts = string.split(s, ",")
@@ -182,6 +184,27 @@ verbs.spawnring = function(countStr: string, radiusStr: string?)
 		end
 	end
 	return "ring=" .. spawned
+end
+
+
+-- boss|Bastion|x,y,z or boss|Veyr|x,y,z — spawn boss actors in the real server VM for
+-- sensor/memory validation. Boss modules are stateful per VM, so plugin-sandbox spawning is invalid.
+verbs.boss = function(kind: string, posStr: string)
+	local pos = parseVec(posStr)
+	if not pos then return "bad pos" end
+	local model
+	if kind == "Bastion" then
+		model = BastionWalker.spawn(pos)
+	elseif kind == "Veyr" then
+		model = Veyr.spawn(pos)
+	else
+		return "bad boss"
+	end
+	return model and ("boss " .. kind) or "boss spawn nil"
+end
+
+verbs.bossdebug = function()
+	return BastionWalker.debugActive()
 end
 
 -- clearenemies — destroy all live GFEnemy models within radius of the player (default huge)
