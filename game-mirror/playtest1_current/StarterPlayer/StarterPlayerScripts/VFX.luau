@@ -905,7 +905,7 @@ do
 		local conn
 		conn = RunService.RenderStepped:Connect(function()
 			local deadline = tonumber(model:GetAttribute("TransmissionUntil"))
-			if not deadline or os.clock() >= deadline or not model.Parent or not root.Parent then
+			if not deadline or workspace:GetServerTimeNow() >= deadline or not model.Parent or not root.Parent then
 				conn:Disconnect()
 				beam:Destroy()
 				labelAnchor:Destroy()
@@ -948,7 +948,7 @@ do
 				activeSweeps[model] = nil
 				return
 			end
-			local remaining = math.max(0, deadline - os.clock())
+			local remaining = math.max(0, deadline - workspace:GetServerTimeNow())
 			local frac = math.clamp(1 - remaining / 1.6, 0, 1)
 			local radius = 4 + 26 * frac
 			ring.Size = Vector3.new(0.18, radius * 2, radius * 2)

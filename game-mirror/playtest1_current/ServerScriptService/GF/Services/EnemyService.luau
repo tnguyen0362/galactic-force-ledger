@@ -1452,7 +1452,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 	local commandDirective = NPCSquads.commandedDirective(model)
 	if NPCSquads.claimDirectiveSignal(model, commandDirective) then
 		publishAttr(model, "GFCommandSignal", commandDirective)
-		publishAttr(model, "GFCommandSignalUntil", os.clock() + 1.15)
+		publishAttr(model, "GFCommandSignalUntil", workspace:GetServerTimeNow() + 1.15)
 		enemyAction(model, "order_" .. commandDirective)
 	end
 	publishAttr(model, "GFOrder", squadDirective)
@@ -2229,7 +2229,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 		if distance <= 34 and now >= (actor.nextSweep or 0) then
 			actor.nextSweep = now + 14 + math.random() * 6
 			actor.sweepUntil = now + 1.6
-			model:SetAttribute("SweepTelegraphUntil", actor.sweepUntil)
+			model:SetAttribute("SweepTelegraphUntil", workspace:GetServerTimeNow() + 1.6)
 			local sweepOrigin = Vector3.new(origin.X, origin.Y, origin.Z)
 			task.delay(1.6, function()
 				if model:GetAttribute("Dead") or not model.Parent then

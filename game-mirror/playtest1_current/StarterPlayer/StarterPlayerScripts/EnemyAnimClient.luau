@@ -654,7 +654,7 @@ local function poseRig(model: Model, state: RigState, dt: number)
 	local leftArmBase = aiming and CFrame.Angles(-0.5, 0.5, 0.1) or CFrame.Angles(0, 0, 0.06)
 	setJoint(state.joints, "ShoulderL", leftArmBase * CFrame.Angles(-sinR * armAmp, 0, 0))
 	local commandSignalUntil = tonumber(model:GetAttribute("GFCommandSignalUntil")) or 0
-	if os.clock() < commandSignalUntil then
+	if workspace:GetServerTimeNow() < commandSignalUntil then
 		-- Order gesture: the signaller lifts the free hand beside the helmet as if keying a radio /
 		-- chopping the squad forward. It is deliberately short and rare, not a constant pose.
 		setJoint(state.joints, "ShoulderL", CFrame.Angles(-0.85, 0.48, 0.28))
