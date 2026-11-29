@@ -1048,6 +1048,14 @@ local function resolveSpecState(model: Model, actor: any): string
 		end
 		return "Advance"
 	end
+	-- no live target: casualty response is an investigation/search behavior even though the
+	-- casualty site itself is not player memory.
+	if actor.casualtyMode == "search" then
+		return "Search"
+	end
+	if actor.casualtyMode == "investigate" then
+		return "Investigate"
+	end
 	-- no live target: awareness-driven states
 	local conf = actor.confidence or 0
 	if actor.lastSeenPos ~= nil and conf >= CONFIDENCE_GIVE_UP then
@@ -1484,6 +1492,7 @@ local function tickActor(model: Model, actor: any, dt: number)
 		local conf = actor.confidence or 0
 		local seenAge = nowClock - (actor.lastSeenAt or 0)
 
+		actor.casualtyMode = nil
 		-- casualty accountability (public patrol doctrine): a missing/down member is discovered
 		-- after a short delay, investigated as a casualty site, then the squad searches nearby.
 		-- This is deliberately not perfect knowledge of the killer; it is only knowledge of the body.
@@ -1504,10 +1513,12 @@ local function tickActor(model: Model, actor: any, dt: number)
 					enemyAction(model, "man_down", cue.position)
 				end
 				if toCue.Magnitude > 7 then
+					actor.casualtyMode = "investigate"
 					actor.locomotion.aimYaw = NPCLocomotion.yawOf(toCue)
 					navMove(actor, model, cue.position, "combat", 4, 2)
 					return
 				end
+				actor.casualtyMode = "search"
 				if (actor.nextSearchStep or 0) <= nowClock then
 					local angle = math.random() * math.pi * 2
 					actor.searchDir = Vector3.new(math.cos(angle), 0, math.sin(angle))
