@@ -396,6 +396,51 @@ def branch(b, p0, p1, r0, r1, sides, mat, bend=0.0, cap=True):
     return b.tube([p0, mid, p1], [r0, (r0 + r1) * 0.5, r1], sides, mat, cap_top=cap)
 
 
+# ------------------------------------------------------------------ rocks / forks
+def slab(b, c, R, h, sides, mat, taper=0.92, jit=0.18, tilt=(0.0, 0.0), yaw=0.0, aspect=1.0, vlo=0.1, vhi=0.9, bottom=False):
+    """irregular n-gon slab: bottom ring radius R, top ring R*taper (offset by tilt). tris = sides*3 (+sides w/ bottom)"""
+    bot, top = [], []
+    for i in range(sides):
+        a = yaw + 2 * math.pi * i / sides + b.rng.uniform(-0.18, 0.18)
+        rr = R * (1.0 + jit * (b.rng.random() * 2 - 1))
+        x, y = math.cos(a) * rr, math.sin(a) * rr * aspect
+        uo = 0.15 + 0.7 * (0.5 + 0.5 * b.nz(Vector((x, y, c.z)) * 0.3, 1.0))
+        bot.append(b.V(Vector((c.x + x, c.y + y, c.z)), uo, vlo))
+        rt = rr * taper * (1.0 + 0.10 * (b.rng.random() * 2 - 1))
+        top.append(b.V(Vector((c.x + math.cos(a) * rt + tilt[0], c.y + math.sin(a) * rt * aspect + tilt[1], c.z + h)), 1.0 - uo, vhi))
+    for i in range(sides):
+        j = (i + 1) % sides
+        b.face([bot[i], bot[j], top[j], top[i]], mat, False)
+    cen = b.V(Vector((c.x + tilt[0], c.y + tilt[1], c.z + h * 1.03)), 0.5, vhi)
+    for i in range(sides):
+        b.face([top[i], top[(i + 1) % sides], cen], mat, False)
+    if bottom:
+        cb = b.V(c.copy(), 0.5, vlo)
+        for i in range(sides):
+            b.face([bot[(i + 1) % sides], bot[i], cb], mat, False)
+
+
+def fork(b, p, d, ln, r, depth, mat, sides=3, spread=0.55, shrink=0.68, leaf=None, rng=None, up_bias=0.25):
+    """recursive branching tube skeleton; leaf(p_tip, depth) callback at terminal tips"""
+    rng = rng or b.rng
+    d = d.normalized()
+    p1 = p + d * ln
+    mid = p + d * ln * 0.5 + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)) * ln * 0.06
+    if b.lod >= 2:
+        b.tube([p, p1], [r, r * shrink], sides, mat, cap_top=(depth == 0), wob=0.0)
+    else:
+        b.tube([p, mid, p1], [r, r * 0.82, r * shrink], sides, mat, cap_top=(depth == 0), wob=0.0)
+    if depth == 0:
+        if leaf:
+            leaf(p1, d)
+        return
+    for k in range(2):
+        a = rng.uniform(0, 2 * math.pi) if depth > 1 else math.pi * k + rng.uniform(-0.4, 0.4)
+        perp = d.cross(Vector((math.cos(a), math.sin(a), 0.3))).normalized()
+        nd = (d + perp * spread * rng.uniform(0.7, 1.3) + Vector((0, 0, up_bias))).normalized()
+        fork(b, p1, nd, ln * rng.uniform(0.65, 0.85), r * shrink, depth - 1, mat, sides, spread, shrink, leaf, rng, up_bias)
+
+
 # ------------------------------------------------------------------ logs
 def log_body(b, L, r0, r1, sides, N, mat_skin, mat_ring, bend=0.0, amp=0.07, jag_end=True, flat_start=True, rise_end=0.0, broken_len=0.0):
     rings, cx = [], []
