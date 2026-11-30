@@ -113,6 +113,10 @@ for _, s in { "L", "R" } do
 	joint("Knee" .. s, "UpperLeg" .. s, "LowerLeg" .. s, P("LowerLeg" .. s))
 	joint("Ankle" .. s, "LowerLeg" .. s, "Foot" .. s, P("Foot" .. s))
 end
+-- cloth-free hinge parts: 3 Motor6Ds total, driven by one FK pass in EnemyAnimClient.heroPose (no physics/cloth)
+joint("TabardF", "LowerTorso", "TabardF", P("TabardF"))
+joint("TabardB", "LowerTorso", "TabardB", P("TabardB"))
+joint("Cape", "UpperTorso", "Cape", P("Cape"))
 -- fixed attachments (rigid): rifle -> HandR, glow parts -> their segment
 local function fixed(jname, p0n, p1n)
 	local p0, p1 = parts[p0n], parts[p1n]

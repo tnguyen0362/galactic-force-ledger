@@ -332,6 +332,16 @@ local function heroPose(model: Model, state: RigState, dt: number, c: any)
 	setJoint(J, "AnkleL", CFrame.Angles(kTotL - hipWL + aL * w, 0, 0))
 	setJoint(J, "AnkleR", CFrame.Angles(kTotR - hipWR + aR * w, 0, 0))
 
+	-- cape/tabards: rigid hinges, pure FK from the hip angles already computed (3 CFrame writes, no physics/cloth, no allocation beyond that).
+	-- Skipped entirely when the rig has none of those joints (J lookups are nil-safe in setJoint).
+	do
+		local fL, fR = hipWL - lean, hipWR - lean
+		local fwdT, backT = math.max(fL, fR, 0), math.min(fL, fR, 0) -- forward-most / back-most thigh pitch
+		setJoint(J, "TabardF", CFrame.Angles(0.75 * fwdT + 0.5 * backT, 0, 0))
+		setJoint(J, "TabardB", CFrame.Angles(-0.55 * fwdT + 0.75 * backT, 0, 0))
+		setJoint(J, "Cape", CFrame.Angles(-(0.45 * fwdT - 0.6 * backT) * 0.8 - 0.05 * w, 0, 0))
+	end
+
 	-- ---- pelvis: height from the stance legs (idle: both legs plant), apex while airborne
 	local stanceL = (w < 0.01) and 1 or swL
 	local stanceR = (w < 0.01) and 1 or swR
