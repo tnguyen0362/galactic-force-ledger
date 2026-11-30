@@ -2790,19 +2790,55 @@ end
 
 function EnemyService.startCalls()
 	task.spawn(function()
-		local cachedRelay: Instance? = nil
+		-- stage G: call points are every live alarm beacon plus the legacy comms relay
+		-- interactable. Each point fires once per mission — a stronghold's two beacons are
+		-- two separate chances to raise the alarm, and shooting a point out (or killing the
+		-- channeling officer) is the counterplay. Channels are globally serialized: one
+		-- transmission at a time, so overlapping assaults cannot stack simultaneous waves.
+		local cachedPoints: { Instance } = {}
+		local usedPoints: { [Instance]: boolean } = {}
 		while true do
 			task.wait(0.5)
-			local relay = cachedRelay
-			if not relay or relay.Parent == nil then
-				relay = nil
-				for _, d in ipairs(workspace:GetDescendants()) do
-					if d:GetAttribute("GFInteract") == "Relay" then
-						relay = d
+			local points = cachedPoints
+			local stale = #points == 0
+			if not stale then
+				for _, pt in points do
+					if pt.Parent == nil then
+						stale = true
 						break
 					end
 				end
-				cachedRelay = relay
+			end
+			if stale then
+				points = {}
+				for _, d in ipairs(workspace:GetDescendants()) do
+					if d:IsA("BasePart") then
+						if d:GetAttribute("GFInteract") == "Relay" then
+							table.insert(points, d)
+						elseif d:GetAttribute("GFAlarm") == true and d:GetAttribute("GFDestroyed") ~= true then
+							table.insert(points, d)
+						end
+					end
+				end
+				cachedPoints = points
+			end
+			-- live re-check: a beacon destroyed after the scan is dead immediately, and any
+			-- channel running through it dies with it (shoot the panel, kill the call).
+			local channelActive = false
+			for model in pairs(actors) do
+				local state = calls[model]
+				if state and state.at and not state.done and not state.cancelled then
+					local cp = state.callpoint
+					if cp and (cp.Parent == nil or cp:GetAttribute("GFDestroyed") == true) then
+						state.cancelled = true
+						state.at = nil
+						model:SetAttribute("CallingUntil", nil)
+						workspace:SetAttribute("GF_CallCancelled", (workspace:GetAttribute("GF_CallCancelled") or 0) + 1)
+						workspace:SetAttribute("GF_BeaconCallKilled", (workspace:GetAttribute("GF_BeaconCallKilled") or 0) + 1)
+					else
+						channelActive = true
+					end
+				end
 			end
 			for model in pairs(actors) do
 				if model.Name == "Officer" then
@@ -2814,28 +2850,37 @@ function EnemyService.startCalls()
 							workspace:SetAttribute("GF_CallCancelled", (workspace:GetAttribute("GF_CallCancelled") or 0) + 1)
 						end
 						calls[model] = state or { cancelled = true }
-					elseif relay and model.PrimaryPart and not (state and state.done) then
-						local distance = (model.PrimaryPart.Position - relay.Position).Magnitude
-						if distance <= CALL_RANGE then
+					elseif model.PrimaryPart and not (state and state.done) then
+						-- nearest live, unfired call point in range
+						local best: Instance? = nil
+						local bestDist = math.huge
+						for _, pt in points do
+							if not usedPoints[pt] and pt.Parent and pt:GetAttribute("GFDestroyed") ~= true then
+								local distance = (model.PrimaryPart.Position - (pt :: BasePart).Position).Magnitude
+								if distance <= CALL_RANGE and distance < bestDist then
+									best = pt
+									bestDist = distance
+								end
+							end
+						end
+						if best then
 							state = state or {}
 							calls[model] = state
 							local actor = actors[model]
 							local evidence = actor and officerCallEvidence(model, actor, os.clock()) or nil
-							if not state.at and not state.cancelled and not relayCallUsed and evidence then
+							if not state.at and not state.cancelled and evidence and not channelActive then
 								state.evidence = evidence
 								state.at = os.clock() + CALL_TIME
+								state.callpoint = best
 								model:SetAttribute("CallingUntil", state.at)
 								workspace:SetAttribute("GF_LastCall", model.Name .. ":started:" .. evidence)
+								channelActive = true
 							elseif state.at and not state.done and os.clock() >= state.at then
-								if relayCallUsed then
-									state.done = true
-									state.cancelled = true
-									state.at = nil
-									model:SetAttribute("CallingUntil", nil)
-								else
 								state.done = true
 								state.at = nil
-								relayCallUsed = true
+								if state.callpoint then
+									usedPoints[state.callpoint] = true
+								end
 								workspace:SetAttribute("GF_RelayCallUsed", true)
 								model:SetAttribute("CallingUntil", nil)
 								local centre = model.PrimaryPart.Position
@@ -2851,7 +2896,6 @@ function EnemyService.startCalls()
 								workspace:SetAttribute("GF_Reinforcements", (workspace:GetAttribute("GF_Reinforcements") or 0) + 1)
 								workspace:SetAttribute("GF_LastCall", model.Name .. ":reinforcements")
 								workspace:SetAttribute("GF_CallCompletedBy", tostring(workspace:GetAttribute("GF_CallCompletedBy") or "") .. model.Name .. "@" .. string.format("%.1f", os.clock()) .. ";")
-								end
 							end
 						end
 					end
