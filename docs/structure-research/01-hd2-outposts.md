@@ -1,180 +1,165 @@
 # HD2 outposts & fortresses — case study
 
-Author: epsilon. Date: 2026-11-30. Sources: Simon Sundström level-design portfolio
-(simonsundstrom.com/helldivers-2 — primary, an actual HD2 level designer), helldivers.wiki.gg
-(Automaton Outpost, Automaton Fabricator, Bug Nest, Bug Hole, Bug Breach, Dropship),
-helldivers.fandom.com (Spawn Mechanics — community reverse-engineering, marked as working
-theory), N4G/Reddit commissar-flare analysis, Steam forums.
-
----
+Scope: enemy installations in Helldivers 2 (HD2), emphasizing Automaton outposts/fortresses, with Terminid nests as the contrasting construction language. Evidence is strongest for tier counts, destruction rules, annotated fortress layouts, turret behavior, and designer process. Exact footprint dimensions and gate widths are **not publicly documented**; where estimated below, they are marked uncertain. Community wiki data is live-service dependent and may lag patches.
 
 ## 1. How HD2 builds installations
 
-### The architecture (confirmed by a level designer)
+### 1.1 The production model: authored stamps inside procedural terrain
 
-A "level" in HD2 is **a confined authored area inserted into procedural world generation** —
-exactly our stamp architecture. Designer constraints (Sundström, primary):
+- HD2's "levels" are confined authored spaces inserted into procedural generation. Designers work within a maximum diameter and deliberately avoid making every location circular, because repeated circular stamps become obvious in the generated world (source: https://www.simonsundstrom.com/helldivers-2).
+- Level designers sculpt terrain, place meshes, objective logic, enemy spawn markers, decals/VFX, random groups, and lights; before release they test navigation for all enemies, terrain paint across planets, and nighttime lighting (source: https://www.simonsundstrom.com/helldivers-2).
+- The stamp system is modular and kitbash-friendly. Lead level designer Michiel Werring describes several modular kits built to support vertical environments, plus hundreds of quickly sketched or four-minute-blocked candidate locations. Two explicit design problems were faction-specific combat and making locations strong when approached from any direction (source: https://www.michielwerring.com/helldivers-2.html).
+- Kevin Miles describes city/factory generation as packing 2D stamp shapes on a Voronoi grid, with ideal stamp sizes chosen to improve packing. He tuned map sizes, object counts, and player sightlines for performance (source: https://kevmiles.net/helldivers.php).
+- Community map-seed documentation states that locations — objectives, optional objectives, outposts, extraction, and POIs — are handmade locations tiled onto a circular zone and can be placed in any orientation (source: https://wiki.blitzdivers.org/strategy/map-seeds).
+- A reverse-engineering analysis claims generation first spreads mission/extraction/outpost locations, repairs unreachable areas, places stamp packages, then bakes heightmap/navmesh/playable-area/minimap downstream. This is plausible but unofficial; treat it as unverified (source: https://zushinzackery2-ship-it.github.io/blog/posts/42-helldivers2-map-generation-pipeline/).
 
-- maximum diameter per level; **avoid circular layouts** because perfect circles become
-  visible as artificial in the world generation — shape variety is camouflage
-- designers hand-place: meshes, objective logic, **enemy spawn markers**, decals/VFX, lights,
-  and **"random groups"** — randomized element groups inside authored levels, i.e. controlled
-  variety within a fixed stamp
-- pre-ship validation: navigation for ALL enemies, terrain paint across planets, nighttime
-  lighting — a validation culture with named checks
+### 1.2 Outpost taxonomy and distribution
 
-### Spatial composition (the core layout method)
+- Automaton outposts are optional destruction objectives containing Fabricators/Bulk Fabricators, MG emplacements, explosive barrels, barbed wire, proximity mines, samples, and guards. Clearing means destroying every Fabricator, after which that local production stops (source: helldivers.wiki.gg/wiki/Automaton_Outpost).
+- Automaton tier counts and end-of-mission rewards: Small = 1 Fabricator / 5 XP / 50 requisition; Medium = 1-3 / 10 XP / 100; Heavy = 3-4 / 20 XP / 150; Fortress = 6 / 40 XP / 200 plus Confidential Data (source: helldivers.wiki.gg/wiki/Automaton_Outpost).
+- Terminid nest tier counts: Light = 1-3 holes, Medium = 4-5, Heavy = 3-10, Mega = 11-14. Reward tiers are the same XP/requisition ladder; Mega nests can contain a Mutated Egg worth bonus samples (source: helldivers.wiki.gg/wiki/Bug_Nest).
+- Difficulty controls both count and tier mix. Examples from the current wiki table: difficulty 2 has 4 total, all Light; difficulty 3 has 5-9 total split 3-6 Light + 2-3 Medium; difficulty 4 has 4-9 total split 2-5 Light + 1-3 Medium + 1 Heavy; difficulty 10 has 4-9 total split 0-3 Light + 1-3 Medium + 1-3 Heavy + 0-1 Giant (source: helldivers.wiki.gg/wiki/Difficulty).
+- Blitz Divers states that Super Helldive always has 1 Fortress/Mega Nest and 2 Heavy outposts, with variable Light/Medium counts. This conflicts slightly with the wiki's 0-1 Giant / 1-3 Heavy range; likely explanation is generation-failure edge cases or patch timing, so treat exact guarantees as uncertain (source: https://wiki.blitzdivers.org/strategy/map-seeds).
+- Mission-map radius scales upward with difficulty: 250m at difficulty 1, 300m at 2, 350m at 3, and 400m by difficulty 4. Thus even a "large" installation is normally a compact island inside a much wider patrol/approach space (source: helldivers.wiki.gg/wiki/Difficulty).
+- Four Automaton fortress layout variants are documented by name: Bunker Hell, Sauron, Turret Trap, and Crane (source: helldivers.wiki.gg/wiki/Automaton_Outpost). Four Mega Nest maps are also named: Bug City, Boneyard, Spire, and Crater (source: helldivers.wiki.gg/wiki/Bug_Nest).
 
-Sundström's stated method: break the level into **clearly defined areas** (a Super Earth base:
-storage area / living area / work area), then use **height variation, color, and gameplay to
-make each area distinct** so players can digest the space at a glance. **The objective area
-gets extra weight — typically the highest point in the level.**
+### 1.3 Automaton compounds: tier anatomy
 
-### The outpost taxonomy (wiki-confirmed)
+- **Light outposts:** usually one Fabricator plus light defenses — barbed wire, contact mines, machine-gun positions — guarded mostly by Troopers and occasional medium units (source: helldivers.fandom.com/wiki/Automaton_Outpost).
+- **Medium outposts:** 2-3 Fabricators in community descriptions, with walls, cages, multiple turrets including Heavy Fusion Repeaters, pillboxes, and towers sometimes topped by Cannon Turrets (source: helldivers.fandom.com/wiki/Automaton_Outpost).
+- **Heavy outposts:** large steel-covered sites using pits, bridges, staging platforms, high walls, multi-level pillboxes/emplacements, paired Fabricators, elite units such as Tanks or Factory Striders, and one or more Cannon Towers (source: helldivers.fandom.com/wiki/Automaton_Outpost).
+- **Fortresses:** the densest infantry-defense environments. They combine Bunker Turrets, Cannon Turrets, MG emplacements, mines, walls, elevation, and sometimes a central Detector Tower (source: helldivers.wiki.gg/wiki/Automaton_Outpost).
+- The Fabricator itself is a rectangular production building with a front door and two upper vents. It continuously deploys light Automatons until its reserve is exhausted or it is destroyed. Weak-route demolition: explosive demolition force 20 inside a vent; hard-route demolition: force 40+ against the outer shell. Current wiki stats give 1,500 health and Tank I armor; foundation walls/debris can absorb outside explosions, so shots are advised against roof/upper shell (source: helldivers.wiki.gg/wiki/Automaton_Fabricator).
+- A destroyed Fabricator explodes with enough force to damage, ragdoll, or kill nearby units and players. This makes demolition both a door-opening tool and a local crowd-clearing event (source: helldivers.wiki.gg/wiki/Automaton_Fabricator).
 
-| tier | contents | reward scaling |
-|---|---|---|
-| light outpost | 1 fabricator, barbed wire, contact mines, MG turret, trooper guards | 5 XP / 50 req |
-| medium | 2–3 fabricators, walls, cages, multiple turrets incl. fusion repeaters, pillboxes, towers sometimes topped with heavy cannon | 10 / 100 |
-| heavy | large area, pits/bridges/staging platforms/high walls, paired fabricators, multi-level pillboxes, elite garrison (tanks, factory striders), cannon towers | 20 / 150 |
-| fortress | Super-Helldive-only magnitude, medium cannon turrets at disadvantageous points, sometimes a **Detector Tower at center** | — |
+### 1.4 Fortress layout anatomy: four documented variants
 
-Terminid nests parallel this: light/medium/heavy/mega nests with 1–14 bug holes, holes
-clustered (3–5 visible clusters), mega nests adding mutated-egg loot incentives.
+The following counts are read from community-annotated minimaps. They count Fabricators, Cannon Turrets, and Bunker Turrets, but **not** every MG nest, mine, infantry guard, wall segment, or scenic piece.
 
-### Fortress design principles (Sundström's own highlights)
+| Variant | Fabricators | Cannon Turrets | Bunker Turrets | Distinguishing anatomy |
+|---|---:|---:|---:|---|
+| Bunker Hell | 6 | 4 | 11 | Two large elevated/inaccessible sides, a bridge across the gap, one Fabricator on/near the bridge, oblong perimeter, nearly 360-degree turret coverage; right side is safer but still covered by two Bunker Turrets (sources: helldivers.wiki.gg/wiki/Automaton_Outpost; https://wiki.blitzdivers.org/fortresses/bunker-hell). |
+| Sauron / Mordor | 6 | 4 | 3 | Central Detector Tower, oblong compartmented base, southeastern least-guarded path protected by mines and an MG nest; Detector Tower is not required for fortress clear credit (sources: helldivers.wiki.gg/wiki/Detector_Tower; https://wiki.blitzdivers.org/fortresses/mordor). |
+| Turret Trap / Wheel | 6 | 5 | 7 | Near-circular/“wheel” footprint, dense overlapping turret arcs, a northwestern climbable hill, and high ground that can reveal many Fabricators but is itself guarded (sources: helldivers.wiki.gg/wiki/Automaton_Outpost; https://wiki.blitzdivers.org/fortresses/cliff). |
+| Crane | 6 | 5 | 0 | Circular/ring-like fortress with a large crane landmark, no Bunker Turrets, and a comparatively unguarded climbable hill/back path (sources: helldivers.wiki.gg/wiki/Automaton_Outpost; https://wiki.blitzdivers.org/fortresses/Crane). |
 
-- **Layered**: "the deeper you go, the more fortified it becomes" — defense-in-depth is the
-  organizing principle, not a uniform perimeter
-- **Multiple ways to enter the base** — explicitly designed, not emergent
-- Large tower as centerpiece — the landmark organizing the layout
-- **Start symmetrical, then break symmetry on one side** — asymmetry as deliberate craft
-- Terminid fortress: giant central pillar landmark, the level spirals around it down into
-  the nest core — verticality as descent-into-danger narrative
-- S-shaped valley layout: breaks line of sight AND puts key objects at both ends of the S —
-  geometry doing double duty
+- Simon Sundström's design notes for Automaton fortresses match what the maps show: one variant emphasizes layers that become more fortified deeper inside; another uses a large central tower, starts symmetrical, then breaks symmetry on one side. Both explicitly provide multiple ways to enter (source: https://www.simonsundstrom.com/helldivers-2).
+- Fabricators are distributed around compartments, edges, raised platforms, and occasional pairs rather than concentrated in one neat row. The result is that one angle or one stratagem rarely reveals all six, but careful reconnaissance can still chain long-range kills.
+- Community clears repeatedly exploit asymmetry: Bunker Hell has a safer right side and a dangerous inner “Florida corner”; Sauron has a least-guarded mined approach; Crane has a climbable rear route; Turret Trap has a climb that is itself trapped by cannon/bunker coverage (sources: the four Blitz Divers fortress pages above).
+- Heavy outposts use the same distribution logic at smaller scale. Tank Factory puts Fabricators at opposite ends and turns the crossing between them into a danger zone overlooked by 2 Tanks and 3 MG positions; Slaughterhouse spreads 4 Fabricators around a raised central platform with 1 Cannon Turret; Hulk Town uses 4 Fabricators including a side-by-side pair whose explosions can chain; MG Mountain puts 4 in a straight line behind mine/MG-covered approaches, with the rear much safer (sources: Blitz Divers heavy-outpost pages: tank-factory, slaughterhouse, hulk-town, mg-mountain).
 
-### Defense-in-depth for defense missions (Evacuate High-Value Assets)
+### 1.5 Entrances, gates, walls, and verticality
 
-Three explicit layers (outer/middle/inner), **each layer deliberately different gameplay**.
-The inner "last stand" layer **removes the option to defend from the wall top** and places
-turrets/ammo inside to force the intended within-walls defense — subtraction as a design tool.
-Chokepoints pushed hard around objective pillars: enemies funneled into designed kill zones.
+- Standard Automaton outposts are not simple wall rings with one front gate. Medium/heavy sites mix partial walls, cages, fences, pillboxes, pits, bridges, staging platforms, open low ground, elevated inaccessible edges, and climbable terrain backdoors.
+- Community fortress guides assert that fortresses have rear exits/backdoors; at least some are blocked by destructible fencing. This is a player-guide observation rather than an official rule, so treat “every fortress” as uncertain (source: https://www.youtube.com/watch?v=lmekiaTBIB4).
+- The clearest authored entrance spectrum is visible in the fortress variants: inaccessible elevated sides (Bunker Hell), climbable hills (Crane/Turret Trap), a mine/MG-covered low route (Sauron), open low-elevation lanes, and bridge/upper routes.
+- HD2's newer Megafactory biome makes gate logic explicit: massive perimeter gates start closed, can be destroyed with demolition force 40, have 6,000 health/Heavy armor/800% durability, and Automatons open them when close. Alternative access points include culverts with broken grates and broken wall sections. Heavy enemies including Factory Striders can pass through these entrances (source: helldivers.wiki.gg/wiki/Automaton_Megafactory).
+- No reliable public source gives gate width. Because Factory Striders pass, the correct design constraint is “heavy-unit width plus navigation clearance,” not infantry door width. Exact meters remain uncertain.
+- Verticality is functional rather than decorative: tall Cannon Turret pillars create close-range dead zones because barrels cannot depress enough; short-pillar variants remove that weakness. Climbable hills reveal Fabricators but often have a turret ambush at the top (sources: helldivers.wiki.gg/wiki/Cannon_Turret; https://wiki.blitzdivers.org/fortresses/cliff).
 
-### The destructible-spawn-infrastructure pattern (the mechanical heart)
+### 1.6 Static defense pieces and their spatial logic
 
-**Fabricators and bug holes continuously produce units until destroyed.** This is the single
-most important structural mechanic in HD2:
+- **Cannon Turret:** an Annihilator tank turret on a concrete pillar. It idly aimed skyward, activates when a player enters its barrel-side view or fires near/at it, flashes red about 1 second before firing, then reloads for roughly 8 seconds. Main health is 2,100; the rear heatsink has 750 health, weaker armor, and 200% transfer to main. Tall pillars cannot hit close targets (source: helldivers.wiki.gg/wiki/Cannon_Turret).
+- **Bunker Turret:** a compact 400-health turret common on Command Bunkers and difficulty-10 fortresses. It fires a two-round burst then cools down for about 5 seconds, has a rear heatsink, and is documented with roughly 150m range. It is small on radar and hard to read at night/weather (source: helldivers.wiki.gg/wiki/Bunker_Turret).
+- **MG emplacements:** Light Fusion Cyclers and Heavy Fusion Repeaters are physical manned weapons with gunshields. Light fires 1,200 RPM in 2.2s bursts; heavy fires 300 RPM in 8-round bursts with much better penetration. If the operator is killed, Helldivers can use the emplacement themselves — a crucial proof that HD2 treats defenses as positions, not just autonomous props (source: helldivers.wiki.gg/wiki/Automaton_MG_Emplacement).
+- **Mines/wire/explosives:** light defenses slow or punish entry rather than killing alone. Sauron's least-guarded route still uses a minefield plus one MG nest, demonstrating that “easy” entrances are usually cost centers, not free holes (source: https://wiki.blitzdivers.org/fortresses/mordor).
+- **Command Bunkers** are a separate objective archetype but explain fortress turret language: a central armored bunker with 4 bunker walls, 4 fusion casemates, 4 fusion turrets, and 4 rear vents, protected both by the structure and small satellite pockets of Automatons (source: helldivers.wiki.gg/wiki/Destroy_Command_Bunkers).
+- **Mortar Emplacements** can spawn inside an Automaton outpost alongside Fabricators, ammo, and samples. They only fire when other Automatons have spotted targets, and their documented engagement band is 50-150m; this creates a structure-level reason to control spotters rather than simply rush the gun (source: helldivers.wiki.gg/wiki/Mortar_Emplacement).
 
-- fabricator HP 1500, two destruction paths: grenade/explosive INTO the vent (demo force 20)
-  vs raw exterior demolition (demo force 40) — a skill path and a power path
-- bug holes same pattern: grenade inside vs heavy ordnance outside; you can physically fall
-  into a hole and die — hazard detail
-- destruction is visible and persistent: the orange smoke column stops, the nest goes quiet
-- **produced units gather into roaming patrols** — installations are the SOURCE of map-wide
-  pressure, not just a static garrison. Kill the factory and the patrol pressure in the whole
-  region actually thins
-- loot incentive embedded: samples inside nests/outposts, malfunctioning hellpods, eggs in
-  mega nests — reward placed inside danger
+### 1.7 Dimensions and spacing
 
-### Turret anatomy
+- Reliable per-stamp dimensions are not published. The hard map scale is 65m per large minimap square and 13m per inner square (source: helldivers.wiki.gg/wiki/Map).
+- **Uncertain planning estimates only:** light Automaton sites read as roughly 20-50m across; medium sites 40-90m; heavy sites 80-150m on their long axis; fortresses and mega nests about 130-200m across. Fabricators within large bases often sit tens of meters apart, not within one grenade/barrage footprint. These are broad order-of-magnitude estimates from map/visual comparisons, not extracted engine data; error may exceed ±25%.
+- The important dimensional lesson is ratio, not exact size: even the biggest installation occupies perhaps one sixth to one quarter of the 800m diameter of a difficulty-4+ mission map, leaving substantial space for patrol interception, long-range reconnaissance, flanking, and retreat.
 
-Cannon turrets/mortars follow automaton design philosophy: **glowing weak spot on the back** —
-positioning counterplay. Attack angle matters; stealth approach grants weak-point access.
-Consequence: turret ORIENTATION is a real defense decision and flanking is always live.
+### 1.8 Terminid hives as the contrast
 
-### The reinforcement alarm economy (the genre-defining mechanic)
+- Terminid nests replace manufactured perimeters with terrain and organic excavation: bowls, craters, dugouts, rock-like walls, spore fog, bones, and holes whose yellow-orange plumes are visible objective markers. Heavy nests are often bowl-shaped and hard to escape; the wiki explicitly advises remembering an exit before becoming overwhelmed (source: helldivers.wiki.gg/wiki/Bug_Nest).
+- Standard Bug Holes continuously spawn Terminids until destroyed. They use the same two-route demolition logic as Fabricators: explosive force 20 inside the hole, or force 40+ against the outer structure. Medium holes share standard hole stats; Bile Titan holes are much larger and require force 40 (source: helldivers.wiki.gg/wiki/Bug_Hole).
+- When an explosive reaches inside, the hole collapses in on itself. This is a highly legible local state change even before the whole nest is cleared (source: https://www.gamerguides.com/helldivers-2/guide/missions/objectives/how-to-close-bug-terminid-holes-helldivers-2).
+- Holes are arranged as spatial puzzles. The documented “10-hole” Heavy Nest is a circular crater with most holes facing inward around the rim and one interior/central complication; clearing requires repositioning around the rim rather than standing at one entrance (source: https://wiki.blitzdivers.org/heavy-nests/10-hole).
+- Crater Mega Nest is the vulnerable extreme: a broad crater with holes burrowed in a ring around the edges, few fortifications, and one partial central wall guarding elite holes. The wiki's annotated map shows 11 holes total: 7 regular, 3 medium, and 1 Titan hole (sources: helldivers.wiki.gg/wiki/Bug_Nest; https://wiki.blitzdivers.org/mega-nests/crater).
+- Spire Mega Nest is a ring of dugouts around a huge central rock spire, with high inner-ring walls protecting elite holes. Its annotated map shows 11 holes: 7 regular and 4 medium; Blitz Divers notes no Titan hole. The spire can block orbital fire depending on attack orientation, while Eagle attack angles can bypass some of that cover (sources: helldivers.wiki.gg/wiki/Bug_Nest; https://wiki.blitzdivers.org/mega-nests/spire).
+- Sundström's two Terminid fortress notes describe even stronger authored shapes: one level spirals around a huge central pillar from an elevated start down toward the nest core; another is an S-shaped valley specifically used to break sightlines and place key objects at both ends. The exact mapping of these descriptions to named retail variants is uncertain (source: https://www.simonsundstrom.com/helldivers-2).
+- Sundström also found that ordinary cover can make fighting Terminids **harder** for players because a melee faction disappears behind it and emerges at close range. Cover is therefore faction-dependent, not universally player-positive (source: https://www.simonsundstrom.com/helldivers-2).
+- On difficulty 8+, some Heavy/Mega nests include a Titan hole; on difficult small-heavy variants, a 3-hole Heavy Nest often compensates with an already spawned heavy defender such as a Charger (source: helldivers.wiki.gg/wiki/Bug_Nest).
 
-Verified across wiki + community reverse-engineering:
+### 1.9 Garrisons, patrols, alarms, and reinforcement escalation
 
-1. An enemy unit spots the player → the unit performs a **visible, readable, interruptible
-   signal**: automatons fire a red flare into the sky; terminids rear up and scream pheromones
-   (orange mist). The tell is the counterplay window.
-2. ~10 seconds later reinforcements arrive near the signaler (bot dropships / breach holes).
-3. **Killing or staggering the signaler before the call completes prevents the wave entirely.**
-   Perfect play can theoretically prevent all reinforcements.
-4. Map-wide cooldown 2–5 minutes (scales with difficulty and player count), one event at a
-   time; a booster exists to extend the cooldown.
-5. Detection model: sound + LOS — one distant shot doesn't find you, sustained noise within
-   ~150m does; scout armor shrinks detection radius. Alarmed squads propagate to squads in
-   their line of sight.
-6. **Design-evolution lesson**: originally only Commissars (a distinct, identifiable unit) could
-   fire flares — creating a priority-target metagame. A later patch spread the ability to most
-   bots. Community consensus (N4G/Reddit) is that this was a mistake: it destroyed the strategic
-   removal layer — "that cherry is getting popped whether you like it or not." **Concentrating
-   alarm capability in identifiable specialists creates gameplay; distributing it removes gameplay.**
+- Spawn taxonomy has four conceptually different groups: static guards at POIs/objectives/outposts; reinforcement spawns from drops/breaches; Fabricator/Nest-produced units that generally idle near their parent unless aggroed; and map patrols. This taxonomy is community reverse-engineering, but it matches observed play and should be treated as a model rather than confirmed code (source: helldivers.wiki.gg/wiki/Spawn_Mechanics/Archive).
+- Objectives may spawn with or without a garrison. A garrison is usually about a patrol's worth of enemies spread through the location. Satellite positions contain 3-5 enemies, often behind concrete barricades/fences or in small Automaton emplacements, far enough away that they do not automatically join every objective fight (source: helldivers.wiki.gg/wiki/Stealth).
+- Automaton light infantry — Troopers, Raiders, Marauders, Rocket Raiders, Commissars, etc. — can fire a flare that calls a Bot Drop. The flare draw/launch animation is long enough to interrupt; killing or staggering the caller before launch prevents the drop (sources: helldivers.wiki.gg/wiki/Trooper; helldivers.wiki.gg/wiki/Stealth).
+- The ability was once concentrated in Commissars, creating a priority-target puzzle, before patches spread it to most light bots. Community criticism of that change is useful evidence that alarm capability is more interesting when attached to identifiable specialists (sources: helldivers.wiki.gg/wiki/Trooper; https://n4g.com/articles/helldivers-2-commissar-flares-and-the-larger-problem-of-automaton-reinforcements).
+- Terminids use an equivalent but more readable channel: an eligible unit adopts a stance, makes a distinct retching/calling sequence, and emits visible orange pheromone mist before a Bug Breach. Scavengers, spitters, pouncers, hunters, warriors, brood commanders, alpha variants, and hive guards are eligible (source: helldivers.wiki.gg/wiki/Bug_Breach).
+- Enemy reinforcement calls share a mapwide internal cooldown, approximately 2-5 minutes depending on difficulty. The cooldown is fixed during the mission; the Localization Confusion booster increases it by about 15% (example given: solo difficulty 9 from ~2:30 to ~2:52.5). It does not delay arrival once triggered or shrink the responding force (source: helldivers.wiki.gg/wiki/Localization_Confusion).
+- Detector Towers are structure-mounted alarm logic: a rotating red vision cone with 150m range. Prone players are invisible, very close players sit in a blind zone, and if spotted the tower sounds an alarm and continuously summons bot drops at the last known position until it loses sight. In fortresses they are optional to kill, do not count toward Fabricator completion, and their alarm bypasses the normal global flare cooldown (source: helldivers.wiki.gg/wiki/Detector_Tower).
+- Nests become locally hotter when noticed: undisturbed Terminids roam inside, but on noticing a Helldiver they attempt a breach while holes produce additional reinforcements (source: helldivers.wiki.gg/wiki/Bug_Nest).
+- Clearing installations has a strategic cost: after half the outposts/nests in the mission area are destroyed, patrol spawns increase. Thus base destruction both removes local spawn capacity and raises global pressure (sources: helldivers.wiki.gg/wiki/Automaton_Outpost; helldivers.wiki.gg/wiki/Bug_Nest).
 
----
+### 1.10 Objective embedding
+
+- Outposts are pure destruction objectives embedded in the defense: the things that must die are also the things producing defenders. They can often be destroyed from outside the perimeter with line of sight, so the layout problem is not “reach a console” but “find enough angles or spend enough firepower.”
+- HD2 distinguishes occupational objectives from destruction objectives. Occupational objectives require presence — terminals, uploads, or Hellbombs — while destruction objectives can sometimes be completed from standoff range. Hellbombs count as occupational because they must be called/armed/defended inside the site (source: helldivers.wiki.gg/wiki/Stealth).
+- Launch ICBM is a human installation objective, not an enemy production base, but its spatial embedding is instructive: launch codes at one of three human-structure variants, generator/fuel substeps at higher difficulties, then a central silo requiring 4 manual hatch locks, a 60-second raise, 30-second fueling, coordinate lock, and 10-second launch countdown. The objective forces movement around a large site rather than one terminal interaction (source: helldivers.wiki.gg/wiki/Launch_ICBM).
+- Upload Escape Pod Data is a compact spatial objective: stratagem available within 30m, upload lasts 40s, progress drains if the uploader leaves/dies, and starting it resets the enemy reinforcement cooldown (source: helldivers.wiki.gg/wiki/Upload_Escape_Pod_Data).
+- Enemy tactical structures plug into bases rather than existing as isolated widgets: Detector Towers can sit at fortress centers, Mortar Emplacements can share outposts with Fabricators, and Command Bunkers have satellite guard pockets. The installation is therefore a system of mutually supporting objects, not a skin around a single objective prop.
+- The inverse case is also instructive. Evacuate High-Value Assets is a fortress-like player defense: high walls, one narrow enemy chokepoint, player-controlled gates, and layered fallback positions. Reporting and wiki documentation describe how doors/gates segment the route, while Sundström notes that turret/ammo placement and even removal of some wall-top defense options were used to force the intended final-layer behavior (sources: https://www.pcgamer.com/games/third-person-shooter/helldivers-2s-new-mission-type-is-the-glorious-helms-deep-holdout-defense-that-ive-dreamed-of-for-months/; helldivers.wiki.gg/wiki/Evacuate_High-Value_Assets; https://www.simonsundstrom.com/helldivers-2).
+
+### 1.11 Approach design
+
+- HD2 bases support several simultaneous solution classes: long-range sniping of Fabricators/holes, orbital/Eagle bombardment, frontal explosive breach, infantry infiltration through a weak lane, stealth/prone bypass, vertical insertion by elevation/jump equipment/Hellpod, and exploitation of turret rear weak points or dead zones.
+- The strongest recurring pattern is “many entrances, none free.” A rear climb may bypass the wall but has a turret at the top; the least-guarded path has mines and an MG; the elevated side is inaccessible but blocks orbital line of sight; the front has the clearest route and the densest fire.
+- Turret orientation is a first-class layout variable. Cannon and Bunker Turrets have limited facing/turning behavior, rear heatsinks, and range/depression constraints; annotated fortress maps literally draw turning arcs. Flanking therefore changes the defense puzzle rather than merely choosing a different corridor.
+- Terrain is part of the fortification. Cliffs, hills, water, craters, bowls, spires, and rock walls decide which holes/Fabricators are visible. Designers intentionally break sightlines with S valleys, central towers/spires, interior walls, and elevation changes (source: https://www.simonsundstrom.com/helldivers-2).
+- Readability still survives the chaos: Fabricator smokestacks/doors, orange hole plumes, red Detector Tower beams, large towers/spires, and distinct fortress silhouettes let players identify target type and layout before committing (source: https://www.simonsundstrom.com/helldivers-2).
+
+### 1.12 Destruction and aftermath
+
+- Fabricator death is mechanically terminal — production stops and clear credit advances — but also tactically violent because the explosion can kill/ragdoll nearby actors. The shell/foundation/debris language means the base does not become a clean empty lot (source: helldivers.wiki.gg/wiki/Automaton_Fabricator).
+- Bug holes collapse closed and stop producing units. Titan holes can even be closed by a Hellpod landing on them or, in a notable edge case, by a Bile Titan carcass falling onto the opening (source: helldivers.wiki.gg/wiki/Bug_Hole).
+- Turrets become inert wrecks when killed; their rear weak points reward flanking even after the frontal armor has done its job. Command Bunker and Detector Tower patch notes mention fixing incorrect collision left behind after destruction, evidence that wreck collision/state cleanup is an explicit validation concern (sources: helldivers.wiki.gg/wiki/Destroy_Command_Bunkers; helldivers.wiki.gg/wiki/Detector_Tower).
+- Fortress completion only requires all six Fabricators. Detector Towers, surviving turrets, mines, walls, and guards can remain as hazards; the site is “cleared” economically but not necessarily safe to loot or cross.
+- Persistent visual aftermath appears conservative in vanilla. A popular mod exists specifically because players wanted destroyed Fabricators to keep a fire/smoke pillar for 4-5 minutes and read as smoking craters; it also notes that vanilla tank/turret smoke may fail to appear for clients. Treat the mod as evidence of a readability gap, not as vanilla behavior (source: https://www.nexusmods.com/helldivers2/mods/8356).
+
+### 1.13 Scale and performance thinking
+
+- A heavy Automaton outpost commonly has 3-4 destructible Fabricators, about 0-2 Cannon Turrets in the documented layout examples, multiple MG positions, mines/wire, walls/platform pieces, and perhaps elite vehicles. A fortress has 6 Fabricators plus roughly 4-5 Cannon Turrets and 0-11 Bunker Turrets depending on variant, before counting MG positions, mines, walls, props, and infantry.
+- A Mega Nest has 11-14 hole objects plus organic wall/rock/dugout dressing and roaming defenders. These are low “unique object” counts but high tactical density because every object has a role and overlapping relationships.
+- HD2 does not appear to solve density by scattering unlimited unique props. It uses authored modular kits, repeated pieces, strong silhouettes, controlled “random groups” inside authored levels, and a handful of interactive objects. Miles explicitly ties object-count and sightline tuning to performance in dense cities (sources: https://kevmiles.net/helldivers.php; https://www.simonsundstrom.com/helldivers-2).
+- The unofficial reverse-engineering analysis observed a runtime sample with 13 LevelGenerationLocation entries and 800 stamp resources; regardless of exact interpretation, the important idea is that stamps/resources are shared inputs to generation, then navmesh/minimap are baked after placement. Treat the numbers as unverified (source: Shrei HD2 map-generation pipeline).
 
 ## 2. Why it works
 
-- **Destruction is the objective language.** Everything important can be shot apart with
-  weapons, the act is visible at range (smoke column stops), and the consequence is real
-  (spawning stops). No abstract completion — the world physically changes.
-- **Installations are engines, not arenas.** Because fabricators produce patrols, the outpost
-  matters even if you never enter it — it is the reason the region is dangerous. Destroying it
-  is map-level impact, which makes an optional objective feel mandatory in a good way.
-- **The alarm economy creates the stealth-then-loud arc for free.** Every encounter begins as
-  a puzzle (can I kill the flare-unit first?) and degenerates into chaos (the drop is coming
-  anyway) — and BOTH states are fun. The failure state is a different game, not a punishment.
-- **Layering creates the deepening-commitment narrative.** Players feel themselves going
-  deeper into danger because the fortification literally deepens. The level tells the story
-  the mission script doesn't have to.
-- **Legibility at battlefield range**: orange smoke columns, glowing weak points, detector
-  towers, landmark pillars — HD2 never uses UI markers where geometry can speak.
-
----
+1. **The objective is visible damage, not abstract interaction.** Players understand “destroy all production holes/buildings” immediately, and every destroyed piece produces a local explosion/collapse plus a strategic reduction in enemy production.
+2. **The base is a puzzle of overlapping coverage.** Cannon arcs, Bunker Turret range, MG shields, mines, walls, elevation, and Fabricator placement create a partial-information tactical problem. Reconnaissance matters before resources are spent.
+3. **There is no single correct verb.** A squad can bombard, snipe vents, infiltrate, flank heatsinks, use a Hellpod as a weapon, bait gates open, or exploit a climbable rear hill. This supports different loadouts and player skill without making any route free.
+4. **Depth beats perimeter strength.** The outer layer slows/detects, the middle layer channels and punishes, and the inner layer hides the highest-value objects. Sundström explicitly describes fortresses becoming more fortified deeper inside.
+5. **Asymmetry creates memory and mastery.** Players learn “Crane has a climb,” “Sauron has the mined low route,” “Tank Factory has the lethal crossing,” then recognize variants in new terrain/orientations. Procedural placement varies the approach while authored composition preserves identity.
+6. **Alarm is a resource economy.** A flare/pheromone call is not instant or invisible: it is a readable animation that can be interrupted. Detector Towers create a structural exception with ongoing pressure. The result is a constant race between precision and escalation.
+7. **Destruction has cost as well as benefit.** Clearing removes local production and grants rewards, but after half the installations are cleared, global patrol pressure rises. Players must decide order, timing, and whether a distant outpost is worth the heat.
+8. **Terminid and Automaton installations teach different movement.** Bot bases reward cover, angles, armor penetration, and rear arcs; bug bowls reward route memory, close-range hole placement, crowd control, and escape planning. Even cover value is faction-dependent rather than universally positive.
+9. **Objectives move players through space.** ICBM locks, fuel valves, satellite generators, mortar spotters, Detector Towers, and distributed holes/Fabricators all prevent “stand at the waypoint” play.
+10. **Authored landmarks make procedural maps legible.** Central towers, cranes, spires, smoke plumes, red detector beams, orange spore columns, and distinctive perimeter silhouettes provide instant orientation in chaotic weather, darkness, and combat.
 
 ## 3. Translations into our stamp system
 
-1. **Destructible spawn-infrastructure is the missing objective type.** Our destroy objectives
-   are static cores. Add: sites gain a spawner element (the stronghold keep or a dedicated
-   fabricator-equivalent structure) that produces patrols in the region until destroyed —
-   making optional destruction objectives regionally meaningful. *(vocabulary, alarm-economy —
-   beat 2/6)*
-2. **Two-path destruction.** Cores should have a weak-point path (flank/angle/inside shot —
-   low cost, high skill) and a brute-force path (heavy ordnance — high cost). Our cores currently
-   have uniform HP — add armor-facing directionality: rear/vent weak point with multiplied
-   damage. *(vocabulary — beat 4/6)*
-3. **Alarm capability concentrated in identifiable specialist units.** When we build per-base
-   alarms: the flare-popper must be a distinct, recognizable unit type (our Officer is the
-   natural fit), never distributed across all units. The HD2 commissar lesson is a proven
-   negative example. *(alarm-economy — beat 2/4)*
-4. **The visible interruptible tell.** Alarm calls need a seconds-long readable animation/effect
-   (flare, signal beam) with a kill-or-stagger interruption window. Never instant, never
-   invisible. *(alarm-economy — beat 2)*
-5. **Alarm cooldown + one-at-a-time budget.** HD2's 2-5min map-wide cooldown prevents alarm
-   spam from cascading into noise. Copy this exactly: per-base cooldown + global concurrent cap.
-   *(alarm-economy)*
-6. **Layered defense-in-depth for the stronghold.** Rezone the stronghold interior: outer wall
-   (layer 1) → interior defenses/nests (layer 2) → keep (layer 3, most fortified). Today nests
-   are at one radius in one ring — layering means graded density, and the keep/court as the
-   final layer. *(parameterization, zoning — beat 5)*
-7. **Multiple authored entrances, always.** HD2 designs multiple ways in explicitly. Our
-   stronghold has 3 gates (good) but other sites have one or zero meaningful entry decisions —
-   every walled site needs ≥2 physically distinct breach options. *(validation — beat 4)*
-8. **Asymmetry as craft.** Start symmetric, break one side — cheap variety and better gameplay
-   (memorable orientation cues). Implement as parameterization: one wall arc gets different
-   treatment per seed. *(parameterization)*
-9. **Turret weak-point facing = orientation is defense.** When TurretHead joins the vocabulary,
-   turrets must face lanes — their weak backs must be flanking-vulnerable. Orientation of
-   defensive pieces toward threat directions is a correctness issue, not polish.
-   *(orientation, garrison-manning — beat 4)*
-10. **Spawn markers are hand-authored data in HD2** — designers place them per level. Direct
-    validation of stamp stage B: our builders must emit markers at nests/towers/gates.
-    *(garrison-manning — beat 5)*
-11. **"Random groups" inside stamps.** HD2 stamps contain randomized element groups — fixed
-    skeleton, variable dressing. Our parameterization should randomize clutter/clutter-groups
-    within fixed structural logic, not randomize structure. *(parameterization)*
-12. **No perfect circles.** HD2 avoids circular layouts because they read as artificial in
-    procgen. Our wall rings ARE perfect circles — vary radius per arc (polygonal/elliptical
-    perturbation) when parameterized. *(parameterization — beat 1)*
-13. **Loot inside danger.** Samples sit inside nests. Our installation loot (once the scan bug
-    is fixed) already does this — reinforce: the best containers belong in the most defended
-    positions, not the periphery. *(alarm-economy adjacent — beat 2/7)*
-14. **Objective area gets the height.** Sundström puts the objective zone at the layout's high
-    point for legibility. Our keep is interior-center — when parameterizing, interior vertical
-    hierarchy should peak at the objective structure. *(zoning — beat 1)*
-15. **Validation named checks.** HD2's pre-ship list is navigations-all-enemies, paint-across-
-    planets, night lighting. Ours should be: entrances-reachable, largest-agent-navigates,
-    markers-valid, terminals-unobstructed — same culture, named and automated. *(validation)*
+1. **Rotate and mirror every installation stamp, then orient deliberately.** HD2 locations can spawn in any orientation; our stronghold should choose among 8 rotations plus mirrored variants, biased so the most fortified face covers the highest-exposure approach while at least one concealed lane remains. Validate that the minimap silhouette is not rotationally obvious. `[orientation / parameterization / validation]` (source: https://wiki.blitzdivers.org/strategy/map-seeds)
+2. **Break the perfect-circle procedural tell.** Keep the r=66 stronghold scale, but add oblong, ring-with-inner-court, and partly terrain-embedded perimeter families. HD2 designers avoid uniformly circular stamps because repetition exposes the generator; use fixed skeletons with controlled random treatment groups rather than randomizing structure itself. `[vocabulary / parameterization]` (source: https://www.simonsundstrom.com/helldivers-2)
+3. **Author an entrance matrix, not just omitted wall pieces.** Each stronghold should roll 2 obvious heavy-capable entrances plus 1 alternate: rear destructible fence, broken wall, culvert-like low gap, or climbable hill. Mark which is mined/MG-covered and which is merely costly. `[orientation / vocabulary / validation]` (sources: helldivers.wiki.gg/wiki/Automaton_Megafactory; Blitz Divers fortress pages)
+4. **Make entrances real destructible/heavy-path objects.** HD2 Megafactory gates start closed, can be destroyed with high demolition, can be opened by enemies, and admit Factory Strider-class units; broken wall sections and culverts provide alternate access. Our Gate/breach pieces should be destructible barrier equivalents with heavy-unit navigation width plus clearance, not decorative gaps. `[vocabulary / destruction-aftermath / alarm-economy]` (source: helldivers.wiki.gg/wiki/Automaton_Megafactory)
+5. **Turn sandbag nests into manned posts with explicit operators.** HD2 MG emplacements are physical positions: infantry man them, gunshields matter, operators can be headshot, and players can use the weapon afterward. Spawn garrison actors assigned to our 7 nests instead of scattering them on a naive ring. `[garrison-manning / validation]` (source: helldivers.wiki.gg/wiki/Automaton_MG_Emplacement)
+6. **Use three garrison layers and satellite pickets.** Outer gate pickets, midline nest/tower crews, and an inner keep reserve should have separate spawn markers; optionally place 3-5-man satellite barricade groups outside the wall. This mirrors HD2 objective garrisons and prevents every defender collapsing into one blob. `[garrison-manning / vocabulary / validation]` (source: helldivers.wiki.gg/wiki/Stealth)
+7. **Give guards investigation pull, not instant base-wide aggro.** In Tank Factory, killing one defender draws other Automatons away from MG positions and opens the lethal crossing. Local investigation radii and abandoning posts should be intentional, then validated so the base cannot be trivially emptied through one doorway. `[garrison-manning / alarm-economy / validation]` (source: https://wiki.blitzdivers.org/heavy-outposts/tank-factory)
+8. **Make turret facing/traverse part of the stamp.** HD2 fortress maps literally annotate turning arcs; turrets have rear heatsinks, limited detection behavior, and sometimes close-range dead zones. Our TurretBase/TurretHead should expose yaw arc, depression minimum, rear weak socket, range, and whether the tower is tall/short. `[parameterization / vocabulary / validation]` (source: helldivers.wiki.gg/wiki/Cannon_Turret)
+9. **Overlap arcs but preserve one costly flank.** Use the fortress pattern: most approaches covered, one approach merely mined, exposed, or monotone-dangerous rather than impossible. Tactical profiling should score each entrance for turret arc count, overwatch count, concealment, and escape quality. `[orientation / validation / parameterization]` (source: https://wiki.blitzdivers.org/fortresses/bunker-hell)
+10. **Distribute destructible objective pieces across compartments.** Do not put shield core, capture console, crates, and artillery in one central clump. HD2 spreads Fabricators at ends/quadrants/raised platforms so one angle rarely solves the whole base; occasional adjacent pairs may chain-react as a delightful exception. `[parameterization / validation]` (sources: Blitz Divers heavy-outpost pages)
+11. **Adopt two-route destruction for important structures.** Like Fabricators and Bug Holes, our destructible cores should have a low-threshold internal/vent/ammo-shot route rewarding infiltration and a high-threshold exterior route rewarding heavy weapons. Encode these as parameters rather than one flat integrity number. `[parameterization / destruction-aftermath]` (sources: helldivers.wiki.gg/wiki/Automaton_Fabricator; helldivers.wiki.gg/wiki/Bug_Hole)
+12. **Make the central keep a readable landmark and last layer.** Use Tower/Spire/Monolith vertically, with the capture console or command function at the deepest/highest zone. Sundström's spatial-composition rule puts objective weight at the highest/most legible area and uses zones to make the base digestible. `[vocabulary / parameterization]` (source: https://www.simonsundstrom.com/helldivers-2)
+13. **Use the existing Beacon/Relay as a Detector-Tower analog.** Add a rotating or pulsing detection cone around strongholds: prone/close blind spots, visible alarm state, reinforcement calls while it retains sight, and independent destruction not required for objective completion. This creates a scout-first counterplay loop. `[alarm-economy / vocabulary / validation]` (source: helldivers.wiki.gg/wiki/Detector_Tower)
+14. **Implement visible specialist reinforcement-call actors.** Give select Ascendancy infantry — ideally an identifiable officer/signaler rather than every rifleman — a long flare/signal animation that can be killed/staggered/interrupted; use a global reinforcement cooldown scaled by difficulty and pressure. HD2's Commissar history is evidence that concentrating the call in readable specialists creates a priority-target game. `[alarm-economy / garrison-manning / parameterization]` (sources: helldivers.wiki.gg/wiki/Trooper; helldivers.wiki.gg/wiki/Localization_Confusion)
+15. **Connect structure destruction to the strategic economy.** Fabricator/hole equivalents stop local production when destroyed, but after a configurable fraction of installations is cleared, increase patrol spawn weight or convoy escalation. This creates HD2's risk/reward ordering decision instead of making every clear purely positive. `[alarm-economy / parameterization]` (source: helldivers.wiki.gg/wiki/Automaton_Outpost)
+16. **Spawn destruction aftermath as gameplay state, not a particle-only fade.** Replace destroyed cores/gates/turrets with persistent low-cost Rubble/husk pieces, correct collision, mission-state icons, occasional secondary explosion damage, and a smoke/burning plume visible for several minutes. Validate no collision ghosts and no unreachable loot/objective remains. `[destruction-aftermath / validation / vocabulary]` (sources: helldivers.wiki.gg/wiki/Automaton_Fabricator; Nexus Mods “Burning rubble for Bot fabricators”)
+17. **Treat terrain as a defensive piece.** At stamp placement time, prefer sites allowing one cliff/inaccessible edge, one climbable rear lane, or a bowl/pit interior; raycast-settling must preserve these relationships rather than flattening every wall independently onto slopes. Validate climbability, heavy-unit navigation, and at least one player escape route. `[orientation / validation / parameterization]` (sources: Blitz Divers Crane/Turret Trap pages; helldivers.wiki.gg/wiki/Bug_Nest)
+18. **Use Terminid contrast as layout variety for non-fortress sites.** Artillery and supply_cache should sometimes be low, open, berm/crater-like installations: distributed pieces around a rim, few walls, hard-to-exit center, but long external sightlines. Not every Ascendancy site should be a miniature stronghold, and cover density should be tuned for the enemy's actual attack range. `[vocabulary / parameterization]` (sources: https://wiki.blitzdivers.org/heavy-nests/10-hole; https://wiki.blitzdivers.org/mega-nests/crater; https://www.simonsundstrom.com/helldivers-2)
+19. **Budget interactive objects separately from dressing.** As an initial Xbox-class target, cap small POIs around 10-20 structural parts, medium installations around 25-45, and strongholds around 50-80 repeated kit pieces before debris/VFX; prefer reused Wall/Barricade/Crate pieces and sightline-breaking shapes over unique geometry. These are our budgets, not HD2 data, but they follow HD2's authored-kit/object-count philosophy. `[parameterization / vocabulary / validation]` (source: https://kevmiles.net/helldivers.php)
+20. **Bake validation metadata into every kit piece and stamp.** Store enemy spawn markers, operator sockets, turret yaw arcs, heavy-unit gate clearance, destructible debris state, approach probes, escape probes, nav-blockers, and minimap silhouette. Then run automated checks equivalent to HD2's designer pass: navigation for all enemy classes, nighttime readability, terrain conformity, and unreachable-area repair. `[validation / garrison-manning / destruction-aftermath]` (sources: https://www.simonsundstrom.com/helldivers-2; Shrei HD2 map-generation pipeline)

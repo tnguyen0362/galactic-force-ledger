@@ -103,7 +103,11 @@ Composition of the three studies, mapped to our receptors:
    lesson (concentrate, never distribute) — pathfind to the nearest live alarm when they
    detect the squad. The run is the counterplay window.
 3. **The visible tell**: firing the alarm is a seconds-long readable effect (signal beam/flare
-   VFX) — interruptible mid-channel. Never instant, never invisible.
+   VFX) — interruptible mid-channel. Never instant, never invisible. HD2's Detector Tower is
+   the structure-mounted reference implementation: rotating vision cone (150m), prone-invisible,
+   blind zone up close, continuous summon while it holds sight — an alarm that is itself a
+   positional gameplay object, not just a panel. Our version: the alarm beacon scans; killing
+   or evading its cone is infiltration gameplay before the wall is even breached.
 4. **Reinforcement response with vector and travel time**: the wave inserts at distance along
    a terrain lane (tactical profiles know the lanes) and arrives 20–40s later. Cooldown per
    site + global concurrent cap (HD2's budget rule).
