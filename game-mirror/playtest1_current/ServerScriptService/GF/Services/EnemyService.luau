@@ -302,21 +302,21 @@ end
 
 -- Baked hero squad templates (ServerStorage.GF.Art), one per Ascendancy role. Anything not listed keeps AscendancyTrooper.
 local HERO_TEMPLATE = {
-	SpectreLeader = "Hero_Asc_SpectreLeader",
-	SpectreAssault = "Hero_Asc_SpectreAssault",
-	SpectreWeapons = "Hero_Asc_SpectreWeapons",
-	SpectrePrecision = "Hero_Asc_SpectrePrecision",
-	SpectreSupport = "Hero_Asc_SpectreSupport",
-	RevenantLeader = "Hero_Asc_RevenantLeader",
-	RevenantAssault = "Hero_Asc_RevenantAssault",
-	RevenantWeapons = "Hero_Asc_RevenantWeapons",
-	RevenantPrecision = "Hero_Asc_RevenantPrecision",
-	RevenantDefense = "Hero_Asc_RevenantDefense",
-	Rifleman = "Hero_Asc_Rifleman",
-	Scout = "Hero_Asc_Scout",
-	Marksman = "Hero_Asc_Marksman",
-	Heavy = "Hero_Asc_Heavy",
-	Officer = "Hero_Asc_Officer",
+	SpectreLeader = "Hero_Asc2_Commander",
+	SpectreAssault = "Hero_Asc2_Vanguard",
+	SpectreWeapons = "Hero_Asc2_Heavy",
+	SpectrePrecision = "Hero_Asc2_Marksman",
+	SpectreSupport = "Hero_Asc2_Rifleman",
+	RevenantLeader = "Hero_Asc2_Archon",
+	RevenantAssault = "Hero_Asc2_Vanguard",
+	RevenantWeapons = "Hero_Asc2_Heavy",
+	RevenantPrecision = "Hero_Asc2_Marksman",
+	RevenantDefense = "Hero_Asc2_Heavy",
+	Rifleman = "Hero_Asc2_Rifleman",
+	Scout = "Hero_Asc2_Vanguard",
+	Marksman = "Hero_Asc2_Marksman",
+	Heavy = "Hero_Asc2_Heavy",
+	Officer = "Hero_Asc2_Commander",
 }
 
 local function buildModel(def: any, cframe: CFrame): Model
