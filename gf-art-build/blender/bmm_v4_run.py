@@ -4,7 +4,7 @@ import sys, os, traceback, bpy
 HERE = r"C:\Users\tnguy\galactic-force\gf-art-build\blender"
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = argv[0] if argv else r"C:\Users\tnguy\galactic-force\gf-art-build\hero_wip\_bmm_shots"
-SAVE = argv[1] if len(argv) > 1 else ""
+SAVE = argv[1] if len(argv) > 1 and argv[1].endswith(".blend") else ""
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
 g = {"__name__": "__main__"}

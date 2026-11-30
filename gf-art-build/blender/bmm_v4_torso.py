@@ -142,4 +142,13 @@ Bar("RackStrut_L", V((0.5, 0.62, 4.28)), V((0.68, 0.6, 4.6)), 0.26, 0.28, "BMM_A
 cylv("RackPiston_L", V((0.3, 0.78, 4.2)), V((0.66, 0.7, 4.7)), 0.035, mt="BMM_Silver", segs=8)
 
 mirror(new_objs_since(n0))
+
+# ---- v4b: chest side profile slopes, bigger cockpit head, nose wedge ----
+for s, nm in ((1, "L"), (-1, "R")):
+    SM = basis_zx((s, 0, 0), (0, 1, 0))
+    prism("ChestSidePlate_" + nm, [(-0.55, -0.45), (0.5, -0.5), (0.58, 0.3), (0.2, 0.5), (-0.5, 0.45), (-0.62, 0.0)], 0.1, SM, (s * 0.8, 0.0, 4.0), "BMM_ArmorA", 0.02, 0.9)
+    prism("ChestSideLow_" + nm, [(-0.4, -0.2), (0.4, -0.2), (0.3, 0.2), (-0.4, 0.2)], 0.08, SM, (s * 0.7, 0.05, 3.5), "BMM_ArmorC", 0.015, 0.9)
+SIDEP = basis_zx((1, 0, 0), (0, 1, 0))
+prism("HeadRoof", [(-0.3, 0), (0.3, 0), (0.2, 0.12), (-0.18, 0.16)], 0.46, SIDEP, (0, -0.38, 5.13), "BMM_ArmorB", 0.02, 0.85)
+box("NeckShroud", (0, 0.1, 4.66), (0.9, 0.5, 0.12), "BMM_ArmorB", bevel=0.02)
 print("BMM v4 torso: parts/polys", count())
