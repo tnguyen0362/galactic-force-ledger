@@ -22,7 +22,7 @@ local STRIDE = 2.4
 local TAU_GAIT = 0.18 -- amplitude blend time constant
 local TAU_AIM = 0.12
 
-type JointMap = { [string]: { motor: Motor6D, base: CFrame } }
+type JointMap = { [string]: { motor: Motor6D, base: CFrame, hold: CFrame? } }
 type RigState = {
 	joints: JointMap,
 	phase: number,
@@ -89,7 +89,7 @@ local function indexJoints(rig: Model): JointMap
 	local joints: JointMap = {}
 	for _, d in rig:GetDescendants() do
 		if d:IsA("Motor6D") then
-			joints[d.Name] = { motor = d, base = d.C0 }
+			joints[d.Name] = { motor = d, base = d.C0, hold = d:GetAttribute("Hold") } -- hold: baked weapon-hold rotation (asc2), applied before the animated delta
 		end
 	end
 	return joints
@@ -108,13 +108,13 @@ local function setJoint(joints: JointMap, name: string, rot: CFrame)
 	local j = joints[name]
 	if j then
 		-- Transform rotates at the anatomical pivot (C0 is joint-located in rig v2)
-		j.motor.C0 = j.base * rot
+		j.motor.C0 = j.hold and (j.base * rot * j.hold) or (j.base * rot)
 	end
 end
 
 local function clearJoints(joints: JointMap)
 	for _, j in joints do
-		j.motor.C0 = j.base
+		j.motor.C0 = j.hold and (j.base * j.hold) or j.base
 	end
 end
 
