@@ -1,3 +1,4 @@
+-- (v2, GLB asset 92139289344201: cross-joint pistons removed from meshes, rebuilt at runtime as cylinders)
 -- BastionMissileRig: runtime FK driver for the rigid, unskinned Bastion Missile Mech (BMM)
 -- (ServerStorage.GF.Art.GF_Boss_BastionMissile, built in Blender by gf-art-build/blender/bmm_rig_export.py,
 -- GLB asset 130966988472755). Same contract as BastionCrimsonRig: template parts sit at their Blender rest positions
@@ -67,6 +68,14 @@ for _, b in ipairs(order) do
 	b.key = (string.gsub(b.name, "%.", "_"))
 end
 
+-- cross-joint pistons are rebuilt at runtime as stretching cylinders: {boneA, template pt A, boneB, template pt B, radius, name}
+local PISTONS = {
+	{ "chest", Vector3.new(-0.4333, 4.4778, 0.9), "rack.L", Vector3.new(-0.6667, 4.9722, 0.9), 0.0563, "RackPiston_L" },
+	{ "chest", Vector3.new(0.4333, 4.4778, 0.9), "rack.R", Vector3.new(0.6667, 4.9722, 0.9), 0.0563, "RackPiston_R" },
+	{ "chest", Vector3.new(-0.4044, 4.7008, 0.0211), "rack.L", Vector3.new(-0.8456, 4.5992, 0.6789), 0.11, "RackStrut_L" },
+	{ "chest", Vector3.new(0.4520, 4.7960, 0.6789), "rack.R", Vector3.new(0.7980, 4.5040, 0.0211), 0.11, "RackStrut_R" },
+	{ "forearm.R", Vector3.new(2.5139, 2.8944, -0.5305), "cannon_recoil.R", Vector3.new(2.9198, 2.0100, -1.0032), 0.0494, "BarrelPiston_R" },
+}
 local IDENT = CFrame.new()
 local function pitch(a)
 	return CFrame.Angles(a, 0, 0)
@@ -129,6 +138,7 @@ function Rig.attach(model)
 		bmm = true,
 		parts = {},
 		overlays = {},
+		pistons = {},
 		podTubes = {},
 		vis = nil,
 		lastPos = Vector3.zero,
@@ -163,6 +173,20 @@ function Rig.attach(model)
 			end
 		end
 	end
+	for _, def in ipairs(PISTONS) do
+		local pc = Instance.new("Part")
+		pc.Name = def[6]
+		pc.Shape = Enum.PartType.Cylinder
+		pc.Anchored = true
+		pc.CanCollide = false
+		pc.CanQuery = false
+		pc.CanTouch = false
+		pc.Material = Enum.Material.Metal
+		pc.Color = Color3.fromRGB(150, 152, 158)
+		pc.Size = Vector3.new(1, def[5] * 2 * SCALE, def[5] * 2 * SCALE)
+		pc.Parent = model
+		table.insert(rig.pistons, { part = pc, a = def[1], pa = (def[2] - bones[def[1]].head) * WVEC * SCALE, b = def[3], pb = (def[4] - bones[def[3]].head) * WVEC * SCALE })
+	end
 	return rig
 end
 
@@ -189,21 +213,7 @@ local function solve(rig, now)
 	Q["shin.L"] = pitch(-kbL)
 	Q["foot.R"] = pitch(kbR - hipR)
 	Q["foot.L"] = pitch(kbL - hipL)
-	-- cannon arm: rigid swing from rest dir to the aim dir, refined so the MUZZLE (not the shoulder) points at the target
-	local shR = bones["upperarm.R"].scaledHead
-	local m0 = MUZZLE_REST * WVEC * SCALE - shR
-	local aimR = rig.cannonDir
-	if rig.aimLocal then
-		local dir = (rig.aimLocal - shR).Unit
-		for _ = 1, 2 do
-			local rot = rotFromTo(CANNON_REST, dir)
-			local mp = shR + rot:VectorToWorldSpace(m0)
-			dir = (rig.aimLocal - mp).Unit
-		end
-		aimR = dir
-	end
-	local qR = rotFromTo(CANNON_REST, rig.cannonDir)
-	Q["upperarm.R"] = qR
+	Q["upperarm.R"] = rotFromTo(CANNON_REST, rig.cannonDir)
 	Q["cannon_recoil.R"] = CFrame.new(CANNON_REST * rig.recoil * SCALE)
 	-- pod arm: gait swing blended into the raised firing pose
 	local swingL = pitch(-hipL * 0.6)
@@ -230,6 +240,17 @@ local function solve(rig, now)
 	for _, ov in ipairs(rig.overlays) do
 		if ov.part.Parent then
 			ov.part.CFrame = G * W[ov.bone] * ov.off
+		end
+	end
+	for _, pi in ipairs(rig.pistons) do
+		if pi.part.Parent then
+			local pa = (G * W[pi.a] * CFrame.new(pi.pa)).Position
+			local pb = (G * W[pi.b] * CFrame.new(pi.pb)).Position
+			local len = (pb - pa).Magnitude
+			if len > 1e-3 then
+				pi.part.Size = Vector3.new(len, pi.part.Size.Y, pi.part.Size.Z)
+				pi.part.CFrame = CFrame.lookAt((pa + pb) / 2, pb) * CFrame.Angles(0, math.rad(90), 0)
+			end
 		end
 	end
 	rig._aimR = aimR
@@ -281,7 +302,14 @@ function Rig.update(state, dt)
 		local sh = bones["upperarm.R"].scaledHead
 		local d = lt - sh
 		if d.Magnitude > 1 then
-			cannonT = limitDir(CANNON_REST, d.Unit, math.rad(75))
+			-- muzzle (not shoulder) must point at the target: 2-step parallax solve
+			local m0 = MUZZLE_REST * WVEC * SCALE - sh
+			local dir = d.Unit
+			for _ = 1, 2 do
+				local mp = sh + rotFromTo(CANNON_REST, dir):VectorToWorldSpace(m0)
+				dir = (lt - mp).Unit
+			end
+			cannonT = limitDir(CANNON_REST, dir, math.rad(75))
 		end
 		local shL = bones["upperarm.L"].scaledHead
 		local dl = lt - shL

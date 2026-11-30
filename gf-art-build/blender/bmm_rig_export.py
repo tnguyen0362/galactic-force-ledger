@@ -80,6 +80,9 @@ col = bpy.data.collections["BMM_MECH"]
 objs = [o for o in col.objects if o.type == "MESH"]
 amap = {}
 unmapped = []
+PISTON_RE = r"^(RackPiston|RackStrut|BarrelPiston)"
+pist_objs = [o for o in objs if re.search(PISTON_RE, re.sub(r"\.\d+$", "", o.name))]
+objs = [o for o in objs if o not in pist_objs]  # cross-joint pistons are rebuilt at runtime as stretching cylinders
 for o in objs:
     b = bone_for(o)
     if b is None:
@@ -255,8 +258,23 @@ for c in tmp:
     me = c.data
     bpy.data.objects.remove(c, do_unlink=True)
     bpy.data.meshes.remove(me)
+def piston_info(o):
+    pts = [RZ @ (o.matrix_world @ v.co) for v in o.data.vertices]
+    c = sum(pts, V((0, 0, 0))) / len(pts)
+    p0 = max(pts, key=lambda p: (p - c).length)
+    p1 = max(pts, key=lambda p: (p - p0).length)
+    ax = (p1 - p0).normalized()
+    rad = sorted(((p - p0) - ax * (p - p0).dot(ax)).length for p in pts)[len(pts) // 2]
+    # end points = axis extremes of the vertex cloud
+    ts = [(p - p0).dot(ax) for p in pts]
+    a = p0 + ax * min(ts); b = p0 + ax * max(ts)
+    return dict(name=re.sub(r"\.\d+$", "", o.name), a=rbx(a), b=rbx(b), radius=round(rad * 1.0, 4))
+
+
+pistons = [piston_info(o) for o in pist_objs]
+print("pistons", pistons)
 bones = {n: dict(parent=parent[n], head=rbx(RZ @ piv[n]), tail=rbx(RZ @ piv[n] + V((0, 0, 0.25)))) for n, _, _ in BONES}
-json.dump(dict(bones=bones, parts=partmap, palette={k: list(v) for k, v in SW.items()}), open(os.path.join(OUT, "bmm_rbx_data.json"), "w"))
+json.dump(dict(bones=bones, parts=partmap, pistons=pistons, palette={k: list(v) for k, v in SW.items()}), open(os.path.join(OUT, "bmm_rbx_data.json"), "w"))
 print("exported", len(tmp), "parts,", len(bones), "bones ->", glb, os.path.getsize(glb), "bytes; tris", sum(p["tris"] for p in partmap.values()))
 if SAVE:
     bpy.ops.wm.save_as_mainfile(filepath=SAVE, copy=True)
