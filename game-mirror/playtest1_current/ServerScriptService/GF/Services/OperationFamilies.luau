@@ -9,7 +9,7 @@ local OperationFamilies = {}
 
 -- shared skeleton: given analysis + seed, produce the spatial frame every family builds on.
 -- exported: OperationService's dispatch builds the frame, then calls the family generator.
-function OperationFamilies.frame(seed: number, analysis: any)
+function OperationFamilies.frame(seed: number, analysis: any, family: string?)
 	local TerrainAnalysis = require(script.Parent.TerrainAnalysis)
 	local stream = Random.new(seed * 31337 + 7)
 	local edge = stream:NextInteger(1, 4)
@@ -22,17 +22,64 @@ function OperationFamilies.frame(seed: number, analysis: any)
 	local deploySite = TerrainAnalysis.nearest(analysis.valleyFloor, deployTargetX, deployTargetZ, nil, 900)
 		or TerrainAnalysis.nearest(analysis.valleyFloor, deployTargetX, deployTargetZ, nil, 1600)
 		or TerrainAnalysis.nearest(analysis.sites, deployTargetX, deployTargetZ)
+	-- stage-2: insertion prefers concealment. Among valley-floor candidates near the edge
+	-- target, the lowest-exposure site wins when profiles exist; unprofiled sites are neutral.
+	do
+		local bestDepScore = -math.huge
+		for _, s in analysis.valleyFloor do
+			local ddx, ddz = s.x - deployTargetX, s.z - deployTargetZ
+			if ddx * ddx + ddz * ddz < 1600 * 1600 and s.exposure then
+				local dist = math.sqrt(ddx * ddx + ddz * ddz)
+				local sc = -dist / 1600 - s.exposure * 2 -- concealment outweighs small distance cost
+				if sc > bestDepScore then bestDepScore = sc deploySite = s end
+			end
+		end
+	end
 	if not deploySite then return nil end
 
 	-- primary: farthest-band flat site (kilometer-scale separation)
+	-- stage-2 tactical fit (docs/terrain-rework/10): the enemy holds real positions.
+	-- stronghold-type primaries want defensible ground: some overwatch, limited-but-present
+	-- lanes, a concealed approach existing (the strategic-choice guarantee). defense-type
+	-- wants open sightlines; recovery stays neutral. unprofiled sites score zero — the
+	-- selection degrades to the pre-stage-2 behavior exactly.
+	local defenseLike = family == "DEFENSE"
+	local function tacticalFit(s: any): number
+		if not s.exposure then return 0 end
+		local fit = 0
+		if s.concealedApproach then fit += 0.8 end
+		if defenseLike then
+			fit += (s.exposure or 0.5) * 0.8 -- defenders want to see out
+			fit += math.min(s.lanes or 16, 32) / 32 * 0.4
+		else
+			fit += (1 - (s.exposure or 0.5)) * 0.8 -- strongholds sit in dead ground
+			local lanes = s.lanes or 16
+			-- defensible means neither open-field nor sealed: peak preference mid-range
+			fit += (1 - math.abs(lanes - 14) / 18) * 0.5
+			fit += math.min(s.overwatch or 0, 20) / 20 * 0.5 -- overwatch for the defense
+		end
+		return fit
+	end
 	local bestPrimary: any = nil
 	local bestScore = -math.huge
+	local bestConcealed: any = nil
+	local bestConcealedScore = -math.huge
 	for _, s in analysis.sites do
 		local dx, dz = s.x - deploySite.x, s.z - deploySite.z
 		local d = math.sqrt(dx * dx + dz * dz)
 		if d >= 2400 and d <= 4200 then
-			local score = s.score + (s.region == "highland" and 0.5 or 0) + (s.region == "lowland" and 0.3 or 0)
+			local score = s.score + (s.region == "highland" and 0.5 or 0) + (s.region == "lowland" and 0.3 or 0) + tacticalFit(s)
 			if score > bestScore then bestScore = score bestPrimary = s end
+			if s.concealedApproach and score > bestConcealedScore then
+				bestConcealedScore = score bestConcealed = s
+			end
+		end
+	end
+	-- the load-bearing constraint: evasion is only fair when terrain permits it. prefer the
+	-- best concealed-approach candidate when one exists in band, even at modest score cost.
+	if bestConcealed and bestPrimary and not bestPrimary.concealedApproach then
+		if bestScore - bestConcealedScore < 0.6 then
+			bestPrimary = bestConcealed
 		end
 	end
 	if not bestPrimary then
@@ -70,7 +117,14 @@ function OperationFamilies.frame(seed: number, analysis: any)
 				local ddx, ddz = s.x - extX, s.z - extZ
 				local d = math.sqrt(ddx * ddx + ddz * ddz)
 				local pd = math.sqrt((s.x - bestPrimary.x) ^ 2 + (s.z - bestPrimary.z) ^ 2)
-				if d < bestD and pd >= 300 and pd <= 1100 then bestD = d extSite = s end
+				-- stage-2: the extraction stand plays in the open. profiled sites trade
+				-- proximity accuracy for exposure+lanes — the crescendo wants sightlines
+				-- in every direction, not a pocket the fight cannot develop in.
+				local effectiveD = d
+				if s.exposure then
+					effectiveD = d - (s.exposure * 200 + (s.lanes or 16) / 32 * 100)
+				end
+				if effectiveD < bestD and pd >= 300 and pd <= 1100 then bestD = effectiveD extSite = s end
 			end
 			if extSite then break end
 		end

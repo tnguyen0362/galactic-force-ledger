@@ -1161,7 +1161,7 @@ function OperationService.generate(seed: number, variant: string, difficulty: st
 	end
 	-- one source of truth for the spatial skeleton: the families module owns frame
 	-- construction; OperationService builds it and hands it to the family generator.
-	local fr = Families.frame(seed, analysis)
+	local fr = Families.frame(seed, analysis, meta.family)
 	if not fr or not fr.extraction then
 		warn("OperationService: frame generation failed for", variant)
 		return nil
