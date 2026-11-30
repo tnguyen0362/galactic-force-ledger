@@ -86,41 +86,69 @@ pod += [cyl("PodHose_L", (PX - 0.3, 0.1, 3.7), 0.045, 0.0 + 0.01, "Y", "BMM_Ribb
 pod += [tube_path("PodCable_L", [(PX - 0.2, 0.38, 3.7), (0.95, 0.62, 3.5), (0.7, 0.72, 3.3), (0.5, 0.68, 3.3)], 0.035)]
 mirror_x(pod)
 
-# ---------------- Gatling (mech R pod, x<0) ----------------
+# ---------------- Heavy minigun (War Machine style, mech R, x<0) ----------------
+import bpy
 GX = -1.15
-box("GatMount", (GX - 0.05, -0.05, 4.5), (0.32, 0.36, 0.08), "BMM_Frame", bevel=0.015)
-cyl("GatSwivel", (GX - 0.05, -0.05, 4.57), 0.12, 0.08, "Z", "BMM_Silver", 14)
-box("TurretArmA", (GX - 0.06, -0.04, 4.87), (0.1, 0.16, 0.62), "BMM_Frame", top=(0.9, 1), bevel=0.02)
-cyl("GatElbow", (GX - 0.06, -0.2, 5.2), 0.09, 0.2, "X", "BMM_Silver", 14)
-box("TurretArmB", (GX - 0.06, -0.24, 5.22), (0.09, 0.28, 0.1), "BMM_Frame", bevel=0.015)
-box("GatReceiver", (GX, -0.62, 5.3), (0.27, 0.42, 0.25), "BMM_Gunmetal", bevel=0.035, seg=2)
-box("GatReceiverTop", (GX, -0.58, 5.45), (0.2, 0.3, 0.06), "BMM_Frame", bevel=0.01)
-cyl("GatShroud", (GX, -0.98, 5.3), 0.1, 0.34, "Y", "BMM_Gunmetal", 16)
-cyl("GatMotor", (GX, -0.8, 5.3), 0.105, 0.1, "Y", "BMM_Silver", 16)
+GY = -0.55   # receiver centre y
+GZ = 5.22    # bore axis height
+# shoulder boom: swivel base, hydraulic boom, cradle yoke
+box("GatMount", (GX - 0.05, 0.05, 4.47), (0.5, 0.5, 0.1), "BMM_Frame", bevel=0.02)
+cyl("GatSwivel", (GX - 0.05, 0.05, 4.58), 0.2, 0.14, "Z", "BMM_Silver", 12, bevel=0.01)
+cyl("GatSwivelRing", (GX - 0.05, 0.05, 4.67), 0.23, 0.04, "Z", "BMM_Gunmetal", 12)
+box("GatBoomLow", (GX - 0.05, 0.08, 4.95), (0.22, 0.26, 0.56), "BMM_Navy", top=(0.8, 0.85), bevel=0.025, rot=(0.2, 'X'))
+box("GatBoomPlate", (GX - 0.05, -0.03, 4.95), (0.16, 0.05, 0.4), "BMM_Frame", bevel=0.01, rot=(0.2, 'X'))
+cyl("GatBoomPiston", (GX + 0.18, 0.12, 4.9), 0.04, 0.55, "Z", "BMM_Silver", 8)
+cyl("GatBoomSleeve", (GX + 0.18, 0.12, 4.75), 0.065, 0.3, "Z", "BMM_Gunmetal", 8)
+cyl("GatElbow", (GX - 0.05, 0.0, 5.12), 0.13, 0.62, "X", "BMM_Silver", 12, bevel=0.01)
+for sx in (-1, 1):
+    box("GatCheek_%s" % "LR"[sx < 0], (GX + sx * 0.27, GY, GZ - 0.05), (0.07, 0.62, 0.5), "BMM_Frame", bevel=0.02)
+    cyl("GatTrunnion_%s" % "LR"[sx < 0], (GX + sx * 0.33, GY, GZ), 0.1, 0.08, "X", "BMM_Silver", 10)
+# receiver + rear motor
+box("GatReceiver", (GX, GY, GZ), (0.46, 0.66, 0.38), "BMM_Gunmetal", top=(0.92, 0.95), bevel=0.04)
+box("GatReceiverTop", (GX, GY + 0.03, GZ + 0.21), (0.3, 0.48, 0.06), "BMM_Frame", bevel=0.01)
+box("GatEjectPort", (GX + 0.235, GY + 0.05, GZ + 0.04), (0.02, 0.26, 0.12), "BMM_BoreBlack", bevel=0.004)
+cyl("GatMotor", (GX, GY + 0.5, GZ), 0.17, 0.38, "Y", "BMM_Frame", 14, bevel=0.01)
+for i in range(4):
+    cyl("GatMotorFin_%d" % i, (GX, GY + 0.36 + i * 0.1, GZ), 0.195, 0.035, "Y", "BMM_Gunmetal", 14)
+cyl("GatMotorCap", (GX, GY + 0.72, GZ), 0.12, 0.08, "Y", "BMM_Silver", 10)
+box("GatLamp", (GX, GY + 0.3, GZ + 0.25), (0.06, 0.05, 0.03), "BMM_Red", bevel=0.004)
+box("GatSight", (GX + 0.12, GY - 0.2, GZ + 0.26), (0.09, 0.2, 0.08), "BMM_Navy", bevel=0.015)
+cyl("GatSightLens", (GX + 0.12, GY - 0.32, GZ + 0.26), 0.032, 0.03, "Y", "BMM_Amber", 8)
+# ribbed cooling shroud + barrel cluster
+cyl("GatShroud", (GX, GY - 0.62, GZ), 0.2, 0.62, "Y", "BMM_Gunmetal", 14, bevel=0.01)
+for i in range(5):
+    cyl("GatShroudRib_%d" % i, (GX, GY - 0.4 - i * 0.12, GZ), 0.222, 0.04, "Y", "BMM_Frame", 14)
+for i in range(6):
+    box("GatVent_%d" % i, (GX + 0.182 * math.cos(i * math.pi / 3 + 0.5), GY - 0.62, GZ + 0.182 * math.sin(i * math.pi / 3 + 0.5)), (0.04, 0.4, 0.04), "BMM_BoreBlack", bevel=0.004,
+        rot=(i * math.pi / 3 + 0.5 - math.pi / 2, 'Y'))
+cyl("GatSpindle", (GX, GY - 1.3, GZ), 0.055, 1.3, "Y", "BMM_Silver", 8)
 for k in range(6):
     a = k * math.pi / 3
-    bx, bz = GX + math.cos(a) * 0.072, 5.3 + math.sin(a) * 0.072
-    cyl("GatBarrel_%d" % k, (bx, -1.03, bz), 0.026, 1.08, "Y", "BMM_Silver", 8)
-    cyl("GatBore_%d" % k, (bx, -1.575, bz), 0.016, 0.02, "Y", "BMM_BoreBlack", 6)
-for i, y in enumerate((-1.2, -1.5)):
-    cyl("GatClamp_%d" % i, (GX, y, 5.3), 0.118, 0.045, "Y", "BMM_Gunmetal", 16)
-cyl("GatMuzzleRing", (GX, -1.55, 5.3), 0.125, 0.04, "Y", "BMM_Silver", 16)
-cyl("GatSpool", (GX + 0.18, -0.58, 5.3), 0.1, 0.1, "X", "BMM_Frame", 12)
-box("GatAmmoBox", (GX - 0.22, -0.52, 5.38), (0.17, 0.26, 0.22), "BMM_Navy", bevel=0.025)
-box("GatLamp", (GX, -0.84, 5.45), (0.05, 0.04, 0.02), "BMM_Red", bevel=0.004)
-tube_path("GatFeed", [(GX - 0.28, -0.52, 5.3), (GX - 0.42, -0.35, 5.0), (GX - 0.38, -0.25, 4.7), (GX - 0.18, -0.1, 4.5)], 0.032, "BMM_Ribbed")
-box("AmmoFeedClip", (GX - 0.3, -0.45, 5.15), (0.06, 0.1, 0.05), "BMM_Silver", bevel=0.008)
-
-# bulk up the Gatling so it reads at gameplay distance (scale about the swivel mount)
-import bpy
-from mathutils import Vector
-pv = Vector((GX - 0.05, -0.05, 4.5))
-for o in L.collection().objects:
-    if o.name.startswith(("Gat", "TurretArm", "AmmoFeed")):
-        for v in o.data.vertices:
-            v.co = pv + (v.co - pv) * 1.35
+    bx, bz = GX + math.cos(a) * 0.115, GZ + math.sin(a) * 0.115
+    cyl("GatBarrel_%d" % k, (bx, GY - 1.28, bz), 0.043, 1.3, "Y", "BMM_Silver", 8)
+    cyl("GatBore_%d" % k, (bx, GY - 1.935, bz), 0.026, 0.02, "Y", "BMM_BoreBlack", 6)
+for i, y in enumerate((-1.18, -1.5, -1.8)):
+    cyl("GatClamp_%d" % i, (GX, GY + y + 0.0, GZ), 0.18, 0.06, "Y", "BMM_Gunmetal", 14, bevel=0.008)
+cyl("GatMuzzle", (GX, GY - 1.7, GZ), 0.19, 0.05, "Y", "BMM_Silver", 14)
+# drum magazine + belt feed
+cyl("GatDrum", (GX - 0.52, GY + 0.1, GZ - 0.12), 0.33, 0.34, "X", "BMM_Navy", 16, bevel=0.012)
+for i in range(8):
+    aa = i * math.pi / 4
+    box("GatDrumRib_%d" % i, (GX - 0.71, GY + 0.1 + math.cos(aa) * 0.24, GZ - 0.12 + math.sin(aa) * 0.24), (0.03, 0.06, 0.1), "BMM_Frame", bevel=0.006, rot=(aa, 'X'))
+cyl("GatDrumHub", (GX - 0.7, GY + 0.1, GZ - 0.12), 0.16, 0.05, "X", "BMM_Silver", 10)
+for i in range(3):
+    cyl("GatDrumBand_%d" % i, (GX - 0.52, GY + 0.1, GZ - 0.12), 0.345, 0.03, "X", "BMM_Frame", 16)
+box("GatChute", (GX - 0.32, GY - 0.05, GZ - 0.02), (0.22, 0.2, 0.2), "BMM_Gunmetal", bevel=0.02)
+belt = [(GX - 0.3, GY - 0.12, GZ + 0.05), (GX - 0.12, GY - 0.12, GZ + 0.2), (GX + 0.02, GY - 0.12, GZ + 0.08)]
+for i in range(9):
+    t = i / 8.0
+    px = GX - 0.36 + t * 0.4
+    pz = GZ - 0.02 + 0.2 * math.sin(t * math.pi) 
+    box("GatBeltLink_%d" % i, (px, GY - 0.12, pz), (0.04, 0.05, 0.05), "BMM_Brass", bevel=0.006)
+tube_path("GatCable", [(GX + 0.3, GY + 0.45, GZ - 0.05), (GX + 0.4, GY + 0.5, GZ - 0.5), (GX + 0.3, 0.15, 4.85), (GX + 0.1, 0.1, 4.6)], 0.035, "BMM_Ribbed")
 bpy.data.objects.remove(bpy.data.objects["PodHose_L"], do_unlink=True)
 bpy.data.objects.remove(bpy.data.objects["PodHose_R"], do_unlink=True) if "PodHose_R" in bpy.data.objects else None
+
 
 n = sum(len(o.data.polygons) for o in L.collection().objects if o.type == "MESH")
 print("BMM stage2 total parts", len(L.collection().objects), "polys", n)
