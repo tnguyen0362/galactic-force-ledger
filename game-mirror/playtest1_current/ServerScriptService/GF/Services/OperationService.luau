@@ -865,8 +865,27 @@ function OperationService.activate(def: OperationDefinition): boolean
 	sitesFolder.Name = "OperationSites"
 	sitesFolder.Parent = Workspace
 
+	-- orientation (stamp stage A): sites face the direction the fight comes from. Assault
+	-- objectives are attacked from the deployment region, so their main entrances (local +Z
+	-- in every builder: stronghold main gate, relay access, artillery muzzle) face it.
+	-- Defense-family sites are held BY the squad — enemy pressure comes from the field,
+	-- so they face away from deployment. sites with yaw=0 pre-stage-A were compass-fixed;
+	-- rotating them is pure upside even where a layout is near-symmetric.
+	local function siteYawFor(node: ObjectiveNode): number
+		local dx = def.deploymentRegion.X - node.position.X
+		local dz = def.deploymentRegion.Z - node.position.Z
+		if dx * dx + dz * dz < 1 then
+			return 0
+		end
+		local yaw = math.atan2(dx, dz)
+		if def.missionFamily == "Defense" then
+			yaw = yaw + math.pi
+		end
+		return yaw
+	end
+
 	for _, node in def.objectives do
-		local site = MissionSites.build(node.siteType, node.position, { parent = sitesFolder })
+		local site = MissionSites.build(node.siteType, node.position, { parent = sitesFolder, yaw = siteYawFor(node) })
 		node.site = site
 	end
 
