@@ -1,0 +1,797 @@
+[
+ {
+  "name": "Veg_Tundra_Canopy_A",
+  "sid": "Canopy_A",
+  "lod": 0,
+  "cat": "medium_tree",
+  "tris": 540,
+  "budget": 700,
+  "ok": true,
+  "dims": [
+   11.64,
+   11.15,
+   20.38
+  ],
+  "glb": 224224
+ },
+ {
+  "name": "Veg_Tundra_Canopy_A_LOD1",
+  "sid": "Canopy_A",
+  "lod": 1,
+  "cat": "medium_tree",
+  "tris": 212,
+  "budget": 350,
+  "ok": true,
+  "dims": [
+   12.97,
+   12.6,
+   20.75
+  ],
+  "glb": 198260
+ },
+ {
+  "name": "Veg_Tundra_Canopy_A_LOD2",
+  "sid": "Canopy_A",
+  "lod": 2,
+  "cat": "medium_tree",
+  "tris": 104,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   16.85,
+   15.93,
+   21.18
+  ],
+  "glb": 189704
+ },
+ {
+  "name": "Veg_Tundra_Canopy_A_LOD3",
+  "sid": "Canopy_A",
+  "lod": 3,
+  "cat": "medium_tree",
+  "tris": 36,
+  "budget": 40,
+  "ok": true,
+  "dims": [
+   19.92,
+   21.21,
+   22.12
+  ],
+  "glb": 183788
+ },
+ {
+  "name": "Veg_Tundra_Canopy_B",
+  "sid": "Canopy_B",
+  "lod": 0,
+  "cat": "medium_tree",
+  "tris": 380,
+  "budget": 700,
+  "ok": true,
+  "dims": [
+   9.11,
+   10.13,
+   17.93
+  ],
+  "glb": 210464
+ },
+ {
+  "name": "Veg_Tundra_Canopy_B_LOD1",
+  "sid": "Canopy_B",
+  "lod": 1,
+  "cat": "medium_tree",
+  "tris": 160,
+  "budget": 350,
+  "ok": true,
+  "dims": [
+   9.99,
+   11.51,
+   17.95
+  ],
+  "glb": 193788
+ },
+ {
+  "name": "Veg_Tundra_Canopy_B_LOD2",
+  "sid": "Canopy_B",
+  "lod": 2,
+  "cat": "medium_tree",
+  "tris": 68,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   12.57,
+   12.52,
+   18.0
+  ],
+  "glb": 186612
+ },
+ {
+  "name": "Veg_Tundra_Canopy_B_LOD3",
+  "sid": "Canopy_B",
+  "lod": 3,
+  "cat": "medium_tree",
+  "tris": 30,
+  "budget": 40,
+  "ok": true,
+  "dims": [
+   15.64,
+   24.02,
+   17.98
+  ],
+  "glb": 183308
+ },
+ {
+  "name": "Veg_Tundra_Canopy_C",
+  "sid": "Canopy_C",
+  "lod": 0,
+  "cat": "medium_tree",
+  "tris": 248,
+  "budget": 700,
+  "ok": true,
+  "dims": [
+   6.31,
+   6.54,
+   23.89
+  ],
+  "glb": 199108
+ },
+ {
+  "name": "Veg_Tundra_Canopy_C_LOD1",
+  "sid": "Canopy_C",
+  "lod": 1,
+  "cat": "medium_tree",
+  "tris": 92,
+  "budget": 350,
+  "ok": true,
+  "dims": [
+   7.93,
+   8.01,
+   23.89
+  ],
+  "glb": 187940
+ },
+ {
+  "name": "Veg_Tundra_Canopy_C_LOD2",
+  "sid": "Canopy_C",
+  "lod": 2,
+  "cat": "medium_tree",
+  "tris": 40,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   7.3,
+   12.5,
+   23.89
+  ],
+  "glb": 184200
+ },
+ {
+  "name": "Veg_Tundra_Canopy_C_LOD3",
+  "sid": "Canopy_C",
+  "lod": 3,
+  "cat": "medium_tree",
+  "tris": 30,
+  "budget": 40,
+  "ok": true,
+  "dims": [
+   10.33,
+   17.68,
+   23.88
+  ],
+  "glb": 183300
+ },
+ {
+  "name": "Veg_Tundra_Mid_A",
+  "sid": "Mid_A",
+  "lod": 0,
+  "cat": "small_tree",
+  "tris": 348,
+  "budget": 450,
+  "ok": true,
+  "dims": [
+   9.77,
+   7.15,
+   3.9
+  ],
+  "glb": 209720
+ },
+ {
+  "name": "Veg_Tundra_Mid_A_LOD1",
+  "sid": "Mid_A",
+  "lod": 1,
+  "cat": "small_tree",
+  "tris": 148,
+  "budget": 220,
+  "ok": true,
+  "dims": [
+   6.94,
+   7.81,
+   4.0
+  ],
+  "glb": 193484
+ },
+ {
+  "name": "Veg_Tundra_Mid_A_LOD2",
+  "sid": "Mid_A",
+  "lod": 2,
+  "cat": "small_tree",
+  "tris": 51,
+  "budget": 80,
+  "ok": true,
+  "dims": [
+   8.3,
+   8.17,
+   4.08
+  ],
+  "glb": 185000
+ },
+ {
+  "name": "Veg_Tundra_Mid_A_LOD3",
+  "sid": "Mid_A",
+  "lod": 3,
+  "cat": "small_tree",
+  "tris": 12,
+  "budget": 24,
+  "ok": true,
+  "dims": [
+   5.67,
+   6.47,
+   5.7
+  ],
+  "glb": 182096
+ },
+ {
+  "name": "Veg_Tundra_Mid_B",
+  "sid": "Mid_B",
+  "lod": 0,
+  "cat": "small_tree",
+  "tris": 216,
+  "budget": 450,
+  "ok": true,
+  "dims": [
+   5.55,
+   5.03,
+   8.9
+  ],
+  "glb": 196352
+ },
+ {
+  "name": "Veg_Tundra_Mid_B_LOD1",
+  "sid": "Mid_B",
+  "lod": 1,
+  "cat": "small_tree",
+  "tris": 92,
+  "budget": 220,
+  "ok": true,
+  "dims": [
+   6.35,
+   6.02,
+   8.97
+  ],
+  "glb": 187932
+ },
+ {
+  "name": "Veg_Tundra_Mid_B_LOD2",
+  "sid": "Mid_B",
+  "lod": 2,
+  "cat": "small_tree",
+  "tris": 40,
+  "budget": 80,
+  "ok": true,
+  "dims": [
+   6.93,
+   6.64,
+   9.38
+  ],
+  "glb": 184192
+ },
+ {
+  "name": "Veg_Tundra_Mid_B_LOD3",
+  "sid": "Mid_B",
+  "lod": 3,
+  "cat": "small_tree",
+  "tris": 18,
+  "budget": 24,
+  "ok": true,
+  "dims": [
+   5.32,
+   5.88,
+   10.09
+  ],
+  "glb": 182328
+ },
+ {
+  "name": "Veg_Tundra_Scrub_A",
+  "sid": "Scrub_A",
+  "lod": 0,
+  "cat": "large_shrub",
+  "tris": 180,
+  "budget": 350,
+  "ok": true,
+  "dims": [
+   2.93,
+   2.9,
+   2.34
+  ],
+  "glb": 192012
+ },
+ {
+  "name": "Veg_Tundra_Scrub_A_LOD1",
+  "sid": "Scrub_A",
+  "lod": 1,
+  "cat": "large_shrub",
+  "tris": 72,
+  "budget": 160,
+  "ok": true,
+  "dims": [
+   2.94,
+   2.59,
+   2.29
+  ],
+  "glb": 185128
+ },
+ {
+  "name": "Veg_Tundra_Scrub_A_LOD2",
+  "sid": "Scrub_A",
+  "lod": 2,
+  "cat": "large_shrub",
+  "tris": 24,
+  "budget": 60,
+  "ok": true,
+  "dims": [
+   2.77,
+   1.88,
+   2.3
+  ],
+  "glb": 182560
+ },
+ {
+  "name": "Veg_Tundra_Scrub_A_LOD3",
+  "sid": "Scrub_A",
+  "lod": 3,
+  "cat": "large_shrub",
+  "tris": 12,
+  "budget": 16,
+  "ok": true,
+  "dims": [
+   2.05,
+   2.33,
+   2.28
+  ],
+  "glb": 182100
+ },
+ {
+  "name": "Veg_Tundra_Scrub_B",
+  "sid": "Scrub_B",
+  "lod": 0,
+  "cat": "large_shrub",
+  "tris": 224,
+  "budget": 350,
+  "ok": true,
+  "dims": [
+   3.77,
+   3.98,
+   1.42
+  ],
+  "glb": 200404
+ },
+ {
+  "name": "Veg_Tundra_Scrub_B_LOD1",
+  "sid": "Scrub_B",
+  "lod": 1,
+  "cat": "large_shrub",
+  "tris": 100,
+  "budget": 160,
+  "ok": true,
+  "dims": [
+   3.35,
+   3.52,
+   1.33
+  ],
+  "glb": 189744
+ },
+ {
+  "name": "Veg_Tundra_Scrub_B_LOD2",
+  "sid": "Scrub_B",
+  "lod": 2,
+  "cat": "large_shrub",
+  "tris": 36,
+  "budget": 60,
+  "ok": true,
+  "dims": [
+   3.82,
+   4.04,
+   1.27
+  ],
+  "glb": 184044
+ },
+ {
+  "name": "Veg_Tundra_Scrub_B_LOD3",
+  "sid": "Scrub_B",
+  "lod": 3,
+  "cat": "large_shrub",
+  "tris": 12,
+  "budget": 16,
+  "ok": true,
+  "dims": [
+   2.94,
+   3.35,
+   2.47
+  ],
+  "glb": 182104
+ },
+ {
+  "name": "Veg_Tundra_Scrub_C",
+  "sid": "Scrub_C",
+  "lod": 0,
+  "cat": "small_shrub",
+  "tris": 75,
+  "budget": 180,
+  "ok": true,
+  "dims": [
+   1.81,
+   1.64,
+   0.94
+  ],
+  "glb": 186420
+ },
+ {
+  "name": "Veg_Tundra_Scrub_C_LOD1",
+  "sid": "Scrub_C",
+  "lod": 1,
+  "cat": "small_shrub",
+  "tris": 15,
+  "budget": 80,
+  "ok": true,
+  "dims": [
+   1.81,
+   1.64,
+   0.94
+  ],
+  "glb": 181576
+ },
+ {
+  "name": "Veg_Tundra_Scrub_C_LOD2",
+  "sid": "Scrub_C",
+  "lod": 2,
+  "cat": "small_shrub",
+  "tris": 15,
+  "budget": 30,
+  "ok": true,
+  "dims": [
+   1.81,
+   1.64,
+   0.94
+  ],
+  "glb": 181576
+ },
+ {
+  "name": "Veg_Tundra_Scrub_C_LOD3",
+  "sid": "Scrub_C",
+  "lod": 3,
+  "cat": "small_shrub",
+  "tris": 12,
+  "budget": 12,
+  "ok": true,
+  "dims": [
+   1.6,
+   1.8,
+   1.14
+  ],
+  "glb": 182100
+ },
+ {
+  "name": "Veg_Tundra_Ground_A",
+  "sid": "Ground_A",
+  "lod": 0,
+  "cat": "ground",
+  "tris": 84,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   2.21,
+   1.92,
+   0.97
+  ],
+  "glb": 187916
+ },
+ {
+  "name": "Veg_Tundra_Ground_A_LOD1",
+  "sid": "Ground_A",
+  "lod": 1,
+  "cat": "ground",
+  "tris": 48,
+  "budget": 60,
+  "ok": true,
+  "dims": [
+   2.02,
+   2.15,
+   0.97
+  ],
+  "glb": 185020
+ },
+ {
+  "name": "Veg_Tundra_Ground_A_LOD2",
+  "sid": "Ground_A",
+  "lod": 2,
+  "cat": "ground",
+  "tris": 18,
+  "budget": 20,
+  "ok": true,
+  "dims": [
+   1.7,
+   1.16,
+   0.72
+  ],
+  "glb": 182592
+ },
+ {
+  "name": "Veg_Tundra_Ground_B",
+  "sid": "Ground_B",
+  "lod": 0,
+  "cat": "ground",
+  "tris": 108,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   3.15,
+   2.57,
+   0.18
+  ],
+  "glb": 189852
+ },
+ {
+  "name": "Veg_Tundra_Ground_B_LOD1",
+  "sid": "Ground_B",
+  "lod": 1,
+  "cat": "ground",
+  "tris": 54,
+  "budget": 60,
+  "ok": true,
+  "dims": [
+   2.3,
+   2.57,
+   0.18
+  ],
+  "glb": 185508
+ },
+ {
+  "name": "Veg_Tundra_Ground_B_LOD2",
+  "sid": "Ground_B",
+  "lod": 2,
+  "cat": "ground",
+  "tris": 18,
+  "budget": 20,
+  "ok": true,
+  "dims": [
+   1.56,
+   1.96,
+   0.18
+  ],
+  "glb": 182596
+ },
+ {
+  "name": "Veg_Tundra_Ground_C",
+  "sid": "Ground_C",
+  "lod": 0,
+  "cat": "ground",
+  "tris": 64,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   0.91,
+   1.04,
+   1.02
+  ],
+  "glb": 186644
+ },
+ {
+  "name": "Veg_Tundra_Ground_C_LOD1",
+  "sid": "Ground_C",
+  "lod": 1,
+  "cat": "ground",
+  "tris": 32,
+  "budget": 60,
+  "ok": true,
+  "dims": [
+   0.79,
+   0.86,
+   1.02
+  ],
+  "glb": 183896
+ },
+ {
+  "name": "Veg_Tundra_Ground_C_LOD2",
+  "sid": "Ground_C",
+  "lod": 2,
+  "cat": "ground",
+  "tris": 16,
+  "budget": 20,
+  "ok": true,
+  "dims": [
+   0.47,
+   0.61,
+   0.96
+  ],
+  "glb": 182520
+ },
+ {
+  "name": "Veg_Tundra_Log_A",
+  "sid": "Log_A",
+  "lod": 0,
+  "cat": "snag",
+  "tris": 119,
+  "budget": 500,
+  "ok": true,
+  "dims": [
+   2.41,
+   1.99,
+   11.58
+  ],
+  "glb": 184532
+ },
+ {
+  "name": "Veg_Tundra_Log_A_LOD1",
+  "sid": "Log_A",
+  "lod": 1,
+  "cat": "snag",
+  "tris": 56,
+  "budget": 240,
+  "ok": true,
+  "dims": [
+   2.41,
+   1.99,
+   11.54
+  ],
+  "glb": 182848
+ },
+ {
+  "name": "Veg_Tundra_Log_A_LOD2",
+  "sid": "Log_A",
+  "lod": 2,
+  "cat": "snag",
+  "tris": 26,
+  "budget": 80,
+  "ok": true,
+  "dims": [
+   2.41,
+   1.64,
+   11.56
+  ],
+  "glb": 181992
+ },
+ {
+  "name": "Veg_Tundra_Log_A_LOD3",
+  "sid": "Log_A",
+  "lod": 3,
+  "cat": "snag",
+  "tris": 6,
+  "budget": 24,
+  "ok": true,
+  "dims": [
+   1.31,
+   1.14,
+   11.55
+  ],
+  "glb": 181352
+ },
+ {
+  "name": "Veg_Tundra_Log_B",
+  "sid": "Log_B",
+  "lod": 0,
+  "cat": "snag",
+  "tris": 93,
+  "budget": 500,
+  "ok": true,
+  "dims": [
+   1.94,
+   1.95,
+   6.74
+  ],
+  "glb": 183828
+ },
+ {
+  "name": "Veg_Tundra_Log_B_LOD1",
+  "sid": "Log_B",
+  "lod": 1,
+  "cat": "snag",
+  "tris": 39,
+  "budget": 240,
+  "ok": true,
+  "dims": [
+   1.7,
+   1.92,
+   6.7
+  ],
+  "glb": 182424
+ },
+ {
+  "name": "Veg_Tundra_Log_B_LOD2",
+  "sid": "Log_B",
+  "lod": 2,
+  "cat": "snag",
+  "tris": 26,
+  "budget": 80,
+  "ok": true,
+  "dims": [
+   1.9,
+   1.94,
+   6.18
+  ],
+  "glb": 181988
+ },
+ {
+  "name": "Veg_Tundra_Log_B_LOD3",
+  "sid": "Log_B",
+  "lod": 3,
+  "cat": "snag",
+  "tris": 8,
+  "budget": 24,
+  "ok": true,
+  "dims": [
+   1.9,
+   1.94,
+   5.11
+  ],
+  "glb": 181424
+ },
+ {
+  "name": "Veg_Tundra_Log_C",
+  "sid": "Log_C",
+  "lod": 0,
+  "cat": "log",
+  "tris": 139,
+  "budget": 400,
+  "ok": true,
+  "dims": [
+   10.71,
+   1.56,
+   1.6
+  ],
+  "glb": 185488
+ },
+ {
+  "name": "Veg_Tundra_Log_C_LOD1",
+  "sid": "Log_C",
+  "lod": 1,
+  "cat": "log",
+  "tris": 66,
+  "budget": 180,
+  "ok": true,
+  "dims": [
+   10.71,
+   1.56,
+   1.61
+  ],
+  "glb": 183548
+ },
+ {
+  "name": "Veg_Tundra_Log_C_LOD2",
+  "sid": "Log_C",
+  "lod": 2,
+  "cat": "log",
+  "tris": 16,
+  "budget": 64,
+  "ok": true,
+  "dims": [
+   10.71,
+   1.39,
+   1.29
+  ],
+  "glb": 182252
+ },
+ {
+  "name": "Veg_Tundra_Log_C_LOD3",
+  "sid": "Log_C",
+  "lod": 3,
+  "cat": "log",
+  "tris": 16,
+  "budget": 24,
+  "ok": true,
+  "dims": [
+   10.71,
+   1.39,
+   1.29
+  ],
+  "glb": 182252
+ }
+]
