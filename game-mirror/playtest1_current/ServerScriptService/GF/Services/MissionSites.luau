@@ -520,15 +520,28 @@ local function buildStronghold(position: Vector3, siteYaw: number, parent: Insta
 		local tz = ux
 		local rtx, rtz = rotateXZ(tx, tz, siteYaw)
 		local orientation = yawForXDirection(rtx, rtz)
+		local postTop = 0
 		for _, side in ipairs({ -1, 1 }) do
 			local tangentOffset = side * (entrance.width * 0.5 + 1.1)
 			local lx = ux * wallRadius + tx * tangentOffset
 			local lz = uz * wallRadius + tz * tangentOffset
 			local postWx, postWz = localXZ(position, siteYaw, lx, lz)
+			postTop = math.max(postTop, ground(postWx, postWz))
 			if not kit({ "Kit_Ascendancy_Pier" }, postWx, ground(postWx, postWz), postWz, orientation, 6.2, model) then
 				partOnGround(model, position, siteYaw, lx, lz, Vector3.new(2.2, 6.2, 2.2), orientation, "GatePost" .. gateIndex .. (side < 0 and "L" or "R"), METAL_DARK, Enum.Material.Metal, true)
 			end
 		end
+		-- stage D gate vocabulary: the overhead lintel is what makes a gap in the wall read as
+		-- a GATE at battlefield range. Spans post-inner-face to post-inner-face along the
+		-- tangent, one violet glow strip — the Ascendancy accent line marks the way in.
+		local lintelLen = entrance.width + 4.4
+		local lx = ux * wallRadius
+		local lz = uz * wallRadius
+		local lwx, lwz = localXZ(position, siteYaw, lx, lz)
+		local spanX, spanZ = rotateXZ(1, 0, orientation)
+		local lintelCenter = Vector3.new(lwx, postTop + 6.55, lwz)
+		local lintel = partAtWorld(model, lintelCenter.X, lintelCenter.Y, lintelCenter.Z, Vector3.new(lintelLen, 1.1, 2.6), orientation, "GateLintel" .. gateIndex, METAL_DARK, Enum.Material.Metal, true)
+		partAtWorld(model, lintelCenter.X, lintelCenter.Y - 0.68, lintelCenter.Z, Vector3.new(lintelLen * 0.72, 0.28, 0.24), orientation, "GateGlow" .. gateIndex, AMBER, Enum.Material.Neon, false)
 	end
 
 	-- Seven outward-facing defensive nests inside the wall, kept clear of the three approach lanes.

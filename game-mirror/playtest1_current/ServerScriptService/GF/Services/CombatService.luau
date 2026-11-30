@@ -309,6 +309,39 @@ function CombatService.damageStructure(part: BasePart, amount: number, _attacker
 			blast:Destroy()
 		end
 	end)
+	-- stage D rubble aftermath: destruction leaves evidence. The destroyed part vanishes (the
+	-- breach opens — that is the gameplay), but a scatter of low debris chunks marks where the
+	-- structure stood. Chunks are low enough to step over, non-anchored physics is avoided
+	-- (parts anchored, zero simulation cost), and the footprint is too small to block paths.
+	if part.Name ~= "SiteValidationFailure" then
+		-- debris belongs on the ground even when the structure died ten studs up (alarm heads,
+		-- wall tops): find the surface under the wreck and scatter there.
+		local groundY = anchor.Y
+		local gp = RaycastParams.new()
+		gp.FilterType = Enum.RaycastFilterType.Exclude
+		gp.FilterDescendantsInstances = { part }
+		local ghit = workspace:Raycast(anchor + Vector3.new(0, 2, 0), Vector3.new(0, -60, 0), gp)
+		if ghit then
+			groundY = ghit.Position.Y
+		end
+		local rubbleCount = part:GetAttribute("GFAlarm") == true and 3 or 4
+		for i = 1, rubbleCount do
+			local chunk = Instance.new("Part")
+			local sizeJitter = 0.8 + math.random() * 1.4
+			chunk.Size = Vector3.new(sizeJitter * 1.6, sizeJitter * 0.55, sizeJitter * 1.2)
+			local spread = math.min(part.Size.Magnitude * 0.3, 4)
+			chunk.Position = Vector3.new(anchor.X + (math.random() - 0.5) * spread * 2, groundY + chunk.Size.Y * 0.4, anchor.Z + (math.random() - 0.5) * spread * 2)
+			chunk.CFrame = CFrame.new(chunk.Position) * CFrame.Angles(0, math.random() * math.pi, (math.random() - 0.5) * 0.4)
+			chunk.Anchored = true
+			chunk.CanCollide = true
+			chunk.CanQuery = false
+			chunk.Material = Enum.Material.Concrete
+			chunk.Color = Color3.fromRGB(38, 38, 42)
+			chunk.Name = part.Name .. "Rubble"
+			chunk:SetAttribute("GFRubble", true)
+			chunk.Parent = workspace
+		end
+	end
 	workspace:SetAttribute("GF_StructuresDestroyed", (workspace:GetAttribute("GF_StructuresDestroyed") or 0) + 1)
 	return true
 end
