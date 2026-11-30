@@ -1,0 +1,722 @@
+{
+ "fv1": {
+  "sites": 12,
+  "exposure_mean": 0.796875,
+  "exposure_min": 0.25,
+  "overwatch_mean": 83.0,
+  "overwatch_max": 191,
+  "lanes_mean": 31.166666666666668,
+  "lanes_min": 22,
+  "pen_mean": 0.9774305555555555,
+  "profiles": [
+   {
+    "exposure": 1.0,
+    "overwatch": 148,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 640,
+    "z": 640
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 63,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 480,
+    "z": 800
+   },
+   {
+    "exposure": 0.9375,
+    "overwatch": 65,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 800,
+    "z": 800
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 94,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 840,
+    "z": 600
+   },
+   {
+    "exposure": 0.3125,
+    "overwatch": 98,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 680,
+    "z": 440
+   },
+   {
+    "exposure": 0.9375,
+    "overwatch": 136,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 960,
+    "z": 320
+   }
+  ]
+ },
+ "fv2": {
+  "sites": 12,
+  "exposure_mean": 0.7447916666666666,
+  "exposure_min": 0.125,
+  "overwatch_mean": 129.66666666666666,
+  "overwatch_max": 326,
+  "lanes_mean": 28.0,
+  "lanes_min": 18,
+  "pen_mean": 0.8890625,
+  "profiles": [
+   {
+    "exposure": 0.875,
+    "overwatch": 174,
+    "penetration": 0.99375,
+    "lanes": 32,
+    "x": 760,
+    "z": 640
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 110,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 840,
+    "z": 840
+   },
+   {
+    "exposure": 0.8125,
+    "overwatch": 278,
+    "penetration": 0.6833333333333333,
+    "lanes": 19,
+    "x": 440,
+    "z": 840
+   },
+   {
+    "exposure": 0.8125,
+    "overwatch": 108,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 920,
+    "z": 440
+   },
+   {
+    "exposure": 0.125,
+    "overwatch": 40,
+    "penetration": 0.7,
+    "lanes": 18,
+    "x": 520,
+    "z": 320
+   },
+   {
+    "exposure": 0.75,
+    "overwatch": 28,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 1000,
+    "z": 680
+   }
+  ]
+ },
+ "fv3": {
+  "sites": 12,
+  "exposure_mean": 0.8645833333333334,
+  "exposure_min": 0.5,
+  "overwatch_mean": 144.25,
+  "overwatch_max": 296,
+  "lanes_mean": 25.666666666666668,
+  "lanes_min": 14,
+  "pen_mean": 0.8352430555555556,
+  "profiles": [
+   {
+    "exposure": 0.75,
+    "overwatch": 174,
+    "penetration": 0.725,
+    "lanes": 21,
+    "x": 560,
+    "z": 840
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 123,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 960,
+    "z": 960
+   },
+   {
+    "exposure": 0.75,
+    "overwatch": 170,
+    "penetration": 0.5604166666666667,
+    "lanes": 14,
+    "x": 280,
+    "z": 640
+   },
+   {
+    "exposure": 0.6875,
+    "overwatch": 119,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 1000,
+    "z": 760
+   },
+   {
+    "exposure": 0.9375,
+    "overwatch": 123,
+    "penetration": 0.99375,
+    "lanes": 32,
+    "x": 1080,
+    "z": 520
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 96,
+    "penetration": 0.9791666666666667,
+    "lanes": 32,
+    "x": 1120,
+    "z": 200
+   }
+  ]
+ },
+ "fv4": {
+  "sites": 12,
+  "exposure_mean": 0.796875,
+  "exposure_min": 0.25,
+  "overwatch_mean": 78.25,
+  "overwatch_max": 250,
+  "lanes_mean": 29.0,
+  "lanes_min": 1,
+  "pen_mean": 0.9314236111111112,
+  "profiles": [
+   {
+    "exposure": 0.875,
+    "overwatch": 142,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 760,
+    "z": 520
+   },
+   {
+    "exposure": 0.4375,
+    "overwatch": 112,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 800,
+    "z": 720
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 23,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 920,
+    "z": 360
+   },
+   {
+    "exposure": 0.875,
+    "overwatch": 147,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 920,
+    "z": 920
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 102,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 720,
+    "z": 320
+   },
+   {
+    "exposure": 0.6875,
+    "overwatch": 68,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 960,
+    "z": 560
+   }
+  ]
+ },
+ "fv5": {
+  "sites": 12,
+  "exposure_mean": 0.7864583333333334,
+  "exposure_min": 0.3125,
+  "overwatch_mean": 87.91666666666667,
+  "overwatch_max": 269,
+  "lanes_mean": 28.416666666666668,
+  "lanes_min": 3,
+  "pen_mean": 0.9156249999999999,
+  "profiles": [
+   {
+    "exposure": 1.0,
+    "overwatch": 124,
+    "penetration": 0.9770833333333333,
+    "lanes": 31,
+    "x": 680,
+    "z": 680
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 224,
+    "penetration": 0.7854166666666667,
+    "lanes": 23,
+    "x": 440,
+    "z": 680
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 29,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 840,
+    "z": 840
+   },
+   {
+    "exposure": 0.5625,
+    "overwatch": 90,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 640,
+    "z": 880
+   },
+   {
+    "exposure": 0.9375,
+    "overwatch": 85,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 880,
+    "z": 640
+   },
+   {
+    "exposure": 0.5,
+    "overwatch": 150,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 920,
+    "z": 360
+   }
+  ]
+ },
+ "fv6": {
+  "sites": 12,
+  "exposure_mean": 0.8541666666666666,
+  "exposure_min": 0.125,
+  "overwatch_mean": 99.25,
+  "overwatch_max": 245,
+  "lanes_mean": 28.666666666666668,
+  "lanes_min": 12,
+  "pen_mean": 0.8973958333333334,
+  "profiles": [
+   {
+    "exposure": 0.75,
+    "overwatch": 208,
+    "penetration": 0.7333333333333334,
+    "lanes": 24,
+    "x": 560,
+    "z": 680
+   },
+   {
+    "exposure": 0.875,
+    "overwatch": 128,
+    "penetration": 0.9958333333333333,
+    "lanes": 32,
+    "x": 760,
+    "z": 640
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 68,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 840,
+    "z": 840
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 57,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 920,
+    "z": 480
+   },
+   {
+    "exposure": 0.9375,
+    "overwatch": 228,
+    "penetration": 0.5416666666666667,
+    "lanes": 12,
+    "x": 280,
+    "z": 440
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 1000,
+    "z": 680
+   }
+  ]
+ },
+ "fv7": {
+  "sites": 12,
+  "exposure_mean": 0.6614583333333334,
+  "exposure_min": 0.375,
+  "overwatch_mean": 87.25,
+  "overwatch_max": 193,
+  "lanes_mean": 32.0,
+  "lanes_min": 32,
+  "pen_mean": 1.0,
+  "profiles": [
+   {
+    "exposure": 0.5625,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 600,
+    "z": 560
+   },
+   {
+    "exposure": 0.375,
+    "overwatch": 112,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 760,
+    "z": 760
+   },
+   {
+    "exposure": 0.4375,
+    "overwatch": 108,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 480,
+    "z": 800
+   },
+   {
+    "exposure": 0.625,
+    "overwatch": 100,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 880,
+    "z": 560
+   },
+   {
+    "exposure": 0.875,
+    "overwatch": 149,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 360,
+    "z": 560
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 96,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 840,
+    "z": 360
+   }
+  ]
+ },
+ "fv8": {
+  "sites": 12,
+  "exposure_mean": 0.7916666666666666,
+  "exposure_min": 0.375,
+  "overwatch_mean": 144.08333333333334,
+  "overwatch_max": 242,
+  "lanes_mean": 24.833333333333332,
+  "lanes_min": 3,
+  "pen_mean": 0.8178819444444444,
+  "profiles": [
+   {
+    "exposure": 1.0,
+    "overwatch": 219,
+    "penetration": 0.8833333333333333,
+    "lanes": 30,
+    "x": 640,
+    "z": 600
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 242,
+    "penetration": 0.8687499999999999,
+    "lanes": 29,
+    "x": 560,
+    "z": 400
+   },
+   {
+    "exposure": 0.5,
+    "overwatch": 151,
+    "penetration": 0.9791666666666667,
+    "lanes": 31,
+    "x": 880,
+    "z": 440
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 209,
+    "penetration": 0.5895833333333333,
+    "lanes": 13,
+    "x": 640,
+    "z": 880
+   },
+   {
+    "exposure": 0.9375,
+    "overwatch": 152,
+    "penetration": 0.9604166666666667,
+    "lanes": 32,
+    "x": 360,
+    "z": 360
+   },
+   {
+    "exposure": 0.875,
+    "overwatch": 92,
+    "penetration": 0.9916666666666667,
+    "lanes": 32,
+    "x": 200,
+    "z": 200
+   }
+  ]
+ },
+ "fv9": {
+  "sites": 12,
+  "exposure_mean": 0.7395833333333334,
+  "exposure_min": 0.3125,
+  "overwatch_mean": 152.83333333333334,
+  "overwatch_max": 291,
+  "lanes_mean": 24.416666666666668,
+  "lanes_min": 5,
+  "pen_mean": 0.7979166666666666,
+  "profiles": [
+   {
+    "exposure": 0.9375,
+    "overwatch": 291,
+    "penetration": 0.80625,
+    "lanes": 27,
+    "x": 520,
+    "z": 360
+   },
+   {
+    "exposure": 0.9375,
+    "overwatch": 184,
+    "penetration": 0.9645833333333333,
+    "lanes": 32,
+    "x": 920,
+    "z": 360
+   },
+   {
+    "exposure": 0.6875,
+    "overwatch": 206,
+    "penetration": 0.7250000000000001,
+    "lanes": 24,
+    "x": 360,
+    "z": 920
+   },
+   {
+    "exposure": 0.4375,
+    "overwatch": 93,
+    "penetration": 0.8395833333333333,
+    "lanes": 26,
+    "x": 600,
+    "z": 760
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 103,
+    "penetration": 0.8354166666666667,
+    "lanes": 23,
+    "x": 720,
+    "z": 240
+   },
+   {
+    "exposure": 0.3125,
+    "overwatch": 49,
+    "penetration": 0.41041666666666665,
+    "lanes": 5,
+    "x": 1040,
+    "z": 600
+   }
+  ]
+ },
+ "fv10": {
+  "sites": 12,
+  "exposure_mean": 0.6510416666666666,
+  "exposure_min": 0.25,
+  "overwatch_mean": 28.416666666666668,
+  "overwatch_max": 85,
+  "lanes_mean": 32.0,
+  "lanes_min": 32,
+  "pen_mean": 1.0,
+  "profiles": [
+   {
+    "exposure": 0.75,
+    "overwatch": 50,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 640,
+    "z": 640
+   },
+   {
+    "exposure": 0.5,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 480,
+    "z": 480
+   },
+   {
+    "exposure": 0.875,
+    "overwatch": 85,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 800,
+    "z": 800
+   },
+   {
+    "exposure": 0.5625,
+    "overwatch": 55,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 800,
+    "z": 480
+   },
+   {
+    "exposure": 0.3125,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 480,
+    "z": 800
+   },
+   {
+    "exposure": 0.875,
+    "overwatch": 33,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 640,
+    "z": 320
+   }
+  ]
+ },
+ "fv11": {
+  "sites": 12,
+  "exposure_mean": 0.9479166666666666,
+  "exposure_min": 0.6875,
+  "overwatch_mean": 15.166666666666666,
+  "overwatch_max": 54,
+  "lanes_mean": 32.0,
+  "lanes_min": 32,
+  "pen_mean": 1.0,
+  "profiles": [
+   {
+    "exposure": 1.0,
+    "overwatch": 2,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 640,
+    "z": 640
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 4,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 480,
+    "z": 480
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 2,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 800,
+    "z": 800
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 480,
+    "z": 800
+   },
+   {
+    "exposure": 0.6875,
+    "overwatch": 34,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 800,
+    "z": 440
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 320,
+    "z": 640
+   }
+  ]
+ },
+ "fv12": {
+  "sites": 12,
+  "exposure_mean": 0.8020833333333334,
+  "exposure_min": 0.0625,
+  "overwatch_mean": 0.0,
+  "overwatch_max": 0,
+  "lanes_mean": 32.0,
+  "lanes_min": 32,
+  "pen_mean": 1.0,
+  "profiles": [
+   {
+    "exposure": 0.6875,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 640,
+    "z": 640
+   },
+   {
+    "exposure": 0.8125,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 480,
+    "z": 480
+   },
+   {
+    "exposure": 0.9375,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 800,
+    "z": 480
+   },
+   {
+    "exposure": 1.0,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 480,
+    "z": 800
+   },
+   {
+    "exposure": 0.0625,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 840,
+    "z": 840
+   },
+   {
+    "exposure": 0.875,
+    "overwatch": 0,
+    "penetration": 1.0,
+    "lanes": 32,
+    "x": 640,
+    "z": 320
+   }
+  ]
+ }
+}
