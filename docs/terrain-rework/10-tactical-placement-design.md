@@ -78,3 +78,22 @@ the inventory recommended.
 Stage 1 is measurable offline-first: the Python analyzer (this repo, tactical_scan.py)
 already replicates the metrics, so in-engine numbers can be validated against known
 foundations without playtesting. Stage 2 is probe-verifiable via workspace attrs per mission.
+
+## Stage 1 implementation notes (2026-11-30, shipped)
+
+`TerrainAnalysis.computeTacticals(analysis, sampler, maxSites=80, yieldEvery=6)` runs in the
+async post-analysis task in GeographyService; results on each site + `analysis.tacticals`
+summary + `GF_GeoTact*` workspace attrs. Offline-verified design decisions:
+
+- **LOS reads the full-resolution sampler, not the analysis grid.** At 40-stud cells real
+  terrain folds vanish — grid-based exposure discriminated nothing. 15-stud stride world-space.
+- **Exposure ring is 400 studs, not 200.** At 200 open terrain reads uniformly 1.0.
+- **Lanes use Luau-inclusive ranges** — penetration target is 15 cells of 40 (600 studs).
+- Measured discrimination (80 top-score sites per foundation): lanes fv1 31.4 vs fv9 12.8;
+  overwatch mean fv9 18.2 vs fv12 0.0 (dunes really have none); concealedApproach fv7 0.34
+  (crater walls) vs fv1 0.00. Within-foundation discrimination exists on reliefful terrain.
+- **Known limitation: metrics are terrain-only.** fv1's basin is genuinely uniformly exposed
+  in terrain terms — its real concealment comes from jungle vegetation, invisible to these
+  metrics. Vegetation-aware concealment is a biome-layer question, deferred to stage 2+.
+- Cost: ~0.5-0.7s per 80 sites in the Python transliteration; in-engine it runs incremental
+  (yield every 6 sites) inside the post-boot async task, invisible to players.

@@ -948,6 +948,20 @@ function GeographyService.generate(spec: GeoSpec, opts: any?): GenResult
 				workspace:SetAttribute("GF_GeoAnalyzed", true)
 				print(string.format("TerrainAnalysis: %d feasible sites (%d valley, %d high)",
 					#GeographyService.analysis.sites, #GeographyService.analysis.valleyFloor, #GeographyService.analysis.highGround))
+				-- stage-1 tactical profiles (additive measurement, docs/terrain-rework/10).
+				-- incremental across frames; operations generate minutes after boot, so the
+				-- spread cost is invisible and placement reads complete profiles.
+				local tac = TerrainAnalysis.computeTacticals(GeographyService.analysis, sampler, 80, 6)
+				if tac then
+					workspace:SetAttribute("GF_GeoTacticals", tac.computed)
+					workspace:SetAttribute("GF_GeoTacticalsMs", tac.ms)
+					workspace:SetAttribute("GF_GeoTactExposureMean", math.floor(tac.exposureMean * 100 + 0.5) / 100)
+					workspace:SetAttribute("GF_GeoTactOverwatchMean", math.floor(tac.overwatchMean * 10 + 0.5) / 10)
+					workspace:SetAttribute("GF_GeoTactLanesMean", math.floor(tac.lanesMean * 10 + 0.5) / 10)
+					workspace:SetAttribute("GF_GeoTactConcealedFrac", math.floor(tac.concealedFraction * 100 + 0.5) / 100)
+					print(string.format("TerrainAnalysis tacticals: %d sites in %dms | exposure %.2f overwatch %.1f lanes %.1f concealed %.2f",
+						tac.computed, tac.ms, tac.exposureMean, tac.overwatchMean, tac.lanesMean, tac.concealedFraction))
+				end
 			end
 		end)
 		if not ok then warn("TerrainAnalysis failed:", err) end

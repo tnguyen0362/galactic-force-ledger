@@ -23,6 +23,12 @@ export type Site = {
 	ix: number?,
 	iz: number?,
 	component: number?,
+	-- tactical profile (computeTacticals): macro-scale placement intelligence from
+	-- analysis-resolution LOS sampling. Coarse by design — runtime cover gameplay is finer.
+	exposure: number?,          -- 0..1 fraction of 400-stud ring positions with clear LOS
+	overwatch: number?,         -- count of >=+15-stud elevated cells within 400 studs with LOS
+	lanes: number?,             -- of 32 directions, count penetrating 600+ studs passable
+	concealedApproach: boolean?, -- any direction approachably concealed (LOS-broken final 300 studs)
 }
 
 export type Analysis = {
@@ -33,6 +39,14 @@ export type Analysis = {
 	halfExtent: number,
 	minY: number,
 	maxY: number,
+	tacticals: {
+		computed: number,
+		ms: number,
+		exposureMean: number,
+		overwatchMean: number,
+		lanesMean: number,
+		concealedFraction: number,
+	}?,
 	connectivity: {
 		passableFraction: number,
 		largestFraction: number,
@@ -45,6 +59,7 @@ export type Analysis = {
 		halfExtent: number,
 		passable: { any },
 		component: { any },
+		heights: { any },
 	}?,
 }
 
@@ -198,8 +213,169 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 			halfExtent = halfExtent,
 			passable = passableGrid,
 			component = componentGrid,
+			heights = H,
 		},
 	}
+end
+
+-- ======== tactical profiling (stage 1: docs/terrain-rework/10-tactical-placement-design.md) ========
+-- Macro-scale placement intelligence per candidate site. Coarse by design: analysis-resolution
+-- LOS over the 40-stud grid answers "does this valley command this pad", not runtime cover.
+-- Additive measurement only — placement behavior is unchanged until stage 2 consumes it.
+
+local TACT_EYE = 5.5        -- infantry eye height, studs
+local TACT_TOL = 1.0        -- sight-line tolerance: terrain must exceed the line by this to block
+
+-- continuous grid coordinates for a world position (cell centers sit at integer indices)
+local function gridCoords(halfExtent: number, res: number, x: number, z: number): (number, number)
+	return (x + halfExtent) / res - 0.5, (z + halfExtent) / res - 0.5
+end
+
+-- line of sight between two world positions over the live heightfield sampler at 15-stud
+-- stride. The analysis grid (40 studs) is too coarse to discriminate exposure — real terrain
+-- folds sit below one cell — so tactical LOS reads full-resolution geography directly.
+-- blocked when interior terrain rises above the endpoint-interpolated sight line by TACT_TOL.
+local function losClear(sample: (number, number) -> number, x0: number, z0: number, x1: number, z1: number, halfExtent: number): boolean
+	local dx, dz = x1 - x0, z1 - z0
+	local dist = math.sqrt(dx * dx + dz * dz)
+	if dist < 1 then return true end
+	local steps = math.max(2, math.ceil(dist / 15))
+	local edge = halfExtent - 10
+	if math.abs(x0) > edge or math.abs(z0) > edge or math.abs(x1) > edge or math.abs(z1) > edge then
+		return false -- outside the analyzed extent: conservatively not visible
+	end
+	local h0 = sample(x0, z0) + TACT_EYE
+	local h1 = sample(x1, z1) + TACT_EYE
+	for s = 1, steps - 1 do
+		local t = s / steps
+		if sample(x0 + dx * t, z0 + dz * t) > h0 + (h1 - h0) * t + TACT_TOL then
+			return false
+		end
+	end
+	return true
+end
+
+-- Compute per-site tactical profiles for the highest-scored sites. Expensive enough to run
+-- incrementally: pass yieldEvery to spread across frames inside a task.spawn context.
+-- Stores exposure/overwatch/lanes/concealedApproach on each site and a summary on
+-- analysis.tacticals. Offline parity: gf-research/terrain/tactical_scan.py.
+function TerrainAnalysis.computeTacticals(analysis: Analysis, sample: (number, number) -> number, maxSites: number?, yieldEvery: number?): any
+	local grid = analysis.grid
+	if not grid or not grid.heights then return nil end
+	local t0 = os.clock()
+	local res = grid.resolution
+	local limit = math.min(maxSites or 80, #analysis.sites)
+	local DIRS = 32
+	local sinceYield = 0
+
+	local exposureSum, overwatchSum, lanesSum, concealedCount = 0, 0, 0, 0
+	for si = 1, limit do
+		local site = analysis.sites[si]
+
+		-- exposure: fraction of 16 ring positions at 400 studs with clear LOS to the site
+		local vis = 0
+		for k = 0, 15 do
+			local a = k / 16 * math.pi * 2
+			if losClear(sample, site.x, site.z, site.x + math.cos(a) * 400, site.z + math.sin(a) * 400, analysis.halfExtent) then
+				vis += 1
+			end
+		end
+		site.exposure = vis / 16
+
+		-- overwatch: elevated cells (>=+15 studs) within 400 studs with LOS, stride 2 cells
+		local ow = 0
+		local cx, cz = gridCoords(grid.halfExtent, res, site.x, site.z)
+		local cells = math.floor(400 / res)
+		for dx = -cells, cells, 2 do
+			for dz = -cells, cells, 2 do
+				if dx * dx + dz * dz <= cells * cells then
+					local ix, iz = math.floor(cx + dx + 0.5), math.floor(cz + dz + 0.5)
+					if ix >= 1 and ix <= grid.n - 2 and iz >= 1 and iz <= grid.n - 2 then
+						if sample(-grid.halfExtent + (ix + 0.5) * res, -grid.halfExtent + (iz + 0.5) * res) - site.y >= 15 then
+							local wx = -grid.halfExtent + (ix + 0.5) * res
+							local wz = -grid.halfExtent + (iz + 0.5) * res
+							if losClear(sample, site.x, site.z, wx, wz, analysis.halfExtent) then
+								ow += 1
+							end
+						end
+					end
+				end
+			end
+		end
+		site.overwatch = ow
+
+		-- lanes + concealed approach in one directional sweep (32 directions)
+		local lanes = 0
+		local concealed = false
+		for k = 0, DIRS - 1 do
+			local a = k / DIRS * math.pi * 2
+			local ca, sa = math.cos(a), math.sin(a)
+			-- penetration walk: passable-grid steps of one cell out to 600 studs
+			local pen = 0
+			local blockedRun = 0
+			for step = 1, math.floor(600 / res) do
+				local wx = site.x + ca * step * res
+				local wz = site.z + sa * step * res
+				local ix, iz = math.floor((wx + grid.halfExtent) / res), math.floor((wz + grid.halfExtent) / res)
+				if ix < 1 or ix > grid.n - 2 or iz < 1 or iz > grid.n - 2 then
+					break -- map edge: stop measuring, keep penetration so far
+				end
+				if grid.passable[ix][iz] then
+					pen = step
+					blockedRun = 0
+				else
+					blockedRun += 1
+					if blockedRun >= 2 then break end -- sustained impassable: lane ends
+				end
+			end
+			if pen >= math.floor(600 / res) then
+				lanes += 1
+			end
+			-- concealment: visibility from the site at positions closing through 100-400 studs.
+			-- a direction is concealed when no more than 30% of in-bounds positions are visible.
+			if not concealed then
+				local seen, checked = 0, 0
+				for _, range in ipairs({ 100, 175, 250, 325, 400 }) do
+					local wx = site.x + ca * range
+					local wz = site.z + sa * range
+					local ix, iz = math.floor((wx + grid.halfExtent) / res), math.floor((wz + grid.halfExtent) / res)
+					if ix >= 1 and ix <= grid.n - 2 and iz >= 1 and iz <= grid.n - 2 then
+						checked += 1
+						if losClear(sample, site.x, site.z, wx, wz, analysis.halfExtent) then
+							seen += 1
+							if seen >= 2 then break end -- 2/5=0.4>0.3: this direction can never end concealed
+						end
+					end
+				end
+				if checked >= 3 and seen / checked <= 0.3 then
+					concealed = true
+				end
+			end
+		end
+		site.lanes = lanes
+		site.concealedApproach = concealed
+
+		exposureSum += site.exposure
+		overwatchSum += ow
+		lanesSum += lanes
+		if concealed then concealedCount += 1 end
+
+		sinceYield += 1
+		if yieldEvery and sinceYield >= yieldEvery then
+			sinceYield = 0
+			task.wait()
+		end
+	end
+
+	analysis.tacticals = {
+		computed = limit,
+		ms = math.floor((os.clock() - t0) * 1000 + 0.5),
+		exposureMean = exposureSum / limit,
+		overwatchMean = overwatchSum / limit,
+		lanesMean = lanesSum / limit,
+		concealedFraction = concealedCount / limit,
+	}
+	return analysis.tacticals
 end
 
 -- pick spatially-distributed sites: greedy selection enforcing minimum separation
