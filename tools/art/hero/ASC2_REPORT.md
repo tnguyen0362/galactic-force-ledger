@@ -28,3 +28,6 @@ All six: 18-19 PBR body parts (SurfaceAppearance), Neon glow parts, posDevSum 0.
 - LODs exist only as Blender collections `ASC2_LOD1/2` (rest-pose, decimated); not exported/uploaded or wired to a runtime LOD switch.
 - Lineup render not made.
 - Playtest (owner).
+
+## Rifle-orientation fix (2026-11-29)
+Bug: most troopers rested at the raw arms-down bind (C0 = base, `Hold` only applied once `heroPose` ran), so the rifle on HandR stuck out sideways (muzzle ~85-90 deg off, hands ~3.3 studs apart). Fix: every `Hero_Asc2_*` template now rests at `C0 = BaseC0 * Hold` (raw bind kept in attribute `BaseC0` on the 4 arm motors), and `EnemyAnimClient.indexJoints` uses `BaseC0` as `base`. Verified in Play: 24/24 rigs muzzle forward (yaw -15..-25 = designed bladed hold, pitch ~0), hands 0.8-1.5 studs apart. `GF_Asc2Installer` still needs the same bake for future installs. Unsaved in Missions Edit DM; owner must publish.
