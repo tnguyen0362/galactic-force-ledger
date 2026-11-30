@@ -249,6 +249,16 @@ TerrainService.registerFlat(Vector3.new(38, 0, 26), 34)
 -- before generation completes: specFromSeed is pure math on the seed. TerrainService honors the
 -- same pin attributes, so generation consumes exactly this seed — biome and terrain can never
 -- diverge. Dev pins set before boot are respected unchanged. Runtime writes only; nothing persists.
+-- operation-family terrain weighting (2026-11-30): the template is resolved HERE, before the
+-- geo seed decision, and published immediately — TerrainService's generation path reads the same
+-- attribute when it builds its spec, so biome derivation and terrain generation can never
+-- diverge on weighted picks. The later mission-identity block reuses these variables.
+local missionTemplate = (contractIntent and type(contractIntent.template) == "string" and contractIntent.template)
+	or "SABOTAGE_RELAY"
+local missionDifficulty = (contractIntent and type(contractIntent.difficulty) == "string" and contractIntent.difficulty)
+	or "Normal"
+workspace:SetAttribute("GF_OperationTemplate", missionTemplate)
+workspace:SetAttribute("GF_OperationDifficulty", missionDifficulty)
 local geoSeed = workspace:GetAttribute("GF_PinGeoSeed") == true and workspace:GetAttribute("GF_GeoSeed") or nil
 if type(geoSeed) ~= "number" or geoSeed == 0 then
 	geoSeed = (os.time() * 997 + math.floor(os.clock() * 1000) + math.random(1, 9999)) % 900000 + 1
@@ -259,7 +269,7 @@ local biome = "Forest"
 do
 	local okG, geo = pcall(require, Services.GeographyService)
 	if okG and geo then
-		local spec = geo.specFromSeed(geoSeed)
+		local spec = geo.specFromSeed(geoSeed, missionTemplate)
 		biome = geo.biomeForSpec(spec)
 	end
 end
@@ -440,12 +450,8 @@ end
 -- contract-driven mission identity: template selects the objective mechanics, difficulty
 -- scales everything downstream. both publish as attributes AND mission context so every
 -- consumer (legacy and contract-aware) reads the same truth.
-local missionTemplate = (contractIntent and type(contractIntent.template) == "string" and contractIntent.template)
-	or "SABOTAGE_RELAY"
-local missionDifficulty = (contractIntent and type(contractIntent.difficulty) == "string" and contractIntent.difficulty)
-	or "Normal"
-workspace:SetAttribute("GF_OperationTemplate", missionTemplate)
-workspace:SetAttribute("GF_OperationDifficulty", missionDifficulty)
+-- template/difficulty resolved and published at the geo-seed decision above (weighted rotation
+-- needs them earlier); the variables are already in scope here.
 do
 	local State = require(Services.State)
 	if not State.getMission() then

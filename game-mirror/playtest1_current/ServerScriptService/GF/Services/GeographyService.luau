@@ -31,7 +31,10 @@ local GeographyService = {}
 local FOUNDATIONS = {
 	{ id = "fv1", biome = "Forest", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 	{ id = "fv2", biome = "Forest", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
-	{ id = "fv3", biome = "Tundra", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	-- fv3 RETIRED (2026-11-30): the alpine crop fails placement/connectivity validation robustly —
+	-- every fv3 roll burned a validation cycle and cascaded to a different foundation anyway. Data
+	-- kept for future re-screening; excluded from rolls and the fallback chain below.
+	{ id = "fv3", biome = "Tundra", retired = true, chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 	{ id = "fv4", biome = "Forest", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563852 },
 	{ id = "fv5", biome = "Arid", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563852 },
 	{ id = "fv6", biome = "Arid", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
@@ -59,10 +62,79 @@ export type GeoSpec = {
 }
 
 -- deterministic stream G: independent of composition/operation streams
-function GeographyService.specFromSeed(seed: number): GeoSpec
+-- active rotation pool: stable indices into FOUNDATIONS, retired entries excluded. Built once
+-- at module load; validation fallback and seed rolls both draw from this list only.
+local ACTIVE: { number } = {}
+for i, f in FOUNDATIONS do
+	if not f.retired then
+		table.insert(ACTIVE, i)
+	end
+end
+
+-- operation-family terrain weighting (2026-11-30): mission type is known before terrain generates,
+-- so operations pick their geography deliberately. Weights multiply a uniform base of 1.0 per
+-- active foundation; missing entries stay neutral. The pick is a pure function of (seed, template)
+-- — same contract always reproduces the same world, no extra randomness source.
+--   fv1 teton valley   fv2 forest hunter   fv4 forest        fv5/fv6/fv8 arid canyon-plateau
+--   fv7 caldera arena  fv9 tundra hunter   fv10 open sandhills  fv11 coast  fv12 ripple dunes
+local FAMILY_WEIGHTS: { [string]: { [string]: number } } = {
+	-- stealth infiltration: concealment is survival — hunter terrain and ripple dunes, not open flats
+	SABOTAGE = { fv2 = 2.0, fv9 = 2.0, fv12 = 2.5, fv10 = 0.3 },
+	-- grab-and-exfil: concealment plus movement lanes
+	RECOVERY = { fv2 = 1.5, fv8 = 1.5, fv9 = 1.5, fv12 = 2.0, fv10 = 0.5 },
+	-- hold ground: defensible elevation — the caldera bowl is the natural fortress
+	DEFENSE = { fv7 = 2.5, fv1 = 1.5, fv9 = 1.5, fv4 = 1.5, fv10 = 0.5 },
+	-- hunt-and-kill: maneuver room for walker engagements, sightlines for commander hunts
+	ELIMINATION = { fv10 = 2.0, fv5 = 1.5, fv6 = 1.5, fv7 = 1.5, fv11 = 1.5, fv12 = 0.5 },
+	-- large-scale assault: the arena — caldera walls, beachhead landings, open approaches
+	CONQUEST = { fv7 = 3.0, fv11 = 2.0, fv10 = 1.5, fv6 = 1.5, fv2 = 0.5 },
+}
+
+-- template prefixes in the content are inconsistent (DEFEND_BEACON but DEFENSE_POWER,
+-- RECOVER_TECH but RECOVERY_ARCHIVE) — normalize both spellings to the family key.
+local function familyForTemplate(template: string?): string?
+	if type(template) ~= "string" then
+		return nil
+	end
+	local prefix = template:match("^(%u+)_")
+	if prefix == "DEFEND" then
+		prefix = "DEFENSE"
+	elseif prefix == "RECOVER" then
+		prefix = "RECOVERY"
+	end
+	if prefix and FAMILY_WEIGHTS[prefix] then
+		return prefix
+	end
+	return nil
+end
+
+function GeographyService.specFromSeed(seed: number, template: string?): GeoSpec
 	local rng = Random.new(seed * 7919 + 13)
+	local foundation: number
+	local family = familyForTemplate(template)
+	if family then
+		local total = 0
+		local weights = table.create(#ACTIVE)
+		for i, idx in ACTIVE do
+			local w = FAMILY_WEIGHTS[family][FOUNDATIONS[idx].id] or 1.0
+			weights[i] = w
+			total += w
+		end
+		local roll = rng:NextNumber() * total
+		local acc = 0
+		foundation = ACTIVE[#ACTIVE]
+		for i, idx in ACTIVE do
+			acc += weights[i]
+			if roll <= acc then
+				foundation = idx
+				break
+			end
+		end
+	else
+		foundation = ACTIVE[rng:NextInteger(1, #ACTIVE)]
+	end
 	return {
-		foundation = rng:NextInteger(1, #FOUNDATIONS),
+		foundation = foundation,
 		rotation = rng:NextInteger(0, 3),
 		mirror = rng:NextInteger(0, 1) == 1,
 		heightScale = 1 + (rng:NextNumber() - 0.5) * 0.10,
@@ -921,6 +993,9 @@ function GeographyService.selectValidSpec(spec: GeoSpec): (GeoSpec, any, boolean
 	end
 	for offset = 1, #FOUNDATIONS - 1 do
 		local idx = ((spec.foundation - 1 + offset) % #FOUNDATIONS) + 1
+		if FOUNDATIONS[idx].retired then
+			continue
+		end
 		local candidate: GeoSpec = {
 			foundation = idx,
 			rotation = spec.rotation,

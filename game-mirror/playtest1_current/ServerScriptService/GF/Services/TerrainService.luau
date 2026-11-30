@@ -108,7 +108,7 @@ function TerrainService.build(seed: number): number
 		task.spawn(function()
 			local ok, err = pcall(function()
 				local GeographyService = require(script.Parent.GeographyService)
-				local spec = GeographyService.specFromSeed(seed)
+				local spec = GeographyService.specFromSeed(seed, workspace:GetAttribute("GF_OperationTemplate"))
 				GeographyService.generate(spec)
 				-- mission anchors from terrain analysis, published BEFORE vegetation (density
 				-- follows the corridor) and BEFORE GF_TerrainReady (arrival reads them at release).
