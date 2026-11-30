@@ -253,7 +253,6 @@ local function solve(rig, now)
 			end
 		end
 	end
-	rig._aimR = aimR
 end
 
 -- Seats the mech at rootCF (the walker root) with no smoothing; call once after building.
