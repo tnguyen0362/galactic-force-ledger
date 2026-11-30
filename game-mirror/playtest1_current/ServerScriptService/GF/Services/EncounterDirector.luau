@@ -1229,7 +1229,7 @@ function EncounterDirector.placeForestPatrols(lz: Vector3, objective: Vector3): 
 		local flat = function(a: Vector3, b: Vector3)
 			return (Vector3.new(a.X - b.X, 0, a.Z - b.Z)).Magnitude
 		end
-		if flat(p, lz) < 150 or flat(p, objective) < 110 then
+		if flat(p, lz) < 260 or flat(p, objective) < 110 then
 			return false
 		end
 		if typeof(ext) == "Vector3" and flat(p, ext :: Vector3) < 90 then
@@ -1237,7 +1237,7 @@ function EncounterDirector.placeForestPatrols(lz: Vector3, objective: Vector3): 
 		end
 		return farFromAll(p, 95)
 	end
-	for _, f in ipairs({ 0.2, 0.36, 0.52, 0.68, 0.82 }) do
+	for _, f in ipairs({ 0.28, 0.42, 0.56, 0.7, 0.84 }) do
 		for _ = 1, 10 do
 			local lateral = (rand:NextNumber() * 2 - 1) * 130
 			local p = lz + fwd * (len * f) + side * lateral
@@ -1322,6 +1322,16 @@ function EncounterDirector.registerBattlefieldZones(plan: any): number
 	if not plan or not plan.encounterZones then
 		return 0
 	end
+	local lzPos = workspace:GetAttribute("GF_LZ")
+	local function nearLz(x: number, z: number): boolean
+		if typeof(lzPos) ~= "Vector3" then
+			return false
+		end
+		-- landing grace (2026-11-30): dormant zones within 280 studs of the LZ are skipped entirely.
+		-- A zone that close would activate the moment the squad boots in — spawn-camping by
+		-- construction, before anyone has oriented. Same design precedent as the boss pullback.
+		return (Vector3.new(x - lzPos.X, 0, z - lzPos.Z)).Magnitude < 280
+	end
 	for _, z in plan.encounterZones do
 		if z.kind == "reinforcement" then
 			table.insert(reinforcementZones, {
@@ -1335,6 +1345,9 @@ function EncounterDirector.registerBattlefieldZones(plan: any): number
 		elseif z.kind == "extraction_pressure" then
 			extractionZone = { x = z.x, z = z.z, radius = z.radius or 160 }
 		elseif z.kind == "garrison" then
+			if nearLz(z.x, z.z) then
+				continue
+			end
 			table.insert(dormantZones, {
 				x = z.x, z = z.z,
 				activationRadius = z.activationRadius or 220,
@@ -1344,6 +1357,9 @@ function EncounterDirector.registerBattlefieldZones(plan: any): number
 				done = false,
 			})
 		elseif z.kind == "patrol_route" and z.ax then
+			if nearLz((z.ax + z.bx) * 0.5, (z.az + z.bz) * 0.5) then
+				continue
+			end
 			table.insert(dormantZones, {
 				x = (z.ax + z.bx) * 0.5, z = (z.az + z.bz) * 0.5,
 				activationRadius = 190,
