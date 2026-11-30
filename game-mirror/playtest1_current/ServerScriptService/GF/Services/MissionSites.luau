@@ -497,18 +497,36 @@ local function addWatchtower(parent: Instance, center: Vector3, siteYaw: number,
 	partAtWorld(parent, wx, gy + 13.95, wz, Vector3.new(1.1, 1.0, 1.1), siteYaw, "WatchtowerLamp" .. index, AMBER, Enum.Material.Neon, false)
 end
 
-local function buildStronghold(position: Vector3, siteYaw: number, parent: Instance): Model
+local function buildStronghold(position: Vector3, siteYaw: number, parent: Instance, rng: Random?): Model
 	local model = newSiteModel("stronghold", position)
 	model:SetAttribute("FootprintRadius", 85)
 
-	-- Perimeter ring at r=66; the three gates echo command_stronghold's south/diagonal approach
+	-- stage E parameterized generation: the stronghold is a FAMILY, not a stamp. Same seed
+	-- reproduces the same fortress exactly (validation depends on it); different seeds vary
+	-- the wall radius, nest count and angles, tower count, and clutter — the layout grammar
+	-- holds while the silhouette and defensive texture change per operation.
+	local function roll(lo: number, hi: number): number
+		if rng then
+			return rng:NextNumber(lo, hi)
+		end
+		return (lo + hi) * 0.5
+	end
+	local function rollInt(lo: number, hi: number): number
+		if rng then
+			return rng:NextInteger(lo, hi)
+		end
+		return math.floor((lo + hi) / 2)
+	end
+
+	-- Perimeter ring; the three gates echo command_stronghold's south/diagonal approach
 	-- sockets. Ring segments are individually terrain-settled, so the wall steps with slopes.
+	-- Gate angles jitter per seed: the fortress never presents the same face twice.
 	local entrances: { Entrance } = {
-		{ angle = math.rad(90), width = 14 },
-		{ angle = math.rad(225), width = 11 },
-		{ angle = math.rad(315), width = 11 },
+		{ angle = math.rad(90) + math.rad(roll(-9, 9)), width = 14 },
+		{ angle = math.rad(225) + math.rad(roll(-12, 12)), width = 11 },
+		{ angle = math.rad(315) + math.rad(roll(-12, 12)), width = 11 },
 	}
-	local wallRadius = 66
+	local wallRadius = roll(62, 70)
 	addWallRing(model, position, siteYaw, wallRadius, 5.4, 2.2, 48, entrances, "WallSegment")
 
 	-- Gate posts form explicit clear widths: inner faces are exactly entrance.width studs apart,
@@ -544,14 +562,21 @@ local function buildStronghold(position: Vector3, siteYaw: number, parent: Insta
 		partAtWorld(model, lintelCenter.X, lintelCenter.Y - 0.68, lintelCenter.Z, Vector3.new(lintelLen * 0.72, 0.28, 0.24), orientation, "GateGlow" .. gateIndex, AMBER, Enum.Material.Neon, false)
 	end
 
-	-- Seven outward-facing defensive nests inside the wall, kept clear of the three approach lanes.
-	for index, angle in ipairs({ math.rad(35), math.rad(65), math.rad(125), math.rad(165), math.rad(200), math.rad(260), math.rad(340) }) do
-		addSandbagNest(model, position, siteYaw, angle, 50, index)
+	-- Defensive nests inside the wall: count and placement vary per seed, jittered off the
+	-- base lattice but kept inside the ring and clear of the approach lanes by construction.
+	local nestBase = { 35, 65, 125, 165, 200, 260, 340, 100 }
+	local nestCount = rollInt(5, 8)
+	for index = 1, nestCount do
+		local angle = math.rad(nestBase[index] + roll(-9, 9))
+		addSandbagNest(model, position, siteYaw, angle, wallRadius - roll(14, 18), index)
 	end
 
-	-- Four perimeter watchtowers, rotated off the gate centre-lines so they flank rather than plug approaches.
-	for index, angle in ipairs({ math.rad(0), math.rad(135), math.rad(180), math.rad(270) }) do
-		addWatchtower(model, position, siteYaw, angle, 74, index)
+	-- Perimeter watchtowers: three or four, rotated off the gate centre-lines so they flank
+	-- rather than plug approaches; the missing tower is the seed's silhouette signature.
+	local towerBase = { 0, 135, 180, 270 }
+	local towerCount = rollInt(3, 4)
+	for index = 1, towerCount do
+		addWatchtower(model, position, siteYaw, math.rad(towerBase[index] + roll(-8, 8)), wallRadius + 8, index)
 	end
 
 	-- Tiered central keep. The keep is offset toward the rear, leaving a readable capture court
@@ -591,10 +616,10 @@ local function buildStronghold(position: Vector3, siteYaw: number, parent: Insta
 	local console = addTerminal(model, position, siteYaw, 0, 8, 0, "CaptureConsole", "CaptureConsole", "Secure the stronghold", 0.85)
 
 	-- Interior supply clutter, arranged away from firing lanes and the capture console.
-	crateStack(model, position, siteYaw, -20, 4, 2, Vector3.new(2.7, 2.2, 2.5), 0.2, "StrongholdCrateA")
-	crateStack(model, position, siteYaw, 21, -2, 2, Vector3.new(2.5, 2.0, 2.4), -0.35, "StrongholdCrateB")
-	crateStack(model, position, siteYaw, -15, -21, 1, Vector3.new(3.0, 2.3, 2.6), 0.55, "StrongholdCrateC")
-	crateStack(model, position, siteYaw, 16, -20, 1, Vector3.new(2.4, 2.0, 2.4), -0.2, "StrongholdCrateD")
+	crateStack(model, position, siteYaw, -20 + roll(-3, 3), 4 + roll(-3, 3), rollInt(1, 2), Vector3.new(2.7, 2.2, 2.5), 0.2, "StrongholdCrateA")
+	crateStack(model, position, siteYaw, 21 + roll(-3, 3), -2 + roll(-3, 3), rollInt(1, 2), Vector3.new(2.5, 2.0, 2.4), -0.35, "StrongholdCrateB")
+	crateStack(model, position, siteYaw, -15 + roll(-3, 3), -21 + roll(-3, 3), 1, Vector3.new(3.0, 2.3, 2.6), 0.55, "StrongholdCrateC")
+	crateStack(model, position, siteYaw, 16 + roll(-3, 3), -20 + roll(-3, 3), 1, Vector3.new(2.4, 2.0, 2.4), -0.2, "StrongholdCrateD")
 
 	-- stage G: two alarm beacons — one forward covering the main-gate arc, one rear. Shooting
 	-- out both silences the fortress; either one alone can still call for help.
@@ -918,7 +943,7 @@ function MissionSites.buildIntelPost(position: Vector3, opts: any?): (Model, Bas
 	return finishSite(model, parent, console), console
 end
 
-local builders: { [string]: (Vector3, number, Instance) -> Model } = {
+local builders: { [string]: (Vector3, number, Instance, Random?) -> Model } = {
 	stronghold = buildStronghold,
 	shield_generator = buildShieldGenerator,
 	comms_relay = buildCommsRelay,
@@ -949,7 +974,11 @@ function MissionSites.build(siteType: string, position: Vector3, opts: any?): Mo
 	-- Used only if neither real terrain nor any workspace ground is hit (for example in an empty
 	-- harness); normal battlefield construction always raycasts actual terrain first.
 	fallbackGroundY = position.Y
-	return builder(position, siteYaw, parent)
+	local rng: Random? = nil
+	if opts ~= nil and type(opts) == "table" and type(opts.seed) == "number" then
+		rng = Random.new(opts.seed)
+	end
+	return builder(position, siteYaw, parent, rng)
 end
 
 -- ============ validation harness (stamp stage C) ============

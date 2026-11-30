@@ -888,8 +888,13 @@ function OperationService.activate(def: OperationDefinition): boolean
 		return yaw
 	end
 
+	-- stage E: every node gets a deterministic sub-seed — the operation seed plus a per-node
+	-- stride, so each installation varies independently yet the whole mission reproduces
+	-- exactly from operationSeed alone.
+	local nodeIndex = 0
 	for _, node in def.objectives do
-		local site = MissionSites.build(node.siteType, node.position, { parent = sitesFolder, yaw = siteYawFor(node) })
+		nodeIndex += 1
+		local site = MissionSites.build(node.siteType, node.position, { parent = sitesFolder, yaw = siteYawFor(node), seed = def.operationSeed + nodeIndex * 7919 })
 		node.site = site
 	end
 
