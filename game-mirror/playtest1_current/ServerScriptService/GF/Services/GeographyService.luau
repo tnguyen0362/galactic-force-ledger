@@ -323,6 +323,7 @@ local MAT_GRASS = Enum.Material.Grass
 local MAT_GROUND = Enum.Material.Ground
 local MAT_ROCK = Enum.Material.Rock
 local MAT_SNOW = Enum.Material.Snow
+local MAT_WATER = Enum.Material.Water
 -- Cost of one extra WriteVoxels call expressed in dense input voxels. 4096 is deliberately
 -- conservative: flat areas stay in large rectangles, while high-relief areas still split.
 local CALL_COST_VOXELS = 4096
@@ -701,7 +702,55 @@ local function writeFoundationTerrain(sample: (number, number) -> number, lattic
 					end
 				end
 
-				Terrain:WriteVoxels(region, CELL, mats, occ)
+				-- invariant guard (2026-11-30): WriteVoxels hard-fails the entire generation on a
+				-- single malformed row. Validate and repair in place — a wrong-length row is
+				-- rebuilt dense (air/zero fill with surviving entries overlaid) so one corrupt
+				-- row can never take down the world. Count repairs so the corruption — if real —
+				-- is measurable rather than silent.
+				local repaired = 0
+				for cx = 1, rw do
+					local mc, oc = mats[cx], occ[cx]
+					for cy = 1, rh do
+						local row = mc[cy]
+						if type(row) ~= "table" or #row ~= rd then
+							local fixed = table.create(rd, MAT_AIR)
+							if type(row) == "table" then
+								for z = 1, rd do fixed[z] = row[z] or MAT_AIR end
+							end
+							mc[cy] = fixed
+							repaired += 1
+						end
+						local orow = oc[cy]
+						if type(orow) ~= "table" or #orow ~= rd then
+							local fixed = table.create(rd, 0)
+							if type(orow) == "table" then
+								for z = 1, rd do fixed[z] = orow[z] or 0 end
+							end
+							oc[cy] = fixed
+						end
+					end
+				end
+				if repaired > 0 then
+					print(string.format("WriteVoxels guard: repaired %d rows rw=%d rh=%d rd=%d minK=%d maxK=%d", repaired, rw, rh, rd, minK, maxK))
+				end
+				local wok, werr = pcall(Terrain.WriteVoxels, Terrain, region, CELL, mats, occ)
+				if not wok then
+					-- diagnostic (2026-11-30): report exact row/column dimensions on write failure
+					local rowLens = {}
+					for cx = 1, math.min(rw, 3) do
+						for cy = 1, math.min(rh, 8) do
+							local row = mats[cx][cy]
+							if type(row) == "table" and #row ~= rd then
+								rowLens[#rowLens + 1] = string.format("[%d][%d]len=%d", cx, cy, #row)
+							elseif type(row) ~= "table" then
+								rowLens[#rowLens + 1] = string.format("[%d][%d]=nontable", cx, cy)
+							end
+						end
+					end
+					print(string.format("WriteVoxels FAIL rw=%d rh=%d rd=%d minK=%d maxK=%d originYC=%d badrows: %s err: %s",
+						rw, rh, rd, minK, maxK, originYCell, table.concat(rowLens, " "), tostring(werr):sub(1, 80)))
+					error(werr)
+				end
 				writeCalls += 1
 				inputVoxels += rw * rh * rd
 			end
