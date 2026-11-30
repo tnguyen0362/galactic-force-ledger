@@ -1,0 +1,497 @@
+[
+ {
+  "name": "Veg_Coastal_Canopy_A",
+  "sid": "Canopy_A",
+  "lod": 0,
+  "cat": "medium_tree",
+  "tris": 280,
+  "budget": 700,
+  "ok": true,
+  "dims": [
+   13.15,
+   11.44,
+   14.4
+  ],
+  "glb": 195660
+ },
+ {
+  "name": "Veg_Coastal_Canopy_A_LOD1",
+  "sid": "Canopy_A",
+  "lod": 1,
+  "cat": "medium_tree",
+  "tris": 116,
+  "budget": 350,
+  "ok": true,
+  "dims": [
+   13.74,
+   11.31,
+   14.52
+  ],
+  "glb": 183804
+ },
+ {
+  "name": "Veg_Coastal_Canopy_A_LOD2",
+  "sid": "Canopy_A",
+  "lod": 2,
+  "cat": "medium_tree",
+  "tris": 40,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   8.87,
+   14.57,
+   14.23
+  ],
+  "glb": 177996
+ },
+ {
+  "name": "Veg_Coastal_Canopy_A_LOD3",
+  "sid": "Canopy_A",
+  "lod": 3,
+  "cat": "medium_tree",
+  "tris": 18,
+  "budget": 40,
+  "ok": true,
+  "dims": [
+   9.17,
+   10.18,
+   16.73
+  ],
+  "glb": 176132
+ },
+ {
+  "name": "Veg_Coastal_Canopy_B",
+  "sid": "Canopy_B",
+  "lod": 0,
+  "cat": "large_tree",
+  "tris": 496,
+  "budget": 1200,
+  "ok": true,
+  "dims": [
+   14.13,
+   15.69,
+   29.95
+  ],
+  "glb": 214180
+ },
+ {
+  "name": "Veg_Coastal_Canopy_B_LOD1",
+  "sid": "Canopy_B",
+  "lod": 1,
+  "cat": "large_tree",
+  "tris": 212,
+  "budget": 600,
+  "ok": true,
+  "dims": [
+   17.26,
+   16.38,
+   29.96
+  ],
+  "glb": 192064
+ },
+ {
+  "name": "Veg_Coastal_Canopy_B_LOD2",
+  "sid": "Canopy_B",
+  "lod": 2,
+  "cat": "large_tree",
+  "tris": 104,
+  "budget": 200,
+  "ok": true,
+  "dims": [
+   20.84,
+   22.84,
+   30.04
+  ],
+  "glb": 183508
+ },
+ {
+  "name": "Veg_Coastal_Canopy_B_LOD3",
+  "sid": "Canopy_B",
+  "lod": 3,
+  "cat": "large_tree",
+  "tris": 30,
+  "budget": 60,
+  "ok": true,
+  "dims": [
+   25.2,
+   37.42,
+   30.02
+  ],
+  "glb": 177104
+ },
+ {
+  "name": "Veg_Coastal_Canopy_C",
+  "sid": "Canopy_C",
+  "lod": 0,
+  "cat": "medium_tree",
+  "tris": 344,
+  "budget": 700,
+  "ok": true,
+  "dims": [
+   10.39,
+   13.24,
+   20.39
+  ],
+  "glb": 201164
+ },
+ {
+  "name": "Veg_Coastal_Canopy_C_LOD1",
+  "sid": "Canopy_C",
+  "lod": 1,
+  "cat": "medium_tree",
+  "tris": 160,
+  "budget": 350,
+  "ok": true,
+  "dims": [
+   8.25,
+   13.38,
+   20.38
+  ],
+  "glb": 187588
+ },
+ {
+  "name": "Veg_Coastal_Canopy_C_LOD2",
+  "sid": "Canopy_C",
+  "lod": 2,
+  "cat": "medium_tree",
+  "tris": 68,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   9.24,
+   12.24,
+   20.41
+  ],
+  "glb": 180412
+ },
+ {
+  "name": "Veg_Coastal_Canopy_C_LOD3",
+  "sid": "Canopy_C",
+  "lod": 3,
+  "cat": "medium_tree",
+  "tris": 30,
+  "budget": 40,
+  "ok": true,
+  "dims": [
+   15.48,
+   25.73,
+   20.39
+  ],
+  "glb": 177100
+ },
+ {
+  "name": "Veg_Coastal_Scrub_A",
+  "sid": "Scrub_A",
+  "lod": 0,
+  "cat": "grass",
+  "tris": 48,
+  "budget": 64,
+  "ok": true,
+  "dims": [
+   3.86,
+   4.51,
+   2.93
+  ],
+  "glb": 179832
+ },
+ {
+  "name": "Veg_Coastal_Scrub_A_LOD1",
+  "sid": "Scrub_A",
+  "lod": 1,
+  "cat": "grass",
+  "tris": 28,
+  "budget": 32,
+  "ok": true,
+  "dims": [
+   4.49,
+   4.44,
+   2.49
+  ],
+  "glb": 177796
+ },
+ {
+  "name": "Veg_Coastal_Scrub_A_LOD2",
+  "sid": "Scrub_A",
+  "lod": 2,
+  "cat": "grass",
+  "tris": 12,
+  "budget": 12,
+  "ok": true,
+  "dims": [
+   4.3,
+   3.35,
+   2.49
+  ],
+  "glb": 176160
+ },
+ {
+  "name": "Veg_Coastal_Scrub_B",
+  "sid": "Scrub_B",
+  "lod": 0,
+  "cat": "large_shrub",
+  "tris": 224,
+  "budget": 350,
+  "ok": true,
+  "dims": [
+   4.07,
+   4.34,
+   1.31
+  ],
+  "glb": 194204
+ },
+ {
+  "name": "Veg_Coastal_Scrub_B_LOD1",
+  "sid": "Scrub_B",
+  "lod": 1,
+  "cat": "large_shrub",
+  "tris": 100,
+  "budget": 160,
+  "ok": true,
+  "dims": [
+   3.5,
+   3.77,
+   1.26
+  ],
+  "glb": 183548
+ },
+ {
+  "name": "Veg_Coastal_Scrub_B_LOD2",
+  "sid": "Scrub_B",
+  "lod": 2,
+  "cat": "large_shrub",
+  "tris": 36,
+  "budget": 60,
+  "ok": true,
+  "dims": [
+   3.49,
+   3.97,
+   1.18
+  ],
+  "glb": 177848
+ },
+ {
+  "name": "Veg_Coastal_Scrub_B_LOD3",
+  "sid": "Scrub_B",
+  "lod": 3,
+  "cat": "large_shrub",
+  "tris": 12,
+  "budget": 16,
+  "ok": true,
+  "dims": [
+   3.61,
+   4.15,
+   2.28
+  ],
+  "glb": 175900
+ },
+ {
+  "name": "Veg_Coastal_Ground_A",
+  "sid": "Ground_A",
+  "lod": 0,
+  "cat": "ground",
+  "tris": 108,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   3.07,
+   2.82,
+   0.19
+  ],
+  "glb": 183652
+ },
+ {
+  "name": "Veg_Coastal_Ground_A_LOD1",
+  "sid": "Ground_A",
+  "lod": 1,
+  "cat": "ground",
+  "tris": 54,
+  "budget": 60,
+  "ok": true,
+  "dims": [
+   2.66,
+   2.91,
+   0.19
+  ],
+  "glb": 179304
+ },
+ {
+  "name": "Veg_Coastal_Ground_A_LOD2",
+  "sid": "Ground_A",
+  "lod": 2,
+  "cat": "ground",
+  "tris": 18,
+  "budget": 20,
+  "ok": true,
+  "dims": [
+   1.89,
+   1.53,
+   0.19
+  ],
+  "glb": 176396
+ },
+ {
+  "name": "Veg_Coastal_Ground_B",
+  "sid": "Ground_B",
+  "lod": 0,
+  "cat": "ground",
+  "tris": 48,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   1.36,
+   0.94,
+   0.78
+  ],
+  "glb": 179836
+ },
+ {
+  "name": "Veg_Coastal_Ground_B_LOD1",
+  "sid": "Ground_B",
+  "lod": 1,
+  "cat": "ground",
+  "tris": 28,
+  "budget": 60,
+  "ok": true,
+  "dims": [
+   0.97,
+   0.83,
+   0.78
+  ],
+  "glb": 177800
+ },
+ {
+  "name": "Veg_Coastal_Ground_B_LOD2",
+  "sid": "Ground_B",
+  "lod": 2,
+  "cat": "ground",
+  "tris": 10,
+  "budget": 20,
+  "ok": true,
+  "dims": [
+   0.7,
+   0.78,
+   0.77
+  ],
+  "glb": 175960
+ },
+ {
+  "name": "Veg_Coastal_Rock_A",
+  "sid": "Rock_A",
+  "lod": 0,
+  "cat": "big_rock",
+  "tris": 255,
+  "budget": 600,
+  "ok": true,
+  "dims": [
+   7.45,
+   8.6,
+   4.02
+  ],
+  "glb": 182096
+ },
+ {
+  "name": "Veg_Coastal_Rock_A_LOD1",
+  "sid": "Rock_A",
+  "lod": 1,
+  "cat": "big_rock",
+  "tris": 60,
+  "budget": 280,
+  "ok": true,
+  "dims": [
+   7.43,
+   8.6,
+   3.77
+  ],
+  "glb": 176444
+ },
+ {
+  "name": "Veg_Coastal_Rock_A_LOD2",
+  "sid": "Rock_A",
+  "lod": 2,
+  "cat": "big_rock",
+  "tris": 15,
+  "budget": 100,
+  "ok": true,
+  "dims": [
+   6.4,
+   7.77,
+   3.77
+  ],
+  "glb": 175376
+ },
+ {
+  "name": "Veg_Coastal_Rock_A_LOD3",
+  "sid": "Rock_A",
+  "lod": 3,
+  "cat": "big_rock",
+  "tris": 15,
+  "budget": 32,
+  "ok": true,
+  "dims": [
+   6.4,
+   7.77,
+   3.77
+  ],
+  "glb": 175376
+ },
+ {
+  "name": "Veg_Coastal_Rock_B",
+  "sid": "Rock_B",
+  "lod": 0,
+  "cat": "rock",
+  "tris": 75,
+  "budget": 200,
+  "ok": true,
+  "dims": [
+   5.99,
+   5.44,
+   2.48
+  ],
+  "glb": 182584
+ },
+ {
+  "name": "Veg_Coastal_Rock_B_LOD1",
+  "sid": "Rock_B",
+  "lod": 1,
+  "cat": "rock",
+  "tris": 60,
+  "budget": 96,
+  "ok": true,
+  "dims": [
+   5.6,
+   5.44,
+   2.48
+  ],
+  "glb": 181060
+ },
+ {
+  "name": "Veg_Coastal_Rock_B_LOD2",
+  "sid": "Rock_B",
+  "lod": 2,
+  "cat": "rock",
+  "tris": 15,
+  "budget": 32,
+  "ok": true,
+  "dims": [
+   4.84,
+   4.84,
+   2.48
+  ],
+  "glb": 176468
+ },
+ {
+  "name": "Veg_Coastal_Rock_B_LOD3",
+  "sid": "Rock_B",
+  "lod": 3,
+  "cat": "rock",
+  "tris": 12,
+  "budget": 12,
+  "ok": true,
+  "dims": [
+   5.36,
+   3.71,
+   2.32
+  ],
+  "glb": 175900
+ }
+]
