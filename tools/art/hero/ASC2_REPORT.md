@@ -1,6 +1,6 @@
 # Ascendancy infantry v2 — tech report
 
-Rigs: `ServerStorage.GF.Art.Hero_Asc2_<Arch>` (Playtest1 Edit DM, **unsaved**). `EnemyService` HERO_TEMPLATE still points at `Hero_Asc_*`; repoint only with owner's word.
+Rigs: `ServerStorage.GF.Art.Hero_Asc2_<Arch>` (Playtest1 and Missions Edit DMs, **unsaved**). Owner approved the swap: Missions `EnemyService.HERO_TEMPLATE` now points every def at `Hero_Asc2_*` (Spectre/Revenant/legacy ids mapped to the nearest archetype). Verified in Play: 44 live troopers, 0 old `Hero_Asc_*` rigs, no EnemyAnimClient errors. Owner must publish Missions.
 
 | Arch | Asset ID | LOD0 tris | LOD1 (.5) | LOD2 (.2) | Cape |
 |---|---|---|---|---|---|
