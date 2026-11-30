@@ -713,84 +713,74 @@ local function formationOffset(role: string, index: number): Vector3
 	return Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
 end
 
--- Returns (members, pressureCost). The composition is budget-shaped before any spawn happens:
--- infantry first, support second, elite slots last; if the economy cannot pay for elite flavor
--- the squad still arrives as a coherent infantry unit rather than a random singleton.
+-- Authored squad roster by size (owner directive 2026-11-30): composition is guaranteed
+-- coverage, not chance. Every squad of 3+ has an Officer, engager mass, and support slots
+-- as size allows, so the squad AI role machinery always has its raw material. Sizes beyond
+-- the authored table extrapolate with Riflemen. Easy difficulty substitutes elite slots
+-- down (Officer->Rifleman, Heavy->Marksman): squads keep size and shape but lose
+-- coordination and anchor weight. Pure function — safe for placements and waves alike.
+function NPCSquads.composeRoster(size: number, difficulty: string?): { string }
+	local comp = EncounterHierarchy.SquadComposition
+	local n = math.max(1, math.floor(size))
+	local base = comp[math.min(n, 6)] or comp[1]
+	local roster: { string } = {}
+	for i, id in ipairs(base) do
+		roster[i] = id
+	end
+	while #roster < n do
+		table.insert(roster, "Rifleman")
+	end
+	if difficulty == "Easy" then
+		local subs = EncounterHierarchy.EasySubstitute or {}
+		for i, id in ipairs(roster) do
+			roster[i] = subs[id] or id
+		end
+	end
+	return roster
+end
+
+-- Returns (members, pressureCost). Composition is authored coverage at the largest squad
+-- size the budget can afford: if the economy cannot pay for a bigger squad the wave still
+-- arrives as a coherent smaller one, never as random singles.
 function NPCSquads.composeWave(request: WaveRequest): ({ WaveMember }, number)
 	local phase = request.phase or "contact"
 	local doctrine = EncounterHierarchy.waveDoctrine(phase)
-	local escalation = math.clamp(math.floor(request.escalation or 0), 0, 3)
 	local difficulty = request.difficulty or "Normal"
 	local maxCost = math.max(0, request.maxCost or 4)
 	local maxMembers = math.max(1, math.min(request.maxMembers or doctrine.maxMembers or 4, SQUAD_MAX_SIZE))
 	local rng = request.seed and Random.new(request.seed) or nil
-	local eliteFrequency = EncounterHierarchy.DifficultyEliteFrequency[difficulty] or 0.10
-	-- Easy keeps elite flavor scarce, Normal is the doctrine baseline, Hard/Extreme receive
-	-- visibly combined arms. HP never inflates here — frequency and composition carry difficulty.
-	local eliteScale = 0.25 + eliteFrequency * 3 + escalation * 0.10
 
-	local ids: { string } = {}
-	local cost = 0
-	local function tryAdd(enemyId: string): boolean
-		local c = NPCSquads.costOf(enemyId)
-		if #ids >= maxMembers or cost + c > maxCost + 0.001 then
-			return false
-		end
-		table.insert(ids, enemyId)
-		cost += c
-		return true
-	end
-
-	local coreRange = doctrine.core or { 2, 3 }
-	local coreMin = math.max(1, coreRange[1] or 2)
-	local coreMax = math.max(coreMin, coreRange[2] or coreMin)
-	local desiredCore = coreMin
-	if coreMax > coreMin then
-		desiredCore = coreMin + math.floor(rand01(rng) * (coreMax - coreMin + 1))
+	-- Target size comes from the phase doctrine band, biased by the caller's size hint and
+	-- scaled up for larger player squads. Escalation no longer rolls elite chances — it is
+	-- expressed through the economy affording bigger authored squads.
+	local sizeRange = doctrine.size or { 2, 3 }
+	local sizeMin = math.max(2, sizeRange[1] or 2)
+	local sizeMax = math.max(sizeMin, sizeRange[2] or sizeMin)
+	local desired = sizeMin
+	if sizeMax > sizeMin then
+		desired = sizeMin + math.floor(rand01(rng) * (sizeMax - sizeMin + 1))
 	end
 	if request.sizeHint then
-		desiredCore = math.clamp((request.sizeHint or desiredCore) - 1, coreMin, coreMax)
+		desired = math.clamp(math.floor(request.sizeHint), 2, maxMembers)
 	end
 	if (request.playerCount or 1) >= 3 then
-		desiredCore = math.min(coreMax, desiredCore + 1)
+		desired = math.min(sizeMax, desired + 1)
 	end
-	desiredCore = math.min(desiredCore, maxMembers)
-	for _ = 1, desiredCore do
-		tryAdd(pick(doctrine.infantry or { "Rifleman" }, rng))
-	end
+	desired = math.min(desired, maxMembers)
 
-	-- Support is the readability layer: Marksman overwatch or Scout pressure/flank beacon.
-	local supportChance = (doctrine.supportChance or 0) * (phase == "recon" and 0.7 or 1)
-	if rand01(rng) < supportChance then
-		tryAdd(pick(doctrine.support or { "Marksman" }, rng))
-	end
-
-	-- Elite slots are escalation-dependent and deliberately occasional. Officer first in objective
-	-- assaults (coordination), Heavy first in extraction (visible hold-or-die pressure).
-	local commandChance = (doctrine.commandChance or 0) * eliteScale
-	local heavyChance = (doctrine.heavyChance or 0) * eliteScale
-	if phase == "extraction" and escalation >= 2 then
-		heavyChance += 0.12 * eliteScale
-	end
-	if phase == "assault" and escalation >= 2 then
-		commandChance += 0.12 * eliteScale
-	end
-	local wantCommand = rand01(rng) < commandChance
-	local wantHeavy = rand01(rng) < heavyChance
-	if phase == "extraction" then
-		if wantHeavy then tryAdd("Heavy") end
-		if wantCommand then tryAdd("Officer") end
-	else
-		if wantCommand then tryAdd("Officer") end
-		if wantHeavy then tryAdd("Heavy") end
-	end
-
-	-- Spend leftover seats on the infantry core. This keeps timing/composition readable without
-	-- inflating concurrent population beyond the existing cap.
-	while #ids < maxMembers do
-		local before = #ids
-		tryAdd(pick(doctrine.infantry or { "Rifleman" }, rng))
-		if #ids == before then
+	-- Largest authored squad the budget affords, degrading gracefully by size. Coverage is
+	-- structural at every size, so a degraded wave is still a coherent squad.
+	local ids: { string } = {}
+	local cost = 0
+	for size = desired, 2, -1 do
+		local roster = NPCSquads.composeRoster(size, difficulty)
+		local total = 0
+		for _, enemyId in ipairs(roster) do
+			total += NPCSquads.costOf(enemyId)
+		end
+		if total <= maxCost + 0.001 then
+			ids = roster
+			cost = total
 			break
 		end
 	end

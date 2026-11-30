@@ -413,17 +413,6 @@ local function committedCount(): number
 	-- trickle spawner and the wave executor from both spending the same concurrency headroom.
 	return activeCount() + reservedSeats
 end
-local function standardIds(): { string }
-	local ids = {}
-	for _, def in Enemies.List do
-		-- Only tier == "Standard" was spawned, so Marksman/Heavy/Officer existed as config rows
-		-- and models but never appeared in a mission (LC-002). The director fields all five.
-		if def.id == "Rifleman" or def.id == "Scout" or def.id == "Marksman" or def.id == "Heavy" or def.id == "Officer" then
-			table.insert(ids, def.id)
-		end
-	end
-	return ids
-end
 -- Hostiles never spawn closer than this to the landing zone; the drop must be survivable.
 local SAFE_LANDING_RADIUS = 70
 
@@ -502,8 +491,13 @@ function EncounterDirector.spawnAround(center: Vector3, radius: number, count: n
 		})
 		return 0
 	end
-	local ids = standardIds()
-	if #ids == 0 then
+	-- Simplification pass (owner directive 2026-11-30): placements compose as authored squads
+	-- with guaranteed role coverage, same as reinforcement waves — garrisons and patrols are
+	-- squads too, not a uniform random pick where three Marksmen are as likely as three
+	-- Riflemen. The roster is built once per call, so a garrison of 3 is always the authored
+	-- Officer+Rifleman+Scout fireteam (on Normal+).
+	local roster = NPCSquads.composeRoster(count, currentDifficulty())
+	if #roster == 0 then
 		return 0
 	end
 	local placed = 0
@@ -551,21 +545,9 @@ function EncounterDirector.spawnAround(center: Vector3, radius: number, count: n
 				end
 				continue
 			end
-			-- S06-034: elite frequency scales with difficulty through EncounterHierarchy —
-			-- composition, not hit-point sponge inflation. Standards keep role diversity via uniform pick.
-			local eliteChance = EncounterHierarchy.DifficultyEliteFrequency[currentDifficulty()] or 0.10
-			local id
-			if math.random() < eliteChance then
-				id = math.random() < 0.5 and "Heavy" or "Officer"
-			else
-				local standards = {}
-				for _, sid in ipairs(ids) do
-					if sid ~= "Heavy" and sid ~= "Officer" then
-						table.insert(standards, sid)
-					end
-				end
-				id = standards[math.random(1, #standards)]
-			end
+			-- Authored coverage: the slot's archetype comes from the composed roster, wrapping
+			-- if the caller asked for more bodies than the roster table authors.
+			local id = roster[((i - 1) % #roster) + 1]
 			local cost = EncounterDirector.threatCost(id)
 			-- Immediate calls are placements (opening patrols, dormant garrisons, initial defenders):
 			-- they were already in the battlespace and do not spend the reinforcement token economy.

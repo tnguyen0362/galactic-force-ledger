@@ -224,55 +224,58 @@ EncounterHierarchy.EnemyPressure = {
 	HighMarshalVeyr = 6,
 }
 
--- Difficulty-shaped elite frequency for ordinary reinforcement composition. This mirrors the
--- launch difficulty fantasy (scarce elites low, combined arms high) without scaling hit points.
-EncounterHierarchy.DifficultyEliteFrequency = {
-	Easy = 0.0,
-	Normal = 0.10,
-	Hard = 0.22,
-	Extreme = 0.34,
-}
-
 -- Wave doctrine data. The director owns timing/target selection; NPCSquads owns conversion of
--- these roles into a formation. Waves are squads: an infantry core first, then support, command
--- and heavy slots only when escalation/difficulty justifies them.
+-- these sizes into a composed squad. SIMPLIFIED COMPOSITION (owner directive 2026-11-30):
+-- squads are authored by size with guaranteed role coverage instead of chance-rolled slots.
+-- Difficulty scales squad size and cadence, never hit points.
 EncounterHierarchy.WaveDoctrine = {
 	recon = {
-		core = { 2, 2 },
-		infantry = { "Rifleman", "Scout" },
-		support = { "Marksman" },
-		supportChance = 0.20,
-		commandChance = 0,
-		heavyChance = 0,
+		size = { 2, 3 }, -- small leaderless-ish patrols; quiet by design
 		maxMembers = 3,
 	},
 	contact = {
-		core = { 2, 3 },
-		infantry = { "Rifleman", "Rifleman", "Scout" },
-		support = { "Marksman", "Scout" },
-		supportChance = 0.55,
-		commandChance = 0.10,
-		heavyChance = 0.04,
+		size = { 3, 4 },
 		maxMembers = 4,
 	},
 	assault = {
-		core = { 3, 4 },
-		infantry = { "Rifleman", "Rifleman", "Scout" },
-		support = { "Marksman", "Scout" },
-		supportChance = 0.80,
-		commandChance = 0.24,
-		heavyChance = 0.16,
+		size = { 4, 5 },
 		maxMembers = 5,
 	},
 	extraction = {
-		core = { 3, 4 },
-		infantry = { "Rifleman", "Rifleman", "Scout" },
-		support = { "Marksman", "Scout" },
-		supportChance = 0.90,
-		commandChance = 0.34,
-		heavyChance = 0.34,
+		size = { 4, 5 },
 		maxMembers = 5,
 	},
+}
+
+-- Authored squad composition: index = squad size, value = the exact roster, in spawn order.
+-- Coverage is guaranteed by construction: every squad of 3+ has an Officer (leader),
+-- engager mass (Rifleman), and support slots (Marksman overwatch / Heavy anchor / Scout
+-- flanker) as size allows. The squad AI's role machinery (leader/flanker/engager/anchor/
+-- precision) then has the raw material it needs in every squad. Officer density is THE
+-- tuning knob: officers call reinforcements on causal evidence, so size-3+ squads being
+-- officered makes the faction react as a coherent army — if playtest says that's too much
+-- escalation, the size-3 officer slot is the first thing to downgrade.
+-- Costs at current EnemyPressure: size2 = 2.0, size3 = 4.0, size4 = 5.5, size5 = 7.5, size6 = 9.0.
+-- Checked against wave phase cost caps (contact 4.2 / assault 5.8 / extraction 7.2 + escalation):
+-- contact affords size 3, assault size 4, extraction size 4-5 scaling with escalation. If a cap
+-- cannot afford a larger squad the wave degrades to a smaller authored squad — coverage is
+-- preserved at every size, never diluted into random singles.
+EncounterHierarchy.SquadComposition = {
+	[1] = { "Rifleman" },
+	[2] = { "Rifleman", "Scout" }, -- 2.0 — fireteam pair; squad AI skips roles at this size anyway
+	[3] = { "Officer", "Rifleman", "Scout" }, -- 4.0 — minimal fireteam: leader, mass, flanker
+	[4] = { "Officer", "Rifleman", "Scout", "Marksman" }, -- 5.5 — adds precision overwatch
+	[5] = { "Officer", "Rifleman", "Rifleman", "Scout", "Heavy" }, -- 7.5 — adds mass + anchor
+	[6] = { "Officer", "Rifleman", "Rifleman", "Scout", "Marksman", "Heavy" }, -- 9.0 — full coverage
+}
+-- Sizes beyond the table extrapolate with additional Riflemen (engager mass).
+
+-- Easy-mode substitutions: elites stay scarce on Easy (was DifficultyEliteFrequency.Easy = 0).
+-- Officer slots downgrade to Rifleman, Heavy slots to Marksman — squads keep their size and
+-- shape but lose coordination (no reinforcement callers) and anchor weight.
+EncounterHierarchy.EasySubstitute = {
+	Officer = "Rifleman",
+	Heavy = "Marksman",
 }
 
 function EncounterHierarchy.classOf(encounterType: string): any
