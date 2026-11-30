@@ -45,7 +45,7 @@ local FOUNDATIONS = {
 	-- fv10 nebraska sandhills: low-relief rolling grass dunes, the pool's only gentle terrain
 	{ id = "fv10", biome = "Grassland", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 	-- fv11 oregon coast: ocean margin + coastal plain + headland hills, natural map edge
-	{ id = "fv11", biome = "Coastal", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	{ id = "fv11", biome = "Coastal", sea = 58.73, chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 	-- fv12 death valley mesquite flat: dune microterrain, concealment-through-ripples
 	{ id = "fv12", biome = "AridDune", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 }
