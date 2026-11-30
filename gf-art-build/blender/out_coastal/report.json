@@ -12,7 +12,7 @@
    11.44,
    14.4
   ],
-  "glb": 195660
+  "glb": 39372
  },
  {
   "name": "Veg_Coastal_Canopy_A_LOD1",
@@ -27,7 +27,7 @@
    11.31,
    14.52
   ],
-  "glb": 183804
+  "glb": 27516
  },
  {
   "name": "Veg_Coastal_Canopy_A_LOD2",
@@ -42,7 +42,7 @@
    14.57,
    14.23
   ],
-  "glb": 177996
+  "glb": 21708
  },
  {
   "name": "Veg_Coastal_Canopy_A_LOD3",
@@ -57,7 +57,7 @@
    10.18,
    16.73
   ],
-  "glb": 176132
+  "glb": 19844
  },
  {
   "name": "Veg_Coastal_Canopy_B",
@@ -72,7 +72,7 @@
    15.69,
    29.95
   ],
-  "glb": 214180
+  "glb": 57892
  },
  {
   "name": "Veg_Coastal_Canopy_B_LOD1",
@@ -87,7 +87,7 @@
    16.38,
    29.96
   ],
-  "glb": 192064
+  "glb": 35776
  },
  {
   "name": "Veg_Coastal_Canopy_B_LOD2",
@@ -102,7 +102,7 @@
    22.84,
    30.04
   ],
-  "glb": 183508
+  "glb": 27216
  },
  {
   "name": "Veg_Coastal_Canopy_B_LOD3",
@@ -117,7 +117,7 @@
    37.42,
    30.02
   ],
-  "glb": 177104
+  "glb": 20812
  },
  {
   "name": "Veg_Coastal_Canopy_C",
@@ -132,7 +132,7 @@
    13.24,
    20.39
   ],
-  "glb": 201164
+  "glb": 44876
  },
  {
   "name": "Veg_Coastal_Canopy_C_LOD1",
@@ -147,7 +147,7 @@
    13.38,
    20.38
   ],
-  "glb": 187588
+  "glb": 31300
  },
  {
   "name": "Veg_Coastal_Canopy_C_LOD2",
@@ -162,7 +162,7 @@
    12.24,
    20.41
   ],
-  "glb": 180412
+  "glb": 24120
  },
  {
   "name": "Veg_Coastal_Canopy_C_LOD3",
@@ -177,7 +177,7 @@
    25.73,
    20.39
   ],
-  "glb": 177100
+  "glb": 20812
  },
  {
   "name": "Veg_Coastal_Scrub_A",
@@ -192,7 +192,7 @@
    4.51,
    2.93
   ],
-  "glb": 179832
+  "glb": 23540
  },
  {
   "name": "Veg_Coastal_Scrub_A_LOD1",
@@ -207,7 +207,7 @@
    4.44,
    2.49
   ],
-  "glb": 177796
+  "glb": 21508
  },
  {
   "name": "Veg_Coastal_Scrub_A_LOD2",
@@ -222,7 +222,7 @@
    3.35,
    2.49
   ],
-  "glb": 176160
+  "glb": 19872
  },
  {
   "name": "Veg_Coastal_Scrub_B",
@@ -237,7 +237,7 @@
    4.34,
    1.31
   ],
-  "glb": 194204
+  "glb": 37916
  },
  {
   "name": "Veg_Coastal_Scrub_B_LOD1",
@@ -252,7 +252,7 @@
    3.77,
    1.26
   ],
-  "glb": 183548
+  "glb": 27256
  },
  {
   "name": "Veg_Coastal_Scrub_B_LOD2",
@@ -267,7 +267,7 @@
    3.97,
    1.18
   ],
-  "glb": 177848
+  "glb": 21556
  },
  {
   "name": "Veg_Coastal_Scrub_B_LOD3",
@@ -282,7 +282,7 @@
    4.15,
    2.28
   ],
-  "glb": 175900
+  "glb": 19612
  },
  {
   "name": "Veg_Coastal_Ground_A",
@@ -297,7 +297,7 @@
    2.82,
    0.19
   ],
-  "glb": 183652
+  "glb": 27364
  },
  {
   "name": "Veg_Coastal_Ground_A_LOD1",
@@ -312,7 +312,7 @@
    2.91,
    0.19
   ],
-  "glb": 179304
+  "glb": 23016
  },
  {
   "name": "Veg_Coastal_Ground_A_LOD2",
@@ -327,7 +327,7 @@
    1.53,
    0.19
   ],
-  "glb": 176396
+  "glb": 20104
  },
  {
   "name": "Veg_Coastal_Ground_B",
@@ -342,7 +342,7 @@
    0.94,
    0.78
   ],
-  "glb": 179836
+  "glb": 23548
  },
  {
   "name": "Veg_Coastal_Ground_B_LOD1",
@@ -357,7 +357,7 @@
    0.83,
    0.78
   ],
-  "glb": 177800
+  "glb": 21512
  },
  {
   "name": "Veg_Coastal_Ground_B_LOD2",
@@ -372,7 +372,7 @@
    0.78,
    0.77
   ],
-  "glb": 175960
+  "glb": 19672
  },
  {
   "name": "Veg_Coastal_Rock_A",
@@ -387,7 +387,7 @@
    8.6,
    4.02
   ],
-  "glb": 182096
+  "glb": 26704
  },
  {
   "name": "Veg_Coastal_Rock_A_LOD1",
@@ -402,7 +402,7 @@
    8.6,
    3.77
   ],
-  "glb": 176444
+  "glb": 20476
  },
  {
   "name": "Veg_Coastal_Rock_A_LOD2",
@@ -417,7 +417,7 @@
    7.77,
    3.77
   ],
-  "glb": 175376
+  "glb": 19408
  },
  {
   "name": "Veg_Coastal_Rock_A_LOD3",
@@ -432,22 +432,22 @@
    7.77,
    3.77
   ],
-  "glb": 175376
+  "glb": 19408
  },
  {
   "name": "Veg_Coastal_Rock_B",
   "sid": "Rock_B",
   "lod": 0,
   "cat": "rock",
-  "tris": 75,
+  "tris": 135,
   "budget": 200,
   "ok": true,
   "dims": [
-   5.99,
+   6.76,
    5.44,
    2.48
   ],
-  "glb": 182584
+  "glb": 32416
  },
  {
   "name": "Veg_Coastal_Rock_B_LOD1",
@@ -462,7 +462,7 @@
    5.44,
    2.48
   ],
-  "glb": 181060
+  "glb": 24772
  },
  {
   "name": "Veg_Coastal_Rock_B_LOD2",
@@ -477,7 +477,7 @@
    4.84,
    2.48
   ],
-  "glb": 176468
+  "glb": 20176
  },
  {
   "name": "Veg_Coastal_Rock_B_LOD3",
@@ -492,6 +492,6 @@
    3.71,
    2.32
   ],
-  "glb": 175900
+  "glb": 19612
  }
 ]

@@ -499,7 +499,7 @@ def export_one(ob, path):
     bpy.context.view_layer.objects.active = ob
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_apply=True,
                               export_yup=True, export_texcoords=True, export_normals=True,
-                              export_materials="EXPORT", export_cameras=False, export_lights=False)
+                              export_materials="EXPORT", export_image_format="JPEG", export_jpeg_quality=88, export_cameras=False, export_lights=False)
 
 
 def clear_scene():

@@ -254,27 +254,51 @@ def log_a(b, H):             # sun-bleached twisted deadwood with snapped limb s
             b.tube([p0, p0 + Vector((b.rng.uniform(-0.3, 0.3), sgn * 0.7, 0.9))], [0.13, 0.04], 3, C["DEAD"], cap_top=True)
 
 
-def rock_a(b, H):            # layered sandstone boulder: stacked strata slabs, alternating bands, slight overhangs
+def rock_a(b, H):            # layered sandstone boulder: ringed strata with real ledges, alternating recess, banded colour
     rng = b.rng
-    n_ = [8, 5, 3, 2][b.lod]
-    sides = b.sd(8, lo=4)
-    z = 0.0
-    tot = sum(1.0 + 0.5 * rng.random() for _ in range(n_))
-    for i in range(n_):
-        t = i / max(1, n_ - 1)
-        hh = H * (1.0 + 0.5 * rng.random()) / tot * 0.97
-        R = H * (0.62 - 0.22 * t ** 1.5) * (1.0 + (0.12 if i % 2 else -0.04)) * rng.uniform(0.92, 1.06)
-        slab(b, Vector((rng.uniform(-1, 1) * H * 0.04 * t, rng.uniform(-1, 1) * H * 0.04 * t, z)), R, hh, sides, [C["SAND_A"], C["SAND_B"], C["SAND_C"]][i % 3],
-             taper=0.97, jit=0.14, aspect=0.82, yaw=0.3 * i, vlo=0.2, vhi=0.8)
-        z += hh * 0.98
+    n, sides = [6, 4, 3, 1][b.lod], [10, 8, 6, 4][b.lod]
+    R = H * 0.62
+    yaw = rng.uniform(0, 6.28)
+    base_n = [rng.uniform(-1, 1) for _ in range(sides)]
+    bands = [C["SAND_A"], C["SAND_C"], C["SAND_A"], C["SAND_B"], C["SAND_C"], C["SAND_A"]]
+    hs = [rng.uniform(0.5, 1.7) for _ in range(n)]
+    zs = [0.0]
+    for h in hs:
+        zs.append(zs[-1] + h / sum(hs) * H * 0.78)
+
+    def ring(z, r, vv, ph):
+        out = []
+        for i in range(sides):
+            a = yaw + 2 * math.pi * i / sides
+            rr = r * (1.0 + 0.27 * base_n[i] + 0.05 * math.sin(ph * 3.1 + i * 2.0))
+            out.append(b.V(Vector((math.cos(a) * rr + H * 0.10 * (z / H) ** 1.5, math.sin(a) * rr * 0.85, z)), 0.15 + 0.7 * ((i % 2) * 0.5 + 0.25), vv))
+        return out
+    prev = None
+    for k in range(n):
+        t0, t1 = k / n, (k + 1) / n
+        r0 = R * (1.0 - 0.32 * t0 ** 1.6) * (1.0 + rng.uniform(-0.035, 0.035))
+        r1 = r0 * 0.93
+        lo = ring(zs[k], r0 * (0.99 if k == 0 else 1.0), 0.15 + 0.7 * t0, k)
+        hi = ring(zs[k + 1], r1, 0.15 + 0.7 * t1, k)
+        for i in range(sides):
+            j = (i + 1) % sides
+            b.face([lo[i], lo[j], hi[j], hi[i]], bands[k % len(bands)], False)
+        if prev is not None:      # ledge: previous layer's top ring -> this layer's bottom ring
+            for i in range(sides):
+                j = (i + 1) % sides
+                b.face([prev[i], prev[j], lo[j], lo[i]], bands[k % len(bands)], False)
+        prev = hi
+    cen = b.V(Vector((0, 0, zs[-1] + H * 0.04)), 0.5, 0.9)
+    for i in range(sides):
+        b.face([prev[i], prev[(i + 1) % sides], cen], bands[(n - 1) % len(bands)], False)
 
 
 def rock_b(b, H):            # fractured sedimentary: faceted angular blocks, strong fracture noise, flat-shaded, flat-bottomed
     rng = b.rng
     if b.lod >= 3:
         return slab(b, Vector((0, 0, 0)), H * 0.55, H * 0.45, 4, C["SAND_C"], taper=0.45, jit=0.2, aspect=0.8)
-    specs = [(Vector((0, 0, H * 0.12)), 0.58, 0.46, 0.34, "SAND_C", 0.34), (Vector((H * 0.45, H * 0.2, H * 0.06)), 0.34, 0.28, 0.20, "SAND_B", 0.32)]
-    use = [(specs[0], 2), (specs[1], 1)] if b.lod == 0 else [(specs[0], 2 if b.lod == 1 else 1 if b.lod == 2 else 0)]
+    specs = [(Vector((0, 0, H * 0.12)), 0.58, 0.46, 0.34, "SAND_C", 0.34), (Vector((H * 0.45, H * 0.2, H * 0.06)), 0.34, 0.28, 0.20, "SAND_B", 0.32), (Vector((-H * 0.40, -H * 0.25, H * 0.05)), 0.30, 0.26, 0.18, "SAND_A", 0.34)]
+    use = [(specs[0], 2), (specs[1], 2), (specs[2], 1)] if b.lod == 0 else [(specs[0], 2 if b.lod == 1 else 1 if b.lod == 2 else 0)]
     for (c, rx, ry, rz, m, jg), sub in use:
         b.blob(c, H * rx, H * ry, H * rz, C[m], sub=sub, jag=jg, smooth=False, yaw=rng.uniform(0, 6.28), keep_under=False)
     b.deform(lambda p: Vector((p.x, p.y, max(p.z, 0.0))))

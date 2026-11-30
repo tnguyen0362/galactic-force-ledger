@@ -12,7 +12,7 @@
    11.15,
    20.38
   ],
-  "glb": 224224
+  "glb": 62352
  },
  {
   "name": "Veg_Tundra_Canopy_A_LOD1",
@@ -27,7 +27,7 @@
    12.6,
    20.75
   ],
-  "glb": 198260
+  "glb": 36388
  },
  {
   "name": "Veg_Tundra_Canopy_A_LOD2",
@@ -42,7 +42,7 @@
    15.93,
    21.18
   ],
-  "glb": 189704
+  "glb": 27832
  },
  {
   "name": "Veg_Tundra_Canopy_A_LOD3",
@@ -57,7 +57,7 @@
    21.21,
    22.12
   ],
-  "glb": 183788
+  "glb": 21916
  },
  {
   "name": "Veg_Tundra_Canopy_B",
@@ -72,7 +72,7 @@
    10.13,
    17.93
   ],
-  "glb": 210464
+  "glb": 48588
  },
  {
   "name": "Veg_Tundra_Canopy_B_LOD1",
@@ -87,7 +87,7 @@
    11.51,
    17.95
   ],
-  "glb": 193788
+  "glb": 31916
  },
  {
   "name": "Veg_Tundra_Canopy_B_LOD2",
@@ -102,7 +102,7 @@
    12.52,
    18.0
   ],
-  "glb": 186612
+  "glb": 24740
  },
  {
   "name": "Veg_Tundra_Canopy_B_LOD3",
@@ -117,7 +117,7 @@
    24.02,
    17.98
   ],
-  "glb": 183308
+  "glb": 21432
  },
  {
   "name": "Veg_Tundra_Canopy_C",
@@ -132,7 +132,7 @@
    6.54,
    23.89
   ],
-  "glb": 199108
+  "glb": 37232
  },
  {
   "name": "Veg_Tundra_Canopy_C_LOD1",
@@ -147,7 +147,7 @@
    8.01,
    23.89
   ],
-  "glb": 187940
+  "glb": 26064
  },
  {
   "name": "Veg_Tundra_Canopy_C_LOD2",
@@ -162,7 +162,7 @@
    12.5,
    23.89
   ],
-  "glb": 184200
+  "glb": 22324
  },
  {
   "name": "Veg_Tundra_Canopy_C_LOD3",
@@ -177,7 +177,7 @@
    17.68,
    23.88
   ],
-  "glb": 183300
+  "glb": 21428
  },
  {
   "name": "Veg_Tundra_Mid_A",
@@ -192,7 +192,7 @@
    7.15,
    3.9
   ],
-  "glb": 209720
+  "glb": 47848
  },
  {
   "name": "Veg_Tundra_Mid_A_LOD1",
@@ -207,7 +207,7 @@
    7.81,
    4.0
   ],
-  "glb": 193484
+  "glb": 31612
  },
  {
   "name": "Veg_Tundra_Mid_A_LOD2",
@@ -222,7 +222,7 @@
    8.17,
    4.08
   ],
-  "glb": 185000
+  "glb": 23124
  },
  {
   "name": "Veg_Tundra_Mid_A_LOD3",
@@ -237,7 +237,7 @@
    6.47,
    5.7
   ],
-  "glb": 182096
+  "glb": 20224
  },
  {
   "name": "Veg_Tundra_Mid_B",
@@ -252,7 +252,7 @@
    5.03,
    8.9
   ],
-  "glb": 196352
+  "glb": 34480
  },
  {
   "name": "Veg_Tundra_Mid_B_LOD1",
@@ -267,7 +267,7 @@
    6.02,
    8.97
   ],
-  "glb": 187932
+  "glb": 26060
  },
  {
   "name": "Veg_Tundra_Mid_B_LOD2",
@@ -282,7 +282,7 @@
    6.64,
    9.38
   ],
-  "glb": 184192
+  "glb": 22320
  },
  {
   "name": "Veg_Tundra_Mid_B_LOD3",
@@ -297,7 +297,7 @@
    5.88,
    10.09
   ],
-  "glb": 182328
+  "glb": 20456
  },
  {
   "name": "Veg_Tundra_Scrub_A",
@@ -312,7 +312,7 @@
    2.9,
    2.34
   ],
-  "glb": 192012
+  "glb": 30136
  },
  {
   "name": "Veg_Tundra_Scrub_A_LOD1",
@@ -327,7 +327,7 @@
    2.59,
    2.29
   ],
-  "glb": 185128
+  "glb": 23256
  },
  {
   "name": "Veg_Tundra_Scrub_A_LOD2",
@@ -342,7 +342,7 @@
    1.88,
    2.3
   ],
-  "glb": 182560
+  "glb": 20688
  },
  {
   "name": "Veg_Tundra_Scrub_A_LOD3",
@@ -357,7 +357,7 @@
    2.33,
    2.28
   ],
-  "glb": 182100
+  "glb": 20228
  },
  {
   "name": "Veg_Tundra_Scrub_B",
@@ -372,7 +372,7 @@
    3.98,
    1.42
   ],
-  "glb": 200404
+  "glb": 38532
  },
  {
   "name": "Veg_Tundra_Scrub_B_LOD1",
@@ -387,7 +387,7 @@
    3.52,
    1.33
   ],
-  "glb": 189744
+  "glb": 27872
  },
  {
   "name": "Veg_Tundra_Scrub_B_LOD2",
@@ -402,7 +402,7 @@
    4.04,
    1.27
   ],
-  "glb": 184044
+  "glb": 22172
  },
  {
   "name": "Veg_Tundra_Scrub_B_LOD3",
@@ -417,7 +417,7 @@
    3.35,
    2.47
   ],
-  "glb": 182104
+  "glb": 20228
  },
  {
   "name": "Veg_Tundra_Scrub_C",
@@ -432,7 +432,7 @@
    1.64,
    0.94
   ],
-  "glb": 186420
+  "glb": 24548
  },
  {
   "name": "Veg_Tundra_Scrub_C_LOD1",
@@ -447,7 +447,7 @@
    1.64,
    0.94
   ],
-  "glb": 181576
+  "glb": 19704
  },
  {
   "name": "Veg_Tundra_Scrub_C_LOD2",
@@ -462,7 +462,7 @@
    1.64,
    0.94
   ],
-  "glb": 181576
+  "glb": 19704
  },
  {
   "name": "Veg_Tundra_Scrub_C_LOD3",
@@ -477,7 +477,7 @@
    1.8,
    1.14
   ],
-  "glb": 182100
+  "glb": 20228
  },
  {
   "name": "Veg_Tundra_Ground_A",
@@ -492,7 +492,7 @@
    1.92,
    0.97
   ],
-  "glb": 187916
+  "glb": 26044
  },
  {
   "name": "Veg_Tundra_Ground_A_LOD1",
@@ -507,7 +507,7 @@
    2.15,
    0.97
   ],
-  "glb": 185020
+  "glb": 23148
  },
  {
   "name": "Veg_Tundra_Ground_A_LOD2",
@@ -522,7 +522,7 @@
    1.16,
    0.72
   ],
-  "glb": 182592
+  "glb": 20720
  },
  {
   "name": "Veg_Tundra_Ground_B",
@@ -537,7 +537,7 @@
    2.57,
    0.18
   ],
-  "glb": 189852
+  "glb": 27976
  },
  {
   "name": "Veg_Tundra_Ground_B_LOD1",
@@ -552,7 +552,7 @@
    2.57,
    0.18
   ],
-  "glb": 185508
+  "glb": 23632
  },
  {
   "name": "Veg_Tundra_Ground_B_LOD2",
@@ -567,7 +567,7 @@
    1.96,
    0.18
   ],
-  "glb": 182596
+  "glb": 20724
  },
  {
   "name": "Veg_Tundra_Ground_C",
@@ -582,7 +582,7 @@
    1.04,
    1.02
   ],
-  "glb": 186644
+  "glb": 24772
  },
  {
   "name": "Veg_Tundra_Ground_C_LOD1",
@@ -597,7 +597,7 @@
    0.86,
    1.02
   ],
-  "glb": 183896
+  "glb": 22024
  },
  {
   "name": "Veg_Tundra_Ground_C_LOD2",
@@ -612,7 +612,7 @@
    0.61,
    0.96
   ],
-  "glb": 182520
+  "glb": 20644
  },
  {
   "name": "Veg_Tundra_Log_A",
@@ -627,7 +627,7 @@
    1.99,
    11.58
   ],
-  "glb": 184532
+  "glb": 22660
  },
  {
   "name": "Veg_Tundra_Log_A_LOD1",
@@ -642,7 +642,7 @@
    1.99,
    11.54
   ],
-  "glb": 182848
+  "glb": 20976
  },
  {
   "name": "Veg_Tundra_Log_A_LOD2",
@@ -657,7 +657,7 @@
    1.64,
    11.56
   ],
-  "glb": 181992
+  "glb": 20116
  },
  {
   "name": "Veg_Tundra_Log_A_LOD3",
@@ -672,7 +672,7 @@
    1.14,
    11.55
   ],
-  "glb": 181352
+  "glb": 19480
  },
  {
   "name": "Veg_Tundra_Log_B",
@@ -687,7 +687,7 @@
    1.95,
    6.74
   ],
-  "glb": 183828
+  "glb": 21956
  },
  {
   "name": "Veg_Tundra_Log_B_LOD1",
@@ -702,7 +702,7 @@
    1.92,
    6.7
   ],
-  "glb": 182424
+  "glb": 20552
  },
  {
   "name": "Veg_Tundra_Log_B_LOD2",
@@ -717,7 +717,7 @@
    1.94,
    6.18
   ],
-  "glb": 181988
+  "glb": 20116
  },
  {
   "name": "Veg_Tundra_Log_B_LOD3",
@@ -732,7 +732,7 @@
    1.94,
    5.11
   ],
-  "glb": 181424
+  "glb": 19552
  },
  {
   "name": "Veg_Tundra_Log_C",
@@ -747,7 +747,7 @@
    1.56,
    1.6
   ],
-  "glb": 185488
+  "glb": 23612
  },
  {
   "name": "Veg_Tundra_Log_C_LOD1",
@@ -762,7 +762,7 @@
    1.56,
    1.61
   ],
-  "glb": 183548
+  "glb": 21672
  },
  {
   "name": "Veg_Tundra_Log_C_LOD2",
@@ -777,7 +777,7 @@
    1.39,
    1.29
   ],
-  "glb": 182252
+  "glb": 20380
  },
  {
   "name": "Veg_Tundra_Log_C_LOD3",
@@ -792,6 +792,6 @@
    1.39,
    1.29
   ],
-  "glb": 182252
+  "glb": 20380
  }
 ]

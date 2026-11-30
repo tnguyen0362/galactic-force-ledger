@@ -12,7 +12,7 @@
    12.98,
    14.19
   ],
-  "glb": 182964
+  "glb": 67472
  },
  {
   "name": "Veg_Grassland_Mid_A_LOD1",
@@ -27,7 +27,7 @@
    12.15,
    14.6
   ],
-  "glb": 152216
+  "glb": 36728
  },
  {
   "name": "Veg_Grassland_Mid_A_LOD2",
@@ -42,7 +42,7 @@
    11.39,
    14.35
   ],
-  "glb": 139396
+  "glb": 23908
  },
  {
   "name": "Veg_Grassland_Mid_A_LOD3",
@@ -57,7 +57,7 @@
    14.58,
    13.94
   ],
-  "glb": 132632
+  "glb": 17144
  },
  {
   "name": "Veg_Grassland_Mid_B",
@@ -72,7 +72,7 @@
    9.25,
    5.7
   ],
-  "glb": 158240
+  "glb": 42752
  },
  {
   "name": "Veg_Grassland_Mid_B_LOD1",
@@ -87,7 +87,7 @@
    8.28,
    6.42
   ],
-  "glb": 142848
+  "glb": 27360
  },
  {
   "name": "Veg_Grassland_Mid_B_LOD2",
@@ -102,7 +102,7 @@
    9.85,
    5.29
   ],
-  "glb": 134200
+  "glb": 18708
  },
  {
   "name": "Veg_Grassland_Mid_B_LOD3",
@@ -117,7 +117,7 @@
    8.28,
    6.3
   ],
-  "glb": 131432
+  "glb": 15944
  },
  {
   "name": "Veg_Grassland_Scrub_A",
@@ -132,7 +132,7 @@
    3.44,
    3.28
   ],
-  "glb": 137000
+  "glb": 21512
  },
  {
   "name": "Veg_Grassland_Scrub_A_LOD1",
@@ -147,7 +147,7 @@
    2.53,
    3.25
   ],
-  "glb": 133740
+  "glb": 18252
  },
  {
   "name": "Veg_Grassland_Scrub_A_LOD2",
@@ -162,7 +162,7 @@
    2.24,
    3.25
   ],
-  "glb": 131696
+  "glb": 16208
  },
  {
   "name": "Veg_Grassland_Scrub_B",
@@ -177,7 +177,7 @@
    5.77,
    2.29
   ],
-  "glb": 135312
+  "glb": 19824
  },
  {
   "name": "Veg_Grassland_Scrub_B_LOD1",
@@ -192,7 +192,7 @@
    5.01,
    2.29
   ],
-  "glb": 132892
+  "glb": 17404
  },
  {
   "name": "Veg_Grassland_Scrub_B_LOD2",
@@ -207,7 +207,7 @@
    1.86,
    2.0
   ],
-  "glb": 131440
+  "glb": 15952
  },
  {
   "name": "Veg_Grassland_Scrub_C",
@@ -222,7 +222,7 @@
    3.2,
    4.25
   ],
-  "glb": 136156
+  "glb": 20664
  },
  {
   "name": "Veg_Grassland_Scrub_C_LOD1",
@@ -237,7 +237,7 @@
    2.64,
    4.22
   ],
-  "glb": 133356
+  "glb": 17868
  },
  {
   "name": "Veg_Grassland_Scrub_C_LOD2",
@@ -252,7 +252,7 @@
    0.43,
    3.89
   ],
-  "glb": 131436
+  "glb": 15948
  },
  {
   "name": "Veg_Grassland_Ground_A",
@@ -267,7 +267,7 @@
    2.35,
    1.06
   ],
-  "glb": 137736
+  "glb": 22244
  },
  {
   "name": "Veg_Grassland_Ground_A_LOD1",
@@ -282,7 +282,7 @@
    2.52,
    1.06
   ],
-  "glb": 134840
+  "glb": 19352
  },
  {
   "name": "Veg_Grassland_Ground_A_LOD2",
@@ -297,7 +297,7 @@
    1.77,
    1.06
   ],
-  "glb": 131928
+  "glb": 16440
  },
  {
   "name": "Veg_Grassland_Ground_B",
@@ -312,7 +312,7 @@
    1.47,
    0.79
   ],
-  "glb": 138636
+  "glb": 23148
  },
  {
   "name": "Veg_Grassland_Ground_B_LOD1",
@@ -327,7 +327,7 @@
    1.58,
    0.78
   ],
-  "glb": 135176
+  "glb": 19688
  },
  {
   "name": "Veg_Grassland_Ground_B_LOD2",
@@ -342,7 +342,7 @@
    1.19,
    0.72
   ],
-  "glb": 132516
+  "glb": 17028
  },
  {
   "name": "Veg_Grassland_Ground_C",
@@ -357,7 +357,7 @@
    1.39,
    1.28
   ],
-  "glb": 136336
+  "glb": 20848
  },
  {
   "name": "Veg_Grassland_Ground_C_LOD1",
@@ -372,7 +372,7 @@
    1.6,
    1.28
   ],
-  "glb": 134000
+  "glb": 18512
  },
  {
   "name": "Veg_Grassland_Ground_C_LOD2",
@@ -387,6 +387,6 @@
    0.8,
    1.28
   ],
-  "glb": 131648
+  "glb": 16160
  }
 ]

@@ -137,14 +137,19 @@ def rock_a(b, H):            # rounded shoreline boulder: smooth wave-worn mass,
     if b.lod == 0:
         b.blob(Vector((H * 0.18, H * 0.05, H * 0.46)), H * 0.28, H * 0.24, H * 0.12, C["BARNACLE"], sub=1, jag=0.2, smooth=False, keep_under=False)
     b.deform(lambda p: Vector((p.x, p.y, max(p.z, 0.0))))
+    # tide-line banding: dark wet base, grey mid, pale dry crown
+    for fc in b.bm.faces:
+        if fc.material_index == C["ROCK_A"]:
+            zc = fc.calc_center_median().z / H
+            fc.material_index = C["ROCK_B"] if zc < 0.12 else C["ROCK_C"] if zc > 0.50 else C["ROCK_A"]
 
 
 def rock_b(b, H):            # fractured coastal rock: faceted dark blocks, flat-shaded
     rng = b.rng
     if b.lod >= 3:
         return slab(b, Vector((0, 0, 0)), H * 0.55, H * 0.45, 4, C["ROCK_B"], taper=0.45, jit=0.2, aspect=0.8)
-    specs = [(Vector((0, 0, H * 0.12)), 0.58, 0.46, 0.38, "ROCK_B", 0.36), (Vector((H * 0.45, H * 0.2, H * 0.06)), 0.32, 0.26, 0.22, "ROCK_C", 0.32)]
-    use = [(specs[0], 2), (specs[1], 1)] if b.lod == 0 else [(specs[0], 2 if b.lod == 1 else 1)]
+    specs = [(Vector((0, 0, H * 0.12)), 0.58, 0.46, 0.38, "ROCK_B", 0.36), (Vector((H * 0.45, H * 0.2, H * 0.06)), 0.32, 0.26, 0.22, "ROCK_C", 0.32), (Vector((-H * 0.42, -H * 0.22, H * 0.05)), 0.28, 0.24, 0.18, "ROCK_A", 0.34)]
+    use = [(specs[0], 2), (specs[1], 2), (specs[2], 1)] if b.lod == 0 else [(specs[0], 2 if b.lod == 1 else 1)]
     for (c, rx, ry, rz, m, jg), sub in use:
         b.blob(c, H * rx, H * ry, H * rz, C[m], sub=sub, jag=jg, smooth=False, yaw=rng.uniform(0, 6.28), keep_under=False)
     b.deform(lambda p: Vector((p.x, p.y, max(p.z, 0.0))))

@@ -65,7 +65,7 @@ def canopy_b(b, H):          # irregular lodgepole: long bare bole, ragged clump
     lean = 0.07
     top = H * 0.985
     trunk(b, H, H * 0.026, H * 0.006, top, b.sd(7, lo=3), C["BARK"], lean=lean, nrings=max(2, b.n(6, lo=2)), wander=0.02)
-    nc = b.n(7, lo=2)
+    nc = b.n(14, lo=2)
     lob = b.sd(8, lo=4)
     rng = b.rng
     for i in range(nc):
@@ -111,7 +111,7 @@ def mid_a(b, H):             # young spruce / fir: full, symmetric, wide at base
 def mid_b(b, H):             # slender deciduous sapling-tree: pale thin stem, small airy leaf plates up top
     top = H * 0.74
     trunk(b, H, H * 0.017, H * 0.008, top, b.sd(6, lo=3), C["BIRCH"], lean=0.05, nrings=max(2, b.n(4, lo=2)), wander=0.02)
-    npl = b.n(9, lo=2)
+    npl = b.n(15, lo=2)
     lob = b.sd(7, lo=4)
     rng = b.rng
     for i in range(npl):
@@ -128,7 +128,7 @@ def mid_c(b, H):             # irregular understory conifer: one-sided, lopsided
     lean = 0.14
     top = H * 0.92
     trunk(b, H, H * 0.028, H * 0.010, top, b.sd(7, lo=3), C["BARK"], lean=lean, nrings=max(2, b.n(4, lo=2)), wander=0.025)
-    nt = b.n(7, lo=2)
+    nt = b.n(11, lo=2)
     lob = b.sd(9, lo=4)
     rng = b.rng
     for i in range(nt):
@@ -242,7 +242,7 @@ def ground_c(b, H):          # leafy floor: overlapping cupped broad leaves + mo
 
 # ------------------------------------------------------------------ LOGS (long axis X, centered)
 def log_a(b, H):             # fallen conifer: mossy top, grey weathered flanks, branch stubs
-    sides, N = b.sd(8, lo=4), b.n(8, lo=2)
+    sides, N = b.sd(11, lo=4), b.n(9, lo=2)
     rings, cx = log_body(b, 13.0, 0.95, 0.52, sides, N, C["LOGSKIN"], C["RINGS"], bend=0.35, amp=0.07)
     if b.lod < 3:
         ns = b.n(6, lo=2)
@@ -257,7 +257,7 @@ def log_a(b, H):             # fallen conifer: mossy top, grey weathered flanks,
 
 
 def log_b(b, H):             # bare weathered log: grey, deeply grained, one lifted splintered end
-    sides, N = b.sd(8, lo=4), b.n(7, lo=2)
+    sides, N = b.sd(11, lo=4), b.n(9, lo=2)
     log_body(b, 11.5, 0.78, 0.66, sides, N, C["DEAD"], C["RINGS"], bend=-0.2, amp=0.10, rise_end=0.45, broken_len=0.9)
     if b.lod < 2:
         for i in range(b.n(3, lo=1)):
@@ -291,28 +291,5 @@ SPECIES = [
 ]
 
 
-def main():
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    out = argv[0] if argv else os.path.join(os.path.dirname(os.path.abspath(__file__)), "out_forest")
-    only = set(argv[1:]) or None
-    L.clear_scene()
-    img, _ = L.make_palette(BIOME, COLS)
-    mat = L.make_material(BIOME, img)
-    recs, objs, viol = L.build_suite(BIOME, SPECIES, mat, out, only)
-    L.print_report(recs, viol)
-    import json
-    with open(os.path.join(out, "report.json"), "w") as f:
-        json.dump(recs, f, indent=1)
-    img.filepath_raw = os.path.join(out, "Forest_Palette.png")
-    img.file_format = "PNG"
-    img.save()
-    if os.environ.get("GF_REVIEW") == "1":
-        import veg_review
-        order = [sid for sid, _, _, _ in SPECIES]
-        print("REVIEW engine:", veg_review.run(BIOME, objs, out, order))
-    if "--keep" in sys.argv:
-        return
-    sys.exit(2 if viol else 0)
-
-
-main()
+if __name__ == "__main__":
+    L.run_main(BIOME, COLS, SPECIES)

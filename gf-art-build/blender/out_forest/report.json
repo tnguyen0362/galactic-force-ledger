@@ -12,7 +12,7 @@
    11.59,
    39.81
   ],
-  "glb": 236512
+  "glb": 81488
  },
  {
   "name": "Veg_Forest_Canopy_A_LOD1",
@@ -27,7 +27,7 @@
    11.16,
    39.81
   ],
-  "glb": 201512
+  "glb": 46488
  },
  {
   "name": "Veg_Forest_Canopy_A_LOD2",
@@ -42,7 +42,7 @@
    10.41,
    39.81
   ],
-  "glb": 185272
+  "glb": 30252
  },
  {
   "name": "Veg_Forest_Canopy_A_LOD3",
@@ -57,52 +57,52 @@
    9.16,
    39.81
   ],
-  "glb": 175644
+  "glb": 20624
  },
  {
   "name": "Veg_Forest_Canopy_B",
   "sid": "Canopy_B",
   "lod": 0,
   "cat": "large_tree",
-  "tris": 396,
+  "tris": 704,
   "budget": 1200,
   "ok": true,
   "dims": [
-   11.33,
-   12.15,
-   36.24
+   12.35,
+   13.2,
+   37.44
   ],
-  "glb": 197920
+  "glb": 64692
  },
  {
   "name": "Veg_Forest_Canopy_B_LOD1",
   "sid": "Canopy_B",
   "lod": 1,
   "cat": "large_tree",
-  "tris": 176,
+  "tris": 320,
   "budget": 600,
   "ok": true,
   "dims": [
-   10.5,
-   10.52,
-   36.49
+   12.3,
+   11.61,
+   37.43
   ],
-  "glb": 184192
+  "glb": 38868
  },
  {
   "name": "Veg_Forest_Canopy_B_LOD2",
   "sid": "Canopy_B",
   "lod": 2,
   "cat": "large_tree",
-  "tris": 76,
+  "tris": 132,
   "budget": 200,
   "ok": true,
   "dims": [
-   8.4,
+   9.77,
    15.03,
-   36.45
+   36.15
   ],
-  "glb": 177668
+  "glb": 26120
  },
  {
   "name": "Veg_Forest_Canopy_B_LOD3",
@@ -117,7 +117,7 @@
    21.27,
    36.44
   ],
-  "glb": 176052
+  "glb": 21032
  },
  {
   "name": "Veg_Forest_Canopy_C",
@@ -132,7 +132,7 @@
    20.12,
    39.39
   ],
-  "glb": 248096
+  "glb": 93072
  },
  {
   "name": "Veg_Forest_Canopy_C_LOD1",
@@ -147,7 +147,7 @@
    18.29,
    39.24
   ],
-  "glb": 205576
+  "glb": 50552
  },
  {
   "name": "Veg_Forest_Canopy_C_LOD2",
@@ -162,7 +162,7 @@
    17.01,
    38.97
   ],
-  "glb": 184596
+  "glb": 29576
  },
  {
   "name": "Veg_Forest_Canopy_C_LOD3",
@@ -177,7 +177,7 @@
    21.47,
    39.46
   ],
-  "glb": 177028
+  "glb": 22004
  },
  {
   "name": "Veg_Forest_Mid_A",
@@ -192,7 +192,7 @@
    9.28,
    15.93
   ],
-  "glb": 208984
+  "glb": 53964
  },
  {
   "name": "Veg_Forest_Mid_A_LOD1",
@@ -207,7 +207,7 @@
    8.04,
    15.92
   ],
-  "glb": 190156
+  "glb": 35136
  },
  {
   "name": "Veg_Forest_Mid_A_LOD2",
@@ -222,7 +222,7 @@
    8.38,
    15.92
   ],
-  "glb": 179416
+  "glb": 24396
  },
  {
   "name": "Veg_Forest_Mid_A_LOD3",
@@ -237,52 +237,52 @@
    9.7,
    15.92
   ],
-  "glb": 175156
+  "glb": 20132
  },
  {
   "name": "Veg_Forest_Mid_B",
   "sid": "Mid_B",
   "lod": 0,
   "cat": "medium_tree",
-  "tris": 288,
+  "tris": 456,
   "budget": 700,
   "ok": true,
   "dims": [
-   7.28,
-   6.6,
-   18.03
+   7.64,
+   6.89,
+   18.08
   ],
-  "glb": 195572
+  "glb": 55008
  },
  {
   "name": "Veg_Forest_Mid_B_LOD1",
   "sid": "Mid_B",
   "lod": 1,
   "cat": "medium_tree",
-  "tris": 108,
+  "tris": 188,
   "budget": 350,
   "ok": true,
   "dims": [
-   7.18,
-   6.52,
-   18.14
+   7.55,
+   7.01,
+   18.19
   ],
-  "glb": 181824
+  "glb": 33688
  },
  {
   "name": "Veg_Forest_Mid_B_LOD2",
   "sid": "Mid_B",
   "lod": 2,
   "cat": "medium_tree",
-  "tris": 54,
+  "tris": 86,
   "budget": 120,
   "ok": true,
   "dims": [
-   7.71,
+   8.32,
    9.56,
-   18.34
+   18.32
   ],
-  "glb": 177276
+  "glb": 25004
  },
  {
   "name": "Veg_Forest_Mid_B_LOD3",
@@ -297,52 +297,52 @@
    13.52,
    18.68
   ],
-  "glb": 175076
+  "glb": 20052
  },
  {
   "name": "Veg_Forest_Mid_C",
   "sid": "Mid_C",
   "lod": 0,
   "cat": "medium_tree",
-  "tris": 312,
+  "tris": 456,
   "budget": 700,
   "ok": true,
   "dims": [
-   6.94,
-   6.3,
+   7.61,
+   6.95,
    13.17
   ],
-  "glb": 197188
+  "glb": 54556
  },
  {
   "name": "Veg_Forest_Mid_C_LOD1",
   "sid": "Mid_C",
   "lod": 1,
   "cat": "medium_tree",
-  "tris": 134,
+  "tris": 190,
   "budget": 350,
   "ok": true,
   "dims": [
-   5.5,
-   4.87,
+   7.25,
+   6.87,
    13.22
   ],
-  "glb": 183904
+  "glb": 33700
  },
  {
   "name": "Veg_Forest_Mid_C_LOD2",
   "sid": "Mid_C",
   "lod": 2,
   "cat": "medium_tree",
-  "tris": 60,
+  "tris": 100,
   "budget": 120,
   "ok": true,
   "dims": [
-   4.36,
-   4.71,
+   7.81,
+   7.53,
    13.22
   ],
-  "glb": 177636
+  "glb": 26052
  },
  {
   "name": "Veg_Forest_Mid_C_LOD3",
@@ -357,7 +357,7 @@
    8.29,
    13.14
   ],
-  "glb": 175080
+  "glb": 20056
  },
  {
   "name": "Veg_Forest_Scrub_A",
@@ -372,7 +372,7 @@
    6.63,
    4.28
   ],
-  "glb": 192988
+  "glb": 37968
  },
  {
   "name": "Veg_Forest_Scrub_A_LOD1",
@@ -387,7 +387,7 @@
    6.23,
    4.34
   ],
-  "glb": 181416
+  "glb": 26392
  },
  {
   "name": "Veg_Forest_Scrub_A_LOD2",
@@ -402,7 +402,7 @@
    9.94,
    4.73
   ],
-  "glb": 175672
+  "glb": 20652
  },
  {
   "name": "Veg_Forest_Scrub_A_LOD3",
@@ -417,7 +417,7 @@
    3.1,
    4.56
   ],
-  "glb": 173880
+  "glb": 18856
  },
  {
   "name": "Veg_Forest_Scrub_B",
@@ -432,7 +432,7 @@
    6.65,
    3.68
   ],
-  "glb": 193120
+  "glb": 38100
  },
  {
   "name": "Veg_Forest_Scrub_B_LOD1",
@@ -447,7 +447,7 @@
    6.16,
    3.68
   ],
-  "glb": 182132
+  "glb": 27112
  },
  {
   "name": "Veg_Forest_Scrub_B_LOD2",
@@ -462,7 +462,7 @@
    3.31,
    3.5
   ],
-  "glb": 176552
+  "glb": 21528
  },
  {
   "name": "Veg_Forest_Scrub_B_LOD3",
@@ -477,7 +477,7 @@
    5.86,
    4.18
   ],
-  "glb": 173880
+  "glb": 18860
  },
  {
   "name": "Veg_Forest_Scrub_C",
@@ -492,7 +492,7 @@
    5.02,
    1.61
   ],
-  "glb": 185624
+  "glb": 30600
  },
  {
   "name": "Veg_Forest_Scrub_C_LOD1",
@@ -507,7 +507,7 @@
    4.26,
    1.55
   ],
-  "glb": 178268
+  "glb": 23248
  },
  {
   "name": "Veg_Forest_Scrub_C_LOD2",
@@ -522,7 +522,7 @@
    5.01,
    0.81
   ],
-  "glb": 174856
+  "glb": 19836
  },
  {
   "name": "Veg_Forest_Scrub_C_LOD3",
@@ -537,7 +537,7 @@
    5.85,
    2.85
   ],
-  "glb": 173884
+  "glb": 18864
  },
  {
   "name": "Veg_Forest_Ground_A",
@@ -552,7 +552,7 @@
    3.4,
    1.28
   ],
-  "glb": 183936
+  "glb": 28916
  },
  {
   "name": "Veg_Forest_Ground_A_LOD1",
@@ -567,7 +567,7 @@
    2.97,
    1.32
   ],
-  "glb": 175984
+  "glb": 20964
  },
  {
   "name": "Veg_Forest_Ground_A_LOD2",
@@ -582,7 +582,7 @@
    1.27,
    1.28
   ],
-  "glb": 174960
+  "glb": 19940
  },
  {
   "name": "Veg_Forest_Ground_B",
@@ -597,7 +597,7 @@
    3.28,
    1.61
   ],
-  "glb": 180176
+  "glb": 25156
  },
  {
   "name": "Veg_Forest_Ground_B_LOD1",
@@ -612,7 +612,7 @@
    3.28,
    1.55
   ],
-  "glb": 177284
+  "glb": 22264
  },
  {
   "name": "Veg_Forest_Ground_B_LOD2",
@@ -627,7 +627,7 @@
    2.99,
    1.63
   ],
-  "glb": 173936
+  "glb": 18912
  },
  {
   "name": "Veg_Forest_Ground_C",
@@ -642,7 +642,7 @@
    3.24,
    0.58
   ],
-  "glb": 182096
+  "glb": 27076
  },
  {
   "name": "Veg_Forest_Ground_C_LOD1",
@@ -657,7 +657,7 @@
    3.14,
    0.53
   ],
-  "glb": 178028
+  "glb": 23008
  },
  {
   "name": "Veg_Forest_Ground_C_LOD2",
@@ -672,127 +672,127 @@
    1.41,
    0.36
   ],
-  "glb": 174552
+  "glb": 19532
  },
  {
   "name": "Veg_Forest_Log_A",
   "sid": "Log_A",
   "lod": 0,
   "cat": "log",
-  "tris": 200,
+  "tris": 270,
   "budget": 400,
   "ok": true,
   "dims": [
    13.56,
    2.18,
-   2.53
+   2.81
   ],
-  "glb": 178944
+  "glb": 25844
  },
  {
   "name": "Veg_Forest_Log_A_LOD1",
   "sid": "Log_A",
   "lod": 1,
   "cat": "log",
-  "tris": 87,
+  "tris": 107,
   "budget": 180,
   "ok": true,
   "dims": [
    13.56,
    2.14,
-   2.93
+   2.48
   ],
-  "glb": 175872
+  "glb": 21548
  },
  {
   "name": "Veg_Forest_Log_A_LOD2",
   "sid": "Log_A",
   "lod": 2,
   "cat": "log",
-  "tris": 42,
+  "tris": 54,
   "budget": 64,
   "ok": true,
   "dims": [
-   13.4,
+   13.56,
    2.14,
-   2.54
+   2.91
   ],
-  "glb": 174540
+  "glb": 20040
  },
  {
   "name": "Veg_Forest_Log_A_LOD3",
   "sid": "Log_A",
   "lod": 3,
   "cat": "log",
-  "tris": 16,
+  "tris": 20,
   "budget": 24,
   "ok": true,
   "dims": [
    13.4,
-   1.91,
-   1.85
+   1.74,
+   1.68
   ],
-  "glb": 174032
+  "glb": 19288
  },
  {
   "name": "Veg_Forest_Log_B",
   "sid": "Log_B",
   "lod": 0,
   "cat": "log",
-  "tris": 139,
+  "tris": 225,
   "budget": 400,
   "ok": true,
   "dims": [
    12.88,
-   1.72,
-   2.1
+   1.76,
+   2.17
   ],
-  "glb": 177268
+  "glb": 24524
  },
  {
   "name": "Veg_Forest_Log_B_LOD1",
   "sid": "Log_B",
   "lod": 1,
   "cat": "log",
-  "tris": 66,
+  "tris": 98,
   "budget": 180,
   "ok": true,
   "dims": [
    12.88,
-   1.68,
-   2.13
+   1.72,
+   2.1
   ],
-  "glb": 175328
+  "glb": 21268
  },
  {
   "name": "Veg_Forest_Log_B_LOD2",
   "sid": "Log_B",
   "lod": 2,
   "cat": "log",
-  "tris": 16,
+  "tris": 36,
   "budget": 64,
   "ok": true,
   "dims": [
    12.88,
-   1.57,
-   1.54
+   1.72,
+   1.61
   ],
-  "glb": 174032
+  "glb": 19484
  },
  {
   "name": "Veg_Forest_Log_B_LOD3",
   "sid": "Log_B",
   "lod": 3,
   "cat": "log",
-  "tris": 16,
+  "tris": 20,
   "budget": 24,
   "ok": true,
   "dims": [
    12.88,
-   1.57,
-   1.54
+   1.43,
+   1.62
   ],
-  "glb": 174032
+  "glb": 19292
  },
  {
   "name": "Veg_Forest_Log_C",
@@ -807,7 +807,7 @@
    5.02,
    2.73
   ],
-  "glb": 180400
+  "glb": 25380
  },
  {
   "name": "Veg_Forest_Log_C_LOD1",
@@ -822,7 +822,7 @@
    5.08,
    2.69
   ],
-  "glb": 176916
+  "glb": 21896
  },
  {
   "name": "Veg_Forest_Log_C_LOD2",
@@ -837,7 +837,7 @@
    3.75,
    2.31
   ],
-  "glb": 174996
+  "glb": 19976
  },
  {
   "name": "Veg_Forest_Log_C_LOD3",
@@ -852,6 +852,6 @@
    2.62,
    2.6
   ],
-  "glb": 173620
+  "glb": 18600
  }
 ]
