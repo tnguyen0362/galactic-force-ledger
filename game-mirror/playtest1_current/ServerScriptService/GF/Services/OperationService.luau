@@ -986,15 +986,95 @@ function OperationService.activate(def: OperationDefinition): boolean
 			elseif circ == "night_assault" and #comp > 3 then
 				table.remove(comp, #comp)
 			end
+			-- threat direction: the same vector stage A orients the site toward, so the
+			-- manned positions concentrate on the arc the assault actually approaches along.
+			local thx = def.deploymentRegion.X - node.position.X
+			local thz = def.deploymentRegion.Z - node.position.Z
+			local thmag = math.sqrt(thx * thx + thz * thz)
+			if thmag < 1 then thx, thz, thmag = 0, 1, 1 end
+			thx, thz = thx / thmag, thz / thmag
+			if def.missionFamily == "Defense" then
+				thx, thz = -thx, -thz
+			end
+
 			local idx = 0
 			task.delay(2, function()
 				pcall(function()
+					-- stage B: man the fortifications. Construction emits role-tagged spawn
+					-- markers at nests/towers/gates/terminals; defenders take real positions
+					-- instead of a ring around the objective. Markers are ranked by alignment
+					-- with the threat direction — the threatened arc is manned first and the
+					-- flanks stay thin, which is what makes flanking a real tactic.
+					local markers = {}
+					if node.site then
+						for _, d in node.site:GetDescendants() do
+							if d:GetAttribute("GFSpawnMarker") then
+								local fx = d:GetAttribute("FacingX") or 0
+								local fz = d:GetAttribute("FacingZ") or 1
+								table.insert(markers, {
+									part = d,
+									role = d:GetAttribute("Role") or "nest",
+									align = fx * thx + fz * thz,
+								})
+							end
+						end
+						table.sort(markers, function(a, b) return a.align > b.align end)
+					end
+
+					local rolePrefs: { [string]: { string } } = {
+						Marksman = { "tower", "nest" },
+						Officer = { "terminal", "gate", "nest" },
+						Heavy = { "gate", "nest" },
+						Scout = { "gate", "nest" },
+						Rifleman = { "nest", "gate", "tower", "terminal" },
+					}
+					local used: { [number]: boolean } = {}
+					local function pickMarker(prefs: { string })
+						for _, want in prefs do
+							for i, m in markers do
+								if not used[i] and m.role == want then
+									used[i] = true
+									return m
+								end
+							end
+						end
+						for i, m in markers do
+							if not used[i] then
+								used[i] = true
+								return m
+							end
+						end
+						return nil
+					end
+
 					for _, enemyId in comp do
 						idx += 1
-						local a = (idx / #comp) * math.pi * 2
-						local r = 14 + (idx % 3) * 6
-						local pos = node.position + Vector3.new(math.cos(a) * r, 4, math.sin(a) * r)
-						Services.EnemyService.spawn(enemyId, pos)
+						local marker = pickMarker(rolePrefs[enemyId] or rolePrefs.Rifleman)
+						local pos: Vector3
+						local fx, fz
+						if marker then
+							pos = marker.part.Position + Vector3.new(0, 2.5, 0)
+							fx = marker.part:GetAttribute("FacingX")
+							fz = marker.part:GetAttribute("FacingZ")
+						else
+							local a = (idx / #comp) * math.pi * 2
+							local r = 14 + (idx % 3) * 6
+							pos = node.position + Vector3.new(math.cos(a) * r, 4, math.sin(a) * r)
+						end
+						local enemy = Services.EnemyService.spawn(enemyId, pos)
+						-- unalerted defenders face their position's approach direction
+						if enemy and fx and marker then
+							pcall(function()
+								local root = enemy.PrimaryPart or enemy:FindFirstChildWhichIsA("BasePart")
+								if root then
+									local pivot = enemy:GetPivot()
+									enemy:PivotTo(CFrame.lookAt(
+										Vector3.new(pivot.X, pivot.Y, pivot.Z),
+										Vector3.new(pivot.X + fx, pivot.Y, pivot.Z + fz)
+									))
+								end
+							end)
+						end
 					end
 				end)
 			end)

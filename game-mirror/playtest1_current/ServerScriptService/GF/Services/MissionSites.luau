@@ -210,6 +210,43 @@ type Entrance = {
 	width: number,
 }
 
+-- ============ spawn markers (stamp stage B) ============
+-- Defensive positions emit first-class markers as they are built: the construction knows
+-- where its own defenses are, the garrison spawner should never have to guess. Markers are
+-- invisible non-colliding parts carrying role + facing-direction data; OperationService reads
+-- them to place defenders AT the fortifications instead of on a ring around the site centre.
+local function addSpawnMarker(parent: Instance, x: number, y: number, z: number, faceX: number, faceZ: number, role: string)
+	local mag = math.sqrt(faceX * faceX + faceZ * faceZ)
+	if mag < 0.001 then
+		faceX, faceZ, mag = 0, 1, 1
+	end
+	local marker = Instance.new("Part")
+	marker.Name = "SpawnMarker_" .. role
+	marker.Size = Vector3.new(1, 1, 1)
+	marker.Position = Vector3.new(x, y, z)
+	marker.Anchored = true
+	marker.CanCollide = false
+	marker.CanQuery = false
+	marker.Transparency = 1
+	marker:SetAttribute("GFSpawnMarker", true)
+	marker:SetAttribute("Role", role)
+	marker:SetAttribute("FacingX", faceX / mag)
+	marker:SetAttribute("FacingZ", faceZ / mag)
+	marker.Parent = parent
+	return marker
+end
+
+-- outward-facing direction for a local-frame position: from site centre through (lx, lz),
+-- rotated into the world frame so markers stay correct under stage-A orientation.
+local function outwardFacing(center: Vector3, siteYaw: number, lx: number, lz: number): (number, number)
+	local rx, rz = rotateXZ(lx, lz, siteYaw)
+	local mag = math.sqrt(rx * rx + rz * rz)
+	if mag < 0.001 then
+		return 0, 1
+	end
+	return rx / mag, rz / mag
+end
+
 -- Fixed-arc perimeter wall. Entrances are true omissions in the ring; the extra half-segment
 -- margin prevents adjacent wall ends from encroaching into the opening.
 local function addWallRing(parent: Instance, center: Vector3, siteYaw: number, radius: number, height: number, thickness: number, segmentCount: number, entrances: { Entrance }, namePrefix: string): number
@@ -226,6 +263,15 @@ local function addWallRing(parent: Instance, center: Vector3, siteYaw: number, r
 				break
 			end
 		end
+	end
+
+	-- stage B: every entrance is a gate position — one sentry holds the inside of each opening
+	-- facing out along the approach direction. Emitted for kit and blockout rings alike.
+	for _, entrance in ipairs(entrances) do
+		local ux, uz = math.cos(entrance.angle), math.sin(entrance.angle)
+		local mx, mz = localXZ(center, siteYaw, ux * (radius - 6), uz * (radius - 6))
+		local fx, fz = outwardFacing(center, siteYaw, ux * radius, uz * radius)
+		addSpawnMarker(parent, mx, ground(mx, mz), mz, fx, fz, "gate")
 	end
 
 	-- Authored masonry: contiguous non-entrance arcs are chained edge-to-edge with measured
@@ -322,11 +368,21 @@ local function addSandbagNest(parent: Instance, center: Vector3, siteYaw: number
 			partOnGround(parent, center, siteYaw, sideLx, sideLz, Vector3.new(4.4, 1.75, 1.25), orientation, "Sandbag" .. index .. (side < 0 and "L" or "R"), SANDBAG, Enum.Material.Fabric, true)
 		end
 	end
+
+	-- stage B: the nest is a fighting position — defender stands behind the bags facing out.
+	local mx, mz = localXZ(center, siteYaw, ux * (radius - 2.6), uz * (radius - 2.6))
+	local fx, fz = outwardFacing(center, siteYaw, lx, lz)
+	addSpawnMarker(parent, mx, ground(mx, mz), mz, fx, fz, "nest")
 end
 
 local function addSingleSandbag(parent: Instance, center: Vector3, siteYaw: number, angle: number, radius: number, name: string)
 	local lx = math.cos(angle) * radius
 	local lz = math.sin(angle) * radius
+	-- stage B: emit before the kit/blockout branch so the position is manned either way.
+	local ux, uz = math.cos(angle), math.sin(angle)
+	local mx, mz = localXZ(center, siteYaw, ux * (radius - 2.6), uz * (radius - 2.6))
+	local fx, fz = outwardFacing(center, siteYaw, ux * radius, uz * radius)
+	addSpawnMarker(parent, mx, ground(mx, mz), mz, fx, fz, "nest")
 	local orientation = tangentYaw(center, siteYaw, lx, lz)
 	local wx, wz = localXZ(center, siteYaw, lx, lz)
 	if kit({ "Kit_Ascendancy_Barricade", "AscendancyBarricade" }, wx, ground(wx, wz), wz, orientation, 1.8, parent) then
@@ -350,6 +406,11 @@ local function addTerminal(parent: Instance, center: Vector3, siteYaw: number, l
 
 	local fx, fz = rotateXZ(0, 0.82, orientation)
 	partAtWorld(parent, wx + fx, gy + 1.82 + baseLift, wz + fz, Vector3.new(1.85, 1.08, 0.16), orientation, terminalName .. "Screen", CYAN, Enum.Material.Neon, false)
+
+	-- stage B: the terminal is crewed — guard stands just off it, facing outward from centre.
+	local ofx, ofz = outwardFacing(center, siteYaw, lx, lz)
+	local gx, gz = localXZ(center, siteYaw, lx, lz)
+	addSpawnMarker(parent, gx + ofx * 2.5, gy, gz + ofz * 2.5, ofx, ofz, "terminal")
 	return terminal
 end
 
@@ -397,6 +458,13 @@ local function addWatchtower(parent: Instance, center: Vector3, siteYaw: number,
 	local lz = math.sin(angle) * radius
 	local wx, wz = localXZ(center, siteYaw, lx, lz)
 	local gy = ground(wx, wz)
+	-- stage B: towers are overwatch positions. Structures have no climbable interiors yet, so
+	-- the marksman holds the tower foot covering the same arc — the position still reads as
+	-- "that tower's sector" and gains the shaft as backstop cover. Emit before the kit branch.
+	local ux, uz = math.cos(angle), math.sin(angle)
+	local mx, mz = localXZ(center, siteYaw, ux * (radius - 4.5), uz * (radius - 4.5))
+	local ofx, ofz = outwardFacing(center, siteYaw, lx, lz)
+	addSpawnMarker(parent, mx, ground(mx, mz), mz, ofx, ofz, "tower")
 	-- Authored tower replaces the five-part blockout stack when installed; the blockout roofline
 	-- sits at gy+13.7 so the piece is scaled to a 14-stud silhouette.
 	if kit({ "Kit_Ascendancy_Tower", "AscendancyWatchtower" }, wx, gy, wz, siteYaw, 14, parent) then
