@@ -32,6 +32,13 @@ role, authored meshes, ~15 species per biome plus kit-rock fallback coverage.
 
 *Jungle rocks use the Kit_Terrain_Rock* fallback series, which is fine everywhere.
 
+**QUALITY CAVEAT (owner correction): the non-jungle counts above are legacy assets, not
+Blender-generator output.** They are meshes technically, but jungle is the only suite built
+with the proper Blender pipeline (gen_jungle.py pattern — shaped silhouettes, structural
+variants, palette discipline). The legacy species do not count toward the quality bar; they
+are placeholders at best. The honest production list below therefore treats every non-jungle
+biome as needing a FULL suite, not gap-filling.
+
 ## 3. Per-foundation biome assignment
 
 Foundations are real places; the biome should honor the place. Variety within a foundation
@@ -58,50 +65,49 @@ dressing — dead snags and scrap fit battlefield-set dressing around Ascendancy
 
 ## 4. The asset production list
 
-Per-biome gaps against the 3-variants-per-role bar. Counts are NEW species to author.
-Roles a biome legitimately lacks (e.g. no canopy in grassland) are marked —
+Per-biome suites against the jungle bar: 3 structural variants per role, Blender-generator
+quality. Legacy species ignored — count everything as new. Roles a biome legitimately
+lacks (e.g. no canopy in grassland) are marked —
 
 ### Forest (biome for fv1, fv2, fv4 — highest usage, do first)
-- Canopy +1 (3 total): a third large broadleaf/conifer mix form
-- Mid +1, Scrub +1, Ground +2 (ground cover is what makes forest floors read)
-- Log +3 (fallen deadwood — jungle has them, forest floors need them more)
-- **total: 11 species**
+- Canopy 3, Mid 3, Scrub 3, Ground 3, Log 2-3 (fallen deadwood — forest floors need them)
+- **total: ~15 species**
 
 ### Tundra (fv3, fv9)
-- Canopy +1 (stunted spruce/fir form), Mid +2, Scrub +2, Ground +2
-- Log +2 (dead snags standing/fallen — the biome's signature)
-- Rock is already strong (3)
-- **total: 9 species**
+- Canopy 3 (stunted spruce/fir forms), Mid 2-3, Scrub 3, Ground 3
+- Log 2-3 (dead snags standing/fallen — the biome's signature)
+- Rock can reuse kit + arid strata
+- **total: ~14 species**
 
 ### Arid (fv5, fv6, fv8 — heavy usage)
-- Canopy +2 (only 1 exists — junipers/pinyon shapes), Mid +2, Scrub +1, Ground +2
-- Log +1 (deadwood/snag)
-- **total: 8 species**
+- Canopy 3 (juniper/pinyon shapes), Mid 2-3, Scrub 3, Ground 3
+- Log 1-2 (deadwood/snags)
+- Rock 2-3 (strata boulders — kit rocks are neutral, strata color is the biome signature)
+- **total: ~14 species**
 
 ### Grassland (NEW biome — fv7, fv10)
 No canopy role at all — the biome's truth is openness. Roles: Mid (rare lone trees /
 shrub thickets in swales), Scrub (bunchgrass clumps — the core species), Ground (grass
 carpet patches, wildflower spots), Rock (light).
-- Mid +2 (lone cottonwood/shrub forms), Scrub +3 (bunchgrass variants — THE species),
-  Ground +3, Rock reuse kit
+- Mid 2 (lone cottonwood/shrub forms), Scrub 3 (bunchgrass variants — THE species),
+  Ground 3, Rock reuse kit
 - ECO entry needed: forestScale high, forestBase very low, treeline n/a — noise-driven
   meadow texture instead of forest regions
-- **total: 8 species + 1 ecology definition**
+- **total: ~8 species + 1 ecology definition** (the cheap biome — openness is the point)
 
 ### Coastal (NEW biome — fv11)
-- Canopy +2 (shore pine / wind-flagged spruce — flagged crowns are the signature)
-- Scrub +2 (dune grass, saltgrass), Ground +2 (beach strand plants), Rock +2 (sea-stacked
-  barnacled? no — keep simple: shoreline boulders)
+- Canopy 2-3 (shore pine / wind-flagged spruce — flagged crowns are the signature)
+- Scrub 2-3 (dune grass, saltgrass), Ground 2-3 (beach strand plants), Rock 2 (shoreline boulders)
 - ECO entry + the water decision below
-- **total: 8 species + 1 ecology definition**
+- **total: ~9 species + 1 ecology definition**
 
 ### Arid-Dune variant (fv12)
 Not a new biome — an Arid ecology variant: budgets cut hard (dunes are near-barren),
 species reused from Arid plus:
-- Scrub +2 (creosote bush, mesquite — the actual Death Valley species)
-- **total: 2 species + ecology variant entry**
+- Scrub 2-3 (creosote bush, mesquite — the actual Death Valley species)
+- **total: ~3 species + ecology variant entry** (rest reuse from the Arid suite)
 
-### Grand total: ~46 new species + 2 new biome definitions + 1 ecology variant
+### Grand total: ~63 new species + 2 new biome definitions + 1 ecology variant
 
 ## 5. Production pattern (proven, cheap)
 
@@ -138,11 +144,11 @@ Species are necessary but not sufficient. The full unpin checklist:
 
 | phase | content | why first/last |
 |---|---|---|
-| 1 | Forest completion (11) | covers fv1/fv2/fv4 — most-rolled terrain |
+| 1 | Forest suite (15) | covers fv1/fv2/fv4 — most-rolled terrain |
 | 2 | Grassland biome + species (8+eco) | fv10 already in rotation growing jungle dunes right now — the most wrong-looking live terrain |
-| 3 | Arid completion (8) + dune variant (2) | covers fv5/6/8/12 — biggest terrain-count per species |
-| 4 | Tundra completion (9) | fv3/fv9 |
-| 5 | Coastal biome + species (8+eco) + fv11 water | depends on the water decision; newest terrain |
+| 3 | Arid suite (14) + dune variant (3) | covers fv5/6/8/12 — biggest terrain-count per species |
+| 4 | Tundra suite (14) | fv3/fv9 |
+| 5 | Coastal biome + species (9+eco) + fv11 water | depends on the water decision; newest terrain |
 | 6 | wiring + BiomeLook + unpin | one small engine pass at the end |
 
 Phases 1-5 are parallelizable art-lane work; phase 6 is an hour of engine.
