@@ -95,3 +95,7 @@ or cropped.
 - **Collision**: same contract as jungle — trunk/primary mass collides, crowns don't.
 - Reference the jungle GLBs in `gf-art-build/blender/out_jungle/` for poly budgets and
   export conventions.
+
+## Status (2026-11-30) - vegetation suites built
+
+Forest (15), Grassland (8), Arid (14 + 3 Arid-Dune Scrub D/E/F), Tundra (14), Coastal (9) generated headless in `gf-art-build/blender/gen_<biome>.py` with outputs in `out_<biome>/` (GLB + LODs + review renders). All within triangle budgets. Not uploaded or installed. See `14-biome-vegetation-suite-report.md`.
