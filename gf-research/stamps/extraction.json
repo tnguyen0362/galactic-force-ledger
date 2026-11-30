@@ -1,0 +1,173 @@
+{
+ "exported_builders": [
+  "buildCapturePylon",
+  "buildIntelPost",
+  "buildSalvageSled"
+ ],
+ "all_functions": [
+  {
+   "name": "kit",
+   "params": "ids: { string }, x: number, y: number, z: number, yaw: number, height: number, parent: Instance, sink: number?"
+  },
+  {
+   "name": "kitMeasure",
+   "params": "ids: { string }"
+  },
+  {
+   "name": "ground",
+   "params": "x: number, z: number"
+  },
+  {
+   "name": "rotateXZ",
+   "params": "lx: number, lz: number, yaw: number"
+  },
+  {
+   "name": "localXZ",
+   "params": "center: Vector3, yaw: number, lx: number, lz: number"
+  },
+  {
+   "name": "yawForXDirection",
+   "params": "dx: number, dz: number"
+  },
+  {
+   "name": "yawForZDirection",
+   "params": "dx: number, dz: number"
+  },
+  {
+   "name": "tangentYaw",
+   "params": "center: Vector3, siteYaw: number, lx: number, lz: number"
+  },
+  {
+   "name": "angleDelta",
+   "params": "a: number, b: number"
+  },
+  {
+   "name": "mkPart",
+   "params": "parent: Instance, name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material, canCollide: boolean?"
+  },
+  {
+   "name": "partAtWorld",
+   "params": "parent: Instance, x: number, y: number, z: number, size: Vector3, orientation: number, name: string, color: Color3, mate"
+  },
+  {
+   "name": "partAtLocal",
+   "params": "parent: Instance, center: Vector3, siteYaw: number, lx: number, lz: number, y: number, size: Vector3, orientation: numbe"
+  },
+  {
+   "name": "partOnGround",
+   "params": "parent: Instance, center: Vector3, siteYaw: number, lx: number, lz: number, size: Vector3, orientation: number, name: st"
+  },
+  {
+   "name": "supportUnder",
+   "params": "parent: Instance, center: Vector3, siteYaw: number, lx: number, lz: number, topY: number, sizeX: number, sizeZ: number, "
+  },
+  {
+   "name": "addPointLight",
+   "params": "part: BasePart, color: Color3, range: number, brightness: number"
+  },
+  {
+   "name": "addWallRing",
+   "params": "parent: Instance, center: Vector3, siteYaw: number, radius: number, height: number, thickness: number, segmentCount: num"
+  },
+  {
+   "name": "addSandbagNest",
+   "params": "parent: Instance, center: Vector3, siteYaw: number, angle: number, radius: number, index: number"
+  },
+  {
+   "name": "addSingleSandbag",
+   "params": "parent: Instance, center: Vector3, siteYaw: number, angle: number, radius: number, name: string"
+  },
+  {
+   "name": "addTerminal",
+   "params": "parent: Instance, center: Vector3, siteYaw: number, lx: number, lz: number, facingYaw: number, terminalName: string, int"
+  },
+  {
+   "name": "crateStack",
+   "params": "parent: Instance, center: Vector3, siteYaw: number, lx: number, lz: number, levels: number, size: Vector3, crateYaw: num"
+  },
+  {
+   "name": "newSiteModel",
+   "params": "siteType: string, position: Vector3"
+  },
+  {
+   "name": "finishSite",
+   "params": "model: Model, parent: Instance, primaryPart: BasePart?"
+  },
+  {
+   "name": "addWatchtower",
+   "params": "parent: Instance, center: Vector3, siteYaw: number, angle: number, radius: number, index: number"
+  },
+  {
+   "name": "buildStronghold",
+   "params": "position: Vector3, siteYaw: number, parent: Instance"
+  },
+  {
+   "name": "buildShieldGenerator",
+   "params": "position: Vector3, siteYaw: number, parent: Instance"
+  },
+  {
+   "name": "buildCommsRelay",
+   "params": "position: Vector3, siteYaw: number, parent: Instance"
+  },
+  {
+   "name": "buildSupplyCache",
+   "params": "position: Vector3, siteYaw: number, parent: Instance"
+  },
+  {
+   "name": "buildExtractionPad",
+   "params": "position: Vector3, siteYaw: number, parent: Instance"
+  },
+  {
+   "name": "buildArtillery",
+   "params": "position: Vector3, siteYaw: number, parent: Instance"
+  },
+  {
+   "name": "buildCapturePylon",
+   "params": "position: Vector3, opts: any?"
+  },
+  {
+   "name": "buildSalvageSled",
+   "params": "position: Vector3, opts: any?"
+  },
+  {
+   "name": "buildIntelPost",
+   "params": "position: Vector3, opts: any?"
+  },
+  {
+   "name": "build",
+   "params": "siteType: string, position: Vector3, opts: any?"
+  },
+  {
+   "name": "destroy",
+   "params": "site: Instance?"
+  }
+ ],
+ "kit_assets": [
+  "Kit_Ascendancy_Barricade",
+  "Kit_Ascendancy_Crate",
+  "Kit_Ascendancy_Pier",
+  "Kit_Ascendancy_Tower",
+  "Kit_Ascendancy_TurretBase",
+  "Kit_Ascendancy_Wall",
+  "Kit_Human_Crate"
+ ],
+ "consumers": [
+  [
+   "LootService",
+   []
+  ],
+  [
+   "ObjectiveService",
+   [
+    "buildCapturePylon",
+    "buildIntelPost",
+    "buildSalvageSled"
+   ]
+  ],
+  [
+   "OperationService",
+   []
+  ]
+ ],
+ "total_lines": 847
+}
