@@ -1,0 +1,30 @@
+# Ascendancy infantry v2 — tech report
+
+Rigs: `ServerStorage.GF.Art.Hero_Asc2_<Arch>` (Playtest1 Edit DM, **unsaved**). `EnemyService` HERO_TEMPLATE still points at `Hero_Asc_*`; repoint only with owner's word.
+
+| Arch | Asset ID | LOD0 tris | LOD1 (.5) | LOD2 (.2) | Cape |
+|---|---|---|---|---|---|
+| Rifleman | 71821585238951 | 9162 | 4648 | 1938 | no |
+| Vanguard | 80814794318897 | 9136 | 4637 | 1933 | yes |
+| Marksman | 71087069847168 | 10046 | 5098 | 2124 | yes |
+| Heavy | 106221943602843 | 10342 | 5257 | 2204 | no |
+| Commander | 105045976268301 | 10416 | 5277 | 2190 | yes |
+| Archon | 117544559709725 | 10764 | 5449 | 2259 | yes |
+
+All six: 18-19 PBR body parts (SurfaceAppearance), Neon glow parts, posDevSum 0.001, no missing parts/joints.
+
+## Weapon hold
+- Two-bone IK in Blender (`asc2_hold.py`) puts both hands on Grip1/Grip2. Result stored as `Hold` CFrame attributes on the shoulder/elbow Motor6Ds; `EnemyAnimClient.setJoint` composes `base * delta * hold`. `RifleGrip.C0` is overridden from `RifleDelta`.
+- Verified in Studio on Rifleman: shouldered rifle, both hands on it (hands ~1.07 studs apart, matching Grip2 offset). The other five were installed from the same pipeline but not visually checked.
+- Unverified: forearm roll, ~0.1 stud palm error.
+
+## Cape / tabard (cheap)
+3 rigid hinge Motor6Ds (TabardF, TabardB, Cape), one FK block in `heroPose` driven by hip angles, 3 CFrame writes/frame, no physics/cloth. `setJoint` is nil-safe for rigs without them (Rifleman, Heavy have no Cape part). **Hinge sign unverified in Studio.**
+
+## Pipeline
+`make_install_asc2.sh <Arch> <assetId>` -> `install_Hero_Asc2_<Arch>.luau`; or call `ServerStorage.GF_Asc2Installer(ASSET_ID, ARCH, DATA, HOLDALL)`. Clone the ModuleScript before `require` to avoid a stale cache.
+
+## Not done
+- LODs exist only as Blender collections `ASC2_LOD1/2` (rest-pose, decimated); not exported/uploaded or wired to a runtime LOD switch.
+- Lineup render not made.
+- Playtest (owner).
