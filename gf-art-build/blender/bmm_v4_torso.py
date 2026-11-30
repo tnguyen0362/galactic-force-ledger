@@ -110,36 +110,36 @@ for k in range(4):
     obox("PaulVent_L_%d" % k, PW(-0.1, 0.17 + k * 0.08, 0.715), (0.3, 0.02, 0.01), ROT, "BMM_Dark", bevel=0.002)
 
 # ---------------- missile rack (2 cols x 5 rows of recessed cells) ----------------
-RM = euler_basis(0.14, 0.3, 0)
-R0 = V((0.86, 0.5, 5.12))
+RM = euler_basis(0.1, 0.3, 0)
+R0 = V((0.8, 0.14, 5.42))
 
 
 def R(name, u, v, w, size, mt, bevel=0.015, top=(1, 1), bot=(1, 1)):
     return obox(name, R0 + RM @ V((u, v, w)), size, RM, mt, top, bot, (0, 0), bevel)
 
 
-R("RackBody_L", 0, 0, 0, (0.7, 0.44, 1.12), "BMM_ArmorB", 0.04)
-R("RackFrame_L", 0, -0.225, 0, (0.66, 0.04, 1.06), "BMM_ArmorC", 0.015)
-R("RackTop_L", 0, 0.02, 0.6, (0.62, 0.4, 0.08), "BMM_ArmorA", 0.02, top=(0.9, 0.9))
-R("RackBot_L", 0, 0.0, -0.6, (0.6, 0.38, 0.1), "BMM_Gunmetal", 0.02)
-R("RackSideA_L", 0.37, 0.0, 0, (0.05, 0.4, 0.96), "BMM_ArmorA", 0.012)
-R("RackSideB_L", -0.37, 0.0, 0, (0.05, 0.4, 0.96), "BMM_ArmorA", 0.012)
+R("RackBody_L", 0, 0, 0, (0.86, 0.5, 1.8), "BMM_ArmorB", 0.04)
+R("RackFrame_L", 0, -0.255, 0, (0.8, 0.04, 1.74), "BMM_ArmorC", 0.015)
+R("RackTop_L", 0, 0.02, 0.94, (0.76, 0.46, 0.08), "BMM_ArmorA", 0.02, top=(0.9, 0.9))
+R("RackBot_L", 0, 0.0, -0.94, (0.74, 0.44, 0.1), "BMM_Gunmetal", 0.02)
+R("RackSideA_L", 0.45, 0.0, 0, (0.05, 0.46, 1.6), "BMM_ArmorA", 0.012)
+R("RackSideB_L", -0.45, 0.0, 0, (0.05, 0.46, 1.6), "BMM_ArmorA", 0.012)
 for r in range(5):
     for c in range(2):
-        cu = (c - 0.5) * 0.3
-        cw = -0.46 + r * 0.23 + 0.0
-        R("RackCell_L_%d%d" % (r, c), cu, -0.248, cw + 0.07, (0.24, 0.045, 0.17), "BMM_Dark", 0.01)
-        p = R0 + RM @ V((cu, -0.262, cw + 0.07))
-        cylv("RackWarhead_L_%d%d" % (r, c), p, p + RM @ V((0, -0.04, 0)), 0.075, 0.03, "BMM_Brass", 8)
-        R("RackLip_L_%d%d" % (r, c), cu, -0.26, cw + 0.17, (0.26, 0.02, 0.025), "BMM_ArmorC", 0.004)
+        cu = (c - 0.5) * 0.38
+        cw = -0.72 + r * 0.34
+        R("RackCell_L_%d%d" % (r, c), cu, -0.278, cw + 0.08, (0.3, 0.045, 0.26), "BMM_Dark", 0.01)
+        p = R0 + RM @ V((cu, -0.292, cw + 0.08))
+        cylv("RackWarhead_L_%d%d" % (r, c), p, p + RM @ V((0, -0.05, 0)), 0.1, 0.04, "BMM_Brass", 8)
+        R("RackLip_L_%d%d" % (r, c), cu, -0.29, cw + 0.22, (0.32, 0.02, 0.03), "BMM_ArmorC", 0.004)
 for k in range(5):
-    R("RackRowLine_L_%d" % k, 0, -0.248, -0.46 + k * 0.23 - 0.045, (0.62, 0.01, 0.012), "BMM_Dark", 0.002)
-R("RackLight_L", 0.0, -0.25, 0.575, (0.12, 0.012, 0.025), "BMM_Orange", 0.003)
-R("RackHatch_L", 0.0, 0.0, 0.66, (0.4, 0.26, 0.03), "BMM_ArmorC", 0.01)
+    R("RackRowLine_L_%d" % k, 0, -0.278, -0.72 + k * 0.34 - 0.07, (0.76, 0.01, 0.012), "BMM_Dark", 0.002)
+R("RackLight_L", 0.0, -0.28, 0.9, (0.14, 0.012, 0.03), "BMM_Orange", 0.003)
+R("RackHatch_L", 0.0, 0.0, 1.0, (0.5, 0.3, 0.03), "BMM_ArmorC", 0.01)
 for k in range(4):
-    R("RackBackFin_L_%d" % k, 0.0, 0.22, -0.32 + k * 0.22, (0.5, 0.03, 0.1), "BMM_Gunmetal", 0.008)
-Bar("RackStrut_L", V((0.5, 0.62, 4.28)), V((0.68, 0.6, 4.6)), 0.26, 0.28, "BMM_ArmorA", bevel=0.03)
-cylv("RackPiston_L", V((0.3, 0.78, 4.2)), V((0.66, 0.7, 4.7)), 0.035, mt="BMM_Silver", segs=8)
+    R("RackBackFin_L_%d" % k, 0.0, 0.26, -0.6 + k * 0.4, (0.6, 0.03, 0.12), "BMM_Gunmetal", 0.008)
+Bar("RackStrut_L", V((0.5, 0.5, 4.2)), V((0.7, 0.36, 4.62)), 0.3, 0.3, "BMM_ArmorA", bevel=0.03)
+cylv("RackPiston_L", V((0.3, 0.7, 4.1)), V((0.7, 0.5, 4.7)), 0.04, mt="BMM_Silver", segs=8)
 
 mirror(new_objs_since(n0))
 
