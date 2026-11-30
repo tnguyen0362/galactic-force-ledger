@@ -3,7 +3,7 @@ import sys
 sys.path.insert(0, r"C:\Users\tnguy\galactic-force\gf-art-build\blender")
 import importlib, math, bmm_lib as L
 importlib.reload(L)
-from bmm_lib import box, cyl, sphere, tube_path, mirror_x
+from bmm_lib import box, cyl, sphere, tube_path, mirror_x, rivets, xbrace
 
 # ---------------- torso ----------------
 box("ChestCore", (0, 0.02, 3.6), (1.5, 1.1, 1.3), "BMM_Navy", top=(1.2, 1.0), bot=(0.78, 0.85), bevel=0.05, seg=2)
@@ -56,9 +56,11 @@ pod += [box("PodBody_L", (PX, PY, PZ), (0.72, 2.08, 0.85), "BMM_Navy", top=(0.92
 pod += [box("PodSpine_L", (PX, PY, 4.42), (0.3, 1.86, 0.08), "BMM_Frame", bevel=0.02)]
 pod += [box("PodBelly_L", (PX, PY, 3.5), (0.6, 1.9, 0.1), "BMM_Gunmetal", bevel=0.025)]
 pod += [box("PodSidePlate_L", (PX + 0.38, PY - 0.1, PZ), (0.05, 1.5, 0.6), "BMM_Frame", bevel=0.015)]
-for i in range(4):
-    pod += [box("PodStripe_L_%d" % i, (PX + 0.415, PY - 0.55 + i * 0.28, PZ + 0.05), (0.015, 0.12, 0.4), "BMM_Hazard", bevel=0.003,
-                rot=(0.5, 'X'))]
+pod += xbrace("PodBrace_L_a", (PX + 0.41, PY - 0.45, PZ), 0.5, 0.42, plane="X")
+pod += xbrace("PodBrace_L_b", (PX + 0.41, PY + 0.2, PZ), 0.5, 0.42, plane="X")
+pod += rivets("PodRivet_L", [(PX + 0.415, PY - 0.95 + i * 0.32, PZ + dz) for i in range(5) for dz in (-0.27, 0.27)], axis="X")
+for i in range(3):
+    pod += [box("PodSeam_L_%d" % i, (PX + 0.4, PY - 0.7 + i * 0.5, PZ), (0.012, 0.012, 0.64), "BMM_BoreBlack", bevel=0.002)]
 pod += [box("PodInnerPlate_L", (PX - 0.38, PY - 0.1, PZ), (0.04, 1.3, 0.52), "BMM_Gunmetal", bevel=0.012)]
 pod += [box("PodSlab_L", (PX, PY + 0.55, 3.66), (0.4, 0.95, 0.07), "BMM_Silver", bevel=0.01)]
 # launcher face and tubes
@@ -67,9 +69,12 @@ for r in range(2):
     for c in range(3):
         cx = PX + (c - 1) * 0.2
         cz = PZ + (r - 0.5) * 0.34
-        pod += [cyl("PodTubeRing_L_%d%d" % (r, c), (cx, -1.765, cz), 0.098, 0.04, "Y", "BMM_Silver", 14)]
-        pod += [cyl("PodTube_L_%d%d" % (r, c), (cx, -1.75, cz), 0.078, 0.1, "Y", "BMM_BoreBlack", 12)]
-        pod += [cyl("PodMissile_L_%d%d" % (r, c), (cx, -1.69, cz), 0.058, 0.2, "Y", "BMM_Orange", 10, r2=0.012)]
+        pod += [box("PodCell_L_%d%d" % (r, c), (cx, -1.765, cz), (0.172, 0.045, 0.3), "BMM_Navy", bevel=0.012)]
+        pod += [box("PodCellLip_L_%d%d" % (r, c), (cx, -1.79, cz + 0.12), (0.15, 0.02, 0.035), "BMM_Frame", bevel=0.004)]
+        pod += [cyl("PodLatch_L_%d%d" % (r, c), (cx, -1.795, cz - 0.02), 0.032, 0.02, "Y", "BMM_Silver", 8)]
+        pod += [box("PodSlit_L_%d%d" % (r, c), (cx, -1.792, cz - 0.1), (0.1, 0.01, 0.012), "BMM_Orange", bevel=0.002)]
+pod += [box("PodFaceFrame_L", (PX, -1.74, PZ), (0.7, 0.03, 0.8), "BMM_Frame", bevel=0.02)]
+pod += rivets("PodFaceRivet_L", [(PX + dx, -1.76, PZ + dz) for dx in (-0.31, 0.31) for dz in (-0.34, 0, 0.34)], r=0.015, h=0.02)
 # top hatches, lights, studs
 pod += [box("PodHatch_L", (PX, -0.35, 4.465), (0.4, 0.55, 0.035), "BMM_Frame", bevel=0.01)]
 pod += [box("PodHatchLight_L", (PX, -0.62, 4.49), (0.1, 0.05, 0.02), "BMM_Amber", bevel=0.004)]

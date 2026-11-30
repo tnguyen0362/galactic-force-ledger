@@ -6,16 +6,16 @@ from mathutils import Vector, Matrix
 COL = "BMM_MECH"
 
 PALETTE = {  # name: (rgb, metallic, roughness, emission_strength)
-    "BMM_Navy":      ((0.055, 0.085, 0.14), 0.55, 0.42, 0),
-    "BMM_Frame":     ((0.20, 0.215, 0.23), 0.7, 0.5, 0),
-    "BMM_Gunmetal":  ((0.075, 0.08, 0.09), 0.85, 0.38, 0),
-    "BMM_Silver":    ((0.55, 0.57, 0.6), 0.9, 0.28, 0),
-    "BMM_Ribbed":    ((0.04, 0.045, 0.05), 0.4, 0.7, 0),
-    "BMM_BoreBlack": ((0.01, 0.01, 0.012), 0.3, 0.6, 0),
-    "BMM_Orange":    ((1.0, 0.36, 0.05), 0.0, 0.4, 6.0),
-    "BMM_Red":       ((1.0, 0.04, 0.03), 0.0, 0.4, 7.0),
-    "BMM_Amber":     ((1.0, 0.62, 0.1), 0.0, 0.2, 3.0),
-    "BMM_Hazard":    ((0.9, 0.62, 0.05), 0.2, 0.5, 0),
+    "BMM_Navy":      ((0.028, 0.040, 0.062), 0.65, 0.5, 0),
+    "BMM_Frame":     ((0.13, 0.14, 0.15), 0.7, 0.5, 0),
+    "BMM_Gunmetal":  ((0.032, 0.034, 0.04), 0.85, 0.45, 0),
+    "BMM_Silver":    ((0.14, 0.145, 0.155), 0.9, 0.38, 0),
+    "BMM_Ribbed":    ((0.015, 0.016, 0.018), 0.3, 0.8, 0),
+    "BMM_BoreBlack": ((0.006, 0.006, 0.008), 0.3, 0.7, 0),
+    "BMM_Orange":    ((1.0, 0.3, 0.04), 0.0, 0.4, 3.0),
+    "BMM_Red":       ((1.0, 0.03, 0.02), 0.0, 0.4, 5.0),
+    "BMM_Amber":     ((1.0, 0.55, 0.08), 0.0, 0.2, 1.8),
+    "BMM_Hazard":    ((0.32, 0.33, 0.32), 0.3, 0.6, 0),
 }
 
 
@@ -37,6 +37,24 @@ def mat(name):
                 break
         if "Emission Strength" in b.inputs:
             b.inputs["Emission Strength"].default_value = em
+    if not em:
+        nt = m.node_tree
+        tc = nt.nodes.new("ShaderNodeTexCoord"); no = nt.nodes.new("ShaderNodeTexNoise")
+        no.inputs["Scale"].default_value = 9.0; no.inputs["Detail"].default_value = 8.0
+        cr = nt.nodes.new("ShaderNodeValToRGB")
+        cr.color_ramp.elements[0].position = 0.35; cr.color_ramp.elements[1].position = 0.75
+        cr.color_ramp.elements[0].color = (0.55, 0.55, 0.55, 1); cr.color_ramp.elements[1].color = (1, 1, 1, 1)
+        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
+        mx.inputs["Factor"].default_value = 1.0
+        mx.inputs[6].default_value = (*rgb, 1)
+        nt.links.new(tc.outputs["Object"], no.inputs["Vector"])
+        nt.links.new(no.outputs["Fac"], cr.inputs["Fac"])
+        nt.links.new(cr.outputs["Color"], mx.inputs[7])
+        nt.links.new(mx.outputs[2], b.inputs["Base Color"])
+        rr = nt.nodes.new("ShaderNodeMapRange")
+        rr.inputs["To Min"].default_value = max(0.05, rough - 0.12); rr.inputs["To Max"].default_value = min(1.0, rough + 0.22)
+        nt.links.new(no.outputs["Fac"], rr.inputs["Value"])
+        nt.links.new(rr.outputs["Result"], b.inputs["Roughness"])
     m.diffuse_color = (*rgb, 1)
     return m
 
@@ -69,6 +87,7 @@ def _finish(name, bm, material, smooth=False):
 
 
 def _bevel(bm, off, seg=1):
+    seg = 1  # faceted hard-surface look: single chamfer
     if off > 0:
         bmesh.ops.bevel(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], offset=off,
                         segments=seg, affect='EDGES', profile=0.5)
@@ -93,7 +112,7 @@ def box(name, c, s, mt="BMM_Navy", top=(1, 1), bot=(1, 1), shear=(0, 0), bevel=0
     return _finish(name, bm, mt)
 
 
-def cyl(name, c, r, length, axis="Z", mt="BMM_Gunmetal", segs=16, r2=None, bevel=0.0, smooth=True, caps=True):
+def cyl(name, c, r, length, axis="Z", mt="BMM_Gunmetal", segs=16, r2=None, bevel=0.0, smooth=False, caps=True):
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=caps, cap_tris=False, segments=segs, radius1=r,
                           radius2=(r if r2 is None else r2), depth=length)
@@ -157,3 +176,24 @@ def mirror_x(objs, suffix_from="_L", suffix_to="_R"):
         collection().objects.link(c)
         out.append(c)
     return out
+
+
+def rivets(prefix, pts, mt="BMM_Silver", r=0.017, h=0.014, axis="Y"):
+    """Row of small fastener heads. pts: list of (x,y,z)."""
+    out = []
+    for i, p in enumerate(pts):
+        out.append(cyl("%s_%d" % (prefix, i), p, r, h, axis, mt, 6))
+    return out
+
+
+def xbrace(name, c, w, h, mt="BMM_Gunmetal", t=0.016, depth=0.012, plane="X"):
+    """Raised X brace panel marking like the reference pods. plane: face normal axis."""
+    ang = math.atan2(h, w)
+    ln = math.hypot(w, h)
+    o = []
+    for k, sgn in enumerate((1, -1)):
+        if plane == "X":
+            o.append(box("%s_%d" % (name, k), c, (depth, ln, t), mt, bevel=0.003, rot=(sgn * ang, 'X')))
+        else:
+            o.append(box("%s_%d" % (name, k), c, (ln, depth, t), mt, bevel=0.003, rot=(sgn * ang, 'Y')))
+    return o
