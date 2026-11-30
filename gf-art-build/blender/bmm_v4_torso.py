@@ -40,10 +40,6 @@ for i in range(6):
 prism("ChestChevron", [(-0.5, 0.08), (0, -0.14), (0.5, 0.08), (0.44, 0.14), (0, -0.04), (-0.44, 0.14)], 0.06, FRONT, (0, -0.64, 3.26), "BMM_ArmorC", bevel=0.01)
 # upper deck collar + shoulder yoke
 box("UpperDeck", (0, 0.05, 4.56), (1.2, 0.8, 0.14), "BMM_ArmorA", top=(0.8, 0.9), bevel=0.04)
-for s, nm in ((1, "L"), (-1, "R")):
-    M = euler_basis(0, s * 0.3, s * 0.1)
-    obox("Collar_" + nm, (s * 0.52, -0.1, 4.78), (0.28, 0.8, 0.6), M, "BMM_ArmorC", top=(0.7, 0.8), bevel=0.035)
-    obox("CollarSeam_" + nm, (s * 0.44, -0.4, 4.74), (0.012, 0.02, 0.3), M, "BMM_Dark", bevel=0.002)
 
 # ---------------- sunk cockpit head ----------------
 hd = Bar("Head", (0, -0.34, 4.55), (0, -0.4, 5.12), 0.62, 0.7, "BMM_ArmorA", top=(0.82, 0.75), bot=(1, 1), bevel=0.04)
