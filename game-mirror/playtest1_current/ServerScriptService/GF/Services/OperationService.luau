@@ -895,6 +895,26 @@ function OperationService.activate(def: OperationDefinition): boolean
 
 	MissionSites.build("extraction_pad", def.extractionRegion, { parent = sitesFolder })
 
+	-- validation harness (stamp stage C): probe every built site once at activation. Failures
+	-- carry the operation seed so any broken stamp is exactly reproducible — every playtest
+	-- is a fuzz run over builder x parameters x terrain.
+	if type(MissionSites.validateSite) == "function" then
+		local validated, failed = 0, 0
+		for _, node in def.objectives do
+			if node.site then
+				local report = MissionSites.validateSite(node.site)
+				validated += 1
+				if not report.valid then
+					failed += 1
+					print(string.format("[GF site-validation] seed=%d node=%s type=%s",
+						def.operationSeed, node.id, node.siteType))
+				end
+			end
+		end
+		workspace:SetAttribute("GF_SitesValidated", validated)
+		workspace:SetAttribute("GF_SitesFailedValidation", failed)
+	end
+
 	-- extraction console: the legitimate initiation path (audit P0). Interact -> squad vote ->
 	-- dropship. Positioned at the operation extraction region, not the deployment LZ.
 	local console = Instance.new("Part")

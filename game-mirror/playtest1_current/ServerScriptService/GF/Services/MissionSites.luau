@@ -939,6 +939,124 @@ function MissionSites.build(siteType: string, position: Vector3, opts: any?): Mo
 	return builder(position, siteYaw, parent)
 end
 
+-- ============ validation harness (stamp stage C) ============
+-- Post-construction probes, DRG-style: detect and surface before repairing. Every check is a
+-- physical probe against the built world, not a geometric assumption — the question is never
+-- "does the layout overlap" but "can a player actually use this". Results land on the site
+-- model as attributes, failures print with enough position data to reproduce, and the debug
+-- flag drops visible markers at failure points so a playtester walking past becomes a fuzzer.
+
+local PART_BUDGET: { [string]: number } = {
+	stronghold = 700,
+	shield_generator = 260,
+	comms_relay = 240,
+	supply_cache = 220,
+	extraction_pad = 180,
+	artillery = 260,
+}
+
+local function probeRaycast(origin: Vector3, direction: Vector3, ignore: Instance): RaycastResult?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { ignore }
+	-- vegetation and particles are not obstructions to a humanoid; terrain and structures are.
+	return Workspace:Raycast(origin, direction, params)
+end
+
+-- validateSite probes one built site. Returns a compact report; also stamps the model.
+function MissionSites.validateSite(model: Model): { valid: boolean, issues: { string }, probes: number }
+	local issues: { string } = {}
+	local probes = 0
+	local debugOn = Workspace:GetAttribute("GF_SiteDebug") == true
+	local siteType = model:GetAttribute("SiteType") or "unknown"
+
+	local function fail(issue: string, at: Vector3?)
+		table.insert(issues, issue)
+		if debugOn and at then
+			local marker = Instance.new("Part")
+			marker.Shape = Enum.PartType.Ball
+			marker.Size = Vector3.new(2.5, 2.5, 2.5)
+			marker.Position = at
+			marker.Anchored = true
+			marker.CanCollide = false
+			marker.CanQuery = false
+			marker.Material = Enum.Material.Neon
+			marker.Color = Color3.fromRGB(255, 60, 60)
+			marker.Transparency = 0.35
+			marker.Name = "SiteValidationFailure"
+			marker.Parent = model
+		end
+	end
+
+	-- probe 1: gate corridors — from each gate marker, the outward path through the entrance
+	-- must be passable at chest height. Walls end at the opening by construction; terrain or
+	-- clutter closing it is exactly the failure class this probe exists to catch.
+	for _, d in model:GetDescendants() do
+		if d:GetAttribute("GFSpawnMarker") and d:GetAttribute("Role") == "gate" then
+			probes += 1
+			local fx = d:GetAttribute("FacingX") or 0
+			local fz = d:GetAttribute("FacingZ") or 1
+			local origin = d.Position + Vector3.new(0, 2.2, 0)
+			local hit = probeRaycast(origin, Vector3.new(fx * 13, 0, fz * 13), model)
+			-- hits against the site's own parts are ignored (the filter excludes the model);
+			-- a hit here is foreign geometry — terrain or another structure in the corridor.
+			if hit then
+				fail(string.format("gate_blocked@%.0f,%.0f", d.Position.X, d.Position.Z), hit.Position)
+			end
+		end
+	end
+
+	-- probe 2: spawn marker grounding — defenders must actually stand where markers put them.
+	for _, d in model:GetDescendants() do
+		if d:GetAttribute("GFSpawnMarker") then
+			probes += 1
+			local hit = probeRaycast(d.Position + Vector3.new(0, 3, 0), Vector3.new(0, -12, 0), model)
+			if not hit then
+				fail(string.format("marker_ungrounded:%s@%.0f,%.0f", d:GetAttribute("Role") or "?", d.Position.X, d.Position.Z), d.Position)
+			end
+		end
+	end
+
+	-- probe 3: interaction access — every interactable needs at least one open approach side.
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d:GetAttribute("GFInteract") ~= nil then
+			probes += 1
+			local open = 0
+			for k = 0, 3 do
+				local a = k * math.pi * 0.5
+				local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+				if not probeRaycast(d.Position + Vector3.new(0, 0.8, 0), dir * 3.2, model) then
+					open += 1
+				end
+			end
+			if open == 0 then
+				fail(string.format("interaction_walled:%s@%.0f,%.0f", d.Name, d.Position.X, d.Position.Z), d.Position)
+			end
+		end
+	end
+
+	-- probe 4: part budget — the stamp contract's performance ceiling per site type.
+	probes += 1
+	local budget = PART_BUDGET[siteType] or 300
+	local count = model:GetAttribute("SitePartCount") or 0
+	if count > budget then
+		fail(string.format("part_budget:%d>%.0f", count, budget))
+	end
+
+	local valid = #issues == 0
+	model:SetAttribute("GF_SiteValid", valid)
+	model:SetAttribute("GF_SiteIssues", table.concat(issues, ";"))
+	if not valid then
+		Workspace:SetAttribute("GF_SiteValidationFailures", (Workspace:GetAttribute("GF_SiteValidationFailures") or 0) + 1)
+		Workspace:SetAttribute("GF_SiteValidationLast", string.format("%s:%s", siteType, table.concat(issues, ";")))
+		-- reproduce-me line: seed + position + every issue, one print per failed site.
+		local pos = model:GetAttribute("SitePosition")
+		print(string.format("[GF site-validation] %s at %s FAILED: %s",
+			siteType, tostring(pos), table.concat(issues, ";")))
+	end
+	return { valid = valid, issues = issues, probes = probes }
+end
+
 function MissionSites.destroy(site: Instance?)
 	if site then
 		site:Destroy()
