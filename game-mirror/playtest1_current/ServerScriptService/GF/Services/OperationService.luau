@@ -1496,6 +1496,36 @@ local OP_TARGETS = {
 
 function OperationService.start()
 	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+	-- dev trigger: set workspace.GF_DevForceOperation to a template id (e.g. "SABOTAGE_AEGIS")
+	-- and the service generates + activates that operation against the live terrain analysis.
+	-- The Studio direct-run path boots the legacy objective system and never exercises
+	-- operations otherwise — this hook is how the stamp program gets playtested at all.
+	workspace:GetAttributeChangedSignal("GF_DevForceOperation"):Connect(function()
+		local template = workspace:GetAttribute("GF_DevForceOperation")
+		if type(template) ~= "string" or template == "" then
+			return
+		end
+		if current then
+			warn("[GF] dev force-operation ignored — an operation is already active")
+			return
+		end
+		workspace:SetAttribute("GF_DevForceOperation", "")
+		local seed = math.floor(os.clock() * 1000) % 90000 + 1000
+		local pinned = workspace:GetAttribute("GF_OperationSeed")
+		if type(pinned) == "number" and pinned > 0 then
+			seed = pinned
+		end
+		local difficulty = tostring(workspace:GetAttribute("GF_OperationDifficulty") or "Normal")
+		local def = OperationService.generate(seed, template, difficulty)
+		if def then
+			print(string.format("[GF] dev force-operation: %s seed=%d diff=%s", template, seed, difficulty))
+			OperationService.activate(def)
+		else
+			warn("[GF] dev force-operation: generation returned nil for " .. template)
+		end
+	end)
+
 	local remotes = ReplicatedStorage:WaitForChild("GF"):WaitForChild("Remotes")
 	local interact = remotes:WaitForChild("InteractRequest")
 	interact.OnServerEvent:Connect(function(player, targetString)
