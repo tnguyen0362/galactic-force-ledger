@@ -29,25 +29,25 @@ local GeographyService = {}
 -- foundation registry: fv1 is the approved Teton prototype (regression reference).
 -- fv2-fv6 are structurally distinct real-world crops (scan_candidates, gf-geo).
 local FOUNDATIONS = {
-	{ id = "fv1", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
-	{ id = "fv2", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
-	{ id = "fv3", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
-	{ id = "fv4", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563852 },
-	{ id = "fv5", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563852 },
-	{ id = "fv6", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	{ id = "fv1", biome = "Forest", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	{ id = "fv2", biome = "Forest", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	{ id = "fv3", biome = "Tundra", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	{ id = "fv4", biome = "Forest", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563852 },
+	{ id = "fv5", biome = "Arid", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563852 },
+	{ id = "fv6", biome = "Arid", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 	-- valles caldera NM (2026-11-30 replacement): flat-floored volcanic caldera bowl + rim.
 	-- Replaces the Rainier-province crop that failed validation in practice (indirect extraction).
 	-- Offline validated robust=1.00 before bake (docs/terrain-rework/09-foundation-inventory.md).
-	{ id = "fv7", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
-	{ id = "fv8", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
-	{ id = "fv9", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	{ id = "fv7", biome = "Grassland", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	{ id = "fv8", biome = "Arid", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	{ id = "fv9", biome = "Tundra", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 	-- gap-fill acquisitions 2026-11-30, pre-screened against validation gates offline:
 	-- fv10 nebraska sandhills: low-relief rolling grass dunes, the pool's only gentle terrain
-	{ id = "fv10", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	{ id = "fv10", biome = "Grassland", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 	-- fv11 oregon coast: ocean margin + coastal plain + headland hills, natural map edge
-	{ id = "fv11", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	{ id = "fv11", biome = "Coastal", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 	-- fv12 death valley mesquite flat: dune microterrain, concealment-through-ripples
-	{ id = "fv12", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	{ id = "fv12", biome = "AridDune", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 }
 
 export type GeoSpec = {
@@ -68,6 +68,14 @@ function GeographyService.specFromSeed(seed: number): GeoSpec
 		heightScale = 1 + (rng:NextNumber() - 0.5) * 0.10,
 		seed = seed,
 	}
+end
+
+-- biome assignment per foundation (2026-11-30): foundations are real places and the biome
+-- honors the place — jungle is no longer the universal pin. The mapping lives ON the
+-- foundation entries (single source of truth); consumers read spec.biome after specFromSeed.
+function GeographyService.biomeForSpec(spec: GeoSpec): string
+	local f = FOUNDATIONS[spec.foundation]
+	return (f and f.biome) or "Forest"
 end
 
 -- ===================== fast heightfield decode =====================
@@ -386,7 +394,7 @@ local function buildOriginalTileBounds(sample: (number, number) -> number)
 	return bounds, tiles
 end
 
-local function writeFoundationTerrain(sample: (number, number) -> number, latticeSample: ((number, number) -> number)?)
+local function writeFoundationTerrain(sample: (number, number) -> number, latticeSample: ((number, number) -> number)?, seaLevel: number?)
 	local t0 = os.clock()
 	local mathNoise = math.noise
 	local bounds, tiles128 = buildOriginalTileBounds(sample)
@@ -441,6 +449,11 @@ local function writeFoundationTerrain(sample: (number, number) -> number, lattic
 			-- horizontal column, including the original tile's adaptive clipping bounds.
 			local bottoms: { any } = table.create(w * d, false)
 			local tops: { any } = table.create(w * d, false)
+			-- fv11 sea (2026-11-30): submerged columns extend their shell to the water surface.
+			-- tops[] stays the TERRAIN surface (the solid write below is unchanged); waters[]
+			-- carries the water surface cell per submerged column, or false. Aggregation reads
+			-- both so regions stretch vertically to contain the sea.
+			local waters: { any } = table.create(w * d, false)
 			for j = 1, d do
 				for i = 1, w do
 					local idx = (j - 1) * w + i
@@ -463,6 +476,12 @@ local function writeFoundationTerrain(sample: (number, number) -> number, lattic
 						local bottomK = math.max(tile.gmin, topK - shellN)
 						bottoms[idx] = bottomK
 						tops[idx] = topK
+						if seaLevel and H < seaLevel then
+							local waterK = math.ceil(seaLevel / CELL) - 1
+							if waterK > topK then
+								waters[idx] = waterK
+							end
+						end
 					end
 				end
 			end
@@ -498,6 +517,8 @@ local function writeFoundationTerrain(sample: (number, number) -> number, lattic
 							local b = bottoms[row + i]
 							if b ~= false then
 								local t = tops[row + i]
+								local wv = waters[row + i]
+								if wv ~= false and wv > t then t = wv end
 								minK = math.min(minK, b)
 								maxK = math.max(maxK, t)
 								count += 1
@@ -648,6 +669,32 @@ local function writeFoundationTerrain(sample: (number, number) -> number, lattic
 									solidOccRow[zIndex] = 1
 									local depth = rel - cyOrig * CELL
 									solidMatRow[zIndex] = if depth > 14 or solidRock then MAT_ROCK else MAT_GROUND
+								end
+							end
+
+							-- sea water column (2026-11-30): for submerged columns, fill cells above
+							-- the terrain surface up to the water surface. Interior water is
+							-- occupancy-1; the surface cell carries the sea level's fractional fill.
+							-- the surface terrain cell stays whatever the solid write decided —
+							-- a partially-solid shoreline voxel reads as beach, which is correct.
+							local waterK = waters[idx]
+							if waterK ~= false and waterK > topK then
+								for k = topK + 1, waterK do
+									local wcCy = k - originYCell + 1
+									local wMatRow = matCol[wcCy]
+									local wOccRow = occCol[wcCy]
+									if wMatRow == airRow then
+										wMatRow = table.clone(airRow)
+										wOccRow = table.clone(zeroRow)
+										matCol[wcCy] = wMatRow
+										occCol[wcCy] = wOccRow
+									end
+									if k == waterK then
+										wOccRow[zIndex] = math.clamp((seaLevel - k * CELL) / CELL, 0.05, 1)
+									else
+										wOccRow[zIndex] = 1
+									end
+									wMatRow[zIndex] = MAT_WATER
 								end
 							end
 						end
@@ -888,7 +935,13 @@ function GeographyService.generate(spec: GeoSpec, opts: any?): GenResult
 	Terrain:Clear()
 	task.wait() -- let the clear flush before writes begin
 	local writeStart = os.clock()
-	writeFoundationTerrain(sampler, latticeSampler)
+	local seaLevel = f.sea and f.sea * spec.heightScale or nil
+	if seaLevel then
+		workspace:SetAttribute("GF_SeaLevel", seaLevel)
+	else
+		workspace:SetAttribute("GF_SeaLevel", nil)
+	end
+	writeFoundationTerrain(sampler, latticeSampler, seaLevel)
 	local writeTime = os.clock() - writeStart
 	local memAfter = Stats:GetTotalMemoryUsageMb()
 

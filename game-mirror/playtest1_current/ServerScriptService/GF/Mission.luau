@@ -243,10 +243,28 @@ TerrainService.registerFlat(Vector3.new(38, 0, 26), 34)
 -- S07-006: multiple map seeds per biome — the seed rotates per mission instance instead of the fixed
 -- 1234 every deploy. Seeds are published so clients/probes can verify rotation across missions.
 -- Phase 15: biome is chosen BEFORE terrain/vegetation build so ecology and palette can follow it.
-local biomes = { "Forest", "Arid", "Tundra", "Industrial", "Jungle" } -- Phase 15 + Jungle (owner directive 2026-11-28)
--- owner directive 2026-11-28: everything is jungle — rotation suspended, biome pinned
-local biome = "Jungle"
+-- Biome derivation (2026-11-30, rotation restored): geography drives biome — the foundation IS a real
+-- place and the biome honors it (canyon plateau = Arid, sandhills = Grassland, coast = Coastal).
+-- The geo seed is decided HERE at boot rather than inside TerrainService so the biome is knowable
+-- before generation completes: specFromSeed is pure math on the seed. TerrainService honors the
+-- same pin attributes, so generation consumes exactly this seed — biome and terrain can never
+-- diverge. Dev pins set before boot are respected unchanged. Runtime writes only; nothing persists.
+local geoSeed = workspace:GetAttribute("GF_PinGeoSeed") == true and workspace:GetAttribute("GF_GeoSeed") or nil
+if type(geoSeed) ~= "number" or geoSeed == 0 then
+	geoSeed = (os.time() * 997 + math.floor(os.clock() * 1000) + math.random(1, 9999)) % 900000 + 1
+	workspace:SetAttribute("GF_PinGeoSeed", true)
+	workspace:SetAttribute("GF_GeoSeed", geoSeed)
+end
+local biome = "Forest"
+do
+	local okG, geo = pcall(require, Services.GeographyService)
+	if okG and geo then
+		local spec = geo.specFromSeed(geoSeed)
+		biome = geo.biomeForSpec(spec)
+	end
+end
 workspace:SetAttribute("GF_Biome", biome)
+print("[GF] biome derived from geography: " .. biome .. " (geoSeed " .. tostring(geoSeed) .. ")")
 -- The mission place never ran Environment.apply("mission") (only the lobby's deploy path did), so the
 -- biome look (Jungle haze/grade/terrain palette) was never written and the place file's cold grey
 -- lighting showed through. Apply it now; WeatherService below snapshots it as its baseline.

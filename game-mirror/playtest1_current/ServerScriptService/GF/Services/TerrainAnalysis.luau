@@ -69,6 +69,10 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 	local res = resolution or 40
 	local n = math.floor((halfExtent * 2) / res)
 	local minY, maxY = math.huge, -math.huge
+	-- fv11 sea (2026-11-30): submerged ground is neither passable nor placeable. The sampler is
+	-- the pre-water land height, so a plain height comparison is exact — underwater flats would
+	-- otherwise score as ideal anchor sites (flat, low slope) and drop the LZ into the ocean.
+	local seaLevel = workspace:GetAttribute("GF_SeaLevel")
 
 	-- first pass: height+classify grid
 	local H = table.create(n)
@@ -121,8 +125,9 @@ function TerrainAnalysis.analyze(sample: (number, number) -> number, halfExtent:
 			-- placement score: flatness dominates, slope rejects
 			-- infantry traversal is broader than installation placement: steep-but-climbable
 			-- ground may connect a valley even when no building pad should be placed there.
-			passableGrid[ix][iz] = slope < 0.75 -- ~37deg: conservative mixed-squad infantry limit (Heavy 38deg, most infantry 42-48deg)
-			if slope < 0.22 and flat > 0.66 then
+			local submerged = type(seaLevel) == "number" and h < seaLevel - 0.5
+			passableGrid[ix][iz] = slope < 0.75 and not submerged -- ~37deg: conservative mixed-squad infantry limit (Heavy 38deg, most infantry 42-48deg)
+			if slope < 0.22 and flat > 0.66 and not submerged then
 				local score = flat * 2 - slope * 3
 				local site: Site = {
 					x = x, z = z, y = h, slope = slope, flatness = flat,

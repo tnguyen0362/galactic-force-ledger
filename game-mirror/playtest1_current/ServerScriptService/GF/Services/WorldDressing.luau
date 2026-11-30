@@ -59,6 +59,22 @@ local BIOME_KITS = {
 		cliffColor = Color3.fromRGB(55, 50, 52), groundTint = Color3.fromRGB(70, 60, 58),
 		floraHeight = 6, floraCount = 10, material = Enum.Material.Basalt,
 	},
+	-- 2026-11-30 biome expansion (geography-derived rotation)
+	Grassland = {
+		floraColor = Color3.fromRGB(150, 148, 88), floraAccent = Color3.fromRGB(180, 172, 104),
+		cliffColor = Color3.fromRGB(126, 118, 98), groundTint = Color3.fromRGB(152, 148, 92),
+		floraHeight = 4, floraCount = 16, material = Enum.Material.Grass,
+	},
+	Coastal = {
+		floraColor = Color3.fromRGB(96, 116, 82), floraAccent = Color3.fromRGB(140, 152, 118),
+		cliffColor = Color3.fromRGB(104, 102, 94), groundTint = Color3.fromRGB(172, 160, 130),
+		floraHeight = 10, floraCount = 16, material = Enum.Material.Sand,
+	},
+	AridDune = {
+		floraColor = Color3.fromRGB(150, 138, 96), floraAccent = Color3.fromRGB(180, 162, 110),
+		cliffColor = Color3.fromRGB(160, 132, 98), groundTint = Color3.fromRGB(204, 176, 132),
+		floraHeight = 3, floraCount = 5, material = Enum.Material.Sand,
+	},
 }
 
 function WorldDressing.kit(): any

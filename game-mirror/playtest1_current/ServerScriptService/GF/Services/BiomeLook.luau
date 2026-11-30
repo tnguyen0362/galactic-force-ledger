@@ -103,6 +103,49 @@ BiomeLook.LOOKS = {
 			Grass = c(104, 108, 88), LeafyGrass = c(92, 98, 80), Snow = c(176, 172, 166),
 		},
 	},
+	-- Grassland sea (2026-11-30): big sky, warm golden grass, dry clear air, distance that goes
+	-- forever. Nebraska sandhills / valles caldera — openness is the spectacle, so haze is thin
+	-- and fog runs far out; the palette is straw-and-sage, not jungle green.
+	Grassland = {
+		clock = 15.9, brightness = 2.2,
+		ambient = c(126, 122, 96), outdoor = c(160, 152, 118), envDiffuse = 0.6, exposure = 0,
+		fogStart = 350, fogEnd = 7000, fogColor = c(206, 200, 172),
+		atmoDensity = 0.28, atmoHaze = 1.2, atmoColor = c(200, 196, 164), atmoDecay = c(232, 210, 160),
+		gradeTint = c(252, 244, 220), gradeSat = 0.05, gradeContrast = 0.07, bloomIntensity = 0.2,
+		terrain = {
+			Grass = c(152, 148, 92), LeafyGrass = c(134, 136, 82), Ground = c(140, 124, 94),
+			Mud = c(104, 88, 66), Rock = c(130, 124, 106), Slate = c(92, 92, 84), Sand = c(186, 168, 128),
+		},
+	},
+	-- Coastal marine layer (2026-11-30): cool grey-blue haze, soft diffuse light, muted greens
+	-- against pale sand. Oregon coast — the marine layer IS the mood: fog close, colors desaturated
+	-- cool, sun weak behind the film.
+	Coastal = {
+		clock = 14.8, brightness = 1.9,
+		ambient = c(112, 122, 128), outdoor = c(146, 156, 160), envDiffuse = 0.62, exposure = 0,
+		fogStart = 160, fogEnd = 3800, fogColor = c(188, 198, 204),
+		atmoDensity = 0.36, atmoHaze = 1.8, atmoColor = c(168, 184, 192), atmoDecay = c(214, 214, 200),
+		gradeTint = c(228, 238, 240), gradeSat = -0.06, gradeContrast = 0.05, bloomIntensity = 0.18,
+		terrain = {
+			Grass = c(104, 122, 88), LeafyGrass = c(88, 110, 78), Ground = c(108, 102, 84),
+			Mud = c(86, 76, 64), Rock = c(112, 110, 102), Slate = c(76, 82, 86), Sand = c(196, 184, 152),
+		},
+	},
+	-- Arid dune field (2026-11-30): bleached hot light, pale gold sand dominating everything,
+	-- hard contrast, long heat-haze distance. Death Valley — the dunes themselves are the terrain,
+	-- so the palette must make bare sand beautiful: bright, warm, high-key.
+	AridDune = {
+		clock = 15.6, brightness = 2.4,
+		ambient = c(150, 128, 100), outdoor = c(184, 158, 122), envDiffuse = 0.56, exposure = 0.1,
+		fogStart = 300, fogEnd = 7500, fogColor = c(232, 206, 164),
+		atmoDensity = 0.28, atmoHaze = 2.0, atmoColor = c(224, 188, 140), atmoDecay = c(240, 204, 150),
+		gradeTint = c(255, 244, 220), gradeSat = 0.03, gradeContrast = 0.1, bloomIntensity = 0.3,
+		terrain = {
+			Sand = c(214, 182, 138), Sandstone = c(190, 148, 104), Rock = c(158, 126, 96),
+			Ground = c(168, 142, 108), Mud = c(122, 96, 72), Slate = c(104, 88, 74), Basalt = c(78, 68, 60),
+			Grass = c(158, 148, 100), LeafyGrass = c(140, 132, 88), Snow = c(214, 204, 188),
+		},
+	},
 	-- Legacy, not approved for Phase 15 and not in the rotation.
 	Volcanic = {
 		clock = 17.0, brightness = 1.7,
@@ -114,7 +157,7 @@ BiomeLook.LOOKS = {
 	},
 } :: { [string]: Look }
 
-BiomeLook.RAYS = { Jungle = 0.14, Forest = 0.12, Tundra = 0.08, Arid = 0.18, Industrial = 0.1, Volcanic = 0.1 } :: { [string]: number }
+BiomeLook.RAYS = { Jungle = 0.14, Forest = 0.12, Tundra = 0.08, Arid = 0.18, Industrial = 0.1, Volcanic = 0.1, Grassland = 0.1, Coastal = 0.06, AridDune = 0.16 } :: { [string]: number }
 
 function BiomeLook.current(): string
 	local b = workspace:GetAttribute("GF_Biome")

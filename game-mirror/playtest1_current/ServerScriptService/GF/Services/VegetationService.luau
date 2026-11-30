@@ -97,6 +97,39 @@ local ECO: { [string]: Eco } = {
 		rockBoost = 2.4, rockScale = { 0.55, 1.5 },
 		tint = { stone = Color3.fromRGB(88, 92, 80), shrub = Color3.fromRGB(34, 108, 52) },
 	},
+	-- grassland (2026-11-30): Nebraska sandhills / valles caldera meadows. The biome IS grass —
+	-- no canopy role at all, trees are rare events in swales. Ground cover is near-uniform
+	-- (forestBase high) because grass is everywhere; the variation is in density not presence.
+	Grassland = {
+		forestScale = 380, forestK = 3, forestBase = 0.55, treeline = 900,
+		roles = {
+			Canopy = role(0, 20, 30), Mid = role(90, 8, 16), Scrub = role(2600, 2, 4.5),
+			Ground = role(2800, 0.6, 1.6), Rock = role(180, 2, 6),
+		},
+		tint = { stone = Color3.fromRGB(126, 120, 100), shrub = Color3.fromRGB(146, 148, 84) },
+	},
+	-- coastal (2026-11-30): Oregon coast. Shore pine headland on the high ground, dune grass
+	-- on the beach flats — the ecology split falls out of the elevation treeline naturally.
+	Coastal = {
+		forestScale = 340, forestK = 5, forestBase = 0.22, treeline = 120,
+		understory = 1.2,
+		roles = {
+			Canopy = role(700, 22, 34), Mid = role(500, 7, 13), Scrub = role(2000, 2, 5),
+			Ground = role(1600, 0.6, 1.8), Rock = role(400, 2, 8),
+		},
+		tint = { stone = Color3.fromRGB(110, 108, 100), shrub = Color3.fromRGB(96, 116, 78) },
+	},
+	-- arid dune field (2026-11-30): Death Valley mesquite-flat dunes. Near-barren rippled sand —
+	-- vegetation is a rare event, not a texture. Species chain-fall back to the Arid suite
+	-- (creosote/mesquite exactly fit) until authored Veg_AridDune_* lands.
+	AridDune = {
+		forestScale = 300, forestK = 2, forestBase = 0.06, treeline = 800,
+		roles = {
+			Canopy = role(30, 10, 18), Mid = role(70, 4, 9), Scrub = role(380, 1.5, 3.5),
+			Ground = role(420, 0.5, 1.4), Rock = role(240, 2, 7),
+		},
+		tint = { stone = Color3.fromRGB(172, 148, 116), shrub = Color3.fromRGB(148, 138, 96) },
+	},
 }
 ECO.Volcanic = ECO.Industrial -- legacy name: never in rotation, avoid nil lookups
 
@@ -178,6 +211,12 @@ local ALIASES: { [string]: { string } } = {
 local NO_FOREST_FALLBACK: { [string]: boolean } = {
 	Jungle_Canopy = true, Jungle_Mid = true, Jungle_Scrub = true, Jungle_Ground = true, -- Veg_Jungle_* authored (Blender gen_jungle.py)
 	Jungle_Log = true,
+	-- grassland (2026-11-30): forest trees in the sandhills read as wrong as pines in a jungle.
+	-- empty rolling grass is the biome's TRUTH until authored species land — plant nothing.
+	Grassland_Canopy = true, Grassland_Mid = true, Grassland_Scrub = true, Grassland_Ground = true,
+	-- coastal: shore pines genuinely resemble forest conifers, so Canopy/Mid may inherit;
+	-- forest floor scrub on a beach does not — blocked until authored.
+	Coastal_Scrub = true, Coastal_Ground = true,
 }
 
 local function speciesFor(biome: string, roleName: string): { Species }
@@ -207,10 +246,13 @@ local function speciesFor(biome: string, roleName: string): { Species }
 		})
 	end
 	if #list == 0 and biome ~= "Forest" and not NO_FOREST_FALLBACK[key] then
-		-- no authored species for this biome/role: inherit Forest assets. The biome identity
-		-- comes from ecology (density/heights/regions) + tint, not the meshes themselves —
-		-- authored jungle species replace this fallback when the art lands.
-		list = speciesFor("Forest", roleName)
+		-- no authored species for this biome/role: inherit the fallback biome's assets. Most
+		-- biomes fall back to Forest; near-biomes chain first (AridDune -> Arid, whose
+		-- creosote/mesquite suite IS dune vegetation). The biome identity comes from ecology
+		-- (density/heights/regions) + tint, not the meshes themselves — authored species
+		-- replace the fallback when the art lands.
+		local FALLBACK_BIOME: { [string]: string } = { AridDune = "Arid" }
+		list = speciesFor(FALLBACK_BIOME[biome] or "Forest", roleName)
 	end
 	specCache[key] = list
 	return list
@@ -486,8 +528,15 @@ function VegetationService.plant(opts: VegOpts?): Folder
 		-- the 4-stud writer lattice leaves the real voxel surface ~2 studs ABOVE the analytic field (measured:
 		-- every role sat -2.2 studs under the surface, burying understory and logs). Keep the analytic slope
 		-- (density tuning depends on it) but take the height from a short ray seeded just above the field.
+		-- sea rejection (2026-11-30, fv11): the analytic field is the LAND height, written before water —
+		-- the raycast would hit the water surface and plant on the sea. Below the waterline there is
+		-- nothing to plant on; the small margin lets beach vegetation reach the surf.
+		local seaLevel = Workspace:GetAttribute("GF_SeaLevel")
 		ground = function(x: number, z: number): (number?, number?)
 			local h, n = field(x, z)
+			if type(seaLevel) == "number" and h < seaLevel - 0.5 then
+				return nil, nil
+			end
 			local hit = Workspace:Raycast(Vector3.new(x, h + 16, z), Vector3.new(0, -40, 0), rayParams)
 			if hit then
 				return hit.Position.Y, n

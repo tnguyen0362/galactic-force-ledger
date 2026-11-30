@@ -36,6 +36,10 @@ local BIOME_WEATHER = {
 	Tundra = { "Clear", "Snow", "Fog", "Overcast" },
 	Volcanic = { "Clear", "Dust", "Fog", "Overcast" },
 	Industrial = { "Overcast", "Fog", "Dust", "Clear" },
+	-- 2026-11-30 biome expansion (geography-derived rotation)
+	Grassland = { "Clear", "Clear", "Overcast", "Dust" }, -- big-sky plains: mostly clear, wind carries dust
+	Coastal = { "Fog", "Overcast", "Clear", "Rain" }, -- marine layer dominant, rain common
+	AridDune = { "Clear", "Clear", "Dust", "Dust" }, -- heat and sand events
 }
 
 local current = "Clear"
