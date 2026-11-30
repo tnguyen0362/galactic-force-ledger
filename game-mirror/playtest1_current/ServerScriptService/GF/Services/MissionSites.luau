@@ -391,6 +391,26 @@ local function addSingleSandbag(parent: Instance, center: Vector3, siteYaw: numb
 	partOnGround(parent, center, siteYaw, lx, lz, Vector3.new(5.5, 1.8, 1.35), orientation, name, SANDBAG, Enum.Material.Fabric, true)
 end
 
+-- Alarm beacon (stamp stage G): the physical voice of the installation. A destructible
+-- subobjective — shoot it out before the assault and the site cannot call reinforcements.
+-- Returns the alarm core part so the operation runtime can track live/disabled state.
+local function addAlarmBeacon(parent: Instance, center: Vector3, siteYaw: number, lx: number, lz: number, name: string): BasePart
+	local wx, wz = localXZ(center, siteYaw, lx, lz)
+	local gy = ground(wx, wz)
+	-- Blockout only, deliberately: the beacon is interactive — it needs a known, aim-able
+	-- damageable core, which an arbitrary authored piece cannot contract for. An authored
+	-- beacon with a designated core is stage-D vocabulary work.
+	partAtWorld(parent, wx, gy + 0.4, wz, Vector3.new(3.2, 1.6, 3.2), siteYaw, name .. "Base", CONCRETE, Enum.Material.Concrete, true)
+	partAtWorld(parent, wx, gy + 3.6, wz, Vector3.new(0.9, 5.2, 0.9), siteYaw, name .. "Mast", METAL_DARK, Enum.Material.Metal, true)
+	local core = partAtWorld(parent, wx, gy + 6.6, wz, Vector3.new(2.3, 1.7, 2.3), siteYaw, name, AMBER, Enum.Material.Neon, false)
+	addPointLight(core, AMBER, 18, 1.4)
+	core:SetAttribute("GFStructure", true)
+	core:SetAttribute("GFIntegrityMax", 240)
+	core:SetAttribute("GFIntegrity", 240)
+	core:SetAttribute("GFAlarm", true)
+	return core
+end
+
 -- Interaction terminal pair: the named pedestal carries the interaction contract; the thin neon
 -- screen is decorative and nonblocking. lift lets a terminal stand on a prepared dais/pad.
 local function addTerminal(parent: Instance, center: Vector3, siteYaw: number, lx: number, lz: number, facingYaw: number, terminalName: string, interact: string, prompt: string, lift: number?): Part
@@ -563,6 +583,11 @@ local function buildStronghold(position: Vector3, siteYaw: number, parent: Insta
 	crateStack(model, position, siteYaw, -15, -21, 1, Vector3.new(3.0, 2.3, 2.6), 0.55, "StrongholdCrateC")
 	crateStack(model, position, siteYaw, 16, -20, 1, Vector3.new(2.4, 2.0, 2.4), -0.2, "StrongholdCrateD")
 
+	-- stage G: two alarm beacons — one forward covering the main-gate arc, one rear. Shooting
+	-- out both silences the fortress; either one alone can still call for help.
+	addAlarmBeacon(model, position, siteYaw, 0, 14, "AlarmBeaconMain")
+	addAlarmBeacon(model, position, siteYaw, -26, -6, "AlarmBeaconRear")
+
 	return finishSite(model, parent, console)
 end
 
@@ -613,6 +638,8 @@ local function buildShieldGenerator(position: Vector3, siteYaw: number, parent: 
 	end
 	crateStack(model, position, siteYaw, -8, 7, 2, Vector3.new(2.2, 1.8, 2.1), 0.3, "MaintenanceCrate")
 
+	addAlarmBeacon(model, position, siteYaw, 9, -6, "AlarmBeacon")
+
 	return finishSite(model, parent, core)
 end
 
@@ -647,6 +674,8 @@ local function buildCommsRelay(position: Vector3, siteYaw: number, parent: Insta
 	crateStack(model, position, siteYaw, -11, -2, 1, Vector3.new(2.2, 1.9, 2.1), -0.4, "RelayCrateB")
 	crateStack(model, position, siteYaw, 8, -7, 2, Vector3.new(2.3, 1.8, 2.2), 0.55, "RelayCrateC")
 
+	addAlarmBeacon(model, position, siteYaw, 5, 6, "AlarmBeacon")
+
 	return finishSite(model, parent, terminal)
 end
 
@@ -680,6 +709,8 @@ local function buildSupplyCache(position: Vector3, siteYaw: number, parent: Inst
 	local canopy = partAtLocal(model, position, siteYaw, 0, 0, gy + 5.9, Vector3.new(12.5, 0.28, 10.5), siteYaw, "CacheCanopy", CAMO, Enum.Material.Fabric, false)
 	canopy.Transparency = 0.28
 	partAtLocal(model, position, siteYaw, 0, 0, gy + 6.25, Vector3.new(1.1, 0.45, 1.1), siteYaw, "CacheLamp", AMBER, Enum.Material.Neon, false)
+
+	addAlarmBeacon(model, position, siteYaw, 9, 7, "AlarmBeacon")
 
 	return finishSite(model, parent, terminal)
 end
@@ -756,6 +787,8 @@ local function buildArtillery(position: Vector3, siteYaw: number, parent: Instan
 	addSandbagNest(model, position, siteYaw, math.rad(90), 15, 1)
 	addSingleSandbag(model, position, siteYaw, math.rad(210), 15, "ArtillerySandbagL")
 	addSingleSandbag(model, position, siteYaw, math.rad(330), 15, "ArtillerySandbagR")
+
+	addAlarmBeacon(model, position, siteYaw, -8, 5, "AlarmBeacon")
 
 	return finishSite(model, parent, gun)
 end
