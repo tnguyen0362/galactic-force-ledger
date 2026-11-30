@@ -305,11 +305,19 @@ local function convertSiteCrates(siteModel: Model)
 end
 
 local function scanSites()
-	for _, child in workspace:GetChildren() do
-		if child:IsA("Model") and string.match(child.Name, "^MissionSite_") then
-			convertSiteCrates(child)
+	-- operation-built sites live inside Workspace.OperationSites, not as direct workspace
+	-- children — the old flat scan never found them and installation loot never converted
+	-- for any generated operation (stamp stage F bugfix). Recurse through folders.
+	local function scanFolder(container: Instance)
+		for _, child in container:GetChildren() do
+			if child:IsA("Model") and string.match(child.Name, "^MissionSite_") then
+				convertSiteCrates(child)
+			elseif child:IsA("Folder") then
+				scanFolder(child)
+			end
 		end
 	end
+	scanFolder(workspace)
 end
 
 local function collectContainer(index: number, player: Player)
