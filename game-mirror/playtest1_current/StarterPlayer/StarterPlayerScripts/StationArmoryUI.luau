@@ -916,6 +916,12 @@ local function renderPresetCard(order)
 end
 
 local function renderClassCard(order)
+	-- Simplification pass (owner directive 2026-11-30, reversible): with a single neutral class
+	-- there is nothing to choose and no passives to read, so the card is hidden entirely.
+	-- Restoring spec classes in Configs.Classes brings the card back automatically.
+	if #(ClassesConfig.List or {}) <= 1 then
+		return order
+	end
 	local card = cardFrame(ui.loadoutSide, "ClassPassives", UDim2.new(1, 0, 0, 288), order, PANEL_INSET)
 	makeText(card, "CLASS // PERSONAL // TEAM", "caption", UDim2.new(1, -24, 0, 18), UDim2.fromOffset(12, 8), CYAN, true)
 	for index, classRow in ipairs(state.classes or {}) do

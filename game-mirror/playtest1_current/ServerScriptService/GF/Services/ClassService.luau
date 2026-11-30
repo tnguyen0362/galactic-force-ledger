@@ -21,7 +21,14 @@ local function classOf(player)
 	if not profile then
 		return nil
 	end
-	return Classes.ById[profile.selectedClass or "Assault"]
+	-- Simplification pass (owner directive 2026-11-30): one neutral Trooper class. Legacy profiles
+	-- carrying a suspended class id (Assault/Heavy/Recon/Support) normalize to Trooper — the
+	-- neutral class grants nothing either way, so normalization is display-only, never gameplay.
+	local id = profile.selectedClass or "Trooper"
+	if Classes.ById[id] == nil then
+		id = "Trooper"
+	end
+	return Classes.ById[id]
 end
 function ClassService.modifiersFromIds(ids)
 	local out = {}
@@ -31,10 +38,12 @@ function ClassService.modifiersFromIds(ids)
 	for index, id in ipairs(ids) do
 		local c = Classes.ById[id]
 		if c then
-			if index == 1 then
+			if index == 1 and c.personal then
 				out[c.personal.stat] += c.personal.value
 			end
-			out[c.team.stat] += c.team.value
+			if c.team then
+				out[c.team.stat] += c.team.value
+			end
 		end
 	end
 	for stat, cap in pairs(Classes.ModifierCaps) do
@@ -49,7 +58,7 @@ function ClassService.modifiersFor(player)
 		out[stat] = 0
 	end
 	local mine = classOf(player)
-	if mine then
+	if mine and mine.personal then
 		out[mine.personal.stat] += mine.personal.value
 	end
 	-- Spec: each active class aura applies ONCE per squad including its owner, never duplicate-stacked.
@@ -62,7 +71,7 @@ function ClassService.modifiersFor(player)
 		local ost = State.get(other)
 		local excluded = ost and (ost.permanentlyDead == true or ost.extracted == true)
 		local c = not excluded and classOf(other)
-		if c and not seenTeam[c.id] then
+		if c and c.team and not seenTeam[c.id] then
 			seenTeam[c.id] = true
 			out[c.team.stat] += c.team.value
 		end

@@ -17,6 +17,15 @@ local Hierarchy = require(game:GetService("ReplicatedStorage").GF.Shared.Configs
 
 local EliteOperations = {}
 
+-- Simplification pass (owner directive 2026-11-30, reversible): elite divisions are DISABLED.
+-- Ordinary missions field the five standard troops only; Spectre/Revenant content is gated
+-- off here at the single choke point every caller (Main boot, OperationService, RareEncounters,
+-- the test harness) funnels through. Re-enable for testing by setting workspace attribute
+-- GF_EliteOps = true BEFORE the server boots. Nothing below is deleted.
+local function elitesEnabled(): boolean
+	return Workspace:GetAttribute("GF_EliteOps") == true
+end
+
 local ENERGY = Color3.fromRGB(169, 99, 233)
 local active: { [string]: any } = {} -- encounterId -> encounter state
 
@@ -58,6 +67,9 @@ end
 
 -- spawn a formation around a center point with role-distinct positions (ring, modest spread)
 function EliteOperations.spawnDivision(division: string, center: Vector3, seed: number): string?
+	if not elitesEnabled() then
+		return nil -- simplification pass: elite divisions suspended (owner directive 2026-11-30)
+	end
 	local rng = Random.new(seed)
 	local composition
 	if division == "Revenant" then
@@ -388,6 +400,10 @@ function EliteOperations.squadHealthFrac(encounterId: string): number
 end
 
 function EliteOperations.start()
+	if not elitesEnabled() then
+		Workspace:SetAttribute("GF_EliteSuspended", true)
+		return -- simplification pass: nothing can spawn, so the step loop has no work
+	end
 	task.spawn(function()
 		while true do
 			local dt = 0.5
