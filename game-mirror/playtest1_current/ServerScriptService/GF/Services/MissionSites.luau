@@ -1005,10 +1005,28 @@ local function probeRaycast(origin: Vector3, direction: Vector3, ignore: Instanc
 	return Workspace:Raycast(origin, direction, params)
 end
 
+
+-- carveGateCorridor: localized terrain excavation along a blocked gate axis (repair ladder,
+-- DRG detect-repair-reject). FillBlock snaps to the 4-stud voxel grid; the stepped overlapping
+-- boxes open a walkable corridor ~16 studs deep without touching the broader landscape.
+-- Air fills where no terrain exists are no-ops, so overcarve is safe by construction.
+local function carveGateCorridor(gatePos: Vector3, fx: number, fz: number)
+	local terrain = Workspace.Terrain
+	local look = Vector3.new(fx, 0, fz)
+	for step = 1, 16, 4 do
+		local cx = gatePos.X + fx * step
+		local cz = gatePos.Z + fz * step
+		local cy = gatePos.Y + 2.5
+		local cf = CFrame.lookAt(Vector3.new(cx, cy, cz), Vector3.new(cx + look.X, cy, cz + look.Z))
+		terrain:FillBlock(cf, Vector3.new(8, 7, 6), Enum.Material.Air)
+	end
+end
+
 -- validateSite probes one built site. Returns a compact report; also stamps the model.
 function MissionSites.validateSite(model: Model): { valid: boolean, issues: { string }, probes: number }
 	local issues: { string } = {}
 	local probes = 0
+	local repairs = 0
 	local debugOn = Workspace:GetAttribute("GF_SiteDebug") == true
 	local siteType = model:GetAttribute("SiteType") or "unknown"
 
@@ -1043,7 +1061,19 @@ function MissionSites.validateSite(model: Model): { valid: boolean, issues: { st
 			-- hits against the site's own parts are ignored (the filter excludes the model);
 			-- a hit here is foreign geometry — terrain or another structure in the corridor.
 			if hit then
-				fail(string.format("gate_blocked@%.0f,%.0f", d.Position.X, d.Position.Z), hit.Position)
+				-- repair ladder: terrain is carvable, foreign parts are not. carve, re-probe,
+				-- and only fail when the corridor is genuinely unrepairable.
+				local repaired = false
+				if hit.Instance == Workspace.Terrain then
+					carveGateCorridor(d.Position, fx, fz)
+					repaired = probeRaycast(origin, Vector3.new(fx * 13, 0, fz * 13), model) == nil
+				end
+				if repaired then
+					repairs += 1
+				else
+					local kind = hit.Instance == Workspace.Terrain and "terrain" or "part"
+					fail(string.format("gate_blocked_%s@%.0f,%.0f", kind, d.Position.X, d.Position.Z), hit.Position)
+				end
 			end
 		end
 	end
@@ -1087,6 +1117,10 @@ function MissionSites.validateSite(model: Model): { valid: boolean, issues: { st
 
 	local valid = #issues == 0
 	model:SetAttribute("GF_SiteValid", valid)
+	model:SetAttribute("GF_SiteRepairs", repairs)
+	if repairs > 0 then
+		Workspace:SetAttribute("GF_SiteRepairs", (Workspace:GetAttribute("GF_SiteRepairs") or 0) + repairs)
+	end
 	model:SetAttribute("GF_SiteIssues", table.concat(issues, ";"))
 	if not valid then
 		Workspace:SetAttribute("GF_SiteValidationFailures", (Workspace:GetAttribute("GF_SiteValidationFailures") or 0) + 1)
@@ -1096,7 +1130,7 @@ function MissionSites.validateSite(model: Model): { valid: boolean, issues: { st
 		print(string.format("[GF site-validation] %s at %s FAILED: %s",
 			siteType, tostring(pos), table.concat(issues, ";")))
 	end
-	return { valid = valid, issues = issues, probes = probes }
+	return { valid = valid, issues = issues, probes = probes, repairs = repairs }
 end
 
 function MissionSites.destroy(site: Instance?)
