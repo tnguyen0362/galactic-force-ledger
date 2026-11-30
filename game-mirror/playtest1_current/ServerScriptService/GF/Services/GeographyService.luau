@@ -35,10 +35,19 @@ local FOUNDATIONS = {
 	{ id = "fv4", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563852 },
 	{ id = "fv5", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563852 },
 	{ id = "fv6", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
-	-- cascades volcanic province (mt rainier region): steeper, younger landforms
+	-- valles caldera NM (2026-11-30 replacement): flat-floored volcanic caldera bowl + rim.
+	-- Replaces the Rainier-province crop that failed validation in practice (indirect extraction).
+	-- Offline validated robust=1.00 before bake (docs/terrain-rework/09-foundation-inventory.md).
 	{ id = "fv7", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 	{ id = "fv8", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 	{ id = "fv9", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	-- gap-fill acquisitions 2026-11-30, pre-screened against validation gates offline:
+	-- fv10 nebraska sandhills: low-relief rolling grass dunes, the pool's only gentle terrain
+	{ id = "fv10", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	-- fv11 oregon coast: ocean margin + coastal plain + headland hills, natural map edge
+	{ id = "fv11", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
+	-- fv12 death valley mesquite flat: dune microterrain, concealment-through-ripples
+	{ id = "fv12", chunks = 36, n = 1250, base = 24.0, quant = 0.25, rawlen = 1563750 },
 }
 
 export type GeoSpec = {

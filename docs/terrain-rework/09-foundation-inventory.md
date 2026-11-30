@@ -91,3 +91,38 @@ openness = mean distance to first 20-stud-taller sightline blocker along compass
 4. Fix or drop fv3: either accept its alpine character as intentional hard-mode geography with
    looser gates, or remove it — silent fv3→fv4 aliasing means players never see it anyway.
 5. fv7 is worth a repair pass (extraction-route gates) — the caldera is irreplaceable set-piece terrain.
+
+## 2026-11-30 expansion: fv7 replaced, three gap-fills added (alpha)
+
+Owner directive: replace fv7. Acquired via the original pipeline (USGS 3DEP terrarium tiles,
+public domain), pre-screened offline against the validation gates before baking — the loop
+the original acquisitions were missing. All four: validation robust=1.00, roundtrip decode
+verified ≤0.12 studs. Pipeline scripts in `~/gf-geo` (acquire_candidates.py,
+preprocess_candidate.py, export_new_foundations.py); validator: `gf-research/terrain/validate_candidate.py`.
+
+- **fv7 REPLACEMENT — Valles Caldera, New Mexico.** Volcanic caldera bowl with flat floor and
+  rim ring. Relief 409st, flat 0.56, passable 0.999. Keeps a caldera in the pool (the old fv7's
+  only irreplaceable trait) but passes validation by design: rim slopes are infantry-passable
+  almost everywhere, so the bowl is an arena, not a trap. Amphitheater geometry: rim overwatch
+  in every direction — set-piece siege terrain.
+- **fv10 NEW — Nebraska Sandhills.** Curving transverse grass dunes + interdune flat valleys.
+  Relief 76st, flat 0.94. The pool's first low-relief terrain: gentle, swale-concealment,
+  disorientation-through-uniformity. Easy-difficulty geography and a visual rest for players.
+- **fv11 NEW — Oregon coast (Pacific City/Cape Kiwanda).** Ocean margin ~40% of west edge
+  (natural map boundary), small sea stack offshore, coastal plain, forested headland hills east.
+  Relief 203st, flat 0.84. Beachhead geometry: assault-from-the-open or defend-the-bluffs.
+  NOTE: the ocean zone decodes as flat low ground — there is no water in Roblox terrain unless
+  painted; it currently reads as a big flat apron. Design decision needed: paint water, treat
+  as out-of-bounds dead zone, or leave as walkable salt-flat.
+- **fv12 NEW — Death Valley Mesquite Flat dunes.** Uniform dune-ripple microterrain across the
+  whole map, alluvial fan edge NE. Relief 76st, flat 0.97. Concealment through ripples at
+  infantry scale; almost no macro structure — the most open terrain in the pool. Arid-biome natural.
+
+Registry: all four in `GeographyService.FOUNDATIONS` (fv10-12 extend the table; fv7 slot reused —
+seeds referencing fv7 now generate the caldera instead of the Rainier crop). Hllshade renders:
+`gf-research/terrain/renders/fv7/fv10/fv11/fv12_hillshade.png` + `new_foundations.png` sheet.
+
+Screening-tool lesson: `validate_candidate.py` measures terrain capability (existence of valid
+anchor triplets + robustness fraction), not the in-game picker's exact choices. fv3/fv7's original
+rejections were partly picker artifacts — fv3 measures robust=1.00 offline. Picker improvement
+is a separate workstream; terrain acquisition should keep using capability screening.
