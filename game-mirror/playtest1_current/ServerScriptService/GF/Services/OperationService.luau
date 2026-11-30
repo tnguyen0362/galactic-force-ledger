@@ -865,6 +865,10 @@ function OperationService.activate(def: OperationDefinition): boolean
 	sitesFolder.Name = "OperationSites"
 	sitesFolder.Parent = Workspace
 
+	-- stage G4: fresh operation, fresh alarm ledger — the silence bonus is scoped per-op.
+	workspace:SetAttribute("GF_OfficerAlarmsRaised", 0)
+	workspace:SetAttribute("GF_OperationActive", true)
+
 	-- orientation (stamp stage A): sites face the direction the fight comes from. Assault
 	-- objectives are attacked from the deployment region, so their main entrances (local +Z
 	-- in every builder: stronghold main gate, relay access, artillery muzzle) face it.

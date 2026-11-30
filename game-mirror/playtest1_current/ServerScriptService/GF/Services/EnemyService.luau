@@ -2969,6 +2969,9 @@ function EnemyService.startCalls()
 									})
 								end)
 								workspace:SetAttribute("GF_Reinforcements", (workspace:GetAttribute("GF_Reinforcements") or 0) + 1)
+								-- stage G4: officer alarms specifically — the silence-bonus tier tracks these,
+								-- not field scout transmissions.
+								workspace:SetAttribute("GF_OfficerAlarmsRaised", (workspace:GetAttribute("GF_OfficerAlarmsRaised") or 0) + 1)
 								workspace:SetAttribute("GF_LastCall", model.Name .. ":reinforcements")
 								workspace:SetAttribute("GF_CallCompletedBy", tostring(workspace:GetAttribute("GF_CallCompletedBy") or "") .. model.Name .. "@" .. string.format("%.1f", os.clock()) .. ";")
 							end

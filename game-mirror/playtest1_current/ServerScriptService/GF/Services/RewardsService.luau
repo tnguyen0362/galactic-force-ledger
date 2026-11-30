@@ -42,6 +42,18 @@ function RewardsService.compute(difficulty: string, success: boolean, objectiveC
 	local full = squadBonus == true
 	local bonusCredits = full and math.floor(base.credits * 0.25) or 0
 	local bonusXp = full and math.floor(base.xp * 0.25) or 0
+
+	-- stage G4 silence bonus (Far Cry no-alarm tier): +25% when the operation completed without
+	-- a single officer alarm transmission firing. Loud is valid, quiet is worth more — the
+	-- shoot-the-beacon-first subobjective pays out here. Gated on an operation actually running
+	-- so non-operation missions don't harvest the bonus by default.
+	local silent = objectiveComplete
+		and workspace:GetAttribute("GF_OperationActive") == true
+		and (workspace:GetAttribute("GF_OfficerAlarmsRaised") or 0) == 0
+	local silenceCredits = silent and math.floor(base.credits * 0.25) or 0
+	local silenceXp = silent and math.floor(base.xp * 0.25) or 0
+	bonusCredits += silenceCredits
+	bonusXp += silenceXp
 	local salvaged = SquadService.snapshot()
 	local awarded = { scrap = salvaged.scrap, energyCells = salvaged.energyCells, militaryTechnology = salvaged.militaryTechnology }
 	local bonusSalvage = { scrap = 0, energyCells = 0, militaryTechnology = 0 }
