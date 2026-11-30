@@ -31,3 +31,6 @@ All six: 18-19 PBR body parts (SurfaceAppearance), Neon glow parts, posDevSum 0.
 
 ## Rifle-orientation fix (2026-11-29)
 Bug: most troopers rested at the raw arms-down bind (C0 = base, `Hold` only applied once `heroPose` ran), so the rifle on HandR stuck out sideways (muzzle ~85-90 deg off, hands ~3.3 studs apart). Fix: every `Hero_Asc2_*` template now rests at `C0 = BaseC0 * Hold` (raw bind kept in attribute `BaseC0` on the 4 arm motors), and `EnemyAnimClient.indexJoints` uses `BaseC0` as `base`. Verified in Play: 24/24 rigs muzzle forward (yaw -15..-25 = designed bladed hold, pitch ~0), hands 0.8-1.5 studs apart. `GF_Asc2Installer` still needs the same bake for future installs. Unsaved in Missions Edit DM; owner must publish.
+
+## Sliding troopers fix (2026-11-29)
+Bug: ~40% of troopers had frozen legs (RootJoint never written) so they slid. Cause: `EnemyAnimClient` indexed joints once, when `HasRig` first appeared; the rig's Motor6Ds hadn't replicated yet, so `joints.RootJoint` was nil forever and every `setJoint` no-oped. Fix: state carries `nextIdx`; if `joints.RootJoint` is missing (or its motor is detached / rig swapped) the state is dropped and re-indexed (throttled 0.5s). Verified in Play: 42/42 rigs animating, 38/38 walkers with knee flexion (before: 13-17 of 30). Unsaved in Missions Edit DM; owner must publish.
