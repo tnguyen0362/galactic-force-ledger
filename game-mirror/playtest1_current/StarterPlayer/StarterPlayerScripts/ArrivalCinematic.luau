@@ -65,6 +65,8 @@ type ShipRig = {
 	gearParts: { BasePart },
 	rampParts: { BasePart },
 	rampPivotLocal: Vector3,
+	rx47: boolean?,
+	hyd: { { part: BasePart, cyl: Vector3 } }?,
 }
 
 local function classifyShip(model: Model): ShipRig?
@@ -142,6 +144,21 @@ local function classifyShip(model: Model): ShipRig?
 		rampPivotLocal = centre + Vector3.new(0, -1.1, 0.9) -- tuned in Studio verification
 	end
 
+	-- RX-47B Vanguard template: hinge = bottom edge of the main ramp slab; hydraulic rods aim at their cylinders
+	local rx47 = model:FindFirstChild("DS_RampMain") ~= nil
+	local hyd = nil
+	if rx47 then
+		local main = model.DS_RampMain :: BasePart
+		rampPivotLocal = localCF[main].Position - Vector3.new(0, main.Size.Y / 2, 0)
+		hyd = {}
+		for _, s in ipairs({ "L", "R" }) do
+			local rod, cyl = model:FindFirstChild("DS_HydRod" .. s), model:FindFirstChild("DS_HydCyl" .. s)
+			if rod and cyl then
+				table.insert(hyd, { part = rod, cyl = localCF[cyl].Position })
+			end
+		end
+	end
+
 	return {
 		model = model,
 		root = hull,
@@ -151,8 +168,14 @@ local function classifyShip(model: Model): ShipRig?
 		gearParts = gearParts,
 		rampParts = rampParts,
 		rampPivotLocal = rampPivotLocal,
+		rx47 = rx47,
+		hyd = hyd,
 	}
 end
+
+-- RX-47B ramp: main slab hinges to 116 deg, telescoping extensions slide out along the slab (studs, full open)
+local RX47_RAMP_DEG = 116
+local RX47_SLIDE = { DS_RampExt1 = 9.6, DS_RampExt2 = 19.2 }
 
 -- pose the whole assembly: shipCF is the hull's target CFrame; articulation angles in radians
 local function poseShip(rig: ShipRig, shipCF: CFrame, nacelleTilt: number, gearCompress: number, rampOpen: number)
@@ -174,8 +197,25 @@ local function poseShip(rig: ShipRig, shipCF: CFrame, nacelleTilt: number, gearC
 		if gearCompress > 0 and table.find(rig.gearParts, p) then
 			finalLocal = finalLocal + Vector3.new(0, gearCompress * 0.55, 0)
 		end
+		if rig.rx47 and rampOpen > 0 then
+			local f = math.clamp(rampOpen / math.rad(72), 0, 1)
+			local rot = CFrame.Angles(-math.rad(RX47_RAMP_DEG) * f, 0, 0)
+			if table.find(rig.rampParts, p) then
+				local slid = base.Position + base.UpVector * ((RX47_SLIDE[p.Name] or 0) * f)
+				finalLocal = CFrame.new(rig.rampPivotLocal + rot:VectorToWorldSpace(slid - rig.rampPivotLocal)) * rot * (base - base.Position)
+			elseif rig.hyd then
+				for _, h in rig.hyd do
+					if h.part == p then
+						local a = rig.rampPivotLocal + rot:VectorToWorldSpace(base.Position - rig.rampPivotLocal)
+						local d0, d1 = base.Position - h.cyl, a - h.cyl
+						local axis = d0.Unit:Cross(d1.Unit)
+						local r = if axis.Magnitude > 1e-4 then CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(d0.Unit:Dot(d1.Unit), -1, 1))) else CFrame.identity
+						finalLocal = CFrame.new(h.cyl + d1.Unit * d0.Magnitude) * r * (base - base.Position)
+					end
+				end
+			end
 		-- ramp: rotate about the hinge pivot (X axis), opening downward-aft
-		if rampOpen > 0 and table.find(rig.rampParts, p) then
+		elseif rampOpen > 0 and table.find(rig.rampParts, p) then
 			local rel = base.Position - rig.rampPivotLocal
 			local rot = CFrame.Angles(-rampOpen, 0, 0)
 			local newRel = rot:VectorToWorldSpace(rel)
@@ -297,7 +337,7 @@ local function playCinematic(lzPos: Vector3, heading: number)
 
 	local artFolder = ReplicatedStorage:FindFirstChild("GF")
 	artFolder = artFolder and artFolder:FindFirstChild("Art")
-	local template = artFolder and artFolder:FindFirstChild("GF_Dropship")
+	local template = artFolder and (artFolder:FindFirstChild("GF_DropshipRX47") or artFolder:FindFirstChild("GF_Dropship"))
 	if not template then
 		warn("ArrivalCinematic: GF_Dropship template missing — skipping theatre")
 		playing = false
