@@ -141,6 +141,8 @@ class B:
         self.lod = lod
         self.q = LODQ[lod]
         self.sq = LODS[lod]
+        self.rk = (1.0 / LODQ[lod]) ** 0.42      # plate radius growth so coarse LODs keep the silhouette
+        self.ck = 1.0 - 0.35 * (1.0 - LODQ[lod])  # pull plates toward the trunk at coarse LODs
         self.uo, self.vp = {}, {}
         self.hblend = hblend
 

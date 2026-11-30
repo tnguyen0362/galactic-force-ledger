@@ -74,7 +74,7 @@ def canopy_b(b, H):          # irregular lodgepole: long bare bole, ragged clump
         a = i * 2.39 + rng.uniform(-0.4, 0.4)
         r_off = H * 0.055 * (1.0 - t * 0.6) * (1.0 if i % 2 else 0.35)
         c = Vector((lean * top * (z / top) ** 2 + math.cos(a) * r_off, math.sin(a) * r_off, z))
-        R = H * 0.115 * (1.0 - 0.72 * t ** 1.3) * rng.uniform(0.75, 1.15)
+        R = H * 0.115 * (1.0 - 0.72 * t ** 1.3) * rng.uniform(0.75, 1.15) * b.rk
         if b.lod < 3 and r_off > 0.1:
             branch(b, Vector((lean * top * (z / top) ** 2, 0, z - H * 0.02)), c + Vector((0, 0, -H * 0.012)), H * 0.006,
                    H * 0.003, 3, C["BARK"], cap=False)
@@ -83,24 +83,24 @@ def canopy_b(b, H):          # irregular lodgepole: long bare bole, ragged clump
     b.tier(Vector((lean * top, 0, H * 0.93)), H * 0.035, H * 0.07, max(4, lob - 2), C["NEEDLE_B"], droop=0.1, jag=0.3, under=False)
 
 
-def canopy_c(b, H):          # aspen: pale trunk, forked limbs, broad layered leaf crown (round-ish, NOT a ball: plates)
-    top = H * 0.62
-    trunk(b, H, H * 0.020, H * 0.009, top, b.sd(7, lo=3), C["BIRCH"], lean=0.03, nrings=max(2, b.n(5, lo=2)), wander=0.012)
-    np_ = b.n(17, lo=3)
-    lob = b.sd(9, lo=4)
+def canopy_c(b, H):          # aspen: pale trunk, narrow ovoid crown of many small drooping leaf plates
+    top = H * 0.86
+    trunk(b, H, H * 0.020, H * 0.007, top, b.sd(7, lo=3), C["BIRCH"], lean=0.03, nrings=max(2, b.n(5, lo=2)), wander=0.014)
+    np_ = b.n(26, lo=3)
+    lob = b.sd(8, lo=4)
     rng = b.rng
-    cz = H * 0.70
+    z0, z1 = H * 0.40, H * 0.97
     for i in range(np_):
-        t = (i + 0.5) / np_
+        t = (i + 0.5) / np_                      # 0 bottom .. 1 top
         ang = i * 2.399 + rng.uniform(-0.3, 0.3)
-        rr = H * 0.20 * math.sqrt(t) * (1.0 - 0.35 * (1 - t) * 0)
-        z = cz + H * 0.24 * (math.cos(t * math.pi * 0.85) * 0.5 + (t - 0.5) * 0.15) + rng.uniform(-0.03, 0.03) * H
-        z = H * 0.52 + H * 0.46 * (1.0 - t) ** 0.8 if False else z
+        prof = math.sin(math.pi * min(1.0, 0.12 + 0.88 * t)) ** 0.8      # ovoid, fullest low-mid
+        rr = H * 0.17 * prof * (0.45 + 0.55 * (i % 3) / 2.0) * b.ck
+        z = z0 + (z1 - z0) * t + rng.uniform(-0.015, 0.015) * H
         c = Vector((math.cos(ang) * rr, math.sin(ang) * rr, z))
-        R = H * 0.115 * (1.0 - 0.35 * abs(t - 0.5)) * rng.uniform(0.85, 1.15)
-        if b.lod < 3 and rr > H * 0.06 and i % 2 == 0:
-            branch(b, Vector((0, 0, top * 0.93 - H * 0.04 * (1 - t))), c + Vector((0, 0, -H * 0.02)), H * 0.007, H * 0.003, 3, C["BIRCH"], bend=H * 0.02, cap=False)
-        b.tier(c, R, R * 0.38, lob, C["LEAF_A"] if i % 3 else C["LEAF_B"], droop=0.07, jag=0.30, yaw=ang, under=(b.lod < 3), mid_k=0.6)
+        R = H * 0.085 * (0.55 + 0.6 * prof) * rng.uniform(0.85, 1.15) * b.rk
+        if b.lod < 3 and rr > H * 0.05 and i % 3 == 0 and z < top:
+            branch(b, Vector((0, 0, min(top * 0.97, z - H * 0.02))), c + Vector((0, 0, -H * 0.01)), H * 0.006, H * 0.003, 3, C["BIRCH"], bend=H * 0.012, cap=False)
+        b.tier(c, R, R * 0.45, lob, C["LEAF_A"] if i % 3 else C["LEAF_B"], droop=0.30, jag=0.34, yaw=ang, under=(b.lod < 3), mid_k=0.55)
 
 
 # ------------------------------------------------------------------ MID
@@ -120,7 +120,7 @@ def mid_b(b, H):             # slender deciduous sapling-tree: pale thin stem, s
         ang = i * 2.1 + rng.uniform(-0.3, 0.3)
         rr = H * 0.10 * (1.0 - 0.6 * t) * (1 if i % 2 else 0.5)
         c = Vector((math.cos(ang) * rr, math.sin(ang) * rr, z))
-        R = H * 0.13 * (1.0 - 0.45 * t) * rng.uniform(0.85, 1.1)
+        R = H * 0.13 * (1.0 - 0.45 * t) * rng.uniform(0.85, 1.1) * b.rk
         b.tier(c, R, R * 0.32, lob, C["LEAF_A"] if i % 2 else C["LEAF_B"], droop=0.08, jag=0.34, yaw=ang, under=(b.lod < 3), mid_k=0.6)
 
 
@@ -135,7 +135,7 @@ def mid_c(b, H):             # irregular understory conifer: one-sided, lopsided
         t = i / max(1, nt - 1)
         z = H * (0.20 + 0.66 * t)
         side = 1.0 if i % 2 == 0 else -0.35
-        R = H * 0.26 * (1.0 - 0.8 * t) * rng.uniform(0.7, 1.15) * (1.0 if i % 3 else 0.55)
+        R = H * 0.26 * (1.0 - 0.8 * t) * rng.uniform(0.7, 1.15) * (1.0 if i % 3 else 0.55) * b.rk
         off = H * 0.07 * side * (1.0 - t)
         c = Vector((lean * top * (z / top) ** 2 + off, off * 0.4, z))
         b.tier(c, R, H * 0.075, lob, C["NEEDLE_A"] if i % 2 else C["NEEDLE_B"], droop=0.30, jag=0.38, yaw=i * 1.3,
@@ -166,7 +166,7 @@ def stems_plates(b, H, nst, npl, spread, matL, matS, Rk=0.30, jag=0.34, lobes=7,
         rr = spread * 0.55 * (0.35 + 0.65 * math.sqrt(t)) * (1 if i % 2 else 0.6)
         z = H * (0.30 + 0.62 * (1 - abs(2 * t - 1) ** 1.5 * 0.4)) * (0.55 + 0.45 * t) + lift
         c = Vector((math.cos(a) * rr, math.sin(a) * rr, z))
-        R = H * Rk * rng.uniform(0.85, 1.2) * (1.0 + 0.35 * (1 - t))
+        R = H * Rk * rng.uniform(0.85, 1.2) * (1.0 + 0.35 * (1 - t)) * b.rk
         b.tier(c, R, R * flat, lob, matL if i % 3 else C["LEAF_B"], droop=0.14, jag=jag, yaw=a, under=(b.lod < 2), mid_k=0.6)
 
 
@@ -204,7 +204,7 @@ def scrub_c(b, H):           # low spreading mat-shrub (kinnikinnick / juniper f
         a = i * 2.399
         rr = H * 0.52 * math.sqrt((i + 0.4) / nm)
         c = Vector((math.cos(a) * rr * 1.25, math.sin(a) * rr, H * (0.14 + 0.10 * rng.random())))
-        R = H * 0.42 * rng.uniform(0.85, 1.1)
+        R = H * 0.42 * rng.uniform(0.85, 1.1) * b.rk
         b.tier(c, R, R * 0.30, lob, C["NEEDLE_B"] if i % 2 else C["LEAF_B"], droop=0.09, jag=0.32, yaw=a, under=(b.lod < 2), mid_k=0.6)
     if b.lod < 2:
         b.tier(Vector((0, 0, H * 0.30)), H * 0.30, H * 0.40, b.sd(7, lo=4), C["LEAF_A"], droop=0.10, jag=0.3, under=False)
