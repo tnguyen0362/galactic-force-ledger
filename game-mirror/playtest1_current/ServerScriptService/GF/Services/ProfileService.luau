@@ -48,7 +48,7 @@ function ProfileService.defaults(userId: number)
 		weaponMastery = {},
 		bossResearch = {},
 		salvage = { scrap = 0, energyCells = 0, militaryTechnology = 0 },
-		selectedClass = "Trooper",
+		selectedClass = "Assault",
 		selectedLoadout = {
 			primary = "AR01",
 			secondary = "P01",

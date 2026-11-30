@@ -120,22 +120,15 @@ function CheckRunner.run()
 	end
 
 	-- 7. classes + cross refs ----------------------------------------------
-	-- Simplification pass (owner directive 2026-11-30, documented waiver): the spec's four-class
-	-- contract is suspended in favor of one neutral Trooper. A class MAY now omit personal/team
-	-- passives entirely; stat-shape assertions only apply when those keys are present.
 	for _, c in Classes.List do
-		if c.personal then
-			ok(ALLOWED_STATS[c.personal.stat] == true, "class " .. c.id .. ": unknown personal stat")
-			ok(c.personal.value > 0 and c.personal.value <= 0.5, "class " .. c.id .. ": personal value out of range")
-			local cap = Classes.ModifierCaps[c.personal.stat]
-			ok(cap ~= nil and c.personal.value <= cap, "class " .. c.id .. ": personal modifier exceeds cap")
-		end
-		if c.team then
-			ok(ALLOWED_STATS[c.team.stat] == true, "class " .. c.id .. ": unknown team stat")
-			ok(c.team.value > 0 and c.team.value <= 0.5, "class " .. c.id .. ": team value out of range")
-		end
+		ok(ALLOWED_STATS[c.personal.stat] == true, "class " .. c.id .. ": unknown personal stat")
+		ok(ALLOWED_STATS[c.team.stat] == true, "class " .. c.id .. ": unknown team stat")
+		ok(c.personal.value > 0 and c.personal.value <= 0.5, "class " .. c.id .. ": personal value out of range")
+		ok(c.team.value > 0 and c.team.value <= 0.5, "class " .. c.id .. ": team value out of range")
 		ok(Weapons.get(c.suggested.primary) ~= nil, "class " .. c.id .. ": suggested weapon missing")
 		ok(Abilities.get(c.suggested.ability) ~= nil, "class " .. c.id .. ": suggested ability missing")
+		local cap = Classes.ModifierCaps[c.personal.stat]
+		ok(cap ~= nil and c.personal.value <= cap, "class " .. c.id .. ": personal modifier exceeds cap")
 	end
 
 	-- 8. difficulties -------------------------------------------------------
