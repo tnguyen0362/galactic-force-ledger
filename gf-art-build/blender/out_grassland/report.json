@@ -1,0 +1,392 @@
+[
+ {
+  "name": "Veg_Grassland_Mid_A",
+  "sid": "Mid_A",
+  "lod": 0,
+  "cat": "medium_tree",
+  "tris": 678,
+  "budget": 700,
+  "ok": true,
+  "dims": [
+   12.61,
+   12.98,
+   14.19
+  ],
+  "glb": 182964
+ },
+ {
+  "name": "Veg_Grassland_Mid_A_LOD1",
+  "sid": "Mid_A",
+  "lod": 1,
+  "cat": "medium_tree",
+  "tris": 274,
+  "budget": 350,
+  "ok": true,
+  "dims": [
+   11.89,
+   12.15,
+   14.6
+  ],
+  "glb": 152216
+ },
+ {
+  "name": "Veg_Grassland_Mid_A_LOD2",
+  "sid": "Mid_A",
+  "lod": 2,
+  "cat": "medium_tree",
+  "tris": 116,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   11.3,
+   11.39,
+   14.35
+  ],
+  "glb": 139396
+ },
+ {
+  "name": "Veg_Grassland_Mid_A_LOD3",
+  "sid": "Mid_A",
+  "lod": 3,
+  "cat": "medium_tree",
+  "tris": 30,
+  "budget": 40,
+  "ok": true,
+  "dims": [
+   12.54,
+   14.58,
+   13.94
+  ],
+  "glb": 132632
+ },
+ {
+  "name": "Veg_Grassland_Mid_B",
+  "sid": "Mid_B",
+  "lod": 0,
+  "cat": "small_tree",
+  "tris": 415,
+  "budget": 450,
+  "ok": true,
+  "dims": [
+   9.93,
+   9.25,
+   5.7
+  ],
+  "glb": 158240
+ },
+ {
+  "name": "Veg_Grassland_Mid_B_LOD1",
+  "sid": "Mid_B",
+  "lod": 1,
+  "cat": "small_tree",
+  "tris": 195,
+  "budget": 220,
+  "ok": true,
+  "dims": [
+   9.29,
+   8.28,
+   6.42
+  ],
+  "glb": 142848
+ },
+ {
+  "name": "Veg_Grassland_Mid_B_LOD2",
+  "sid": "Mid_B",
+  "lod": 2,
+  "cat": "small_tree",
+  "tris": 66,
+  "budget": 80,
+  "ok": true,
+  "dims": [
+   9.6,
+   9.85,
+   5.29
+  ],
+  "glb": 134200
+ },
+ {
+  "name": "Veg_Grassland_Mid_B_LOD3",
+  "sid": "Mid_B",
+  "lod": 3,
+  "cat": "small_tree",
+  "tris": 12,
+  "budget": 24,
+  "ok": true,
+  "dims": [
+   7.25,
+   8.28,
+   6.3
+  ],
+  "glb": 131432
+ },
+ {
+  "name": "Veg_Grassland_Scrub_A",
+  "sid": "Scrub_A",
+  "lod": 0,
+  "cat": "grass",
+  "tris": 64,
+  "budget": 64,
+  "ok": true,
+  "dims": [
+   2.55,
+   3.44,
+   3.28
+  ],
+  "glb": 137000
+ },
+ {
+  "name": "Veg_Grassland_Scrub_A_LOD1",
+  "sid": "Scrub_A",
+  "lod": 1,
+  "cat": "grass",
+  "tris": 32,
+  "budget": 32,
+  "ok": true,
+  "dims": [
+   2.71,
+   2.53,
+   3.25
+  ],
+  "glb": 133740
+ },
+ {
+  "name": "Veg_Grassland_Scrub_A_LOD2",
+  "sid": "Scrub_A",
+  "lod": 2,
+  "cat": "grass",
+  "tris": 12,
+  "budget": 12,
+  "ok": true,
+  "dims": [
+   2.02,
+   2.24,
+   3.25
+  ],
+  "glb": 131696
+ },
+ {
+  "name": "Veg_Grassland_Scrub_B",
+  "sid": "Scrub_B",
+  "lod": 0,
+  "cat": "grass",
+  "tris": 60,
+  "budget": 64,
+  "ok": true,
+  "dims": [
+   5.64,
+   5.77,
+   2.29
+  ],
+  "glb": 135312
+ },
+ {
+  "name": "Veg_Grassland_Scrub_B_LOD1",
+  "sid": "Scrub_B",
+  "lod": 1,
+  "cat": "grass",
+  "tris": 30,
+  "budget": 32,
+  "ok": true,
+  "dims": [
+   5.4,
+   5.01,
+   2.29
+  ],
+  "glb": 132892
+ },
+ {
+  "name": "Veg_Grassland_Scrub_B_LOD2",
+  "sid": "Scrub_B",
+  "lod": 2,
+  "cat": "grass",
+  "tris": 12,
+  "budget": 12,
+  "ok": true,
+  "dims": [
+   5.51,
+   1.86,
+   2.0
+  ],
+  "glb": 131440
+ },
+ {
+  "name": "Veg_Grassland_Scrub_C",
+  "sid": "Scrub_C",
+  "lod": 0,
+  "cat": "grass",
+  "tris": 62,
+  "budget": 64,
+  "ok": true,
+  "dims": [
+   3.0,
+   3.2,
+   4.25
+  ],
+  "glb": 136156
+ },
+ {
+  "name": "Veg_Grassland_Scrub_C_LOD1",
+  "sid": "Scrub_C",
+  "lod": 1,
+  "cat": "grass",
+  "tris": 32,
+  "budget": 32,
+  "ok": true,
+  "dims": [
+   2.58,
+   2.64,
+   4.22
+  ],
+  "glb": 133356
+ },
+ {
+  "name": "Veg_Grassland_Scrub_C_LOD2",
+  "sid": "Scrub_C",
+  "lod": 2,
+  "cat": "grass",
+  "tris": 12,
+  "budget": 12,
+  "ok": true,
+  "dims": [
+   2.22,
+   0.43,
+   3.89
+  ],
+  "glb": 131436
+ },
+ {
+  "name": "Veg_Grassland_Ground_A",
+  "sid": "Ground_A",
+  "lod": 0,
+  "cat": "ground",
+  "tris": 90,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   2.67,
+   2.35,
+   1.06
+  ],
+  "glb": 137736
+ },
+ {
+  "name": "Veg_Grassland_Ground_A_LOD1",
+  "sid": "Ground_A",
+  "lod": 1,
+  "cat": "ground",
+  "tris": 54,
+  "budget": 60,
+  "ok": true,
+  "dims": [
+   2.49,
+   2.52,
+   1.06
+  ],
+  "glb": 134840
+ },
+ {
+  "name": "Veg_Grassland_Ground_A_LOD2",
+  "sid": "Ground_A",
+  "lod": 2,
+  "cat": "ground",
+  "tris": 18,
+  "budget": 20,
+  "ok": true,
+  "dims": [
+   1.93,
+   1.77,
+   1.06
+  ],
+  "glb": 131928
+ },
+ {
+  "name": "Veg_Grassland_Ground_B",
+  "sid": "Ground_B",
+  "lod": 0,
+  "cat": "ground",
+  "tris": 80,
+  "budget": 120,
+  "ok": true,
+  "dims": [
+   1.68,
+   1.47,
+   0.79
+  ],
+  "glb": 138636
+ },
+ {
+  "name": "Veg_Grassland_Ground_B_LOD1",
+  "sid": "Ground_B",
+  "lod": 1,
+  "cat": "ground",
+  "tris": 46,
+  "budget": 60,
+  "ok": true,
+  "dims": [
+   1.39,
+   1.58,
+   0.78
+  ],
+  "glb": 135176
+ },
+ {
+  "name": "Veg_Grassland_Ground_B_LOD2",
+  "sid": "Ground_B",
+  "lod": 2,
+  "cat": "ground",
+  "tris": 20,
+  "budget": 20,
+  "ok": true,
+  "dims": [
+   1.27,
+   1.19,
+   0.72
+  ],
+  "glb": 132516
+ },
+ {
+  "name": "Veg_Grassland_Ground_C",
+  "sid": "Ground_C",
+  "lod": 0,
+  "cat": "flower",
+  "tris": 70,
+  "budget": 100,
+  "ok": true,
+  "dims": [
+   1.11,
+   1.39,
+   1.28
+  ],
+  "glb": 136336
+ },
+ {
+  "name": "Veg_Grassland_Ground_C_LOD1",
+  "sid": "Ground_C",
+  "lod": 1,
+  "cat": "flower",
+  "tris": 42,
+  "budget": 48,
+  "ok": true,
+  "dims": [
+   0.98,
+   1.6,
+   1.28
+  ],
+  "glb": 134000
+ },
+ {
+  "name": "Veg_Grassland_Ground_C_LOD2",
+  "sid": "Ground_C",
+  "lod": 2,
+  "cat": "flower",
+  "tris": 14,
+  "budget": 16,
+  "ok": true,
+  "dims": [
+   0.55,
+   0.8,
+   1.28
+  ],
+  "glb": 131648
+ }
+]

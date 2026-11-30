@@ -500,3 +500,30 @@ def print_report(records, violations):
     for v in violations:
         print("VIOLATION %s tris=%d budget=%d" % v)
     print("VIOLATIONS=%d" % len(violations))
+
+
+# ------------------------------------------------------------------ shared entry point for biome generators
+def fit(b, n, per, cat, lo=1):
+    """count scaled by LOD, clamped so count*per stays inside the category budget at this LOD"""
+    cap = BUDGET[cat][b.lod]
+    return max(lo, min(b.n(n, lo=lo), (cap // per) if cap else lo))
+
+
+def run_main(biome, cols, species, weights=None):
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    out = argv[0] if argv else os.path.join(os.path.dirname(os.path.abspath(__file__)), "out_" + biome.lower())
+    only = set(argv[1:]) or None
+    clear_scene()
+    img, _ = make_palette(biome, cols)
+    mat = make_material(biome, img)
+    recs, objs, viol = build_suite(biome, species, mat, out, only)
+    print_report(recs, viol)
+    with open(os.path.join(out, "report.json"), "w") as f:
+        json.dump(recs, f, indent=1)
+    img.filepath_raw = os.path.join(out, biome + "_Palette.png")
+    img.file_format = "PNG"
+    img.save()
+    if os.environ.get("GF_REVIEW") == "1":
+        import veg_review
+        print("REVIEW engine:", veg_review.run(biome, objs, out, [s[0] for s in species], weights))
+    sys.exit(2 if viol else 0)

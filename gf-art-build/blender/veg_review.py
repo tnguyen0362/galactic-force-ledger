@@ -132,7 +132,7 @@ def render(scene, path):
     bpy.ops.render.render(write_still=True)
 
 
-def run(biome, objs, out_dir, roles_order):
+def run(biome, objs, out_dir, roles_order, weights=None):
     """objs: {sid: {lod: object}}"""
     scene = bpy.context.scene
     rdir = os.path.join(out_dir, "review")
@@ -271,7 +271,7 @@ def run(biome, objs, out_dir, roles_order):
     _clear_rv()
     _lights(scene)
     _ground(220, 220)
-    weights = {"Canopy": 22, "Mid": 28, "Scrub": 55, "Ground": 80, "Log": 8, "Rock": 8}
+    weights = weights or {"Canopy": 22, "Mid": 28, "Scrub": 55, "Ground": 80, "Log": 8, "Rock": 8}
     bag = []
     for s in sids:
         role = s.split("_")[0]
