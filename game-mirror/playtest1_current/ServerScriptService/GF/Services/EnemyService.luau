@@ -1751,6 +1751,28 @@ local function tickActor(model: Model, actor: any, dt: number)
 			actor.returnedMemoryStamp = memoryStamp
 		end
 		local toHome = actor.home - origin
+		-- manned-position garrison (stamp stage B completion): a defender spawned at a nest, gate,
+		-- tower or terminal marker holds THAT position rather than walking a territorial patrol loop —
+		-- the loop's 26-40 stud radius would unman every fortification within seconds of spawning.
+		-- holders return to their exact post when displaced and scan around their assigned facing;
+		-- combat, investigation, casualty and alarm-seek all still pull them normally because those
+		-- branches return before this one, and the walk home after a fight re-seats the defense.
+		if model:GetAttribute("GFHoldPosition") == true then
+			if toHome.Magnitude > 4 then
+				actor.locomotion.aimYaw = nil
+				navMove(actor, model, actor.home, "walk", 2.5, 1)
+			else
+				-- scan drift ±35 degrees around the assigned facing: a sentry watching his arc
+				-- rather than a statue. the marker-facing orientation is the scan center.
+				local baseX = model:GetAttribute("GFHoldFaceX") or 0
+				local baseZ = model:GetAttribute("GFHoldFaceZ") or 1
+				local baseYaw = math.atan2(-baseX, -baseZ) -- yawOf convention: -Z forward
+				local wobble = math.sin(nowClock * 0.45 + origin.X * 0.13) * 0.6
+				actor.locomotion.aimYaw = baseYaw + wobble
+				NPCLocomotion.stop(actor.locomotion)
+			end
+			return
+		end
 		-- patrol wedge (tactics pass): non-leaders hold a slot off the squad leader instead of each walking
 		-- their own phase-offset loop. Beyond 70 studs from the leader a straggler falls back to the old loop.
 		local fLeader, fSlot = NPCSquads.formationSlot(model)

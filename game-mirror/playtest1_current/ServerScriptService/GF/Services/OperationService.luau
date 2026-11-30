@@ -1172,8 +1172,13 @@ function OperationService.activate(def: OperationDefinition): boolean
 							pos = node.position + Vector3.new(math.cos(a) * r, 4, math.sin(a) * r)
 						end
 						local enemy = Services.EnemyService.spawn(enemyId, pos)
-						-- unalerted defenders face their position's approach direction
+						-- unalerted defenders face their position's approach direction — and HOLD it.
+						-- the position is the assignment: without the hold tag the idle FSM generates a
+						-- 26-40 stud patrol loop around home and the defense unmans itself within seconds.
 						if enemy and fx and marker then
+							enemy:SetAttribute("GFHoldPosition", true)
+							enemy:SetAttribute("GFHoldFaceX", fx)
+							enemy:SetAttribute("GFHoldFaceZ", fz)
 							pcall(function()
 								local root = enemy.PrimaryPart or enemy:FindFirstChildWhichIsA("BasePart")
 								if root then
