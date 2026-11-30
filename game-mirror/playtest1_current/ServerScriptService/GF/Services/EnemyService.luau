@@ -1145,6 +1145,13 @@ local function tickScoutBeacon(model: Model, actor: any, def: any)
 	end
 end
 
+-- forward declarations: the alarm-economy constants/helpers live near startCalls below but
+-- tickActor's run-for-the-alarm behavior references them lexically.
+local CALL_TIME = 2
+local CALL_RANGE = 18
+local scanCallPoints: () -> { Instance }
+local officerCallEvidence: (Model, any, number) -> string?
+
 local function tickActor(model: Model, actor: any, dt: number)
 	local def = actor.def
 	local root = model.PrimaryPart
@@ -1484,6 +1491,57 @@ local function tickActor(model: Model, actor: any, dt: number)
 	end
 	publishAttr(model, "GFMovePosture", movePosture)
 	actor.retreating = squadDirective == "withdraw"
+
+	-- stage G3 run-for-the-alarm: an officer holding alarm-grade evidence breaks for the
+	-- nearest live unfired call point when he is outside channel range of all of them. He
+	-- runs in the open — dropping him mid-run is the counterplay. Self-preservation overrides
+	-- at point blank; hopelessly distant or stalled seeks are abandoned to normal combat.
+	if model.Name == "Officer" and not actor.retreating then
+		local evidence = officerCallEvidence(model, actor, nowClock)
+		if evidence then
+			local nearestPt: BasePart? = nil
+			local nearestDist = math.huge
+			for _, pt in scanCallPoints() do
+				if pt.Parent and pt:GetAttribute("GFDestroyed") ~= true then
+					local pd = (pt.Position - origin).Magnitude
+					if pd < nearestDist then
+						nearestPt = pt :: BasePart
+						nearestDist = pd
+					end
+				end
+			end
+			-- note: unfired-only filtering lives in startCalls; a point already fired still
+			-- draws the officer because its loss is only known there. Harmless: on arrival the
+			-- channel logic refuses it and the officer rejoins the fight within a tick.
+			if nearestPt and nearestDist > CALL_RANGE and nearestDist < 220 then
+				local pointBlank = false
+				for _, plr in ipairs(Players:GetPlayers()) do
+					local proot = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+					if proot and (proot.Position - origin).Magnitude < 25 then
+						pointBlank = true
+						break
+					end
+				end
+				if not pointBlank then
+					actor.alarmSeekSince = actor.alarmSeekSince or nowClock
+					local stalled = nowClock - actor.alarmSeekSince > 12
+					if not stalled then
+						local toPt = Vector3.new(nearestPt.Position.X - origin.X, 0, nearestPt.Position.Z - origin.Z)
+						if toPt.Magnitude > 2 then
+							actor.locomotion.aimYaw = NPCLocomotion.yawOf(toPt)
+						end
+						navMove(actor, model, nearestPt.Position, "combat", CALL_RANGE * 0.7, 3)
+						publishDebugAttr(model, "AlarmSeek", string.format("%.0f", nearestDist))
+						return
+					end
+				end
+			else
+				actor.alarmSeekSince = nil
+			end
+		else
+			actor.alarmSeekSince = nil
+		end
+	end
 
 	if not target then
 		tickAcquisition(actor, false, dt)
@@ -2745,8 +2803,34 @@ function EnemyService.resetCalls()
 	relayCallUsed = false
 	workspace:SetAttribute("GF_RelayCallUsed", false)
 end
-local CALL_TIME = 2
-local CALL_RANGE = 70
+-- stage G3: channel requires physically reaching the beacon (18 studs), not radio-in-range.
+-- The run across open ground IS the counterplay window — 70 meant officers channeled from
+-- wherever they already stood and the alarm economy had no spatial gameplay at all.
+-- (constants forward-declared above tickActor)
+
+-- shared scan: every live alarm beacon plus the legacy relay interactable. Cached two
+-- seconds; liveness re-checked at use time because destruction leaves the part in place.
+local callPointsCache: { Instance } = {}
+local callPointsScannedAt = 0
+scanCallPoints = function(): { Instance }
+	local now = os.clock()
+	if now - callPointsScannedAt < 2 and #callPointsCache > 0 then
+		return callPointsCache
+	end
+	callPointsScannedAt = now
+	local pts = {}
+	for _, d in ipairs(workspace:GetDescendants()) do
+		if d:IsA("BasePart") then
+			if d:GetAttribute("GFInteract") == "Relay" then
+				table.insert(pts, d)
+			elseif d:GetAttribute("GFAlarm") == true then
+				table.insert(pts, d)
+			end
+		end
+	end
+	callPointsCache = pts
+	return pts
+end
 
 
 debugAttr = function(key: string, value: any)
@@ -2764,7 +2848,7 @@ function EnemyService.callState()
 end
 
 
-local function officerCallEvidence(model: Model, actor: any, now: number): string?
+officerCallEvidence = function(model: Model, actor: any, now: number): string?
 	if actor.target and actor.target.Character then
 		return "contact"
 	end
@@ -2810,16 +2894,7 @@ function EnemyService.startCalls()
 				end
 			end
 			if stale then
-				points = {}
-				for _, d in ipairs(workspace:GetDescendants()) do
-					if d:IsA("BasePart") then
-						if d:GetAttribute("GFInteract") == "Relay" then
-							table.insert(points, d)
-						elseif d:GetAttribute("GFAlarm") == true and d:GetAttribute("GFDestroyed") ~= true then
-							table.insert(points, d)
-						end
-					end
-				end
+				points = scanCallPoints()
 				cachedPoints = points
 			end
 			-- live re-check: a beacon destroyed after the scan is dead immediately, and any
