@@ -272,7 +272,7 @@ def rock_a(b, H):            # layered sandstone boulder: stacked strata slabs, 
 def rock_b(b, H):            # fractured sedimentary: faceted angular blocks, strong fracture noise, flat-shaded, flat-bottomed
     rng = b.rng
     if b.lod >= 3:
-        return slab(b, Vector((0, 0, 0)), H * 0.55, H * 0.45, 5, C["SAND_C"], taper=0.45, jit=0.2, aspect=0.8)
+        return slab(b, Vector((0, 0, 0)), H * 0.55, H * 0.45, 4, C["SAND_C"], taper=0.45, jit=0.2, aspect=0.8)
     specs = [(Vector((0, 0, H * 0.12)), 0.58, 0.46, 0.34, "SAND_C", 0.34), (Vector((H * 0.45, H * 0.2, H * 0.06)), 0.34, 0.28, 0.20, "SAND_B", 0.32)]
     use = [(specs[0], 2), (specs[1], 1)] if b.lod == 0 else [(specs[0], 2 if b.lod == 1 else 1 if b.lod == 2 else 0)]
     for (c, rx, ry, rz, m, jg), sub in use:

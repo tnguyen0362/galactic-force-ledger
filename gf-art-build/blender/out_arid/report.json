@@ -964,14 +964,14 @@
   "sid": "Rock_B",
   "lod": 3,
   "cat": "rock",
-  "tris": 15,
+  "tris": 12,
   "budget": 12,
-  "ok": false,
+  "ok": true,
   "dims": [
-   5.15,
-   5.55,
+   5.8,
+   5.03,
    2.78
   ],
-  "glb": 172100
+  "glb": 171856
  }
 ]
