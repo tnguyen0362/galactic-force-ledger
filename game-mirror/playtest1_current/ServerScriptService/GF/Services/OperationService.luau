@@ -895,6 +895,87 @@ function OperationService.activate(def: OperationDefinition): boolean
 
 	MissionSites.build("extraction_pad", def.extractionRegion, { parent = sitesFolder })
 
+	-- physical coupling (stamp stage H): shield generators project REAL protection, not
+	-- write-only flavor. When a node's prerequisite chain includes destroying a shield
+	-- generator, the dependent site's destructible parts are damage-immune (GFShielded —
+	-- the damage pipeline already honors it) inside visible forcefield shells until the
+	-- generator dies. Killing the generator drops every shell with a flash: the assault
+	-- causality is physical and readable — first the shield, then the target.
+	do
+		local couplings = {}
+		for _, node in def.objectives do
+			local reqs = node.requires or {}
+			for _, reqId in reqs do
+				local reqNode = nil
+				for _, candidate in def.objectives do
+					if candidate.id == reqId then
+						reqNode = candidate
+						break
+					end
+				end
+				if reqNode and reqNode.siteType == "shield_generator" and reqNode.site and node.site then
+					local shells = {}
+					for _, d in node.site:GetDescendants() do
+						if d:IsA("BasePart") and d:GetAttribute("GFStructure") == true then
+							d:SetAttribute("GFShielded", true)
+							local shell = Instance.new("Part")
+							shell.Size = d.Size + Vector3.new(1.4, 1.4, 1.4)
+							shell.CFrame = d.CFrame
+							shell.Anchored = true
+							shell.CanCollide = false
+							shell.CanQuery = false
+							shell.Material = Enum.Material.ForceField
+							shell.Color = Color3.fromRGB(96, 214, 232)
+							shell.Transparency = 0.55
+							shell.Name = "ShieldShell"
+							shell.Parent = node.site
+							local weld = Instance.new("WeldConstraint")
+							weld.Part0 = shell
+							weld.Part1 = d
+							weld.Parent = shell
+							table.insert(shells, shell)
+						end
+					end
+					if #shells > 0 then
+						table.insert(couplings, { generator = reqNode, shells = shells, node = node })
+						workspace:SetAttribute("GF_ShieldCouplings", (workspace:GetAttribute("GF_ShieldCouplings") or 0) + 1)
+					end
+				end
+			end
+		end
+		if #couplings > 0 then
+			task.spawn(function()
+				local remaining = #couplings
+				while remaining > 0 and sitesFolder.Parent do
+					task.wait(0.8)
+					for _, coupling in couplings do
+						if coupling.shells and coupling.generator.state == "Completed" then
+							for _, shell in coupling.shells do
+								if shell.Parent then
+									-- shield-drop flash: brief brighten then gone
+									shell.Transparency = 0.1
+									task.delay(0.15, function()
+										if shell.Parent then
+											shell:Destroy()
+										end
+									end)
+								end
+							end
+							for _, d in coupling.node.site:GetDescendants() do
+								if d:IsA("BasePart") and d:GetAttribute("GFShielded") == true then
+									d:SetAttribute("GFShielded", false)
+								end
+							end
+							coupling.shells = nil
+							remaining -= 1
+							workspace:SetAttribute("GF_ShieldsDropped", (workspace:GetAttribute("GF_ShieldsDropped") or 0) + 1)
+						end
+					end
+				end
+			end)
+		end
+	end
+
 	-- validation harness (stamp stage C): probe every built site once at activation. Failures
 	-- carry the operation seed so any broken stamp is exactly reproducible — every playtest
 	-- is a fuzz run over builder x parameters x terrain.
