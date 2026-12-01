@@ -28,7 +28,7 @@ _SP = {
 }
 SP = _SP[ARCH]
 TORSO_DEPTH = SP["td"]
-PAULDRON_K = globals().get('PAULDRON_K', 0.70)   # v7: pauldrons ~12% smaller
+PAULDRON_K = globals().get('PAULDRON_K', 0.80)   # v7: pauldrons ~12% smaller
 HEAD_K = globals().get('HEAD_K', 1.10)           # v7: helmet ~10% larger so the face reads
 TABARD_W = globals().get('TABARD_W', 0.80)       # v7: narrower front drape
 DIM = {"Archon": dict(h=1.2, w=1.28, d=1.2), "Rifleman": dict(h=1.10, w=1.18, d=1.15), "Vanguard": dict(h=1.10, w=1.12, d=1.10),
@@ -43,7 +43,7 @@ def srgb(h):
 
 
 PAL = {   # slot -> meaning: suit=flex undersuit, plate=obsidian armor, trim=bronze, strap=violet-gray armor, skin=ivory ceramic, dark=gunmetal
-    "suit": srgb("#1b1822"), "plate": srgb("#24212A"), "trim": srgb("#967854"),
+    "suit": srgb("#15131a"), "plate": srgb("#26232E"), "trim": srgb("#C9A24A"),
     "strap": srgb("#51465E"), "skin": srgb("#D6CBB4"), "dark": srgb("#121117"),
 }
 ROUGH = {"suit": 0.85, "plate": 0.42, "trim": 0.35, "strap": 0.50, "skin": 0.45, "dark": 0.55}
@@ -85,7 +85,7 @@ def hull(bm, pts, mat="plate", dis=2.0, bev=0.0105):
         fs = [f for f in bm.faces if f not in old and f.is_valid]
         es = list({e for f in fs for e in f.edges if len(e.link_faces) == 2})
         try:
-            bmesh.ops.bevel(bm, geom=es, offset=b, segments=2 if b >= 0.005 else 1, profile=0.6, affect="EDGES")
+            bmesh.ops.bevel(bm, geom=es, offset=b, segments=1, profile=0.5, affect="EDGES")
         except Exception:
             pass
     mi = MI[mat] if isinstance(mat, str) else mat
@@ -261,14 +261,18 @@ def part_torso():
               [(1.13, .225, .150, 0.0), (1.28, .270, .185, 0.01), (1.43, .305, .205, 0.01), (1.56, .255, .170, 0.0), (1.64, .130, .120, 0.0)]],
          segs=8, mat=MI["suit"])
     # V chest plate (obsidian) with raised keel
-    loft(bm, [dict(c=V((0, .012, z)), rx=rx, ry=ry, n=2.3) for (z, rx, ry) in
-              [(1.265, .250, .190), (1.36, .292, .212), (1.45, .322, .226), (1.54, .292, .196), (1.605, .195, .150)]], segs=14, mat=MI["plate"])
+    for s_ in (1, -1):
+        hull(bm, [(s_ * .31, .125, 1.585), (s_ * .275, .205, 1.565), (s_ * .335, .165, 1.45), (s_ * .225, .195, 1.34),
+                  (s_ * .020, .222, 1.34), (s_ * .020, .282, 1.47), (s_ * .020, .252, 1.585)], "plate", bev=.012)
+    for z0, w in ((1.262, .185), (1.292, .205), (1.322, .222)):
+        hull(bm, sym([(w, .130, z0), (w, .185, z0), (0, .215, z0), (w - .012, .135, z0 + .026), (w - .012, .192, z0 + .026), (0, .222, z0 + .026)]), "strap", bev=.004)
+    hull(bm, [(-.022, .205, 1.27), (.022, .205, 1.27), (-.022, .212, 1.60), (.022, .212, 1.60)], "dark", bev=0)  # centre channel
     # lower sternum plate
     hull(bm, sym([(.17, .180, 1.265), (.13, .205, 1.215), (0, .215, 1.20), (0, .225, 1.28)]), "strap")
     # bronze keel strip + ivory ceramic collar-bone plaques
     hull(bm, [(-.012, .282, 1.30), (.012, .282, 1.30), (-.012, .292, 1.47), (.012, .292, 1.47), (0, .256, 1.24), (0, .30, 1.49)], "trim")
     for s in (1, -1):
-        pass  # (v11: ivory collar plaques removed, they floated on the chest shell)
+        hull(bm, [(s * .075, .223, 1.545), (s * .205, .190, 1.545), (s * .215, .208, 1.50), (s * .095, .245, 1.48), (s * .08, .235, 1.51)], "skin")
         # shoulder-line plate bridging into pauldron
         hull(bm, [(s * .16, .08, 1.62), (s * .34, .06, 1.585), (s * .35, -.07, 1.575), (s * .16, -.09, 1.62), (s * .14, .10, 1.585)], "plate")
     # back plate + spine ridge
@@ -298,6 +302,9 @@ def part_torso():
     parts["UpperTorso"] = bm
     # glow gem + back sensor
     g = new_bm()
+    hull(g, [(-.008, .2155, 1.285), (.008, .2155, 1.285), (-.008, .2165, 1.585), (.008, .2165, 1.585), (0, .2135, 1.285), (0, .2135, 1.585)], 0, bev=0)   # chest seam
+    for _s in (1, -1):
+        hull(g, [(_s * .03, .2285, 1.338), (_s * .21, .2, 1.338), (_s * .03, .2285, 1.346), (_s * .21, .2, 1.346), (_s * .03, .2235, 1.338), (_s * .21, .195, 1.338)], 0, bev=0)  # pec under-seam
     hull(g, [(-.032, .292, 1.43), (.032, .292, 1.43), (0, .296, 1.465), (0, .296, 1.395), (0, .270, 1.43)], 0)
     hull(g, [(-.035, -.33, 1.55), (.035, -.33, 1.55), (-.035, -.335, 1.56), (.035, -.335, 1.56), (0, -.30, 1.555)], 0)
     parts["Glow_UpperTorso"] = g
@@ -338,9 +345,9 @@ def part_torso():
 def part_head():
     bm = new_bm()
     # skull shell
-    loft(bm, [dict(c=V((0, oy, z)), rx=rx, ry=ry, n=2.2) for (z, rx, ry, oy) in
+    loft(bm, [dict(c=V((0, oy, z)), rx=rx, ry=ry, n=2.5) for (z, rx, ry, oy) in
               [(1.585, .085, .095, .02), (1.625, .118, .135, .025), (1.70, .138, .168, .015), (1.79, .130, .162, 0.0),
-               (1.855, .098, .125, -.015), (1.885, .045, .060, -.03)]], segs=16, mat=MI["plate"])
+               (1.855, .098, .125, -.015), (1.885, .045, .060, -.03)]], segs=8, mat=MI["plate"])
     # faceplate: angular beak wedge (violet-gray), forward of the skull
     hull(bm, sym([(.108, .120, 1.800), (.088, .205, 1.762), (.040, .235, 1.735), (.075, .185, 1.652), (.032, .22, 1.628), (.10, .12, 1.64)]), "plate")
     # brow
@@ -391,10 +398,21 @@ def part_arm(side, el, wr, hnd_dir):
     def cap(cz, rx, ry, drop, apex, mat, inset=0.0):
         """half-ellipsoid dome over the shoulder joint: 2 rim rings x 8 angles + apex, torso side shortened"""
         c0 = sh + V((s * inset, 0, cz))
-        rings = []
-        for t, f in ((0.0, 1.0), (.30, .98), (.58, .88), (.80, .66), (1.0, .28)):
-            rings.append(dict(c=c0 + V((0, 0, -drop + (drop + apex) * t)), rx=rx * f, ry=ry * f, ox=s * rx * .16 * (1 - f * .5), n=2.15))
-        loft(bm, rings, segs=14, mat=MI[mat], cap0=True, cap1=True)
+        pts = []
+        for k in range(8):                      # rim, chamfered octagon
+            a_ = k * math.pi / 4 + math.pi / 8
+            ca, sa = math.cos(a_), math.sin(a_)
+            inner = ca < 0
+            pts.append(c0 + V((s * ca * rx * (0.35 if inner else 1.0), sa * ry, -drop * (0.45 if inner else 1.0))))
+        for k in range(8):                      # shoulder line, 78%
+            a_ = k * math.pi / 4 + math.pi / 8
+            ca, sa = math.cos(a_), math.sin(a_)
+            inner = ca < 0
+            pts.append(c0 + V((s * ca * rx * .78 * (0.35 if inner else 1.0), sa * ry * .78, -drop * .15)))
+        for k in range(6):                      # flat top plateau
+            a_ = k * math.pi / 3
+            pts.append(c0 + V((s * math.cos(a_) * rx * .42, math.sin(a_) * ry * .42, apex)))
+        hull(bm, pts, mat, bev=0.013)
     cap(0.105 * big ** 0.3, .150 * big, .150 * big, .120 * big, .032 * big, "plate")
     cap(0.050, .185 * big, .160 * big, .200 * big, .040, "strap", 0.008)
     cap(-0.005, .215 * big, .155 * big, .290 * big, .020, "plate", 0.016)
@@ -695,7 +713,7 @@ def build(coll_name=None):
         bmesh.ops.scale(bm, vec=(1, 1, hs), verts=bm.verts[:])
     objs = {}
     for name, bm in allp.items():
-        ob = to_object(name, bm, c, mats, smooth=True, edge_split_deg=40)
+        ob = to_object(name, bm, c, mats, smooth=True, edge_split_deg=28)
         ob["part"] = name
         ob.name = ARCH + "|" + name
         if name.startswith("Glow_"):
