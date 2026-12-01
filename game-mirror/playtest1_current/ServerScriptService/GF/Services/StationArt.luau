@@ -83,59 +83,17 @@ function StationArt.buildShell(station: Instance, base: CFrame)	-- V91 review: t
 			spawn.Duration = 0
 			spawn.Parent = station
 		end
-		-- The station UI advertised a "GALACTIC WAR TABLE" that did not exist in the build: the only
-		-- table code lived in StationService.build, which is never called. Build the table here so the
-		-- deploy surface is a real object the camera and the proximity gate can find.
+		-- war table fallback removed (owner directive 2026-12-01): the pods are the deploy path.
+		-- only the invisible positioning anchor remains so the pod row resolves its reference.
 		if not station:FindFirstChild("WarTableBase") then
 			local tableCF = base * CFrame.new(0, 0, -34)
-			part(station, "WarTableBase", Vector3.new(30, 3.4, 30), tableCF * CFrame.new(0, 1.7, 0),
+			local anchor = part(station, "WarTableBase", Vector3.new(30, 3.4, 30), tableCF * CFrame.new(0, 1.7, 0),
 				Color3.fromRGB(56, 62, 72), Enum.Material.Metal)
-			part(station, "WarTableTop", Vector3.new(34, 0.8, 34), tableCF * CFrame.new(0, 3.6, 0),
-				Color3.fromRGB(124, 130, 138), Enum.Material.Metal)
-			local holo = part(station, "WarHolo", Vector3.new(20, 0.16, 20), tableCF * CFrame.new(0, 4.15, 0),
-				Color3.fromRGB(96, 214, 255), Enum.Material.Neon)
-			holo.Transparency = 0.8
-			-- Every part of the war table sat at 0.08-0.22 albedo, so the room's focal point read as a
-			-- black silhouette with a blue ball on it. One soft local light makes it the lit object the
-			-- "GALACTIC WAR TABLE" text promises.
-			local lamp = Instance.new("PointLight")
-			lamp.Brightness = 1.6
-			lamp.Range = 36
-			lamp.Color = Color3.fromRGB(150, 210, 255)
-			lamp.Shadows = false
-			lamp.Parent = holo
-			holo.CanCollide = false
-			local globe = part(station, "WarPlanet", Vector3.new(6, 6, 6), tableCF * CFrame.new(0, 11, 0),
-				Color3.fromRGB(38, 74, 96), Enum.Material.SmoothPlastic)
-			globe.Shape = Enum.PartType.Ball
-			globe.CanCollide = false
-			for i = 1, 6 do
-				local ang = (i / 6) * math.pi * 2
-				local pin = part(station, "WarPin", Vector3.new(1.2, 1.2, 1.2),
-					tableCF * CFrame.new(math.cos(ang) * 11, 5.4, math.sin(ang) * 11),
-					Color3.fromRGB(255, 186, 92), Enum.Material.Neon)
-				pin.CanCollide = false
-			end
-			for _, side in ipairs({ 1, -1 }) do
-				local rim = part(station, "WarRim", Vector3.new(24, 0.12, 0.5), tableCF * CFrame.new(0, 4.05, side * 12),
-					Color3.fromRGB(120, 220, 255), Enum.Material.Neon)
-				rim.CanCollide = false
-			end
-			local glow = Instance.new("PointLight")
-			glow.Shadows = false
-			glow.Color = Color3.fromRGB(90, 200, 255)
-			glow.Brightness = 0.9
-			glow.Range = 26
-			glow.Parent = holo
-			local spot = Instance.new("SpotLight")
-			spot.Shadows = false
-			spot.Color = Color3.fromRGB(210, 232, 255)
-			spot.Brightness = 0.35
-			spot.Range = 30
-			spot.Angle = 100
-			spot.Face = Enum.NormalId.Bottom
-			spot.Parent = part(station, "TableLamp", Vector3.new(10, 0.6, 10), tableCF * CFrame.new(0, 26, 0),
-				Color3.fromRGB(200, 220, 240), Enum.Material.Neon)
+			anchor.Transparency = 1
+			anchor.CanCollide = false
+			anchor.CanQuery = false
+			anchor.CanTouch = false
+			anchor.CastShadow = false
 		end
 
 		for _, other in ipairs(workspace:GetDescendants()) do

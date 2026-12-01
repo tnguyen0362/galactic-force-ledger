@@ -139,6 +139,9 @@ local function buildSquadSlots(parent: Instance, tableCF: CFrame)
 end
 
 function StationWarTable.start()
+	-- neutered (owner directive 2026-12-01): the war table is removed — no crew, no screens,
+	-- no dressing around a surface that no longer exists. the pods are the deploy path.
+	if true then return end
 	local station = workspace:WaitForChild("Station", 30)
 	if not station then
 		return

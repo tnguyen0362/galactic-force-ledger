@@ -629,127 +629,18 @@ function StationService.build()
 	practical(base * Vector3.new(-113, 8.45, -39), Vector3.new(4, 0.24, 0.8), Color3.fromRGB(255, 188, 110)).Parent = wing
 	sign("ARMORY / RESEARCH", 30, 3.8, base * CFrame.new(-97.7, 17.2, 0) * CFrame.Angles(0, math.rad(-90), 0), Enum.NormalId.Front, AMBER)
 
-	-- war table: the mission selection surface players stand at. The names, positions and sizes of
-	-- WarTableBase/WarTableTop/WarHolo/WarPlanet are gameplay and module contracts — do not move them.
+	-- WAR TABLE REMOVED (owner directive 2026-12-01, final): the pods are the deploy path — the
+	-- central table is dead weight and must never come back. What remains here is ONLY an invisible,
+	-- non-colliding anchor at the historical table position: StationPods positions the pod row off
+	-- this reference and bounded WaitForChild contracts resolve. No base slab, no ribs, no bezels,
+	-- no mesh, no hologram assembly — nothing visible, ever.
 	local tableCF = base * CFrame.new(0, 0, -34)
-	local tableTop = Color3.fromRGB(30, 36, 46)
-	part(station, "WarTableBase", Vector3.new(30, 3.4, 30), tableCF * CFrame.new(0, 1.7, 0), DARK, Enum.Material.Metal)
-	for i = -1, 1 do
-		part(station, "WarTableRib", Vector3.new(30.6, 0.6, 1.2), tableCF * CFrame.new(0, 1.7 + i * 0.9, 0), Color3.fromRGB(44, 50, 60), Enum.Material.Metal)
-	end
-	part(station, "WarTableTop", Vector3.new(34, 0.8, 34), tableCF * CFrame.new(0, 3.6, 0), tableTop, Enum.Material.DiamondPlate)
-	for _, spec in ipairs({ { 34, 1.2, 0, 17.4 }, { 34, 1.2, 0, -17.4 }, { 1.2, 34, 17.4, 0 }, { 1.2, 34, -17.4, 0 } }) do
-		local bezel = neon(station, "WarTableBezel", Vector3.new(spec[1], 0.5, spec[2]), tableCF * CFrame.new(spec[3], 4.05, spec[4]), CYAN)
-		bezel.Transparency = 0.35
-	end
-	for _, sx in ipairs({ -1, 1 }) do
-		for _, sz in ipairs({ -1, 1 }) do
-			part(station, "WarTableCornerCap", Vector3.new(3.8, 0.9, 3.8), tableCF * CFrame.new(sx * 15.3, 4.15, sz * 15.3), STEEL, Enum.Material.Metal)
-		end
-	end
-	-- blender-built hex war-table mesh: replaces the primitive slab/rib/bezel visuals. The
-	-- primitive parts stay in place (WarTableBase/Top/WarHolo/WarPlanet are module contracts —
-	-- the prompt hosts on WarTableBase and the hologram reads WarPlanet) but the boxy construction
-	-- pieces go invisible; WarTableBase keeps its collision as a guaranteed walk-stopper even if
-	-- mesh collision is imperfect.
-	do
-		local art = game:GetService("ServerStorage"):FindFirstChild("GF")
-		art = art and art:FindFirstChild("Art")
-		local template = art and art:FindFirstChild("GF_WarTable")
-		if template then
-			for _, n in ipairs({ "WarTableRib", "WarTableTop", "WarTableBezel", "WarTableCornerCap" }) do
-				for _, d in ipairs(station:GetChildren()) do
-					if d.Name == n and d:IsA("BasePart") then
-						d.Transparency = 1
-						d.CanCollide = false
-						d.CastShadow = false
-					end
-				end
-			end
-			local basePart = station:FindFirstChild("WarTableBase")
-			if basePart and basePart:IsA("BasePart") then
-				basePart.Transparency = 1
-			end
-			local mesh = template:Clone()
-			mesh.Name = "GF_WarTableMesh"
-			-- the glb import lands the blender XY plane on roblox XY — the table arrives standing
-			-- on its face, thin dimension along Z. rotating -90deg about X stands it upright
-			-- (verified against piece stacking: projector at +Z must end up highest).
-			mesh:PivotTo(mesh:GetPivot() * CFrame.Angles(math.rad(-90), 0, 0))
-			-- glb materials import white — paint by piece name (names are the blender contract)
-			local GUNMETAL = Color3.fromRGB(38, 44, 54)
-			local STEELDARK = Color3.fromRGB(26, 30, 38)
-			local TRIMSTEEL = Color3.fromRGB(64, 72, 86)
-			for _, d in ipairs(mesh:GetDescendants()) do
-				if d:IsA("BasePart") then
-					d.Anchored = true
-					d.CastShadow = true
-					local n = d.Name
-					if n:find("HoloPlate") then
-						d.Color = Color3.fromRGB(30, 120, 150)
-						d.Material = Enum.Material.SmoothPlastic
-					elseif n:find("Projector") then
-						d.Color = Color3.fromRGB(150, 110, 40)
-						d.Material = Enum.Material.Metal
-					elseif n:find("Trim") or n:find("Bezel") or n:find("Rail") then
-						d.Color = TRIMSTEEL
-						d.Material = Enum.Material.Metal
-					elseif n:find("Slab") or n:find("Console") then
-						d.Color = STEELDARK
-						d.Material = Enum.Material.Metal
-					else
-						d.Color = GUNMETAL
-						d.Material = Enum.Material.Metal
-					end
-				end
-			end
-			-- scale to fill the hex contract footprint (~27 studs across, inside the 30-stud
-			-- collision base) — height follows the mesh's own proportions; centering below keeps
-			-- it grounded on the deck. the hologram assembly above is untouched
-			local _, rawSize = mesh:GetBoundingBox()
-			local footprint = math.max(rawSize.X, rawSize.Z)
-			if footprint > 0.1 then
-				mesh:ScaleTo(27 / footprint)
-			end
-			local cf2, size2 = mesh:GetBoundingBox()
-			local center = cf2.Position
-			local target = tableCF.Position + Vector3.new(0, size2.Y / 2, 0)
-			mesh:PivotTo(mesh:GetPivot() + (target - center))
-			mesh.Parent = station
-		end
-	end
-	local holo = part(station, "WarHolo", Vector3.new(23, 0.3, 23), tableCF * CFrame.new(0, 4.25, 0), Color3.fromRGB(20, 64, 96), Enum.Material.Neon)
-	holo.Transparency = 0.82
-	local planet = part(station, "WarPlanet", Vector3.new(7.5, 7.5, 7.5), tableCF * CFrame.new(0, 8, 0), Color3.fromRGB(52, 128, 190), Enum.Material.Neon)
-	planet.Shape = Enum.PartType.Ball
-	planet.Transparency = 0.55
-	for _, tilt in ipairs({ 0, 28, -34 }) do
-		local band = part(station, "WarPlanetRing", Vector3.new(12.5, 0.14, 12.5), tableCF * CFrame.new(0, 8, 0) * CFrame.Angles(math.rad(tilt), 0, math.rad(tilt * 0.6)), Color3.fromRGB(96, 190, 236), Enum.Material.Neon)
-		band.Transparency = 0.68
-		band.CanCollide = false
-	end
-	for i = 1, 6 do
-		local a = (i / 6) * math.pi * 2
-		neon(station, "WarPin", Vector3.new(1.2, 1.2, 1.2), tableCF * CFrame.new(math.cos(a) * 11, 5.4, math.sin(a) * 11), AMBER)
-	end
-	-- restrained volumetric projection: one translucent cylinder, a scan bar and no particle spam.
-	-- Roblox cylinder length is the part's X axis, so the disc must be rolled upright; unrotated it
-	-- reads as a horizontal wheel cutting through the globe.
-	local projection = part(station, "WarProjectionVolume", Vector3.new(5.1, 15.5, 15.5), tableCF * CFrame.new(0, 6.15, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(76, 170, 216), Enum.Material.Neon)
-	projection.Shape = Enum.PartType.Cylinder
-	projection.Transparency = 0.94
-	projection.CanCollide = false
-	projection.CastShadow = false
-	local scanBar = part(station, "WarScanBar", Vector3.new(20, 0.1, 0.48), tableCF * CFrame.new(0, 6.2, 0), Color3.fromRGB(116, 216, 255), Enum.Material.Neon)
-	scanBar.Transparency = 0.58
-	scanBar.CanCollide = false
-	scanBar.CastShadow = false
-	task.spawn(function()
-		while scanBar.Parent do
-			scanBar.CFrame = tableCF * CFrame.new(0, 6.2, 0) * CFrame.Angles(0, os.clock() * 0.45, 0)
-			task.wait(0.1)
-		end
-	end)
+	local anchor = part(station, "WarTableBase", Vector3.new(30, 3.4, 30), tableCF * CFrame.new(0, 1.7, 0), DARK, Enum.Material.Metal)
+	anchor.Transparency = 1
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.CastShadow = false
 
 	-- ---------------------------------------------------------------------------
 	-- four deployment terminals (Counteroffensive mandate §72): the central war table is theater
@@ -853,21 +744,7 @@ function StationService.build()
 			task.wait(4)
 		end
 	end)
-	local light = Instance.new("PointLight")
-	light.Shadows = false
-	light.Color = CYAN
-	light.Brightness = 0.9
-	light.Range = 34
-	light.Parent = holo
-	local tableSpot = Instance.new("SpotLight")
-	tableSpot.Shadows = false
-	tableSpot.Name = "TableSpot"
-	tableSpot.Color = Color3.fromRGB(210, 232, 255)
-	tableSpot.Brightness = 0.6
-	tableSpot.Range = 40
-	tableSpot.Angle = 100
-	tableSpot.Face = Enum.NormalId.Bottom
-	tableSpot.Parent = part(station, "TableLamp", Vector3.new(10, 0.6, 10), tableCF * CFrame.new(0, 34, 0), Color3.fromRGB(200, 220, 240), Enum.Material.Neon)
+	-- table lamp/spotlight removed with the war table (owner directive 2026-12-01)
 
 	-- ---------------------------------------------------------------------------
 	-- SCALE DETAIL: structural columns, service conduits and sealed side-corridor doors. These are
@@ -1228,7 +1105,7 @@ function StationService.build()
 		end
 	end)
 	sign("DEPARTURE PAD", 22, 3.6, base * CFrame.new(0, 25.5, 72.8), Enum.NormalId.Front, AMBER)
-	sign("WAR TABLE", 18, 3.2, base * CFrame.new(0, 12, -34) * CFrame.Angles(0, math.rad(180), 0), Enum.NormalId.Front, CYAN)
+	-- WAR TABLE sign removed with the table (owner directive 2026-12-01)
 
 	-- mood grade v4 (owner visual review: "not impressive — everything washed-out white").
 	-- v4 replicates the client-side experiment that produced the reference-adjacent look

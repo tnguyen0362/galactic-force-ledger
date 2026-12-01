@@ -222,7 +222,7 @@ rail.Parent = root
 local menuController = require(ReplicatedStorage.GF.Shared.UI.MenuController)
 
 local navItems = {
-	{ label = "DEPLOY", detail = "war table · mission select", action = function()
+	{ label = "DEPLOY", detail = "pods · mission select", action = function()
 		menuController.open("WAR TABLE")
 	end },
 	{ label = "ARMORY", detail = "weapons · armor · equip", action = function()
