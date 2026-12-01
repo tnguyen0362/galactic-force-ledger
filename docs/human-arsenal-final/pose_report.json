@@ -1,0 +1,297 @@
+{
+ "AR01": {
+  "primary_to_geometry": 0.052,
+  "support_to_geometry": 0.055,
+  "magazine_to_mag_geometry": null,
+  "poses": {
+   "ready": {
+    "right_reach": 1.21,
+    "left_reach_plain": 1.93,
+    "left_reach_best_waist": [
+     1.66,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "aim": {
+    "right_reach": 1.02,
+    "left_reach_plain": 1.63,
+    "left_reach_best_waist": [
+     1.32,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "reload": {
+    "right_reach": 1.12,
+    "left_reach_plain": 1.91,
+    "left_reach_best_waist": [
+     1.69,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   }
+  },
+  "grip_contact_ok": true
+ },
+ "SMG03": {
+  "primary_to_geometry": 0.044,
+  "support_to_geometry": 0.045,
+  "magazine_to_mag_geometry": 0.072,
+  "poses": {
+   "ready": {
+    "right_reach": 1.24,
+    "left_reach_plain": 1.88,
+    "left_reach_best_waist": [
+     1.64,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "aim": {
+    "right_reach": 1.06,
+    "left_reach_plain": 1.58,
+    "left_reach_best_waist": [
+     1.3,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "reload": {
+    "right_reach": 1.24,
+    "left_reach_plain": 1.89,
+    "left_reach_best_waist": [
+     1.67,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   }
+  },
+  "grip_contact_ok": true
+ },
+ "LMG12": {
+  "primary_to_geometry": 0.062,
+  "support_to_geometry": 0.094,
+  "magazine_to_mag_geometry": 0.119,
+  "poses": {
+   "ready": {
+    "right_reach": 1.27,
+    "left_reach_plain": 2.0,
+    "left_reach_best_waist": [
+     1.73,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "aim": {
+    "right_reach": 1.08,
+    "left_reach_plain": 1.69,
+    "left_reach_best_waist": [
+     1.37,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "reload": {
+    "right_reach": 1.27,
+    "left_reach_plain": 2.06,
+    "left_reach_best_waist": [
+     1.9,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": false
+   }
+  },
+  "grip_contact_ok": false
+ },
+ "SG04": {
+  "primary_to_geometry": 0.084,
+  "support_to_geometry": 0.015,
+  "magazine_to_mag_geometry": null,
+  "poses": {
+   "ready": {
+    "right_reach": 1.2,
+    "left_reach_plain": 1.9,
+    "left_reach_best_waist": [
+     1.64,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "aim": {
+    "right_reach": 1.02,
+    "left_reach_plain": 1.6,
+    "left_reach_best_waist": [
+     1.3,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "reload": {
+    "right_reach": 1.12,
+    "left_reach_plain": 1.89,
+    "left_reach_best_waist": [
+     1.67,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   }
+  },
+  "grip_contact_ok": false
+ },
+ "MR07": {
+  "primary_to_geometry": 0.077,
+  "support_to_geometry": 0.075,
+  "magazine_to_mag_geometry": 0.062,
+  "poses": {
+   "ready": {
+    "right_reach": 1.22,
+    "left_reach_plain": 1.92,
+    "left_reach_best_waist": [
+     1.65,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "aim": {
+    "right_reach": 1.04,
+    "left_reach_plain": 1.62,
+    "left_reach_best_waist": [
+     1.31,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "reload": {
+    "right_reach": 1.15,
+    "left_reach_plain": 1.91,
+    "left_reach_best_waist": [
+     1.68,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   }
+  },
+  "grip_contact_ok": false
+ },
+ "GL22": {
+  "primary_to_geometry": 0.084,
+  "support_to_geometry": 0.038,
+  "magazine_to_mag_geometry": 0.126,
+  "poses": {
+   "ready": {
+    "right_reach": 1.19,
+    "left_reach_plain": 1.92,
+    "left_reach_best_waist": [
+     1.66,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "aim": {
+    "right_reach": 1.01,
+    "left_reach_plain": 1.61,
+    "left_reach_best_waist": [
+     1.32,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "reload": {
+    "right_reach": 1.17,
+    "left_reach_plain": 1.98,
+    "left_reach_best_waist": [
+     1.83,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   }
+  },
+  "grip_contact_ok": false
+ },
+ "RL09": {
+  "primary_to_geometry": 0.095,
+  "support_to_geometry": 0.046,
+  "magazine_to_mag_geometry": null,
+  "poses": {
+   "ready": {
+    "right_reach": 1.22,
+    "left_reach_plain": 1.93,
+    "left_reach_best_waist": [
+     1.66,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "aim": {
+    "right_reach": 1.04,
+    "left_reach_plain": 1.63,
+    "left_reach_best_waist": [
+     1.32,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   },
+   "reload": {
+    "right_reach": 1.2,
+    "left_reach_plain": 2.01,
+    "left_reach_best_waist": [
+     1.84,
+     -25
+    ],
+    "right_ok": true,
+    "left_ok": true
+   }
+  },
+  "grip_contact_ok": false
+ },
+ "P01": {
+  "primary_to_geometry": 0.06,
+  "support_to_geometry": null,
+  "magazine_to_mag_geometry": 0.056,
+  "poses": {
+   "ready": {
+    "right_reach": 1.22,
+    "left_reach_plain": null,
+    "left_reach_best_waist": null,
+    "right_ok": true,
+    "left_ok": null
+   },
+   "aim": {
+    "right_reach": 1.04,
+    "left_reach_plain": null,
+    "left_reach_best_waist": null,
+    "right_ok": true,
+    "left_ok": null
+   },
+   "reload": {
+    "right_reach": 1.21,
+    "left_reach_plain": null,
+    "left_reach_best_waist": null,
+    "right_ok": true,
+    "left_ok": null
+   }
+  },
+  "grip_contact_ok": false
+ }
+}
