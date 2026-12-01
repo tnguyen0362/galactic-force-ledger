@@ -115,7 +115,9 @@ local function playerCentroid(): Vector3?
 end
 
 local function liveHostileCount(): number
-	local hostiles = Workspace:FindFirstChild("Hostiles")
+	-- actors parent to ActiveActors, not Hostiles — verified live 2026-12-01 (the wrong folder
+	-- name here meant the population cap silently never engaged).
+	local hostiles = Workspace:FindFirstChild("ActiveActors") or Workspace:FindFirstChild("Hostiles")
 	if not hostiles then
 		return 0
 	end
@@ -135,7 +137,7 @@ local function groundAt(position: Vector3): number
 	if shipModel then
 		table.insert(ignore, shipModel)
 	end
-	local hostiles = Workspace:FindFirstChild("Hostiles")
+	local hostiles = Workspace:FindFirstChild("ActiveActors") or Workspace:FindFirstChild("Hostiles")
 	if hostiles then
 		table.insert(ignore, hostiles)
 	end
