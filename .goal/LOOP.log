@@ -1240,3 +1240,186 @@ The central research question is:
 Pursue the answer through rigorous mathematical investigation, architectural innovation, empirical falsification, and continuous engineering refinement.
 [2026-12-01T22:36:32.365Z] debug all sessionStart reason=reload saved={"active":true,"goal":"do the honest gaps  in priority order ignore workstatre md and requirmnenets csv","iteration":0,"startedAt":1796146835129,"compactions":0,"ownerSessionId":"01a2309e-d979-743e-869c-9713ca030f5c"} owner= sid=01a2309e-d979-743e-869c-9713ca030f5c ready=true
 [2026-12-01T23:17:03.046Z] debug all sessionStart reason=reload saved={"active":true,"goal":"do the honest gaps  in priority order ignore workstatre md and requirmnenets csv","iteration":0,"startedAt":1796146835129,"compactions":0,"ownerSessionId":"01a2309e-d979-743e-869c-9713ca030f5c"} owner= sid=01a2309e-d979-743e-869c-9713ca030f5c ready=true
+[2026-12-01T23:19:31.931Z] debug all sessionStart reason=resume saved={"active":true,"goal":"do the honest gaps  in priority order ignore workstatre md and requirmnenets csv","iteration":0,"startedAt":1796146835129,"compactions":0,"ownerSessionId":"01a2309e-d979-743e-869c-9713ca030f5c"} owner= sid=01a2309e-d979-743e-869c-9713ca030f5c ready=true
+[2026-12-01T23:20:46.912Z] debug enter disk={"active":true,"goal":"do the honest gaps  in priority order ignore workstatre md and requirmnenets csv","iteration":0,"startedAt":1796146835129,"compactions":0,"ownerSessionId":"01a2309e-d979-743e-869c-9713ca030f5c"} nextActive=true sid=01a2309e-d979-743e-869c-9713ca030f5c pristine=false
+[2026-12-01T23:20:46.912Z] started: # GOAL — Galactic Force: Counteroffensive | Modular Military Architecture Overhaul
+
+## 1. Primary Objective
+
+Transform the existing 103-piece `Kit_BK` modular construction library from basic blockout geometry into premium, near-AAA (approximately 2.8/3.0 visual quality) military science-fiction environmental assets while maintaining exceptionally aggressive performance optimization for Roblox, particularly original Xbox One and lower-end mobile devices.
+
+Read `tools/art/kit/BASEKIT_V1_HANDOFF.md` and inspect the existing Blender project, asset builders, texture atlas, exported models, and procedural assembly conventions before modifying anything.
+
+Do not rebuild the construction system. Substantially elevate the artistic quality of the existing library.
+
+## 2. Artistic Direction
+
+Use the following environmental design influences:
+
+- **Helldivers 2 — 35%:** militarized architecture, fortified installations and believable battlefield infrastructure.
+- **Destiny 2 — 30%:** sophisticated hard-surface construction, layered geometry and futuristic industrial design.
+- **Astroneer — 20%:** clean stylization, readable shapes and economical geometry.
+- **ARC Raiders — 15%:** industrial authenticity, environmental storytelling and convincing material wear.
+
+The result should look like professionally authored architecture from an established military science-fiction civilization, not generic Roblox buildings composed of decorated rectangular primitives.
+
+Maintain a consistent architectural language across the entire library while giving each component a recognizable functional identity.
+
+## 3. Geometry Overhaul
+
+The current reference wall demonstrates the fundamental problems: excessively flat surfaces, simplistic rectangular framing, shallow visual hierarchy, uniform paneling and insufficient structural sophistication.
+
+Improve these through:
+
+- Purposefully chamfered structural frames and reinforced corners.
+- Recessed, layered armor panels with controlled changes in depth.
+- Angular structural transitions and engineered support elements.
+- Substantial window housings with integrated armored frames.
+- Recessed ventilation, maintenance access panels and mechanical details.
+- Convincing foundation connections and load-bearing elements.
+- Restrained industrial fasteners, panel seams and manufacturing details.
+- Clean bevels, weighted normals and controlled shading.
+- Distinctive silhouettes that remain recognizable at combat distances.
+
+Avoid indiscriminately adding cubes, bolts, pipes, random greebles or repeated decorative panels. Every significant geometric feature should have an apparent structural, defensive or industrial purpose.
+
+Prioritize primary and secondary forms before microdetail. Geometry must look excellent even without textures.
+
+## 4. Materials and Surface Quality
+
+Preserve the established material identity:
+
+- Mid-grey armored panels.
+- Near-black graphite structural frames.
+- Navy industrial accents.
+- Hazard-yellow safety markings.
+- Teal architectural glass.
+- Amber utility lighting.
+- Cyan emissive shield and communications components.
+
+Replace flat coloration with convincing stylized industrial materials. Introduce subtle roughness variation, painted metal, exposed metallic edges, localized abrasion, recessed grime, heat discoloration and controlled environmental weathering.
+
+Hazard markings should be integrated into the architecture rather than appearing as oversized flat yellow rectangles.
+
+Do not make every structure excessively damaged, rusty or dirty. Intact military installations should look operational and maintained.
+
+Use shared texture atlases, baked surface detail and reusable material resources. Preserve separate Neon objects where required.
+
+## 5. Full Library Coverage
+
+Polish all 103 existing pieces, including the original 23 installed assets and the 80 expansion assets:
+
+- Walls and architectural components.
+- Damaged and breached variants.
+- Ramps, stairs, ladders and catwalks.
+- Industrial utilities and mechanical infrastructure.
+- Defensive installations and yard equipment.
+- Rubble and battlefield debris.
+- Miscellaneous structural variants.
+
+Damage must appear physically convincing, incorporating displaced armor, fractured structural members, exposed internal construction and localized debris where appropriate.
+
+Damaged variants must retain their original placement contracts and remain interchangeable with intact components.
+
+Do not apply a single generic detailing procedure indiscriminately across the library. Each asset category requires deliberate artistic treatment.
+
+## 6. Modular Compatibility
+
+Preserve all existing technical contracts:
+
+- Standard module: 14.28 × 1.4 × 10 studs.
+- Existing half-width and half-height conventions.
+- Bottom-centre pivots and documented special pivot exceptions.
+- Existing grid alignment, orientation and coordinate conversion.
+- Asset identifiers and `Kit_BK` naming conventions.
+- Generator attachment positions and assembly interfaces.
+- Traversal clearances, collision requirements and functional openings.
+- Compatibility with future interiors without implementing them now.
+
+Decorative geometry must not introduce unintended gaps, overlaps, obstructed passageways, inaccessible stairs or incorrect snapping.
+
+Preserve independently moving components and existing functional interfaces.
+
+## 7. Extreme Performance Optimization
+
+Visual quality must come primarily from artistic craftsmanship, silhouette design, baked materials and intelligent geometry allocation—not excessive polygon counts.
+
+Use the following provisional LOD0 triangle targets, increasing them only where measurable visual improvements justify the additional cost.
+
+| Asset category | Target triangles per asset |
+|---|---:|
+| Standard walls and floors | 150–450 |
+| Complex walls and gates | 400–900 |
+| Damaged structural modules | 400–1,000 |
+| Stairs, ramps and catwalks | 200–700 |
+| Small utility props | 80–350 |
+| Large industrial utilities | 350–1,200 |
+| Defensive equipment | 300–1,200 |
+| Gatehouses and bunker modules | 700–1,800 |
+| Rubble and debris | 100–500 |
+| Complex radar and machinery | 600–1,800 |
+
+Where supported by the runtime architecture, target approximately 50% geometry reduction for LOD1 and 80–90% for LOD2.
+
+Additional requirements:
+
+- Remove permanently hidden and redundant geometry.
+- Bake small details rather than modeling them.
+- Minimize material slots, texture memory, MeshPart counts and rendering overhead.
+- Consolidate static geometry within individual modules where appropriate.
+- Preserve separate functional, emissive and animated components.
+- Use simplified collision representations rather than detailed visual meshes.
+- Minimize transparency, overdraw, dynamic lights and expensive shadow casting.
+- Reuse mesh and texture resources across repeated instances.
+- Avoid high-poly subdivision-dependent assets.
+- Preserve streaming and modular instancing compatibility.
+
+Evaluate cumulative scene cost. An inexpensive individual wall can become extremely expensive when instantiated hundreds of times across a battlefield.
+
+Original Xbox One and lower-end mobile performance are mandatory considerations throughout production, not a final cleanup task.
+
+## 8. Assembly-Level Quality
+
+Build representative test assemblies using the polished modules:
+
+1. Guard post.
+2. Checkpoint.
+3. Supply depot.
+4. Fortified compound.
+5. Command stronghold.
+
+Preserve their existing assembly recipes while ensuring that the finished structures look cohesive, architecturally intentional and visually distinct across all five tiers.
+
+The command stronghold should feel monumental, heavily fortified and technologically sophisticated. Smaller installations should maintain appropriate visual complexity and functional identity.
+
+Inspect repeated walls, corners, rooftop transitions, tower connections, elevation changes and damaged substitutions. Eliminate obvious modular repetition through the intelligent use of existing variants.
+
+The finished compounds should look like authored AAA-inspired military environments despite being procedurally assembled.
+
+## 9. Production and Validation
+
+Work from:
+
+`C:/Users/tnguy/gf-art-build/blender/basekit/basekit_v1.blend`
+
+Preserve the v0 rollback and create a separate versioned checkpoint before substantial modifications.
+
+Maintain compatibility with the existing builders, baking scripts, export pipeline and GLB naming conventions.
+
+Inspect actual Blender viewport geometry and rendered previews from multiple angles. Review assets at close range, normal third-person combat distance and distant battlefield viewpoints.
+
+Do not consider the task complete merely because geometry was generated successfully. Visually inspect, critique and iteratively improve the resulting assets.
+
+Produce an asset manifest documenting triangle counts, material counts, texture usage, pivot validation and assembly compatibility. Explicitly report any assets exceeding their performance targets.
+
+Where runtime testing is available, evaluate representative dense compounds for rendering, memory, collision and traversal performance. Do not claim verified device performance without actual measurements.
+
+Complete the heavy artistic polish and validated exports before proceeding to the separately planned final polish, Roblox upload, installation and generator integration.
+
+## Final Acceptance Standard
+
+The entire modular library must exhibit premium military science-fiction art direction, sophisticated hard-surface construction, coherent material treatment and convincing structural design while retaining the efficiency of a carefully optimized game-ready asset library.
+
+Do not settle for slightly improved blockout geometry. The objective is a substantial, immediately recognizable transformation in production quality.
+
+**Near-AAA craftsmanship. Low-poly economics. Full procedural compatibility.** dont stop until everything is done fully do not stop to give progress updates if your message has something like things that still need working on or things not yet done then keep going do not reprompt me until youre truly done

@@ -51,6 +51,7 @@ local waveSerial = 0
 local wavesLaunched = 0
 local nextWaveAt = 0
 local pendingWave: any = nil
+local surgeFired = false -- post-objective pressure surge fires once per mission
 local eventWaveQueue: { any } = {}
 local reservedSeats = 0
 local missionStartedAt = 0
@@ -1141,6 +1142,23 @@ local function missionTick(now: number, difficulty: string)
 		lastObjectiveStage = stage
 	end
 
+	-- post-objective surge (HD2 case study, 2026-12-01): completing the primary is the single
+	-- biggest escalation event in the mission — the planet wakes up the moment the job is done,
+	-- not only when extraction is called. the walk back must inherit everything the squad did.
+	-- patrols multiply their spawn rate independently (PatrolService x0.3); here the reactive
+	-- economy surges alert, drops any pretense of early-game pacing, and pulls the next wave in.
+	if workspace:GetAttribute("GF_ObjectiveComplete") == true and surgeFired ~= true then
+		surgeFired = true
+		raiseAlert(35, "objective_complete", 100)
+		if missionPhase == "recon" or missionPhase == "contact" then
+			setMissionPhase("assault", "objective_complete")
+		end
+		nextWaveAt = math.min(nextWaveAt, now + 4 + math.random() * 3)
+		tokens = math.min(TOKEN_BURST_CAP, tokens + 2)
+		workspace:SetAttribute("GF_PressureSurge", true)
+		missionEvent("Voss: the whole net just lit up — every hostile element is converging on your position. Move.", "warning")
+	end
+
 	planWave(now, difficulty)
 end
 
@@ -1460,6 +1478,8 @@ function EncounterDirector.beginMission(): ()
 	tokens = TOKEN_BURST_CAP
 	alert = 0
 	alertSource = "quiet"
+	surgeFired = false
+	workspace:SetAttribute("GF_PressureSurge", nil)
 	lastGunfireAlarmAt = 0
 	lastRefillAt = os.clock()
 	wavesLaunched = 0

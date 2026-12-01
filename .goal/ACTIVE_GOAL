@@ -1,206 +1,181 @@
-# Goal: First-Principles Architectural and Mathematical Optimization of the Pi Agent Harness
+# GOAL — Galactic Force: Counteroffensive | Modular Military Architecture Overhaul
 
-Conduct an unrestricted, autonomous research and engineering initiative to fundamentally optimize the Pi agent harness. Approach this as a problem in applied mathematics, computer science, information theory, decision theory, systems engineering, and artificial intelligence—not merely software refactoring or incremental feature development.
+## 1. Primary Objective
 
-The objective is to maximize the effective intelligence, reasoning reliability, autonomy, computational efficiency, and task-solving capabilities of an underlying language model through superior harness architecture, without requiring modifications to the model's weights.
+Transform the existing 103-piece `Kit_BK` modular construction library from basic blockout geometry into premium, near-AAA (approximately 2.8/3.0 visual quality) military science-fiction environmental assets while maintaining exceptionally aggressive performance optimization for Roblox, particularly original Xbox One and lower-end mobile devices.
 
-## 1. Fundamental Research
+Read `tools/art/kit/BASEKIT_V1_HANDOFF.md` and inspect the existing Blender project, asset builders, texture atlas, exported models, and procedural assembly conventions before modifying anything.
 
-Begin by comprehensively examining the existing Pi source code and establishing a rigorous understanding of its architecture.
+Do not rebuild the construction system. Substantially elevate the artistic quality of the existing library.
 
-Investigate:
+## 2. Artistic Direction
 
-- Agent execution loops and state transitions.
-- Context construction, retrieval, compression, and retention.
-- Tool selection, invocation, and result processing.
-- Model communication and inference scheduling.
-- Session persistence and state representation.
-- Planning, reasoning, verification, and error correction.
-- Extension mechanisms and architectural boundaries.
-- Computational, informational, and temporal bottlenecks.
+Use the following environmental design influences:
 
-Do not assume that existing architectural decisions are optimal. Identify their underlying assumptions and determine mathematically and empirically whether those assumptions are justified.
+- **Helldivers 2 — 35%:** militarized architecture, fortified installations and believable battlefield infrastructure.
+- **Destiny 2 — 30%:** sophisticated hard-surface construction, layered geometry and futuristic industrial design.
+- **Astroneer — 20%:** clean stylization, readable shapes and economical geometry.
+- **ARC Raiders — 15%:** industrial authenticity, environmental storytelling and convincing material wear.
 
-## 2. Mathematical Formulation
+The result should look like professionally authored architecture from an established military science-fiction civilization, not generic Roblox buildings composed of decorated rectangular primitives.
 
-Formalize the agent harness as a sequential decision-making system operating under partial observability, uncertainty, and finite computational resources.
+Maintain a consistent architectural language across the entire library while giving each component a recognizable functional identity.
 
-Investigate mathematical frameworks where applicable, including:
+## 3. Geometry Overhaul
 
-- Partially observable Markov decision processes.
-- Bayesian inference and belief-state estimation.
-- Information theory and mutual information.
-- Optimal control and dynamic programming.
-- Sequential decision theory.
-- Graph theory and dependency optimization.
-- Optimal stopping theory.
-- Rate-distortion theory.
-- Computational complexity theory.
-- Multi-objective optimization.
-- Resource allocation under uncertainty.
+The current reference wall demonstrates the fundamental problems: excessively flat surfaces, simplistic rectangular framing, shallow visual hierarchy, uniform paneling and insufficient structural sophistication.
 
-Define the harness state, observation space, action space, transition dynamics, resource constraints, and objective functions.
+Improve these through:
 
-Develop a formal understanding of how architectural decisions affect the probability of successful task completion.
+- Purposefully chamfered structural frames and reinforced corners.
+- Recessed, layered armor panels with controlled changes in depth.
+- Angular structural transitions and engineered support elements.
+- Substantial window housings with integrated armored frames.
+- Recessed ventilation, maintenance access panels and mechanical details.
+- Convincing foundation connections and load-bearing elements.
+- Restrained industrial fasteners, panel seams and manufacturing details.
+- Clean bevels, weighted normals and controlled shading.
+- Distinctive silhouettes that remain recognizable at combat distances.
 
-A representative objective is to maximize:
+Avoid indiscriminately adding cubes, bolts, pipes, random greebles or repeated decorative panels. Every significant geometric feature should have an apparent structural, defensive or industrial purpose.
 
-J(π) = E[Q − λ₁C − λ₂T − λ₃R]
+Prioritize primary and secondary forms before microdetail. Geometry must look excellent even without textures.
 
-Where:
+## 4. Materials and Surface Quality
 
-- π represents the harness decision policy.
-- Q represents independently verified task quality.
-- C represents token and computational cost.
-- T represents execution latency.
-- R represents the severity and probability of failure.
+Preserve the established material identity:
 
-Do not arbitrarily select objective weights. Investigate Pareto-optimal solutions and characterize the trade-offs between competing objectives.
+- Mid-grey armored panels.
+- Near-black graphite structural frames.
+- Navy industrial accents.
+- Hazard-yellow safety markings.
+- Teal architectural glass.
+- Amber utility lighting.
+- Cyan emissive shield and communications components.
 
-## 3. Architectural Optimization
+Replace flat coloration with convincing stylized industrial materials. Introduce subtle roughness variation, painted metal, exposed metallic edges, localized abrasion, recessed grime, heat discoloration and controlled environmental weathering.
 
-Explore architectural improvements without restricting research to the existing implementation.
+Hazard markings should be integrated into the architecture rather than appearing as oversized flat yellow rectangles.
 
-Potential research directions include:
+Do not make every structure excessively damaged, rusty or dirty. Intact military installations should look operational and maintained.
 
-- Dynamic, relevance-aware context allocation.
-- Information-preserving context compression.
-- Hierarchical and structured memory representations.
-- Adaptive reasoning depth and inference budgets.
-- Uncertainty-aware tool selection.
-- Dependency-aware parallel execution.
-- Adaptive task decomposition.
-- State-aware planning and replanning.
-- Independent verification mechanisms.
-- Intelligent checkpointing and rollback.
-- Dynamic model routing.
-- Evidence-based termination criteria.
-- Failure detection and recovery.
-- Elimination of redundant inference and tool calls.
+Use shared texture atlases, baked surface detail and reusable material resources. Preserve separate Neon objects where required.
 
-These are potential research directions, not predetermined solutions. Discover additional architectural opportunities through first-principles analysis.
+## 5. Full Library Coverage
 
-Avoid introducing architectural complexity unless its contribution can be demonstrated.
+Polish all 103 existing pieces, including the original 23 installed assets and the 80 expansion assets:
 
-## 4. Context and Information Optimization
+- Walls and architectural components.
+- Damaged and breached variants.
+- Ramps, stairs, ladders and catwalks.
+- Industrial utilities and mechanical infrastructure.
+- Defensive installations and yard equipment.
+- Rubble and battlefield debris.
+- Miscellaneous structural variants.
 
-Treat the model's context window as a constrained information channel rather than an unstructured transcript.
+Damage must appear physically convincing, incorporating displaced armor, fractured structural members, exposed internal construction and localized debris where appropriate.
 
-Investigate how to maximize task-relevant information per token while minimizing:
+Damaged variants must retain their original placement contracts and remain interchangeable with intact components.
 
-- Irrelevant historical information.
-- Redundant observations.
-- Information degradation during compaction.
-- Recency bias.
-- Context fragmentation.
-- Loss of architectural and implementation constraints.
-- Interference between unrelated reasoning trajectories.
+Do not apply a single generic detailing procedure indiscriminately across the library. Each asset category requires deliberate artistic treatment.
 
-Develop mechanisms that determine what information should be retained, retrieved, compressed, reconstructed, or discarded based on its expected contribution to future decisions.
+## 6. Modular Compatibility
 
-Distinguish between information that is merely semantically similar and information that is causally relevant to solving the task.
+Preserve all existing technical contracts:
 
-## 5. Reasoning and Decision Optimization
+- Standard module: 14.28 × 1.4 × 10 studs.
+- Existing half-width and half-height conventions.
+- Bottom-centre pivots and documented special pivot exceptions.
+- Existing grid alignment, orientation and coordinate conversion.
+- Asset identifiers and `Kit_BK` naming conventions.
+- Generator attachment positions and assembly interfaces.
+- Traversal clearances, collision requirements and functional openings.
+- Compatibility with future interiors without implementing them now.
 
-Investigate whether the harness can improve model reasoning by changing the structure of the computational process surrounding inference.
+Decorative geometry must not introduce unintended gaps, overlaps, obstructed passageways, inaccessible stairs or incorrect snapping.
 
-Explore mechanisms that enable the agent to:
+Preserve independently moving components and existing functional interfaces.
 
-- Recognize uncertainty and incomplete information.
-- Distinguish assumptions from verified facts.
-- Identify when additional investigation has positive expected value.
-- Detect contradictions and invalid intermediate conclusions.
-- Allocate more computation to difficult or consequential decisions.
-- Avoid premature convergence.
-- Recover from incorrect reasoning trajectories.
-- Independently verify implementation correctness.
-- Determine when further reasoning has diminishing marginal returns.
+## 7. Extreme Performance Optimization
 
-Do not assume that additional agents, additional reasoning passes, or longer contexts inherently improve performance.
+Visual quality must come primarily from artistic craftsmanship, silhouette design, baked materials and intelligent geometry allocation—not excessive polygon counts.
 
-Every additional computational operation should be justified by its expected marginal utility.
+Use the following provisional LOD0 triangle targets, increasing them only where measurable visual improvements justify the additional cost.
 
-## 6. Empirical Research and Falsification
+| Asset category | Target triangles per asset |
+|---|---:|
+| Standard walls and floors | 150–450 |
+| Complex walls and gates | 400–900 |
+| Damaged structural modules | 400–1,000 |
+| Stairs, ramps and catwalks | 200–700 |
+| Small utility props | 80–350 |
+| Large industrial utilities | 350–1,200 |
+| Defensive equipment | 300–1,200 |
+| Gatehouses and bunker modules | 700–1,800 |
+| Rubble and debris | 100–500 |
+| Complex radar and machinery | 600–1,800 |
 
-Establish a reproducible baseline using the unmodified Pi harness.
+Where supported by the runtime architecture, target approximately 50% geometry reduction for LOD1 and 80–90% for LOD2.
 
-Construct a comprehensive evaluation framework encompassing:
+Additional requirements:
 
-- Repository-level software engineering.
-- Complex architectural design.
-- Multi-file implementation.
-- Debugging and fault localization.
-- Long-horizon autonomous tasks.
-- Mathematical reasoning.
-- Instruction adherence.
-- Context retention.
-- Tool-use reliability.
-- Recovery from unexpected failures.
+- Remove permanently hidden and redundant geometry.
+- Bake small details rather than modeling them.
+- Minimize material slots, texture memory, MeshPart counts and rendering overhead.
+- Consolidate static geometry within individual modules where appropriate.
+- Preserve separate functional, emissive and animated components.
+- Use simplified collision representations rather than detailed visual meshes.
+- Minimize transparency, overdraw, dynamic lights and expensive shadow casting.
+- Reuse mesh and texture resources across repeated instances.
+- Avoid high-poly subdivision-dependent assets.
+- Preserve streaming and modular instancing compatibility.
 
-Measure:
+Evaluate cumulative scene cost. An inexpensive individual wall can become extremely expensive when instantiated hundreds of times across a battlefield.
 
-- Verified task completion rate.
-- Functional correctness.
-- Regression frequency.
-- Token consumption.
-- API expenditure.
-- Wall-clock latency.
-- Tool-call efficiency.
-- Unnecessary model invocations.
-- Long-horizon reliability.
-- Performance degradation as task complexity increases.
+Original Xbox One and lower-end mobile performance are mandatory considerations throughout production, not a final cleanup task.
 
-Use controlled experiments, ablation studies, repeated trials, confidence intervals, and held-out evaluation tasks.
+## 8. Assembly-Level Quality
 
-Hold the underlying model constant when isolating harness improvements.
+Build representative test assemblies using the polished modules:
 
-Actively attempt to falsify architectural hypotheses. Retain negative findings and reject modifications that fail to demonstrate meaningful improvements.
+1. Guard post.
+2. Checkpoint.
+3. Supply depot.
+4. Fortified compound.
+5. Command stronghold.
 
-Do not optimize against benchmark artifacts or memorize evaluation tasks.
+Preserve their existing assembly recipes while ensuring that the finished structures look cohesive, architecturally intentional and visually distinct across all five tiers.
 
-## 7. Engineering Principles
+The command stronghold should feel monumental, heavily fortified and technologically sophisticated. Smaller installations should maintain appropriate visual complexity and functional identity.
 
-Maintain high standards of software and systems engineering:
+Inspect repeated walls, corners, rooftop transitions, tower connections, elevation changes and damaged substitutions. Eliminate obvious modular repetition through the intelligent use of existing variants.
 
-- Architectural modularity.
-- Explicit state invariants.
-- Deterministic behavior where possible.
-- Fault isolation.
-- Observability and instrumentation.
-- Reproducibility.
-- Concurrency safety.
-- Provider independence.
-- Security and permission boundaries.
-- Extensibility.
-- Minimal unnecessary abstraction.
-- Backward compatibility where it does not prevent substantive progress.
+The finished compounds should look like authored AAA-inspired military environments despite being procedurally assembled.
 
-Prefer simple mechanisms with demonstrable effectiveness over elaborate architectures supported only by theoretical speculation.
+## 9. Production and Validation
 
-Preserve Pi's lightweight characteristics where they remain advantageous, but do not treat its existing design philosophy as an inviolable constraint.
+Work from:
 
-## 8. Autonomous Research Mandate
+`C:/Users/tnguy/gf-art-build/blender/basekit/basekit_v1.blend`
 
-You have broad architectural discretion.
+Preserve the v0 rollback and create a separate versioned checkpoint before substantial modifications.
 
-You may redesign, replace, remove, or introduce components when supported by mathematical reasoning and empirical evidence.
+Maintain compatibility with the existing builders, baking scripts, export pipeline and GLB naming conventions.
 
-Do not limit the investigation to the suggestions contained in this document. Identify fundamental problems independently and pursue promising research directions even when they depart substantially from the original architecture.
+Inspect actual Blender viewport geometry and rendered previews from multiple angles. Review assets at close range, normal third-person combat distance and distant battlefield viewpoints.
 
-Do not stop after producing recommendations, documentation, or theoretical proposals.
+Do not consider the task complete merely because geometry was generated successfully. Visually inspect, critique and iteratively improve the resulting assets.
 
-Implement, instrument, benchmark, falsify, and iterate.
+Produce an asset manifest documenting triangle counts, material counts, texture usage, pivot validation and assembly compatibility. Explicitly report any assets exceeding their performance targets.
 
-Maintain a research record documenting hypotheses, mathematical formulations, experimental methodology, architectural decisions, quantitative results, negative findings, and remaining limitations.
+Where runtime testing is available, evaluate representative dense compounds for rendering, memory, collision and traversal performance. Do not claim verified device performance without actual measurements.
 
-The final deliverable must be a functioning, empirically validated harness—not merely an architectural proposal.
+Complete the heavy artistic polish and validated exports before proceeding to the separately planned final polish, Roblox upload, installation and generator integration.
 
-## Ultimate Objective
+## Final Acceptance Standard
 
-Develop a mathematically grounded, computationally efficient, adaptive agent harness capable of extracting substantially greater effective intelligence from a fixed underlying language model.
+The entire modular library must exhibit premium military science-fiction art direction, sophisticated hard-surface construction, coherent material treatment and convincing structural design while retaining the efficiency of a carefully optimized game-ready asset library.
 
-The central research question is:
+Do not settle for slightly improved blockout geometry. The objective is a substantial, immediately recognizable transformation in production quality.
 
-**Given a fixed language model and a finite computational budget, what harness architecture maximizes the probability of correctly solving arbitrarily complex, long-horizon tasks?**
-
-Pursue the answer through rigorous mathematical investigation, architectural innovation, empirical falsification, and continuous engineering refinement.
+**Near-AAA craftsmanship. Low-poly economics. Full procedural compatibility.** dont stop until everything is done fully do not stop to give progress updates if your message has something like things that still need working on or things not yet done then keep going do not reprompt me until youre truly done

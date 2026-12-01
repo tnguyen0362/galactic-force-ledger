@@ -598,6 +598,49 @@ verbs.exprobe = function()
 	return table.concat(bits, " | ")
 end
 
+-- patrolprobe — ambient-pressure-layer readback: live patrols, spawn results, member positions
+verbs.patrolprobe = function()
+	local bits = {}
+	for _, k in ipairs({ "GF_InMission", "GF_PatrolLive", "GF_PatrolTarget", "GF_PatrolLastResult", "GF_PatrolsSpawnedTotal", "GF_PatrolsDespawned", "GF_PatrolSpawnBlock", "GF_PressureSurge", "GF_ObjectiveComplete", "GF_AnchorObjective", "GF_AnchorExtraction" }) do
+		table.insert(bits, k .. "=" .. tostring(workspace:GetAttribute(k)))
+	end
+	local actors = workspace:FindFirstChild("ActiveActors")
+	local patrolModels = {}
+	if actors then
+		for _, m in ipairs(actors:GetChildren()) do
+			if m:IsA("Model") and m:GetAttribute("GF_Patrol") == true and m:GetAttribute("Dead") ~= true then
+				table.insert(patrolModels, m)
+			end
+		end
+	end
+	table.insert(bits, "patrolBodies=" .. #patrolModels)
+	local plr = Players:GetPlayers()[1]
+	local root = plr and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+	if root and #patrolModels > 0 then
+		local closest, cd = nil, math.huge
+		for _, m in ipairs(patrolModels) do
+			local pp = m.PrimaryPart or m:FindFirstChild("HumanoidRootPart")
+			if pp then
+				local d = (pp.Position - root.Position).Magnitude
+				if d < cd then cd = d closest = pp.Position end
+			end
+		end
+		if closest then
+			table.insert(bits, string.format("closestPatrol=%.0f,%.0f,%.0f dist=%.0f", closest.X, closest.Y, closest.Z, cd))
+		end
+	end
+	return table.concat(bits, " | ")
+end
+
+-- patrolforce — force a patrol spawn attempt right now regardless of the timer (testing)
+verbs.patrolforce = function()
+	local svc = ServerScriptService.GF.Services:FindFirstChild("PatrolService")
+	if not svc then return "no_module" end
+	local PatrolService = require(svc)
+	if not PatrolService.debugSpawn then return "no_debug_hook" end
+	return "force=" .. tostring(PatrolService.debugSpawn())
+end
+
 
 task.spawn(function()
 	while true do

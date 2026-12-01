@@ -49,6 +49,15 @@ local STRAFE_DAMAGE = 14
 local STRAFE_RADIUS = 9
 local DEPART_DIST = 850
 
+-- post-objective surge (HD2 case study 2026-12-01): once the primary is done the enemy commits —
+-- the global cooldown between reinforcement events halves for the rest of the mission.
+local function cooldownSeconds(): number
+	if Workspace:GetAttribute("GF_ObjectiveComplete") == true then
+		return COOLDOWN * 0.5
+	end
+	return COOLDOWN
+end
+
 -- ---------------------------------------------------------------------------
 -- state
 -- ---------------------------------------------------------------------------
@@ -517,7 +526,7 @@ local function completeChannel(officer: Model, flarePos: Vector3)
 	channeling = nil
 	eventActive = true
 	eventsFired += 1
-	cooldownUntil = os.clock() + COOLDOWN
+	cooldownUntil = os.clock() + cooldownSeconds()
 	launchFlare(flarePos)
 	Workspace:SetAttribute("GF_ReinfState", "flare_up")
 	Workspace:SetAttribute("GF_ReinfCount", eventsFired)
@@ -764,7 +773,7 @@ function ReinforcementService.debugFireAt(position: Vector3)
 	end
 	eventsFired += 1
 	eventActive = true
-	cooldownUntil = os.clock() + COOLDOWN
+	cooldownUntil = os.clock() + cooldownSeconds()
 	launchFlare(position)
 	Workspace:SetAttribute("GF_ReinfState", "flare_up")
 	missionEvent("NORTH STAR COMMAND: Ascendancy flare sighted — gunship inbound, 15 seconds.", "warning")

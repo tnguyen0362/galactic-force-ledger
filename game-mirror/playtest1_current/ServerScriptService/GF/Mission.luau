@@ -228,6 +228,10 @@ ExtractionService.start()
 local DownedService = require(Services.DownedService)
 DownedService.start()
 require(Services.AppearanceService).start()
+-- ambient pressure layer (2026-12-01): patrols hunt independently of player noise. self-gates on
+-- GF_InMission, so an unconditional start is safe in every boot configuration — inert in the
+-- lobby, live wherever a mission actually runs. design: docs/ai-rework/07 + runbook 08.
+require(Services.PatrolService).start()
 -- Phase 2 world: seeded terrain first, then all dressing sits on it.
 local TerrainService = require(Services.TerrainService)
 -- Battlefield mode (GF_BattlefieldGen): anchors come from the generated plan — LZ/primary
