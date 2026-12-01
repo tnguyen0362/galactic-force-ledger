@@ -49,7 +49,7 @@ MovementService.start()
 EnemyService.start()
 require(script.Parent.Services.GFTelemetry).start()
 require(script.Parent.Services.HackingService).start()
-require(script.Parent.Services.OptionalService).start()
+-- OptionalService retired 2026-12-01 (owner): informal interaction sites read as optional-objective clutter
 require(script.Parent.Services.CacheService).start()
 require(script.Parent.Services.BastionTank).start()
 require(script.Parent.Services.LeviathanWalker).start()
