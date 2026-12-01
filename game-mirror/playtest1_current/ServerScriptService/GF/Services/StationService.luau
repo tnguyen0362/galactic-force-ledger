@@ -1606,7 +1606,11 @@ function StationService.deploy(player: Player, missionDifficulty: string?, templ
 	-- place exists, deployment teleports the player into a mission server carrying the intent
 	-- contract, instead of repositioning inside this shared place. Everything below is the
 	-- legacy in-place path and stays authoritative until the flag flips.
-	if workspace:GetAttribute("GF_PlaceSplitLive") == true then
+	-- Studio isolation (owner directive 2026-12-01): the cross-place teleport physically
+	-- restarts the Studio session into the other published place — verified chaos: extraction
+	-- return teleported a Missions-window playtest into the lobby, and the pod deploy back.
+	-- In Studio the in-place deploy path below is the whole story; production is unchanged.
+	if workspace:GetAttribute("GF_PlaceSplitLive") == true and not game:GetService("RunService"):IsStudio() then
 		local missionPlaceId = workspace:GetAttribute("GF_MissionPlaceId")
 		if type(missionPlaceId) == "number" and missionPlaceId > 0 and missionPlaceId ~= game.PlaceId then
 			-- squad-coherent deploy: every member crosses with ONE shared intent contract —

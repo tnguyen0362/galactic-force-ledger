@@ -14,6 +14,12 @@ local Workspace = game:GetService("Workspace")
 local ReturnTeleportService = {}
 
 function ReturnTeleportService.enabled(): boolean
+	-- Studio isolation (owner directive 2026-12-01: lobby stays in lobby, missions stay in
+	-- missions): cross-place teleports in Studio restart the play session with full reloads
+	-- and drop the contract handoff — the extraction return must use the local fallback.
+	if game:GetService("RunService"):IsStudio() then
+		return false
+	end
 	local lobbyId = Workspace:GetAttribute("GF_LobbyPlaceId")
 	return type(lobbyId) == "number" and lobbyId > 0 and lobbyId ~= game.PlaceId
 end
