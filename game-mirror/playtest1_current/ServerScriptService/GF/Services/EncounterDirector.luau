@@ -34,6 +34,7 @@ local ALERT_DECAY_PER_S = 2.0
 local ALERT_DECAY_LOCKDOWN_PER_S = 0.8
 local SPAWN_MIN_PLAYER_DIST = 65
 local SPAWN_MAX_PLAYER_DIST = 140
+local SPAWN_RELAXED_MAX_DIST = 210 -- fallback band: far enough that pop-in is imperceptible
 local WAVE_TELEGRAPH_LEAD = 7
 local WAVE_MIN_INTERVAL = 18
 local WAVE_MAX_INTERVAL = 34
@@ -321,7 +322,7 @@ local function isChaseFeed(position: Vector3): boolean
 	return false
 end
 
-function EncounterDirector.isSpawnPointValid(position: Vector3): boolean
+function EncounterDirector.isSpawnPointValid(position: Vector3, relaxed: boolean?): boolean
 	if isChaseFeed(position) then
 		return false
 	end
@@ -337,16 +338,22 @@ function EncounterDirector.isSpawnPointValid(position: Vector3): boolean
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root and player:GetAttribute("GF_Aboard") ~= true and (not anyParticipant or player:GetAttribute("GF_MissionParticipant") == true) then
 			local dist = (root.Position - position).Magnitude
-			if dist < SPAWN_MIN_PLAYER_DIST or dist > SPAWN_MAX_PLAYER_DIST then
+			local maxDist = relaxed and SPAWN_RELAXED_MAX_DIST or SPAWN_MAX_PLAYER_DIST
+			if dist < SPAWN_MIN_PLAYER_DIST or dist > maxDist then
 				return false
 			end
-			local params = RaycastParams.new()
-			params.FilterType = Enum.RaycastFilterType.Exclude
-			params.FilterDescendantsInstances = { workspace:FindFirstChild("ActiveActors") }
-			local eye = root.Position + Vector3.new(0, 4, 0)
-			local hit = workspace:Raycast(eye, position + Vector3.new(0, 3, 0) - eye, params)
-			if hit == nil then
-				return false -- clean line of sight: the player would see the spawn
+			-- Beyond the pop-in perceptibility range the LOS check is waived in relaxed mode:
+			-- a squad appearing at 150+ studs in open ground reads as cresting a rise, and
+			-- refusing to spawn there stalled the entire wave economy on open terrain.
+			if not (relaxed and dist > SPAWN_MAX_PLAYER_DIST) then
+				local params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Exclude
+				params.FilterDescendantsInstances = { workspace:FindFirstChild("ActiveActors") }
+				local eye = root.Position + Vector3.new(0, 4, 0)
+				local hit = workspace:Raycast(eye, position + Vector3.new(0, 3, 0) - eye, params)
+				if hit == nil then
+					return false -- clean line of sight: the player would see the spawn
+				end
 			end
 		end
 	end
@@ -728,12 +735,27 @@ local function waveOriginCandidates(anchor: Vector3, phaseName: string): { Vecto
 end
 
 local function findWaveOrigin(anchor: Vector3, phaseName: string): Vector3?
+	-- Pass 1 strict: close, out-of-sight origins. Preferred — spawns stay hidden and close.
 	for _, candidate in ipairs(waveOriginCandidates(anchor, phaseName)) do
 		local ground = groundAt(candidate)
 		if ground and missionGrounded(ground) then
 			-- Quiet corridors protect the opening route. They are not safe zones during assault or extraction.
 			local quietProtected = phaseName ~= "assault" and phaseName ~= "extraction" and insideQuietZone(ground)
 			if not quietProtected and EncounterDirector.isSpawnPointValid(ground) then
+				return ground
+			end
+		end
+	end
+	-- Pass 2 relaxed: far origins where pop-in is imperceptible. Open terrain must not stall
+	-- the wave economy — pressure is the design, the camping-player-win is preserved by range.
+	for _ = 1, 12 do
+		local angle = math.random() * math.pi * 2
+		local radius = 150 + math.random() * 50
+		local candidate = anchor + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+		local ground = groundAt(candidate)
+		if ground and missionGrounded(ground) then
+			local quietProtected = phaseName ~= "assault" and phaseName ~= "extraction" and insideQuietZone(ground)
+			if not quietProtected and EncounterDirector.isSpawnPointValid(ground, true) then
 				return ground
 			end
 		end
