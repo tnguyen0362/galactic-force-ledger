@@ -228,8 +228,8 @@
   "grip_contact_ok": false
  },
  "RL09": {
-  "primary_to_geometry": 0.095,
-  "support_to_geometry": 0.046,
+  "primary_to_geometry": 0.083,
+  "support_to_geometry": 0.063,
   "magazine_to_mag_geometry": null,
   "poses": {
    "ready": {

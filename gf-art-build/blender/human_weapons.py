@@ -223,29 +223,48 @@ def gl22(c):
 
 
 def rl09(c):
+    """RL-09 Atlas v2: sci-fi shoulder launcher. Hex armoured body, energy coil rings, flared venturi, visible warhead."""
     body = []
     zc = 0.06
-    R = 0.115
-    body.append(tube('Tube', -0.62, 2.00, R, R, 'graphite', c, z=zc, seg=16))
-    body.append(tube('TubeRear', -0.84, -0.60, 0.150, R, 'steel', c, z=zc, seg=16))
-    body.append(tube('TubeRearRing', -0.68, -0.60, 0.158, 0.158, 'navy', c, z=zc, seg=16))
-    body.append(tube('MuzzleBell', 1.98, 2.18, R, 0.150, 'graphite', c, z=zc, seg=16))
-    body.append(tube('Warhead', 1.96, 2.30, 0.080, 0.016, 'steel', c, z=zc, seg=10))
-    for nm, y in (('RingA', -0.15), ('RingB', 0.45), ('RingC', 1.20), ('RingD', 1.72)):
-        body.append(tube(nm, y, y + 0.10, 0.128, 0.128, 'navy', c, z=zc, seg=16))
-    body.append(tube('RingGold', 0.80, 0.83, 0.129, 0.129, 'gold', c, z=zc, seg=16))
-    body.append(tube('RingGold2', 1.45, 1.48, 0.129, 0.129, 'gold', c, z=zc, seg=16))
-    body.append(slab('SightRail', [(-0.10, 0.165), (-0.10, 0.205), (1.20, 0.205), (1.20, 0.165)], -0.036, 0.036, 'ceramic', c, bevel=0.004))
-    body.append(slab('Sight', [(0.10, 0.205), (0.10, 0.265), (0.16, 0.295), (0.34, 0.295), (0.40, 0.265), (0.40, 0.205)], -0.040, 0.040, 'graphite', c, bevel=0.004))
-    body.append(slab('LensF', [(0.40, 0.220), (0.40, 0.270), (0.408, 0.270), (0.408, 0.220)], -0.028, 0.028, 'cyan', c))
-    body.append(slab('SideModule', [(0.30, 0.02), (0.30, 0.15), (0.62, 0.15), (0.66, 0.08), (0.62, 0.02)], 0.105, 0.165, 'navy', c, bevel=0.004))
-    body.append(slab('SideLED', [(0.34, 0.07), (0.34, 0.09), (0.50, 0.09), (0.50, 0.07)], 0.165, 0.170, 'cyan', c))
-    body.append(slab('GripHousing', [(-0.30, -0.02), (-0.30, -0.075), (0.10, -0.075), (0.10, -0.02)], -0.050, 0.050, 'graphite', c, bevel=0.004))
-    body.append(slab('Grip', [(-0.19, -0.07), (-0.07, -0.07), (-0.14, -0.30), (-0.26, -0.28)], -0.044, 0.044, 'polymer', c, bevel=0.005))
-    body.append(slab('TriggerGuard', [(0.0, -0.075), (0.17, -0.075), (0.17, -0.13), (0.14, -0.13), (0.12, -0.10), (0.0, -0.10)], -0.011, 0.011, 'graphite', c))
-    body.append(slab('ForeBracket', [(0.40, -0.04), (0.60, -0.04), (0.60, -0.09), (0.40, -0.09)], -0.040, 0.040, 'graphite', c, bevel=0.003))
-    body.append(slab('Foregrip', [(0.44, -0.085), (0.54, -0.085), (0.55, -0.23), (0.45, -0.23)], -0.032, 0.032, 'polymer', c, bevel=0.004))
-    body.append(slab('ShoulderPad', [(-0.46, 0.0), (-0.46, -0.14), (-0.18, -0.14), (-0.18, 0.0)], -0.064, 0.064, 'navy', c, bevel=0.005))
-    body.append(slab('PadSoft', [(-0.475, -0.005), (-0.475, -0.135), (-0.46, -0.135), (-0.46, -0.005)], -0.062, 0.062, 'polymer', c))
-    markers(c, (0, -0.12, -0.18), (0, 0.50, -0.08), (0, -0.05, -0.10), (0, 2.30, zc), (0.0, 0.0, 0.0))
+    # rear venturi + tail
+    body.append(tube('Venturi', -0.92, -0.58, 0.20, 0.13, 'steel', c, z=zc, seg=12))
+    body.append(tube('VenturiCore', -0.925, -0.90, 0.15, 0.15, 'polymer', c, z=zc, seg=12))
+    body.append(tube('VenturiRing', -0.70, -0.64, 0.205, 0.205, 'navy', c, z=zc, seg=12))
+    body.append(tube('Tail', -0.58, -0.30, 0.150, 0.150, 'graphite', c, z=zc, seg=8))
+    # main hex body
+    body.append(tube('Body', -0.30, 1.00, 0.140, 0.140, 'graphite', c, z=zc, seg=6))
+    body.append(slab('TopPlate', [(-0.20, 0.205), (0.92, 0.205), (1.00, 0.185), (-0.14, 0.185)], -0.072, 0.072, 'ceramic', c, bevel=0.004))
+    for s_ in (1, -1):
+        xa, xb = (0.118, 0.136) if s_ > 0 else (-0.136, -0.118)
+        body.append(slab('SidePlate%s' % ('R' if s_ > 0 else 'L'), [(-0.10, 0.02), (-0.10, 0.10), (0.80, 0.11), (0.92, 0.06), (0.80, 0.015)], xa, xb, 'ceramic', c, bevel=0.003))
+    # energy coil rings
+    for k, y in enumerate((0.12, 0.34, 0.56, 0.78)):
+        body.append(tube('CoilRing%d' % k, y, y + 0.07, 0.158, 0.158, 'navy', c, z=zc, seg=12))
+        body.append(tube('CoilGlow%d' % k, y + 0.07, y + 0.085, 0.162, 0.162, 'cyan', c, z=zc, seg=12))
+    # forward flare, muzzle crown, warhead
+    body.append(tube('Flare', 1.00, 1.42, 0.140, 0.215, 'navy', c, z=zc, seg=6))
+    body.append(tube('Crown', 1.42, 1.60, 0.215, 0.225, 'graphite', c, z=zc, seg=12))
+    body.append(tube('CrownGlow', 1.60, 1.625, 0.205, 0.205, 'cyan', c, z=zc, seg=12))
+    body.append(tube('WarheadBody', 1.30, 1.84, 0.110, 0.110, 'steel', c, z=zc, seg=10))
+    body.append(tube('WarheadBand', 1.66, 1.72, 0.118, 0.118, 'gold', c, z=zc, seg=10))
+    body.append(tube('WarheadNose', 1.84, 2.14, 0.110, 0.012, 'ceramic', c, z=zc, seg=10))
+    # top sensor pod
+    body.append(slab('PodMount', [(0.18, 0.205), (0.18, 0.235), (0.60, 0.235), (0.60, 0.205)], -0.040, 0.040, 'graphite', c))
+    body.append(slab('Pod', [(0.20, 0.235), (0.20, 0.30), (0.26, 0.335), (0.52, 0.335), (0.60, 0.30), (0.60, 0.235)], -0.052, 0.052, 'navy', c, -0.044, 0.044, bevel=0.005))
+    body.append(slab('PodLens', [(0.60, 0.245), (0.60, 0.30), (0.612, 0.30), (0.612, 0.245)], -0.034, 0.034, 'cyan', c))
+    # right battery pack, left sensor boom
+    body.append(slab('Battery', [(0.00, -0.04), (0.00, 0.11), (0.62, 0.11), (0.70, 0.05), (0.62, -0.04)], 0.140, 0.215, 'navy', c, bevel=0.004))
+    body.append(slab('BatteryGlow', [(0.10, 0.03), (0.10, 0.045), (0.54, 0.045), (0.54, 0.03)], 0.215, 0.222, 'cyan', c))
+    body.append(slab('Boom', [(0.50, 0.04), (0.50, 0.095), (1.00, 0.095), (1.04, 0.07), (1.00, 0.04)], -0.200, -0.140, 'graphite', c, bevel=0.003))
+    body.append(slab('BoomLED', [(0.98, 0.055), (0.98, 0.08), (1.05, 0.08), (1.05, 0.055)], -0.205, -0.140, 'cyan', c))
+    # underside: grip block, grip, trigger guard, foregrip, shoulder rest
+    body.append(slab('GripHousing', [(-0.32, -0.07), (-0.32, -0.125), (0.14, -0.125), (0.14, -0.07)], -0.050, 0.050, 'graphite', c, bevel=0.004))
+    body.append(slab('Grip', [(-0.20, -0.12), (-0.07, -0.12), (-0.14, -0.33), (-0.27, -0.31)], -0.044, 0.044, 'polymer', c, bevel=0.005))
+    body.append(slab('TriggerGuard', [(0.0, -0.125), (0.18, -0.125), (0.18, -0.19), (0.15, -0.19), (0.13, -0.16), (0.0, -0.16)], -0.011, 0.011, 'graphite', c))
+    body.append(slab('ForeBracket', [(0.40, -0.07), (0.62, -0.07), (0.62, -0.12), (0.40, -0.12)], -0.040, 0.040, 'graphite', c, bevel=0.003))
+    body.append(slab('Foregrip', [(0.44, -0.115), (0.55, -0.115), (0.56, -0.27), (0.45, -0.27)], -0.032, 0.032, 'polymer', c, bevel=0.004))
+    body.append(slab('ShoulderRest', [(-0.55, -0.08), (-0.55, -0.20), (-0.30, -0.20), (-0.30, -0.08)], -0.062, 0.062, 'navy', c, bevel=0.005))
+    body.append(slab('RestPad', [(-0.57, -0.085), (-0.57, -0.195), (-0.55, -0.195), (-0.55, -0.085)], -0.060, 0.060, 'polymer', c))
+    body.append(slab('MarkGold', [(-0.08, 0.205), (-0.08, 0.215), (0.12, 0.215), (0.12, 0.205)], -0.030, 0.030, 'gold', c))
+    markers(c, (0, -0.12, -0.18), (0, 0.50, -0.08), (0, -0.05, -0.10), (0, 1.70, zc), (0.0, 0.0, 0.0))
     return body, []
