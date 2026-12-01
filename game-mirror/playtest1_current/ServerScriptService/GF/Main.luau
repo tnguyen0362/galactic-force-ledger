@@ -48,7 +48,6 @@ VitalsService.start()
 CombatService.start()
 MovementService.start()
 EnemyService.start()
-ReinforcementService.start()
 require(script.Parent.Services.GFTelemetry).start()
 require(script.Parent.Services.HackingService).start()
 -- OptionalService retired 2026-12-01 (owner): informal interaction sites read as optional-objective clutter

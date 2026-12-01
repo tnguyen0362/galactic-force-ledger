@@ -788,4 +788,11 @@ end)
 Workspace:SetAttribute("GF_ReinfState", "idle")
 Workspace:SetAttribute("GF_ReinfCount", 0)
 
+-- self-start on load. Main.luau's boot chain dies at line 37 in every session (pre-existing:
+-- StationPods module is absent from the place, the require errors, and every line after it —
+-- including all service .start() calls — never executes; "boot: services online" has never
+-- printed). The require line itself runs before the death line, so a module that starts itself
+-- is the only bootstrap that survives.
+ReinforcementService.start()
+
 return ReinforcementService
