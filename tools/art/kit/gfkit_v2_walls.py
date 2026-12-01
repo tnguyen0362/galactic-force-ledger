@@ -8,6 +8,14 @@ from gfkit_v2 import (W, T, H, PIECES, BUDGET, piece, box, rbox, cyl, _obj_va, c
 
 
 # ---------------------------------------------------------------- wall chassis
+
+def infill(r, p, cx, w, z0, z1, depth=0.11):
+    """Panel plate filling a bay around an opening, so the frame core never shows."""
+    if z1 - z0 < 0.12:
+        return
+    recess(r, p, "BK_Panel", cx, (z0 + z1) / 2, w, z1 - z0, -T / 2 - 0.06, -T / 2 + 0.15,
+           depth=depth, rim=0.14, side=-1)
+
 def bay_centers(w, bays, post_w=1.15, posts=True):
     inner = w - (2 * post_w + 0.5 if posts else 0.5)
     seg = inner / bays
@@ -116,25 +124,28 @@ def _(r):
 
 @piece("walls", "Wall_Window", "armour wall with recessed observation window", (300, 620))
 def _(r):
-    zc, centers, seg = wall_chassis(r, "ww", bays=3)
+    zc, centers, seg = wall_chassis(r, "ww", bays=3, omit=(1,))
     housing(r, "ww_win", "BK_Frame", "BK_Glass", centers[1], 6.2, seg - 0.30, 2.5, -T / 2 - 0.06, depth=0.40)
+    infill(r, "ww_low", centers[1], seg - 0.16, 1.42, 4.95)
+    infill(r, "ww_high", centers[1], seg - 0.16, 7.45, 8.94)
     cbox(r, "ww_brow", "BK_Frame", centers[1] - seg / 2 + 0.02, centers[1] + seg / 2 - 0.02,
          -T / 2 - 0.28, -T / 2 - 0.05, 7.62, 7.92, ch=0.05)
 
 
 @piece("walls", "Wall_Window_Wide", "wide horizontal window band", (400, 900))
 def _(r):
-    zc, centers, seg = wall_chassis(r, "wwg", bays=3, bay_z1=8.0)
+    zc, centers, seg = wall_chassis(r, "wwg", bays=3, omit=(0, 1, 2), bay_z1=8.0)
     housing(r, "wwg_win", "BK_Frame", "BK_Glass", 0.0, 6.4, W - 2.9, 2.9, -T / 2 - 0.06, depth=0.42)
     for i, hx in enumerate([-4.2, 0.0, 4.2]):
         cbox(r, "wwg_mull%d" % i, "BK_Frame", hx - 0.11, hx + 0.11, -T / 2 - 0.30, -T / 2 - 0.08,
              4.95, 7.85, ch=0.04)
     cbox(r, "wwg_brow", "BK_Frame", -W / 2 + 1.3, W / 2 - 1.3, -T / 2 - 0.30, -T / 2 - 0.05, 7.86, 8.16, ch=0.05)
+    infill(r, "wwg_low", 0.0, W - 2.6, 1.42, 4.95)
 
 
 @piece("walls", "Wall_Window_Slit", "firing slit, deep reveal", (250, 550))
 def _(r):
-    zc, centers, seg = wall_chassis(r, "wsl", bays=3)
+    zc, centers, seg = wall_chassis(r, "wsl", bays=3, omit=(1,))
     hw = 3.6
     xa, xb, za, zb = -hw / 2, hw / 2, 5.55, 6.45
     yf = -T / 2 - 0.06
@@ -148,6 +159,8 @@ def _(r):
         "head": (xa - 0.18, xb + 0.18, zb - 0.02, zb + 0.26),
     }.items():
         cbox(r, "wsl_" + tag, "BK_Frame", bx0, bx1, yf - 0.13, yf, bz0, bz1, ch=0.05)
+    infill(r, "wsl_low", centers[1], seg - 0.16, 1.42, 5.53)
+    infill(r, "wsl_high", centers[1], seg - 0.16, 6.47, 8.94)
 
 
 @piece("walls", "Wall_Vent", "louvre bank wall", (300, 700))
@@ -166,9 +179,12 @@ def _(r):
 
 @piece("walls", "Wall_Door_Small", "armoured man-door with light", (350, 750))
 def _(r):
-    zc, centers, seg = wall_chassis(r, "wds", bays=3)
+    zc, centers, seg = wall_chassis(r, "wds", bays=3, omit=(1,))
     door_opening(r, "wds_door", centers[1], 3.5, 1.30, 6.4)
     box(r, "wds_light", "BK_Glow", centers[1] - 0.9, centers[1] + 0.9, -T / 2 - 0.20, -T / 2 - 0.13, 7.04, 7.20)
+    infill(r, "wds_left", centers[1] - seg / 2 + 0.45, seg / 2 - 0.65, 1.42, 8.94)
+    infill(r, "wds_right", centers[1] + seg / 2 - 0.45, seg / 2 - 0.65, 1.42, 8.94)
+    infill(r, "wds_top", centers[1], seg - 0.16, 6.75, 8.94)
 
 
 @piece("walls", "Door_Frame", "freestanding portal frame", (300, 700))
