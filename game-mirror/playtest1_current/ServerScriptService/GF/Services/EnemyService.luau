@@ -1180,6 +1180,17 @@ local function tickActor(model: Model, actor: any, dt: number)
 	if EnemyService.isStunned(model) then
 		return
 	end
+	-- ReinforcementService signal channel: a unit mid-flare (or mid-fast-drop descent) holds
+	-- position and takes no combat actions. Same consumption pattern as EMPStunUntil.
+	do
+		local signalUntil = model:GetAttribute("GF_SignalUntil")
+		if type(signalUntil) == "number" then
+			if os.clock() < signalUntil then
+				return
+			end
+			model:SetAttribute("GF_SignalUntil", nil)
+		end
+	end
 	tickScoutBeacon(model, actor, def)
 	local origin = root.Position
 	tickSuppression(actor, dt)
@@ -1216,6 +1227,20 @@ local function tickActor(model: Model, actor: any, dt: number)
 	end
 	actor.nearestPlayerDist = nearestPlayerDist
 	local target, targetDist = perceiveTargets(model, origin, def, actor, dt)
+	-- Reinforcement flare evaluation (ReinforcementService): only the squad's commander, throttled.
+	if actor.squad and actor.squad.commander == model then
+		local considerNow = os.clock()
+		if considerNow >= (actor.nextSignalConsider or 0) then
+			actor.nextSignalConsider = considerNow + 2.5
+			local rsMod = script.Parent:FindFirstChild("ReinforcementService")
+			if rsMod then
+				local ok, rs = pcall(require, rsMod)
+				if ok and type(rs) == "table" and rs.considerSignal then
+					pcall(rs.considerSignal, model, actor)
+				end
+			end
+		end
+	end
 	-- Movement noise: sprinting/nearby footsteps create an approximate auditory cue. This is
 	-- deliberately throttled and fuzzy; hearEvent owns the spatial error and never upgrades itself
 	-- into visual-quality knowledge.
