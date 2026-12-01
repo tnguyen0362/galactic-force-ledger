@@ -1809,6 +1809,11 @@ function StationService.start()
 			return
 		end
 	end
+	-- build synchronously: the station historically appeared only via Main's 6s safety-net
+	-- fallback — start() wired handlers but never built, so any boot where the fallback lost
+	-- its race (or its gate misread) left players standing on an invisible brick in empty sky
+	-- (verified live 2026-12-01). build() is idempotent — the fallback stays harmless.
+	StationService.build()
 	task.spawn(function()
 		while true do
 			task.wait(1)
