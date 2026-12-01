@@ -69,8 +69,9 @@ implements the whole channel/flare/gunship loop. Do not rebuild.
 
 ## Verification protocol (execute when Studio reopens)
 
-1. Inject the 5 files into the Missions Edit datamodel. PatrolService is a NEW ModuleScript:
-   create Instance.new("ModuleScript") Name="PatrolService" parented to GF.Services, set Source.
+1. Inject the 5 files into the Missions Edit datamodel: run gf-inject/inject_pressure_layer.lua
+   via execute_luau in the Edit datamodel (one shot: creates the PatrolService ModuleScript
+   correctly — it must be CREATED, not just sourced — and sets all other sources).
 2. Start playtest in Missions instance. Console must show no require errors.
 3. Wait for arrival release (player on ground). GFDevCmd "patrolforce|" → expect
    "force=spawned_N". Then "patrolprobe|" → GF_PatrolsSpawnedTotal>=1, patrolBodies>=2,
