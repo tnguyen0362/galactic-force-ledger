@@ -602,12 +602,28 @@ local function beginChannel(officer: Model)
 end
 
 -- ---------------------------------------------------------------------------
--- the decision: called from EnemyService's brain tick for squad commanders.
--- A squad screams for help when it is being whittled down in contact — never as an opener,
--- never for free. The flare is a desperation move, which is what makes killing the officer
--- in time feel like a clutch.
+-- the decision: self-scanning loop (redesign after live verification 2026-12-01).
+-- The original integration hooked EnemyService.tickActor per-commander — and never fired in
+-- practice (lastSignalResult pinned at "none" despite the hook confirmed in running code,
+-- brains ticking clean, commander assignment verified). Root cause never isolated; the
+-- integration itself was the fragility. The service now owns its scan end-to-end: squad
+-- blackboards are the single source of truth for pressure (recentLosses) and contact
+-- (reportedTargets freshness), both directly inspectable, and no per-actor hook can silently
+-- starve the trigger again. EnemyService keeps only the GF_SignalUntil freeze leaf-check.
 -- ---------------------------------------------------------------------------
-function ReinforcementService.considerSignal(model: Model, actor: any)
+local npcSquadsCache: any = nil
+local function npcSquads(): any
+	if npcSquadsCache == nil then
+		local ok, mod = pcall(require, script.Parent:FindFirstChild("NPCSquads"))
+		npcSquadsCache = if ok then mod else false
+	end
+	if npcSquadsCache == false then
+		return nil
+	end
+	return npcSquadsCache
+end
+
+local function scanForSignals()
 	local now = os.clock()
 	if now < cooldownUntil then
 		lastSignalResult = "cooldown"
@@ -621,17 +637,81 @@ function ReinforcementService.considerSignal(model: Model, actor: any)
 		lastSignalResult = "busy"
 		return
 	end
+	if Workspace:GetAttribute("GF_InMission") == false then
+		lastSignalResult = "not_in_mission"
+		return
+	end
+	local squads = npcSquads()
+	if not squads then
+		lastSignalResult = "no_squads_module"
+		return
+	end
+	if liveHostileCount() >= POPULATION_SOFT_CAP then
+		lastSignalResult = "popcap"
+		return
+	end
+	local aa = Workspace:FindFirstChild("ActiveActors") or Workspace:FindFirstChild("Hostiles")
+	if not aa then
+		return
+	end
+	local scanned = 0
+	for _, model in ipairs(aa:GetChildren()) do
+		if model:IsA("Model") and not model:GetAttribute("Dead") then
+			local sq = squads.squadOf(model)
+			if sq and sq.commander == model then
+				scanned += 1
+				-- pressure: the squad has bled recent casualties AND has live contact.
+				-- No contact, no panic — the flare is a desperation move, never an opener.
+				if (sq.recentLosses or 0) >= MIN_SQUAD_LOSSES then
+					local hasContact = false
+					for player, report in pairs(sq.reportedTargets) do
+						if player.Character and (now - (report.observedAt or 0)) < 12 then
+							hasContact = true
+							break
+						end
+					end
+					if hasContact then
+						lastSignalResult = "signal_fired"
+						beginChannel(model)
+						return -- one channel at a time, always
+					else
+						lastSignalResult = "no_contact"
+					end
+				else
+					lastSignalResult = "not_pressured"
+				end
+			end
+		end
+	end
+	if scanned == 0 then
+		lastSignalResult = "no_commanders"
+	end
+end
+
+task.spawn(function()
+	while true do
+		task.wait(CONSIDER_THROTTLE)
+		local ok, err = pcall(scanForSignals)
+		if not ok then
+			warn("[GF] reinforcement scan error: " .. tostring(err))
+		end
+	end
+end)
+
+-- kept as a public entry point for dev harnesses/tests; the organic path is the scan above.
+function ReinforcementService.considerSignal(model: Model, actor: any)
+	local now = os.clock()
+	if now < cooldownUntil or eventsFired >= MAX_EVENTS_PER_MISSION or channeling or eventActive then
+		return
+	end
 	if model:GetAttribute("Dead") then
 		return
 	end
-	local squad = actor.squad
+	local squad = actor and actor.squad
 	if not squad then
-		lastSignalResult = "no_squad"
 		return
 	end
-	-- pressure: the squad has bleed recent casualties AND has live contact. No contact, no panic.
 	if (squad.recentLosses or 0) < MIN_SQUAD_LOSSES then
-		lastSignalResult = "not_pressured"
 		return
 	end
 	local hasContact = false
@@ -641,13 +721,10 @@ function ReinforcementService.considerSignal(model: Model, actor: any)
 			break
 		end
 	end
-	if not hasContact and actor.target == nil then
-		lastSignalResult = "no_contact"
+	if not hasContact and (not actor or actor.target == nil) then
 		return
 	end
-	-- population sanity: don't scream for bodies into an already-saturated field
 	if liveHostileCount() >= POPULATION_SOFT_CAP then
-		lastSignalResult = "popcap"
 		return
 	end
 	beginChannel(model)
@@ -683,6 +760,16 @@ function ReinforcementService.debugFireAt(position: Vector3)
 	end)
 	return true
 end
+
+-- per-mission reset (audit 2026-12-01): eventsFired is module state and nothing reset it —
+-- after 3 events the system would have died for the server's whole lifetime. The cap is
+-- per-mission by design, so the budget refreshes when the mission state drops.
+Workspace:GetAttributeChangedSignal("GF_InMission"):Connect(function()
+	if Workspace:GetAttribute("GF_InMission") ~= true then
+		eventsFired = 0
+		Workspace:SetAttribute("GF_ReinfCount", 0)
+	end
+end)
 
 Workspace:SetAttribute("GF_ReinfState", "idle")
 Workspace:SetAttribute("GF_ReinfCount", 0)
