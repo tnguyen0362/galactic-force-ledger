@@ -1606,11 +1606,7 @@ function StationService.deploy(player: Player, missionDifficulty: string?, templ
 	-- place exists, deployment teleports the player into a mission server carrying the intent
 	-- contract, instead of repositioning inside this shared place. Everything below is the
 	-- legacy in-place path and stays authoritative until the flag flips.
-	-- Studio isolation (owner directive 2026-12-01): the cross-place teleport physically
-	-- restarts the Studio session into the other published place — verified chaos: extraction
-	-- return teleported a Missions-window playtest into the lobby, and the pod deploy back.
-	-- In Studio the in-place deploy path below is the whole story; production is unchanged.
-	if workspace:GetAttribute("GF_PlaceSplitLive") == true and not game:GetService("RunService"):IsStudio() then
+	if workspace:GetAttribute("GF_PlaceSplitLive") == true then
 		local missionPlaceId = workspace:GetAttribute("GF_MissionPlaceId")
 		if type(missionPlaceId) == "number" and missionPlaceId > 0 and missionPlaceId ~= game.PlaceId then
 			-- squad-coherent deploy: every member crosses with ONE shared intent contract —
@@ -1822,12 +1818,7 @@ function StationService.start()
 	-- mission-place boot put the player at 0,766,22). Nothing here may run.
 	do
 		local lobbyId = workspace:GetAttribute("GF_LobbyPlaceId")
-		-- Studio carveout (2026-12-01): the owner playtests by pressing play in this window —
-		-- the split teleport flow cannot run between Studio instances, so a Studio boot of the
-		-- mission place IS the whole game and needs its station. Production is untouched:
-		-- real mission servers never run in Studio.
-		local inStudio = game:GetService("RunService"):IsStudio()
-		if not inStudio and type(lobbyId) == "number" and lobbyId ~= game.PlaceId then
+		if type(lobbyId) == "number" and lobbyId ~= game.PlaceId then
 			print("[GF] StationService inert — mission place")
 			return
 		end
@@ -1924,18 +1915,12 @@ function StationService.start()
 	-- and repositioning the brick afterward does not move them. At this instant the mission has
 	-- not activated and nobody legitimately stands on terrain, so anyone low is a race victim.
 	-- Deferred one beat so character assembly finishes, then swept up to the concourse.
-	task.spawn(function()
-		-- characters assemble seconds AFTER scripts run — a single deferred sweep fires before
-		-- anyone exists (verified: player still at y=184). Watch the boot window instead; the
-		-- altitude check makes every pass after a successful sweep a no-op.
-		for _ = 1, 24 do
-			task.wait(0.5)
-			for _, plr in ipairs(Players:GetPlayers()) do
-				local char = plr.Character
-				local root = char and char:FindFirstChild("HumanoidRootPart")
-				if root and root.Position.Y < STATION_Y - 200 and zone[plr] ~= "Mission" then
-					teleportTo(plr, STATION_SPAWN)
-				end
+	task.defer(function()
+		for _, plr in ipairs(Players:GetPlayers()) do
+			local char = plr.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			if root and root.Position.Y < STATION_Y - 200 and zone[plr] ~= "Mission" then
+				teleportTo(plr, STATION_SPAWN)
 			end
 		end
 	end)
