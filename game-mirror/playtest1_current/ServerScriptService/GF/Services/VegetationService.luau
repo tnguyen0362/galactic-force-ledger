@@ -734,12 +734,17 @@ local rng = Random.new(seed + 977)
 			local slopeShrub = math.exp(-((slope / 0.55) ^ 2))
 			local slopeRock = math.exp(-((slope / 0.8) ^ 2))
 
-			-- local relief: height relative to the 70-stud neighbourhood. Negative = valley floor /
-			-- drainage line, positive = knoll / ridge crest / break edge. Magnitudes beyond ~15-20
+			-- local relief: height relative to the surrounding neighbourhood. Negative = valley floor /
+			-- drainage line / slope base, positive = knoll / crest / break lip. Magnitudes beyond ~15-20
 			-- studs saturate — past that the structure is unambiguous.
+			-- scale evidence (2026-12-01, measured on live basin geography): 70-stud relief reads ~0
+			-- everywhere — this terrain's features (escarpments, valley systems, dune fields) are
+			-- 200-400 studs wide, so a 70-stud neighbourhood measures noise. 220 studs straddles real
+			-- breaks: at an escarpment base the upslope neighbours average 20-30 studs higher, which
+			-- is exactly the signal tree belts should follow.
 			local rel = 0
 			if structField then
-				local RR = 70
+				local RR = 220
 				local h1 = (structField(x + RR, z))
 				local h2 = (structField(x - RR, z))
 				local h3 = (structField(x, z + RR))
