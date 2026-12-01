@@ -245,7 +245,7 @@ local function consumeInput(dt: number)
 		if stick.Magnitude > 0 then
 			local rate = CAM.StickLookSpeed * sensitivity * aimScale
 			dYaw -= stick.X * rate * dt
-			dPitch -= stick.Y * rate * dt * invert
+			dPitch += stick.Y * rate * dt * invert
 		end
 		if touchLook.Magnitude > 0 then
 			dYaw -= touchLook.X * CAM.TouchSensitivity * sensitivity * aimScale
