@@ -179,6 +179,54 @@ local function buildP01()
 	}
 end
 
+-- Arsenal mesh path (2026-12-01): Blender-authored weapon models installed at
+-- ServerStorage.GF.Art.Arsenal and mirrored to ReplicatedStorage.GF.Art.Arsenal (tools/art/arsenal).
+-- The mesh pivot IS the legacy grip-root frame — verified by attachment offsets matching the
+-- primitive part layouts (Grip_Primary ~(0,-0.22,0.1) vs the primitive grip box at (0,-0.2,0.12)),
+-- so the standard contract applies unchanged: invisible Grip root as PrimaryPart, cosmetic mass
+-- welded on, consumers PivotTo exactly as before. Barrel-tip fx read the Muzzle_Attachment
+-- attachment instead of a Muzzle part (Weapon.luau falls back to it).
+local function buildArsenal(weaponId)
+	local rs = game:GetService("ReplicatedStorage")
+	local gf = rs:FindFirstChild("GF")
+	local art = gf and gf:FindFirstChild("Art")
+	local arsenal = art and art:FindFirstChild("Arsenal")
+	local template = arsenal and arsenal:FindFirstChild(weaponId)
+	if not template or not template:IsA("Model") then
+		return nil
+	end
+	local inner = template:Clone()
+	inner.Name = "ArsenalMesh"
+	local model = Instance.new("Model")
+	model.Name = "GF_Viewmodel"
+	local root = Instance.new("Part")
+	root.Name = "Grip"
+	root.Size = Vector3.new(0.16, 0.22, 0.5)
+	root.Transparency = 1
+	root.CanCollide = false
+	root.CanQuery = false
+	root.CanTouch = false
+	root.Massless = true
+	root.Anchored = true
+	root.CFrame = inner:GetPivot()
+	root.Parent = model
+	model.PrimaryPart = root
+	-- anchor-everything matches the primitive library: the assembly is PivotTo-driven per frame,
+	-- never physics. parts stay massless/non-colliding so the character never feels them.
+	for _, d in inner:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.Massless = true
+			d.CastShadow = false
+		end
+	end
+	inner.Parent = model
+	return model
+end
+
 local BUILDERS = {
 	AR01 = buildAR01,
 	SMG03 = buildSMG03,
@@ -191,6 +239,10 @@ local BUILDERS = {
 }
 
 function WeaponVisuals.build(weaponId, weldTo)
+	local mesh = buildArsenal(weaponId)
+	if mesh then
+		return mesh
+	end
 	local builder = BUILDERS[weaponId]
 	if not builder then
 		return nil

@@ -68,6 +68,11 @@ local function muzzlePosition(): Vector3?
 		if muzzlePart and muzzlePart:IsA("BasePart") then
 			return muzzlePart.Position
 		end
+		-- arsenal mesh path: the barrel tip is an attachment, not a part
+		local muzzleAtt = viewmodel:FindFirstChild("Muzzle_Attachment", true)
+		if muzzleAtt and muzzleAtt:IsA("Attachment") then
+			return muzzleAtt.WorldPosition
+		end
 	end
 	local facing = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
 	if facing.Magnitude < 0.01 then
