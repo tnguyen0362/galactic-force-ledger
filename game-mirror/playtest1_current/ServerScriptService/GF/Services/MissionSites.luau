@@ -1000,7 +1000,12 @@ local PART_BUDGET: { [string]: number } = {
 local function probeRaycast(origin: Vector3, direction: Vector3, ignore: Instance): RaycastResult?
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { ignore }
+	-- actors are mobile geometry: a defender standing in his own gate is not a blocked
+	-- corridor. permanent geometry — terrain, structures — is the probe's subject.
+	local ignores = { ignore }
+	local actors = Workspace:FindFirstChild("ActiveActors")
+	if actors then table.insert(ignores, actors) end
+	params.FilterDescendantsInstances = ignores
 	-- vegetation and particles are not obstructions to a humanoid; terrain and structures are.
 	return Workspace:Raycast(origin, direction, params)
 end
