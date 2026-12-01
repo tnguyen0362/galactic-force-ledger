@@ -1,5 +1,12 @@
 # Biome asset production spec — Blender lane (2026-11-30, epsilon)
 
+> **DELIVERY STATUS 2026-12-01: ALL SUITES DELIVERED + LIVE-VERIFIED.** Forest 15, Tundra 14,
+> Arid 17 (incl. dune-variant Scrub_D/E/F), Grassland 8, Coastal 9 — cloud-uploaded, installed
+> in ServerStorage.GF.Art, and confirmed planting in live fv2/fv6/fv10/fv11 verification boots.
+> Asset IDs + installer: tools/art/vegetation/asset_manifest.csv + install_veg.luau (69 species).
+> AridDune needs no separate suite: the Arid suite's dune supplements cover it by design
+> (chain-fallback AridDune -> Arid in VegetationService).
+
 Everything the Blender lane needs to build, per biome. No engine work in this doc — that
 side is handled separately. The quality bar is the jungle suite (`gen_jungle.py` pattern):
 mesh-authored, low-poly with shaped silhouettes, variants that differ in STRUCTURE not scale,
