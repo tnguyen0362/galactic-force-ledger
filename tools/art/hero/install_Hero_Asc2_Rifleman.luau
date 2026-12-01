@@ -236,10 +236,24 @@ local function fixed(jname, p0n, p1n)
 	m.C1 = CFrame.new()
 	m.Parent = p0
 end
+local GRIPFIX = { -- owner-approved hold: rifle horizontal, muzzle fwd, between both hands (positions /1.7: captured post-ScaleTo)
+	Rifleman = CFrame.new(-0.46632,-0.32667,0.01947,0.15125,0.27717,-0.94884,-0.85749,-0.44075,-0.26544,-0.49177,0.85377,0.17100),
+	Vanguard = CFrame.new(-0.33718,-0.25618,0.01084,0.14046,0.28739,-0.94746,-0.85810,-0.44204,-0.26129,-0.49390,0.84971,0.18452),
+	Marksman = CFrame.new(-0.53155,-0.43886,0.05368,0.04011,0.39114,-0.91946,-0.88332,-0.41624,-0.21560,-0.46705,0.82082,0.32881),
+	Heavy = CFrame.new(-0.50918,-0.35615,0.06008,0.03339,0.45905,-0.88778,-0.90862,-0.35604,-0.21828,-0.41629,0.81395,0.40521),
+	Commander = CFrame.new(-0.44345,-0.35474,0.08154,0.13514,0.37540,-0.91696,-0.90290,-0.33447,-0.27000,-0.40806,0.86441,0.29375),
+	Archon = CFrame.new(-0.40055,-0.36474,0.20150,0.10873,0.54909,-0.82866,-0.94194,-0.20950,-0.26241,-0.31769,0.80908,0.49443),
+}
+local SIZE_SCALE = 1.7 -- owner: troopers must be much bigger than an R15 player
 fixed("RifleGrip", "HandR", "Rifle")
 do -- rifle goes to the authored hold placement (palm orientation need not match): C0 = (handHeld*handBind)^-1 * (RifleDelta*rifleBind)
 	local m = parts.HandR and parts.HandR:FindFirstChild("RifleGrip")
 	if m then m.C0 = (handHeld.R * parts.HandR.CFrame):Inverse() * (H.RifleDelta * parts.Rifle.CFrame) end
+end
+do
+	local m = parts.HandR and parts.HandR:FindFirstChild("RifleGrip")
+	local fix = GRIPFIX["Rifleman"]
+	if m and fix then m.C0 = fix; m:SetAttribute("GF_HoldFixed", true) end
 end
 for g, seg in PARENT_OF_GLOW do fixed("GlowJoint_" .. g, seg, g) end
 
@@ -250,6 +264,7 @@ rig.PrimaryPart = hrp
 rig:SetAttribute("GF_AssetId", ASSET_ID)
 rig:SetAttribute("GF_ArtSource", "Ascendancy infantry v2 Rifleman (asc2_gen, weapon hold baked)")
 rig:SetAttribute("GF_HeroBaked", true) -- TroopVisuals.restyle skips baked hero rigs; EnemyService scales them with ScaleTo
+rig:ScaleTo(SIZE_SCALE)
 rig.Parent = art
 loaded:Destroy()
 
