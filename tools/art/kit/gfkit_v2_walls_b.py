@@ -2,8 +2,8 @@
 import bpy
 import math
 
-from gfkit_v2 import (W, T, H, piece, box, rbox, cyl, _obj_va, cbox, recess, band, rib, pad,
-                      housing, louvres, slit, jag, rubble, rebar)
+from gfkit_v2 import (W, T, H, PIECES, piece, box, rbox, cyl, _obj_va, cbox, recess, band, rib,
+                      pad, housing, louvres, slit, jag, rubble, rebar, prism_z, lpts)
 from gfkit_v2_walls import wall_chassis, door_opening, bay_centers
 
 
@@ -30,50 +30,52 @@ def _(r):
     box(r, "wec_pylglow", "BK_Glow", 7.14 / 2 + 0.10, 7.14 / 2 + 0.16, -0.55, 0.55, 2.6, 7.0)
 
 
-@piece("walls", "Wall_Corner_Outer", "outer L corner: pier with two recessed arms", (350, 800))
+@piece("walls", "Wall_Corner_Outer", "outer L corner: continuous body with pier", (350, 800))
 def _(r):
     arm = 7.14
-    t2 = T / 2
-    # corner pier (reads taller than the arms: a corner tower stub)
-    cbox(r, "wco_pier", "BK_Frame", -1.30, 1.30, -1.30, 1.30, 0, H + 0.15, ch=0.18, taper=0.05)
-    cbox(r, "wco_pierbase", "BK_Soil", -1.62, 1.62, -1.62, 1.62, 0, 1.15, ch=0.14, taper=0.10)
-    cbox(r, "wco_piercap", "BK_Frame", -1.46, 1.46, -1.46, 1.46, H + 0.15, H + 0.72, ch=0.12, taper=0.26)
+    prism_z(r, "wco_body", "BK_Frame", lpts(arm, T), 1.15, H - 0.80)
+    prism_z(r, "wco_cap", "BK_Frame", lpts(arm, T + 0.24), H - 0.80, H - 0.06)
+    prism_z(r, "wco_skirt", "BK_Soil", lpts(arm + 0.10, T + 0.34), 0, 1.15)
+    # corner pier rising above the arms
+    cbox(r, "wco_pier", "BK_Frame", -1.30, 1.30, -1.30, 1.30, 1.15, H + 0.20, ch=0.18, taper=0.05)
+    cbox(r, "wco_piercap", "BK_Frame", -1.46, 1.46, -1.46, 1.46, H + 0.20, H + 0.78, ch=0.12, taper=0.26)
+    cbox(r, "wco_pierbase", "BK_Soil", -1.60, 1.60, -1.60, 1.60, 0, 1.20, ch=0.13, taper=0.10)
     for s in (-1, 1):
-        recess(r, "wco_pface%d" % s, "BK_Panel", 0, 5.4, 1.9, 6.2, s * 1.32, s * 1.00,
-               depth=0.11, rim=0.15, side=s)
-    # +X arm
-    cbox(r, "wco_armx", "BK_Frame", 1.24, arm, -0.70, 0.70, 0, H - 0.80, ch=0.11)
-    recess(r, "wco_armxf", "BK_Panel", (1.35 + arm) / 2, 5.6, arm - 1.65, 6.0, -0.72, -0.42,
-           depth=0.11, rim=0.16, side=-1)
-    cbox(r, "wco_armxcap", "BK_Frame", 1.24, arm, -0.84, 0.84, H - 0.80, H - 0.06, ch=0.10, taper=0.14)
-    # +Y arm
-    cbox(r, "wco_army", "BK_Frame", -0.70, 0.70, 1.24, arm, 0, H - 0.80, ch=0.11)
-    recess(r, "wco_armyf", "BK_Panel", -0.72, 5.6, arm - 1.65, 6.0, (1.35 + arm) / 2, (1.30 + arm) / 2 + 0.30,
-           depth=0.11, rim=0.16, side=1)
-    cbox(r, "wco_armycap", "BK_Frame", -0.84, 0.84, 1.24, arm, H - 0.80, H - 0.06, ch=0.10, taper=0.14)
-    # engineered corner gusset tucked inside the junction
-    rbox(r, "wco_gusset", "BK_Frame", 0.62, 0.62, 4.1, 1.05, 0.34, 5.4, rz=-45)
-    slit(r, "wco_hz", "BK_Hazard", -1.30, 1.30, -1.64, 0.50, 0.86, depth=0.05)
-    box(r, "wco_glow", "BK_Glow", -0.42, 0.42, -1.34, -1.30, 2.2, 8.6)
+        recess(r, "wco_pface%d" % s, "BK_Panel", 0, 5.6, 1.80, 5.8, s * 1.32, s * 1.02,
+               depth=0.10, rim=0.15, side=s)
+    # recessed panels on the two outward faces of each arm
+    recess(r, "wco_fx", "BK_Panel", (1.9 + arm) / 2, 5.6, arm - 2.2, 5.8, -T / 2 - 0.02, -T / 2 + 0.30,
+           depth=0.10, rim=0.16, side=-1)
+    recess(r, "wco_fx2", "BK_Panel", (1.9 + arm) / 2, 5.6, arm - 2.2, 5.8, T / 2 + 0.02, T / 2 - 0.30,
+           depth=0.10, rim=0.16, side=1)
+    recess(r, "wco_fy", "BK_Panel", -T / 2 - 0.02, 5.6, arm - 2.2, 5.8, (1.9 + arm) / 2, (1.9 + arm) / 2 + 0.32,
+           depth=0.10, rim=0.16, side=1)
+    recess(r, "wco_fy2", "BK_Panel", T / 2 + 0.02, 5.6, arm - 2.2, 5.8, (1.9 + arm) / 2, (1.9 + arm) / 2 - 0.32,
+           depth=0.10, rim=0.16, side=-1)
+    for s in (-1, 1):
+        slit(r, "wco_hz%d" % s, "BK_Hazard", -1.30, 1.30, s * 1.62, 0.50, 0.86, depth=0.05)
+    box(r, "wco_glow", "BK_Glow", -0.30, 0.30, -1.34, -1.30, 3.0, 7.6)
 
 
-@piece("walls", "Wall_Corner_Inner", "inside corner with buttress post", (300, 700))
+@piece("walls", "Wall_Corner_Inner", "inside corner: continuous body + buttress post", (300, 700))
 def _(r):
     arm = 7.14
-    cbox(r, "wci_post", "BK_Frame", -1.48, 1.48, -1.48, 1.48, 0, H + 0.10, ch=0.20, taper=0.05)
-    cbox(r, "wci_base", "BK_Soil", -1.80, 1.80, -1.80, 1.80, 0, 1.20, ch=0.16, taper=0.12)
-    cbox(r, "wci_cap", "BK_Frame", -1.62, 1.62, -1.62, 1.62, H + 0.10, H + 0.64, ch=0.10, taper=0.28)
-    cbox(r, "wci_armx", "BK_Frame", 1.44, arm, -0.70, 0.70, 0, H - 0.82, ch=0.11)
-    cbox(r, "wci_army", "BK_Frame", -0.70, 0.70, 1.44, arm, 0, H - 0.82, ch=0.11)
-    recess(r, "wci_fx", "BK_Panel", (1.55 + arm) / 2, 5.5, arm - 1.75, 5.9, -0.72, -0.42,
-           depth=0.11, rim=0.16, side=-1)
-    recess(r, "wci_fy", "BK_Panel", -0.72, 5.5, arm - 1.75, 5.9, (1.55 + arm) / 2, (1.50 + arm) / 2 + 0.30,
-           depth=0.11, rim=0.16, side=1)
+    prism_z(r, "wci_body", "BK_Frame", lpts(arm, T), 1.15, H - 0.82)
+    prism_z(r, "wci_cap", "BK_Frame", lpts(arm, T + 0.22), H - 0.82, H - 0.08)
+    prism_z(r, "wci_skirt", "BK_Soil", lpts(arm + 0.10, T + 0.32), 0, 1.15)
+    cbox(r, "wci_post", "BK_Frame", -1.45, 1.45, -1.45, 1.45, 1.15, H + 0.12, ch=0.18, taper=0.05)
+    cbox(r, "wci_postcap", "BK_Frame", -1.60, 1.60, -1.60, 1.60, H + 0.12, H + 0.66, ch=0.10, taper=0.26)
+    cbox(r, "wci_postbase", "BK_Soil", -1.72, 1.72, -1.72, 1.72, 0, 1.20, ch=0.14, taper=0.10)
     for s in (-1, 1):
-        cbox(r, "wci_buttress%d" % s, "BK_Frame", s * 1.48 - 0.30, s * 1.48 + 0.30,
-             -1.80, -1.44, 0, H - 1.6, ch=0.08, taper=0.06)
-    slit(r, "wci_hz", "BK_Hazard", -1.44, 1.44, -1.82, 0.52, 0.90, depth=0.05)
-    box(r, "wci_glow", "BK_Glow", -0.40, 0.40, -1.52, -1.48, 2.4, 8.4)
+        recess(r, "wci_pface%d" % s, "BK_Panel", -0.62, 5.6, 1.5, 5.6, s * 1.47 * 0 + s * 1.47, s * 1.20,
+               depth=0.10, rim=0.14, side=s)
+    recess(r, "wci_gx", "BK_Panel", (1.9 + arm) / 2, 5.6, arm - 2.2, 5.8, -T / 2 - 0.02, -T / 2 + 0.30,
+           depth=0.10, rim=0.16, side=-1)
+    recess(r, "wci_gy", "BK_Panel", -T / 2 - 0.02, 5.6, arm - 2.2, 5.8, (1.9 + arm) / 2, (1.9 + arm) / 2 + 0.32,
+           depth=0.10, rim=0.16, side=1)
+    for s in (-1, 1):
+        slit(r, "wci_hz%d" % s, "BK_Hazard", -1.44, 1.44, s * 1.74, 0.52, 0.90, depth=0.05)
+    box(r, "wci_glow", "BK_Glow", -0.28, 0.28, -1.49, -1.45, 3.2, 7.4)
 
 
 @piece("walls", "Wall_Pilaster", "three inset structural pilasters", (280, 620))

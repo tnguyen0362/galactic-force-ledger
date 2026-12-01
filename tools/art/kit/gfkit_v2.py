@@ -103,6 +103,23 @@ def cyl(root, name, m, cx, cy, z0, z1, r, axis="z", seg=12, r2=None):
     return o
 
 
+def prism_z(root, name, m, pts, z0, z1):
+    """Extrude a closed XY polygon along Z. One continuous body -> no seams at junctions."""
+    n = len(pts)
+    V = [(x, y, z0) for (x, y) in pts] + [(x, y, z1) for (x, y) in pts]
+    F = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        F.append((i, j, n + j, n + i))
+    return _obj_va(root, name, m, V, F)
+
+
+def lpts(arm, t):
+    """L footprint: arms along +X and +Y from the origin, thickness t, centred on the axes."""
+    h = t / 2
+    return [(-h, -h), (arm, -h), (arm, h), (h, h), (h, arm), (-h, arm)]
+
+
 def _obj_va(root, name, m, verts, faces):
     bm = bmesh.new()
     bv = [bm.verts.new(v) for v in verts]

@@ -102,6 +102,9 @@ local function heatAt(position: Vector3): number
 		contribute(Workspace:GetAttribute("GF_AnchorObjective"))
 	end
 	contribute(Workspace:GetAttribute("GF_AnchorExtraction"))
+	-- once extraction is called the live LZ is the hottest ground on the map: the enemy can see
+	-- the beacon too. this is what makes the wait for the ship feel like a siege, not a pause.
+	contribute(Workspace:GetAttribute("GF_ExtractionLZ"))
 	return best
 end
 
