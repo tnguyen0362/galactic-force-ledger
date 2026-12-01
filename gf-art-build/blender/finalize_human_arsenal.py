@@ -137,6 +137,7 @@ def decimated(me, name, target_tris):
             return res
         bpy.data.meshes.remove(res)
         ratio *= 0.92
+    res = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())) if False else None
     raise RuntimeError('could not reach target for ' + name)
 
 
@@ -189,7 +190,7 @@ for wid in wids:
         else:
             tot = b0 + m0
             tb = int(tgt * b0 / tot)
-            tm = tgt - tb if mag_me else 0
+            tm = max(tgt - tb, 60) if mag_me else 0
             bme = decimated(body_me, '%s_Body_LOD%d' % (wid, li), tb)
             mme = decimated(mag_me, '%s_Mag_LOD%d' % (wid, li), tm) if mag_me else None
         bme.name = '%s_Body_LOD%d' % (wid, li)

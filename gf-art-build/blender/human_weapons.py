@@ -225,6 +225,7 @@ def gl22(c):
 def rl09(c):
     """RL-09 Atlas v2: sci-fi shoulder launcher. Hex armoured body, energy coil rings, flared venturi, visible warhead."""
     body = []
+    rocket = []
     zc = 0.06
     # rear venturi + tail
     body.append(tube('Venturi', -0.92, -0.58, 0.20, 0.13, 'steel', c, z=zc, seg=12))
@@ -245,9 +246,9 @@ def rl09(c):
     body.append(tube('Flare', 1.00, 1.42, 0.140, 0.215, 'navy', c, z=zc, seg=6))
     body.append(tube('Crown', 1.42, 1.60, 0.215, 0.225, 'graphite', c, z=zc, seg=12))
     body.append(tube('CrownGlow', 1.60, 1.625, 0.205, 0.205, 'cyan', c, z=zc, seg=12))
-    body.append(tube('WarheadBody', 1.30, 1.84, 0.110, 0.110, 'steel', c, z=zc, seg=10))
-    body.append(tube('WarheadBand', 1.66, 1.72, 0.118, 0.118, 'gold', c, z=zc, seg=10))
-    body.append(tube('WarheadNose', 1.84, 2.14, 0.110, 0.012, 'ceramic', c, z=zc, seg=10))
+    rocket.append(tube('WarheadBody', 1.30, 1.84, 0.110, 0.110, 'steel', c, z=zc, seg=10))
+    rocket.append(tube('WarheadBand', 1.66, 1.72, 0.118, 0.118, 'gold', c, z=zc, seg=10))
+    rocket.append(tube('WarheadNose', 1.84, 2.14, 0.110, 0.012, 'ceramic', c, z=zc, seg=10))
     # top sensor pod
     body.append(slab('PodMount', [(0.18, 0.205), (0.18, 0.235), (0.60, 0.235), (0.60, 0.205)], -0.040, 0.040, 'graphite', c))
     body.append(slab('Pod', [(0.20, 0.235), (0.20, 0.30), (0.26, 0.335), (0.52, 0.335), (0.60, 0.30), (0.60, 0.235)], -0.052, 0.052, 'navy', c, -0.044, 0.044, bevel=0.005))
@@ -267,4 +268,4 @@ def rl09(c):
     body.append(slab('RestPad', [(-0.57, -0.085), (-0.57, -0.195), (-0.55, -0.195), (-0.55, -0.085)], -0.060, 0.060, 'polymer', c))
     body.append(slab('MarkGold', [(-0.08, 0.205), (-0.08, 0.215), (0.12, 0.215), (0.12, 0.205)], -0.030, 0.030, 'gold', c))
     markers(c, (0, -0.12, -0.18), (0, 0.50, -0.08), (0, -0.05, -0.10), (0, 1.70, zc), (0.0, 0.0, 0.0))
-    return body, []
+    return body, rocket
