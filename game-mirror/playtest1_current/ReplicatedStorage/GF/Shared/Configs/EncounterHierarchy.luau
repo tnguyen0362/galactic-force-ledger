@@ -261,12 +261,19 @@ EncounterHierarchy.WaveDoctrine = {
 -- cannot afford a larger squad the wave degrades to a smaller authored squad — coverage is
 -- preserved at every size, never diluted into random singles.
 EncounterHierarchy.SquadComposition = {
+	-- Fodder doctrine: riflemen are the BODY of every squad. Specialists arrive in a fixed
+	-- order as size grows — Officer first (the squad needs its visible leader), then Scout
+	-- (flanker), Marksman (overwatch), Heavy last (the anchor, only in serious squads).
+	-- Rifle share: size3 67% / size5 60% / size8 62% / size10 60% / size14 71%.
 	[1] = { "Rifleman" },
-	[2] = { "Rifleman", "Scout" }, -- 2.0 — fireteam pair; squad AI skips roles at this size anyway
-	[3] = { "Officer", "Rifleman", "Scout" }, -- 4.0 — minimal fireteam: leader, mass, flanker
-	[4] = { "Officer", "Rifleman", "Scout", "Marksman" }, -- 5.5 — adds precision overwatch
-	[5] = { "Officer", "Rifleman", "Rifleman", "Scout", "Heavy" }, -- 7.5 — adds mass + anchor
-	[6] = { "Officer", "Rifleman", "Rifleman", "Scout", "Marksman", "Heavy" }, -- 9.0 — full coverage
+	[2] = { "Rifleman", "Rifleman" }, -- pure chaff pair
+	[3] = { "Officer", "Rifleman", "Rifleman" }, -- 3.0 — leader + mass
+	[4] = { "Officer", "Rifleman", "Rifleman", "Rifleman" }, -- 3.5
+	[5] = { "Officer", "Rifleman", "Rifleman", "Rifleman", "Scout" }, -- 4.5 — adds flanker
+	[6] = { "Officer", "Rifleman", "Rifleman", "Rifleman", "Scout", "Marksman" }, -- 6.0 — adds overwatch
+	[7] = { "Officer", "Rifleman", "Rifleman", "Rifleman", "Rifleman", "Scout", "Marksman" }, -- 6.5
+	[8] = { "Officer", "Rifleman", "Rifleman", "Rifleman", "Rifleman", "Rifleman", "Scout", "Marksman" }, -- 7.0
+	[9] = { "Officer", "Rifleman", "Rifleman", "Rifleman", "Rifleman", "Rifleman", "Scout", "Marksman", "Heavy" }, -- 9.5 — the anchor arrives
 }
 -- Sizes beyond the table extrapolate with additional Riflemen (engager mass).
 

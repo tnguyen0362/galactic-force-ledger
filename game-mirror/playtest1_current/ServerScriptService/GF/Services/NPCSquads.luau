@@ -722,7 +722,7 @@ end
 function NPCSquads.composeRoster(size: number, difficulty: string?): { string }
 	local comp = EncounterHierarchy.SquadComposition
 	local n = math.max(1, math.floor(size))
-	local base = comp[math.min(n, 6)] or comp[1]
+	local base = comp[math.min(n, 9)] or comp[1]
 	local roster: { string } = {}
 	for i, id in ipairs(base) do
 		roster[i] = id

@@ -43,7 +43,7 @@ end
 --   suppressionShrug: fraction of suppression impulses ignored (heavies are hard to suppress).
 --   retreatHpFrac: below this health fraction they fall back instead of holding (0 = never).
 local TACTICAL = {
-	Rifleman = { preferredRange = 0.75, minRangeFrac = 0.15, repositionUrgency = 0.5, coverCommit = 5, flankArc = 0.85, suppressionShrug = 0.2, retreatHpFrac = 0.2 },
+	Rifleman = { preferredRange = 0.45, minRangeFrac = 0.1, repositionUrgency = 0.7, coverCommit = 3, flankArc = 0.5, suppressionShrug = 0.2, retreatHpFrac = 0.0 }, -- fodder press: close hard, keep moving, never retreat — the mass dies in place
 	Vanguard = { preferredRange = 0.18, minRangeFrac = 0.0, repositionUrgency = 0.85, coverCommit = 2.5, flankArc = 1.3, suppressionShrug = 0.35, retreatHpFrac = 0.0 }, -- spec: close engagement distance; 0.45 held them at mid-range (measured 34.8 studs minimum vs a static target)
 	Marksman = { preferredRange = 0.9, minRangeFrac = 0.45, repositionUrgency = 0.65, coverCommit = 6, flankArc = 0.4, suppressionShrug = 0.1, retreatHpFrac = 0.35 },
 	Heavy = { preferredRange = 0.7, minRangeFrac = 0.1, repositionUrgency = 0.15, coverCommit = 8, flankArc = 0.0, suppressionShrug = 0.8, retreatHpFrac = 0.0 },
