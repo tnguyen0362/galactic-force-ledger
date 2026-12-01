@@ -1,0 +1,15 @@
+{
+  "target": "game.StarterPlayer.StarterPlayerScripts.ArrivalCinematic (Missions place, Edit DM)",
+  "purpose": "Remove the visible 'pushed out then teleported back in' at landing: seat the player in the bay and build floor/colliders at TOUCHDOWN+0.4 (camera still inside the bay), not at HANDOFF+0.1. Plumes/lights/cleanup stay at handoff.",
+  "apply": "multi_edit on the script with the two edits below (exact old_string match), then Play-test, save, publish.",
+  "edits": [
+    {
+      "old_string": "\t\tif t >= HANDOFF_T + 0.1 then -- was +4: players were controllable (standing at ground level inside the hull) for 4s before it went solid and ejected them\n\t\t\tconn:Disconnect()\n\t\t\t-- the ship stays: parked, ramp down, engines cold. Solid so nobody walks through the hull.\n\t\t\tfor _, e in plumes do\n\t\t\t\te:Destroy()\n\t\t\tend\n\t\t\tfor _, l in plumeLights do\n\t\t\t\tl:Destroy()\n\t\t\tend\n",
+      "new_string": "\t\tif t >= TOUCHDOWN_T + 0.4 and not model:GetAttribute(\"GF_BaySeated\") then -- ship at rest, camera INSIDE the bay: seat + solidify now so nobody sees a shove/teleport\n\t\t\tmodel:SetAttribute(\"GF_BaySeated\", true)\n"
+    },
+    {
+      "old_string": "\t\t\tshipModel = model\n\t\t\tdustHost:Destroy()",
+      "new_string": "\t\tend\n\t\tif t >= HANDOFF_T + 0.1 then\n\t\t\tconn:Disconnect()\n\t\t\t-- the ship stays: parked, ramp down, engines cold.\n\t\t\tfor _, e in plumes do\n\t\t\t\te:Destroy()\n\t\t\tend\n\t\t\tfor _, l in plumeLights do\n\t\t\t\tl:Destroy()\n\t\t\tend\n\t\t\tshipModel = model\n\t\t\tdustHost:Destroy()"
+    }
+  ]
+}
