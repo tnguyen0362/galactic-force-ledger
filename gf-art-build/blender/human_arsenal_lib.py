@@ -160,3 +160,40 @@ def render_view(sc, path, loc, target=(0, 0.48, 0), ortho=None, lens=60):
     cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
+
+
+def tubex(name, x0, x1, r0, r1, y, z, mat, coll, seg=12, bevel=0.0):
+    """Cone/cylinder along X (for drums)."""
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r0, radius2=r1, depth=(x1 - x0))
+    m = Matrix.Translation(((x0 + x1) / 2, y, z)) @ Matrix.Rotation(math.radians(90), 4, 'Y')
+    bmesh.ops.transform(bm, matrix=m, verts=bm.verts[:])
+    return _finish(name, bm, mat, coll, bevel)
+
+
+def rail(coll, y0, y1, z, hw=0.034, pitch=0.11, h=0.015, mat='graphite'):
+    pts = [(y0, z), (y0, z + 0.03)]
+    y = y0
+    while y + pitch < y1:
+        pts += [(y + 0.02, z + 0.03), (y + 0.02, z + 0.03 + h), (y + 0.02 + pitch * 0.45, z + 0.03 + h), (y + 0.02 + pitch * 0.45, z + 0.03)]
+        y += pitch
+    pts += [(y1, z + 0.03), (y1, z)]
+    return slab('Rail', pts, -hw, hw, mat, coll)
+
+
+def markers(coll, grip, sup, mag, muzzle, eject):
+    for nm, loc in (('Weapon_Root', (0, 0, 0)), ('Grip_Primary', grip), ('Grip_Secondary', sup), ('Magazine_Grip', mag),
+                    ('Muzzle_Attachment', muzzle), ('Ejection_Effect_Attachment', eject)):
+        e = bpy.data.objects.new(nm, None)
+        e.empty_display_size = 0.04
+        coll.objects.link(e)
+        e.location = loc
+
+
+def ribs(coll, n, z0, dz, ya, yb, lean, hw, name='MagRib', mat='polymer'):
+    out = []
+    for k in range(n):
+        z = z0 - k * dz
+        d = (z0 - z) * lean
+        out.append(slab('%s%d' % (name, k), [(ya + d, z), (ya + d, z - 0.016), (yb + d, z - 0.016), (yb + d, z)], -hw, hw, mat, coll))
+    return out

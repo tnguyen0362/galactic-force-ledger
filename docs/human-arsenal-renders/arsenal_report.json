@@ -1,0 +1,103 @@
+{
+ "P01": {
+  "tris_body": 412,
+  "tris_mag": 88,
+  "parts": 19,
+  "tris_total": 500,
+  "budget_lod0": 1000,
+  "within_budget": true,
+  "y_extent": [
+   -0.19,
+   0.41
+  ],
+  "length": 0.59
+ },
+ "SMG03": {
+  "tris_body": 848,
+  "tris_mag": 148,
+  "parts": 35,
+  "tris_total": 996,
+  "budget_lod0": 1800,
+  "within_budget": true,
+  "y_extent": [
+   -0.5,
+   0.93
+  ],
+  "length": 1.43
+ },
+ "SG04": {
+  "tris_body": 864,
+  "tris_mag": 0,
+  "parts": 30,
+  "tris_total": 864,
+  "budget_lod0": 2000,
+  "within_budget": true,
+  "y_extent": [
+   -0.69,
+   1.2
+  ],
+  "length": 1.89
+ },
+ "GL22": {
+  "tris_body": 832,
+  "tris_mag": 336,
+  "parts": 29,
+  "tris_total": 1168,
+  "budget_lod0": 2500,
+  "within_budget": true,
+  "y_extent": [
+   -0.89,
+   1.52
+  ],
+  "length": 2.41
+ },
+ "MR07": {
+  "tris_body": 1136,
+  "tris_mag": 124,
+  "parts": 43,
+  "tris_total": 1260,
+  "budget_lod0": 2500,
+  "within_budget": true,
+  "y_extent": [
+   -0.73,
+   1.84
+  ],
+  "length": 2.57
+ },
+ "LMG12": {
+  "tris_body": 1244,
+  "tris_mag": 148,
+  "parts": 54,
+  "tris_total": 1392,
+  "budget_lod0": 3000,
+  "within_budget": true,
+  "y_extent": [
+   -0.74,
+   2.18
+  ],
+  "length": 2.92
+ },
+ "RL09": {
+  "tris_body": 1072,
+  "tris_mag": 0,
+  "parts": 23,
+  "tris_total": 1072,
+  "budget_lod0": 3000,
+  "within_budget": true,
+  "y_extent": [
+   -0.84,
+   2.3
+  ],
+  "length": 3.14
+ },
+ "AR01": {
+  "tris_total": 1712,
+  "budget_lod0": 2000,
+  "within_budget": true,
+  "y_extent": [
+   -0.72,
+   1.66
+  ],
+  "length": 2.38
+ }
+}
