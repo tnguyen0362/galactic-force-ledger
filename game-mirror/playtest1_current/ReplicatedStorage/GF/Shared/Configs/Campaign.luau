@@ -4,15 +4,24 @@
 -- open as fronts flip Human. Values here are static geography - the live numbers persist server-side.
 local Campaign = {}
 
+-- Territory geography binding (2026-12-01, owner directive "a dedicated terrain for each place"):
+-- every territory pins the geographical foundation pool its missions generate from. The geo seed
+-- still varies per deploy — rotation/mirror/heightScale/layout all shift — but the landform
+-- character is permanent, so a planet is a place you learn. biomeOverride (WhiteRidge) re-dresses
+-- a foundation's ecology: the Teton valley as alpine tundra is honest geography, since biome is
+-- vegetation/palette/weather while the heightfield is only shape. Pools of several foundations
+-- (RedMesa/IronMarch) group same-character landforms — canyon country is canyon country.
+--   fv1 teton valley  fv2 forest hunter  fv4 forest      fv5/fv6 arid canyon-plateau  fv7 caldera
+--   fv8 arid plateau  fv9 tundra hunter  fv10 sandhills  fv11 coast+sea               fv12 dunes
 Campaign.Territories = {
-	{ id = "VerdantReach", biome = "forest", neighbors = { "ThornBasin", "AshenDivide" } },
-	{ id = "ThornBasin", biome = "forest", neighbors = { "VerdantReach", "IronMarch" } },
-	{ id = "AshenDivide", biome = "ash", neighbors = { "VerdantReach", "RedMesa", "Frostline" } },
-	{ id = "RedMesa", biome = "ash", neighbors = { "AshenDivide", "WhiteRidge" } },
-	{ id = "Frostline", biome = "frost", neighbors = { "AshenDivide", "WhiteRidge", "IronMarch" } },
-	{ id = "WhiteRidge", biome = "frost", neighbors = { "RedMesa", "Frostline", "FoundryBelt" } },
-	{ id = "IronMarch", biome = "iron", neighbors = { "ThornBasin", "Frostline", "FoundryBelt" } },
-	{ id = "FoundryBelt", biome = "iron", neighbors = { "WhiteRidge", "IronMarch" } },
+	{ id = "VerdantReach", biome = "forest", foundations = { "fv2" }, neighbors = { "ThornBasin", "AshenDivide" } },
+	{ id = "ThornBasin", biome = "forest", foundations = { "fv4" }, neighbors = { "VerdantReach", "IronMarch" } },
+	{ id = "AshenDivide", biome = "ash", foundations = { "fv7" }, neighbors = { "VerdantReach", "RedMesa", "Frostline" } },
+	{ id = "RedMesa", biome = "ash", foundations = { "fv5", "fv6", "fv12" }, neighbors = { "AshenDivide", "WhiteRidge" } },
+	{ id = "Frostline", biome = "frost", foundations = { "fv9" }, neighbors = { "AshenDivide", "WhiteRidge", "IronMarch" } },
+	{ id = "WhiteRidge", biome = "frost", foundations = { "fv1" }, biomeOverride = "Tundra", neighbors = { "RedMesa", "Frostline", "FoundryBelt" } },
+	{ id = "IronMarch", biome = "iron", foundations = { "fv8", "fv10" }, neighbors = { "ThornBasin", "Frostline", "FoundryBelt" } },
+	{ id = "FoundryBelt", biome = "iron", foundations = { "fv11" }, neighbors = { "WhiteRidge", "IronMarch" } },
 }
 
 Campaign.DisplayName = {

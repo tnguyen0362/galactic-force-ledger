@@ -108,7 +108,10 @@ function TerrainService.build(seed: number): number
 		task.spawn(function()
 			local ok, err = pcall(function()
 				local GeographyService = require(script.Parent.GeographyService)
-				local spec = GeographyService.specFromSeed(seed, workspace:GetAttribute("GF_OperationTemplate"))
+				-- territory binding: the region's foundation pool arrives by attribute so this call
+				-- and Mission.luau's biome derivation can never diverge on constrained rolls.
+				local spec = GeographyService.specFromSeed(seed, workspace:GetAttribute("GF_OperationTemplate"),
+					GeographyService.foundationPoolFromAttribute())
 				GeographyService.generate(spec)
 				-- mission anchors from terrain analysis, published BEFORE vegetation (density
 				-- follows the corridor) and BEFORE GF_TerrainReady (arrival reads them at release).

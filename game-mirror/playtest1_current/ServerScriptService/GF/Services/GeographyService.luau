@@ -108,22 +108,47 @@ local function familyForTemplate(template: string?): string?
 	return nil
 end
 
-function GeographyService.specFromSeed(seed: number, template: string?): GeoSpec
+-- territory binding (2026-12-01): foundationPool constrains the roll to a territory's pinned
+-- landforms (Campaign.Territories[].foundations, fv-id strings). Inside the pool the operation
+-- family weighting still applies — stealth favors broken ground within the correct planet.
+-- Unknown/retired ids are filtered silently; an empty effective pool falls back to the global
+-- rotation so a bad config can never produce no world at all.
+local function poolIndices(foundationPool: { string }?): { number }
+	if type(foundationPool) ~= "table" or #foundationPool == 0 then
+		return ACTIVE
+	end
+	local out = {}
+	for _, id in foundationPool do
+		for i, f in FOUNDATIONS do
+			if f.id == id and not f.retired then
+				table.insert(out, i)
+				break
+			end
+		end
+	end
+	if #out == 0 then
+		return ACTIVE
+	end
+	return out
+end
+
+function GeographyService.specFromSeed(seed: number, template: string?, foundationPool: { string }?): GeoSpec
 	local rng = Random.new(seed * 7919 + 13)
 	local foundation: number
+	local pool = poolIndices(foundationPool)
 	local family = familyForTemplate(template)
 	if family then
 		local total = 0
-		local weights = table.create(#ACTIVE)
-		for i, idx in ACTIVE do
+		local weights = table.create(#pool)
+		for i, idx in pool do
 			local w = FAMILY_WEIGHTS[family][FOUNDATIONS[idx].id] or 1.0
 			weights[i] = w
 			total += w
 		end
 		local roll = rng:NextNumber() * total
 		local acc = 0
-		foundation = ACTIVE[#ACTIVE]
-		for i, idx in ACTIVE do
+		foundation = pool[#pool]
+		for i, idx in pool do
 			acc += weights[i]
 			if roll <= acc then
 				foundation = idx
@@ -131,7 +156,7 @@ function GeographyService.specFromSeed(seed: number, template: string?): GeoSpec
 			end
 		end
 	else
-		foundation = ACTIVE[rng:NextInteger(1, #ACTIVE)]
+		foundation = pool[rng:NextInteger(1, #pool)]
 	end
 	return {
 		foundation = foundation,
@@ -148,6 +173,55 @@ end
 function GeographyService.biomeForSpec(spec: GeoSpec): string
 	local f = FOUNDATIONS[spec.foundation]
 	return (f and f.biome) or "Forest"
+end
+
+-- region geography resolution: operation instance -> region -> territory binding (foundation
+-- pool + optional biome override). Lives here because the terrain pipeline is the consumer;
+-- the data itself stays in WarModel/Campaign where the strategic layer owns it. Nil region or
+-- unknown operation returns nils — callers fall back to the global rotation (unbound world).
+-- the territory pool crosses call sites as a comma-joined attribute (GF_FoundationPool) so
+-- Mission.luau's biome derivation and TerrainService's generation roll parse the same string —
+-- one parse helper keeps the dialect identical everywhere.
+function GeographyService.foundationPoolFromAttribute(): { string }?
+	local raw = workspace:GetAttribute("GF_FoundationPool")
+	if type(raw) ~= "string" or raw == "" then
+		return nil
+	end
+	local out = {}
+	for id in raw:gmatch("[^,]+") do
+		table.insert(out, id)
+	end
+	if #out == 0 then
+		return nil
+	end
+	return out
+end
+
+function GeographyService.geoBindingForRegion(region: string?): ({ string }?, string?)
+	if type(region) ~= "string" then
+		return nil, nil
+	end
+	local ok, campaign = pcall(require, game:GetService("ReplicatedStorage").GF.Shared.Configs.Campaign)
+	if not ok or not campaign then
+		return nil, nil
+	end
+	local territory = campaign.ById[region]
+	if not territory then
+		return nil, nil
+	end
+	return territory.foundations, territory.biomeOverride
+end
+
+function GeographyService.regionForOperation(operationId: string?): string?
+	if type(operationId) ~= "string" then
+		return nil
+	end
+	local ok, warModel = pcall(require, game:GetService("ReplicatedStorage").GF.Shared.WarModel)
+	if not ok or not warModel then
+		return nil
+	end
+	local op = warModel.OPERATIONS[operationId]
+	return op and op.region or nil
 end
 
 -- ===================== fast heightfield decode =====================

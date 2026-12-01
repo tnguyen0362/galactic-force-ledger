@@ -1171,7 +1171,7 @@ shell:registerSection("WAR TABLE", "\u{25bc}", function(page)
 				and deployState.commitToken == token
 				and deployVisualState == "pending"
 			do
-				local remaining = math.max(0, 8 - (os.clock() - commitStartedAt))
+				local remaining = math.max(0, 30 - (os.clock() - commitStartedAt))
 				deployBtn.Text = "READY UP — " .. formatTMinus(remaining)
 				setStatus("READY UP TRANSMITTED — COMMAND RESPONSE " .. formatTMinus(remaining), Tokens.Color.warning)
 				task.wait(0.25)
@@ -1184,7 +1184,7 @@ shell:registerSection("WAR TABLE", "\u{25bc}", function(page)
 
 		-- Watchdog only: command normally answers through DeployStateChanged. If the packet
 		-- never comes back, leave the war table open and re-arm instead of faking success.
-		task.delay(8, function()
+		task.delay(30, function()
 			if deployState.committing and deployState.commitToken == token then
 				deployVisualState = "refused"
 				deployState.committing = false

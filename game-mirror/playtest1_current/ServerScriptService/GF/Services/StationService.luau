@@ -1492,6 +1492,36 @@ function StationService.deploy(player: Player, missionDifficulty: string?, templ
 				end
 			end
 		end
+		-- territory binding (2026-12-01): the operation's region is authoritative for terrain.
+		-- When the squad picks an operation on a different planet than the world was generated
+		-- for, the world regenerates BEFORE the objective rebuild — generation never happens
+		-- under an active operation (joinExisting skips it), and never for regionless template
+		-- deploys (dev/test paths keep whatever world exists). The regen blocks the deploy
+		-- until terrain is ready so nothing downstream sites on half-written voxels.
+		if not joinExisting and type(operationId) == "string" and operationId ~= "" then
+			local geo = require(script.Parent.GeographyService)
+			local region = geo.regionForOperation(operationId)
+			local crossesRegion = type(region) == "string" and region ~= "" and workspace:GetAttribute("GF_Region") ~= region
+			if crossesRegion then
+				-- an operation already in flight owns the ground: regenerating terrain under it
+				-- would delete the world its sites/actors stand on. Cross-planet deploys must wait
+				-- for the active operation to terminally resolve (extraction complete/failed).
+				local activeOp = workspace:GetAttribute("GF_OperationMode") == true
+				local exState = workspace:GetAttribute("GF_ExtractionState")
+				local resolved = exState == "complete" or exState == "failed"
+				if activeOp and not resolved then
+					return refuse("operation in progress on this planet — extraction first")
+				end
+				local regenOk, regenErr = pcall(function()
+					print(string.format("[GF] deploy crosses into region %s (bound: %s) — regenerating world",
+						region, tostring(workspace:GetAttribute("GF_Region"))))
+					require(script.Parent.WorldRegenService).regenerate(region, template, 45)
+				end)
+				if not regenOk then
+					warn("[GF] region regen failed: " .. tostring(regenErr))
+				end
+			end
+		end
 		if not joinExisting then
 			-- the player picked a mission: rebuild the objective for it. Without this the boot-time
 			-- relay stayed in the world and every template played as SABOTAGE_RELAY.

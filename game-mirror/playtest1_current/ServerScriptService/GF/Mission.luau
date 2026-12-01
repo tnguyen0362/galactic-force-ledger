@@ -265,16 +265,48 @@ if type(geoSeed) ~= "number" or geoSeed == 0 then
 	workspace:SetAttribute("GF_PinGeoSeed", true)
 	workspace:SetAttribute("GF_GeoSeed", geoSeed)
 end
+-- territory binding (2026-12-01, owner directive "a dedicated terrain for each place"): the
+-- server's planet resolves BEFORE generation — deploy contract first (place-split future), dev
+-- pin second (verification), random territory last. The binding publishes as attributes; both
+-- the biome derivation here and TerrainService's generation roll read GF_FoundationPool, so a
+-- territory-keyed world can never diverge between ecology and landform. War-table redeploys to
+-- operations outside the bound region regenerate the world through WorldRegenService.
+local missionRegion = nil
+do
+	local contractRegion = contractIntent and type((contractIntent :: any).region) == "string" and (contractIntent :: any).region or nil
+	local pinRegion = workspace:GetAttribute("GF_RegionPin")
+	if type(contractRegion) == "string" and contractRegion ~= "" then
+		missionRegion = contractRegion
+	elseif type(pinRegion) == "string" and pinRegion ~= "" then
+		missionRegion = pinRegion
+	else
+		local okC, campaign = pcall(require, game:GetService("ReplicatedStorage").GF.Shared.Configs.Campaign)
+		if okC and campaign and #campaign.Territories > 0 then
+			local idx = math.random(1, #campaign.Territories)
+			missionRegion = campaign.Territories[idx].id
+		end
+	end
+end
+do
+	local okR, regen = pcall(require, Services.WorldRegenService)
+	if okR and regen then
+		regen.publishBinding(missionRegion)
+	end
+end
 local biome = "Forest"
 do
 	local okG, geo = pcall(require, Services.GeographyService)
 	if okG and geo then
-		local spec = geo.specFromSeed(geoSeed, missionTemplate)
+		local spec = geo.specFromSeed(geoSeed, missionTemplate, geo.foundationPoolFromAttribute())
 		biome = geo.biomeForSpec(spec)
+		local override = workspace:GetAttribute("GF_BiomeOverride")
+		if type(override) == "string" and override ~= "" then
+			biome = override
+		end
 	end
 end
 workspace:SetAttribute("GF_Biome", biome)
-print("[GF] biome derived from geography: " .. biome .. " (geoSeed " .. tostring(geoSeed) .. ")")
+print("[GF] biome derived from geography: " .. biome .. " (geoSeed " .. tostring(geoSeed) .. ", region " .. tostring(missionRegion) .. ")")
 -- The mission place never ran Environment.apply("mission") (only the lobby's deploy path did), so the
 -- biome look (Jungle haze/grade/terrain palette) was never written and the place file's cold grey
 -- lighting showed through. Apply it now; WeatherService below snapshots it as its baseline.
