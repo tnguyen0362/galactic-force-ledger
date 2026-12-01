@@ -376,80 +376,14 @@ DoorService.registerDoor(Vector3.new(0, 3, -120 + 30))
 DoorService.registerDoor(Vector3.new(14, 3, -120 + 22))
 DoorService.start()
 
--- S07-008 human remnants: the war predates the squad — scattered cargo, a downed ship hull, and an
--- emergency beacon tell that story without a word of text. Alien conduits mark their installations.
+-- battlefield props (human remnants, cover ring, sky dressing) now build through
+-- WorldRegenService so they regenerate grounded on whatever terrain actually exists — they used
+-- to be boot-only residue that floated or buried after a region regen (edge-4 fix 2026-12-01).
 do
-	local function prop(name, size, pos, color, material)
-		local p = Instance.new("Part")
-		p.Name = name
-		p.Size = size
-		p.Color = color
-		p.Material = material
-		p.Anchored = true
-		p.CanCollide = true
-		-- generated geography: fixed legacy Y buries props in slopes or floats them in air
-		-- (authored for the flat baked site). Ground to terrain by raycast; sky dressing keeps altitude.
-		local grounded = pos
-		if name ~= "DistantMoon" and name ~= "SmokeColumn" then
-			local hit = workspace:Raycast(Vector3.new(pos.X, 800, pos.Z), Vector3.new(0, -1000, 0))
-			if hit then
-				grounded = Vector3.new(pos.X, hit.Position.Y + size.Y * 0.5 - 0.5, pos.Z)
-			end
-		end
-		p.CFrame = CFrame.new(grounded) * CFrame.Angles(0, math.rad((pos.X * 7 + pos.Z * 13) % 360), 0)
-		p.Parent = workspace
-		return p
+	local okR, regen = pcall(require, Services.WorldRegenService)
+	if okR and regen then
+		regen.buildBattlefieldProps()
 	end
-	-- cargo scatter: crashed supply crates along the approach
-	for i = 1, 6 do
-		local angle = math.rad(i * 61)
-		prop("HumanCargo", Vector3.new(2.4, 1.8, 2.4), Vector3.new(math.cos(angle) * (30 + i * 8), 1, -60 + math.sin(angle) * 40), Color3.fromRGB(110, 100, 80), Enum.Material.Metal)
-	end
-	-- downed ship: a hull fragment half-buried off the main path
-	local hull = prop("DownedShipHull", Vector3.new(18, 6, 8), Vector3.new(-70, 2, -60), Color3.fromRGB(70, 76, 86), Enum.Material.Metal)
-	hull.CFrame = hull.CFrame * CFrame.Angles(math.rad(6), math.rad(40), math.rad(-9))
-	-- emergency beacon: still blinking after the crash — survivors didn't make it
-	local beacon = prop("EmergencyBeacon", Vector3.new(0.8, 5, 0.8), Vector3.new(-64, 2.5, -54), Color3.fromRGB(255, 80, 60), Enum.Material.Neon)
-	task.spawn(function()
-		while beacon.Parent do
-			beacon.Transparency = 0.1
-			task.wait(0.7)
-			beacon.Transparency = 0.75
-			task.wait(0.7)
-		end
-	end)
-	-- alien conduits: angular channels running toward the relay installation
-	for i = 1, 4 do
-		local conduit = prop("AlienConduit", Vector3.new(1.4, 1.4, 14), Vector3.new(-20 + i * 9, 0.8, -100 + i * 3), Color3.fromRGB(60, 50, 80), Enum.Material.SmoothPlastic)
-		conduit.CFrame = conduit.CFrame * CFrame.Angles(0, math.rad(70), 0)
-	end
-	-- S07-010 ambient: distant moons in the skybox sphere range and smoke columns on the horizon
-	for i, offset in ipairs({ Vector3.new(400, 260, -500), Vector3.new(-450, 300, -350) }) do
-		local moon = prop("DistantMoon", Vector3.new(40 + i * 18, 40 + i * 18, 40 + i * 18), offset, Color3.fromRGB(200 - i * 30, 200 - i * 20, 220), Enum.Material.SmoothPlastic)
-		moon.Shape = Enum.PartType.Ball
-		moon.CanCollide = false
-	end
-	for i = 1, 3 do
-		local smoke = prop("SmokeColumn", Vector3.new(4, 60 + i * 20, 4), Vector3.new(150 - i * 90, 30, -300 - i * 40), Color3.fromRGB(60, 58, 56), Enum.Material.SmoothPlastic)
-		smoke.Transparency = 0.6
-		smoke.CanCollide = false
-	end
-end
--- S07-013: destructible small cover around the mission site — low walls that break under fire,
--- updating LOS/nav for both sides, capped pooled debris, zero persistent physics.
-local CoverService = require(Services.DestructibleCoverService)
-for i = 1, 8 do
-	local angle = math.rad(i * 45)
-	local wall = Instance.new("Part")
-	wall.Size = Vector3.new(5, 3, 1)
-	wall.Color = Color3.fromRGB(110, 100, 90)
-	wall.Material = Enum.Material.Concrete
-	wall.Anchored = true
-	wall.CanCollide = true
-	local radius = 26 + (i % 2) * 10
-	wall.CFrame = CFrame.new(Vector3.new(math.cos(angle) * radius, 1.5, -120 + math.sin(angle) * radius)) * CFrame.Angles(0, angle, 0)
-	wall.Parent = workspace
-	CoverService.registerPiece(wall, 90)
 end
 -- Finalize mission anchors: battlefield mode substitutes plan nodes (lz/primary) for the
 -- legacy compact positions; every downstream consumer receives the scaled coordinates.
