@@ -1018,12 +1018,17 @@ end
 local function carveGateCorridor(gatePos: Vector3, fx: number, fz: number)
 	local terrain = Workspace.Terrain
 	local look = Vector3.new(fx, 0, fz)
-	for step = 1, 16, 4 do
+	-- FillBlock snaps to the 4-stud voxel grid and rotated fills lose coverage at their
+	-- edges — a single minimal pass can leave a spine of solid voxels sitting exactly on
+	-- the probe line. Heavy overlap in every axis (steps of 3 with 8-deep boxes, 10 wide,
+	-- 9 tall) overcarves deliberately: air fills where no terrain exists are no-ops, so the
+	-- extra coverage is free insurance against snap aliasing.
+	for step = 0, 16, 3 do
 		local cx = gatePos.X + fx * step
 		local cz = gatePos.Z + fz * step
 		local cy = gatePos.Y + 2.5
 		local cf = CFrame.lookAt(Vector3.new(cx, cy, cz), Vector3.new(cx + look.X, cy, cz + look.Z))
-		terrain:FillBlock(cf, Vector3.new(8, 7, 6), Enum.Material.Air)
+		terrain:FillBlock(cf, Vector3.new(10, 9, 8), Enum.Material.Air)
 	end
 end
 
