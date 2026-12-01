@@ -418,6 +418,42 @@ end
 -- (MISSION_SPAWN=(0,8,118)); WorldDressing.build(relayPos, spawnPos) and
 -- ObjectiveService.setup(relayPos) both key off the OBJECTIVE first. Plan mapping:
 -- primary -> relay/objective anchor, lz -> spawn anchor.
+
+-- direct-run LZ landing (owner report 2026-12-01: "what is it, just ground?"). The arrival
+-- orchestrator (MissionServerInit) only engages for contract deploys — GF_ArrivalState is nil in
+-- every direct Studio run — so the player was abandoned at the default spawn near origin while the
+-- mission generated 1800+ studs away at the randomized anchors. Vegetation and props cluster at the
+-- mission sites; midfield is empty by design, and that is all the player ever saw. In the no-contract
+-- path, land every player on raycast-verified ground at the real LZ once terrain is ready.
+if not contractIntent then
+	task.spawn(function()
+		local tWait = os.clock()
+		while workspace:GetAttribute("GF_TerrainReady") ~= true and os.clock() - tWait < 40 do
+			task.wait(0.5)
+		end
+		task.wait(1) -- settle beat after the write signal
+		for _, player in ipairs(Players:GetPlayers()) do
+			local deadline = os.clock() + 8
+			while player.Parent and not (player.Character and player.Character:FindFirstChild("HumanoidRootPart")) and os.clock() < deadline do
+				task.wait(0.25)
+			end
+			local char = player.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			if root then
+				local target = Vector3.new(lzAnchor.X, 0, lzAnchor.Z)
+				local params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Exclude
+				params.FilterDescendantsInstances = { char }
+				local hit = workspace:Raycast(target + Vector3.new(0, 240, 0), Vector3.new(0, -700, 0), params)
+				local groundY = hit and hit.Position.Y or 100
+				char:PivotTo(CFrame.new(target.X, groundY + 3.5, target.Z))
+				root.AssemblyLinearVelocity = Vector3.zero
+				print(string.format("[GF] direct-run landing: player placed at LZ (%.0f,%.0f) groundY=%.0f",
+					lzAnchor.X, lzAnchor.Z, groundY))
+			end
+		end
+	end)
+end
 -- contract-driven mission identity: template selects the objective mechanics, difficulty
 -- scales everything downstream. both publish as attributes AND mission context so every
 -- consumer (legacy and contract-aware) reads the same truth.
