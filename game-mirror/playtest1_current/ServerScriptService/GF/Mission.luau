@@ -61,8 +61,18 @@ do
 	-- pick their planet at the war table; nobody is cargo-dropped into a mission they did not
 	-- choose. Arrival control (the battlefield drop) belongs to the place-split teleport path —
 	-- it activates when the split is live, and stays authoritative there.
-	local splitLive = workspace:GetAttribute("GF_PlaceSplitLive") == true
-	if amMissionPlace and splitLive then
+	-- arrival control is the mission place's LANDING system, not mission activation: it must run
+	-- whenever this is the mission place, splitLive flag or not — production deploys teleport into
+	-- contract boots here, and the cargo-hold/cinematic is what lands those players safely (the
+	-- splitLive flag is only baked in the lobby; gating on it disabled arrivals in the mission
+	-- place entirely — regression caught in verification 2026-12-01). The station-first change
+	-- gates ACTIVATION below; landing theatre is orthogonal.
+	-- Studio carveout: in a Studio direct-run the station-first boot owns positioning (the whole
+	-- game runs in this one server — station, war table, in-place deploys). Cargo-dropping the
+	-- player onto the battlefield would bypass the station exactly as before. Production contract
+	-- boots keep the cinematic arrival.
+	local inStudioArr = game:GetService("RunService"):IsStudio()
+	if amMissionPlace and not inStudioArr then
 		local ok, err = pcall(function()
 			require(script.Parent:WaitForChild("MissionServer").MissionServerInit)
 		end)

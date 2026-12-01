@@ -83,6 +83,10 @@ end)
 		if (type(lobbyId) == "number" and lobbyId ~= game.PlaceId) or (type(missionId) == "number" and missionId == game.PlaceId) then
 			amMission = true
 		end
+		-- Studio carveout (2026-12-01): direct Studio runs are the owner playtest path; one server runs the whole game.
+		if game:GetService("RunService"):IsStudio() then
+			amMission = false
+		end
 		if amMission then
 			print("[GF] mission place detected — station rebuild skipped")
 			return
@@ -126,6 +130,10 @@ task.defer(function()
 	local missionId = workspace:GetAttribute("GF_MissionPlaceId")
 	if (type(lobbyId) == "number" and lobbyId ~= game.PlaceId) or (type(missionId) == "number" and missionId == game.PlaceId) then
 		amMission = true
+	end
+	-- Studio carveout (2026-12-01): direct Studio runs are the owner playtest path; one server runs the whole game.
+	if game:GetService("RunService"):IsStudio() then
+		amMission = false
 	end
 	if amMission then return end
 	local ok, err = pcall(StationWarTable.start)

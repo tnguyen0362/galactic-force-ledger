@@ -1799,7 +1799,12 @@ function StationService.start()
 	-- mission-place boot put the player at 0,766,22). Nothing here may run.
 	do
 		local lobbyId = workspace:GetAttribute("GF_LobbyPlaceId")
-		if type(lobbyId) == "number" and lobbyId ~= game.PlaceId then
+		-- Studio carveout (2026-12-01): the owner playtests by pressing play in this window —
+		-- the split teleport flow cannot run between Studio instances, so a Studio boot of the
+		-- mission place IS the whole game and needs its station. Production is untouched:
+		-- real mission servers never run in Studio.
+		local inStudio = game:GetService("RunService"):IsStudio()
+		if not inStudio and type(lobbyId) == "number" and lobbyId ~= game.PlaceId then
 			print("[GF] StationService inert — mission place")
 			return
 		end
@@ -1891,12 +1896,18 @@ function StationService.start()
 	-- and repositioning the brick afterward does not move them. At this instant the mission has
 	-- not activated and nobody legitimately stands on terrain, so anyone low is a race victim.
 	-- Deferred one beat so character assembly finishes, then swept up to the concourse.
-	task.defer(function()
-		for _, plr in ipairs(Players:GetPlayers()) do
-			local char = plr.Character
-			local root = char and char:FindFirstChild("HumanoidRootPart")
-			if root and root.Position.Y < STATION_Y - 200 and zone[plr] ~= "Mission" then
-				teleportTo(plr, STATION_SPAWN)
+	task.spawn(function()
+		-- characters assemble seconds AFTER scripts run — a single deferred sweep fires before
+		-- anyone exists (verified: player still at y=184). Watch the boot window instead; the
+		-- altitude check makes every pass after a successful sweep a no-op.
+		for _ = 1, 24 do
+			task.wait(0.5)
+			for _, plr in ipairs(Players:GetPlayers()) do
+				local char = plr.Character
+				local root = char and char:FindFirstChild("HumanoidRootPart")
+				if root and root.Position.Y < STATION_Y - 200 and zone[plr] ~= "Mission" then
+					teleportTo(plr, STATION_SPAWN)
+				end
 			end
 		end
 	end)
