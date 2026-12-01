@@ -1503,24 +1503,28 @@ function StationService.deploy(player: Player, missionDifficulty: string?, templ
 			local region = geo.regionForOperation(operationId)
 			local crossesRegion = type(region) == "string" and region ~= "" and workspace:GetAttribute("GF_Region") ~= region
 			if crossesRegion then
-				-- an operation in flight owns the ground — but a squad that picks another planet is
+				-- a mission in flight owns the ground — but a squad that picks another planet is
 				-- ABANDONING it, and abandonment is a legitimate answer (2026-12-01 owner directive):
-				-- the operation fails unresolved, everyone in the mission zone is recalled to the
+				-- the mission fails unresolved, everyone in the mission zone is recalled to the
 				-- station before their world is replaced, and its hostile actors stand down rather
-				-- than orphaning into the regenerated terrain.
-				local activeOp = workspace:GetAttribute("GF_OperationMode") == true
+				-- than orphaning into the regenerated terrain. Activity probe keys off extraction
+				-- state, not GF_OperationMode — the latter has never been written in repo history
+				-- (operations only ever activated in dev harnesses; live play runs template missions).
 				local exState = workspace:GetAttribute("GF_ExtractionState")
-				local resolved = exState == "complete" or exState == "failed"
-				if activeOp and not resolved then
+				local inFlight = exState ~= nil and exState ~= "complete" and exState ~= "failed"
+				-- zone recall is unconditional: anyone standing in the field when terrain is
+				-- about to be replaced gets pulled out whether or not the ledger counts the
+				-- mission as active — the regen does not care why they are there.
+				for _, other in ipairs(Players:GetPlayers()) do
+					if zone[other] == "Mission" and other ~= player then
+						zone[other] = "Station"
+						teleportTo(other, STATION_SPAWN)
+					end
+				end
+				if inFlight then
 					workspace:SetAttribute("GF_ExtractionState", "failed")
 					workspace:SetAttribute("GF_OperationAbandoned", true)
 					print("[GF] operation abandoned — squad re-tasked to a different planet")
-					for _, other in ipairs(Players:GetPlayers()) do
-						if zone[other] == "Mission" then
-							zone[other] = "Station"
-							teleportTo(other, STATION_SPAWN)
-						end
-					end
 					local actors = workspace:FindFirstChild("ActiveActors")
 					if actors then
 						for _, actor in ipairs(actors:GetChildren()) do
