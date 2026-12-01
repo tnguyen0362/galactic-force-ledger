@@ -688,15 +688,29 @@ local function scanForSignals()
 	end
 end
 
-task.spawn(function()
-	while true do
-		task.wait(CONSIDER_THROTTLE)
-		local ok, err = pcall(scanForSignals)
-		if not ok then
-			warn("[GF] reinforcement scan error: " .. tostring(err))
-		end
+local scanStarted = false
+function ReinforcementService.start()
+	-- explicit start, matching the codebase service pattern (audit 2026-12-01: the module-scope
+	-- task.spawn scan never executed a single pass when spawned during the boot require chain —
+	-- lastSignalResult pinned at "none". Loops in this codebase start from .start() calls after
+	-- boot, so that is where this lives now).
+	if scanStarted then
+		return
 	end
-end)
+	scanStarted = true
+	task.spawn(function()
+		while true do
+			task.wait(CONSIDER_THROTTLE)
+			local ok, err = pcall(scanForSignals)
+			if not ok then
+				warn("[GF] reinforcement scan error: " .. tostring(err))
+			end
+			if lastSignalResult ~= "none" then
+				Workspace:SetAttribute("GF_ReinfScanAlive", true)
+			end
+		end
+	end)
+end
 
 -- kept as a public entry point for dev harnesses/tests; the organic path is the scan above.
 function ReinforcementService.considerSignal(model: Model, actor: any)
