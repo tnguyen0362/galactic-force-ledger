@@ -19,10 +19,10 @@ def lin(h):
 OBS, VGR, BRZ, IVY = lin("#24212A"), lin("#51465E"), lin("#967854"), lin("#D6CBB4")
 mul = lambda c, f: tuple(min(x * f, 1) for x in c)
 PAL = {
-    "suit": dict(base=OBS, wc=mul(VGR, 1.2), grime=.20, fine=.18),
-    "plate": dict(base=lin("#2E2A36"), wc=mul(IVY, .6), grime=.12, fine=.03, panel=0.0),
-    "trim": dict(base=BRZ, wc=mul(IVY, .9), grime=.12),
-    "strap": dict(base=mul(VGR, .50), wc=mul(VGR, 1.2), grime=.18, fine=.08),
+    "suit": dict(base=mul(OBS, .7), wc=mul(VGR, 1.2), grime=.20, fine=.18),
+    "plate": dict(base=lin("#4A4757"), wc=mul(IVY, .6), grime=.12, fine=.03, panel=0.0),
+    "trim": dict(base=mul(BRZ, 1.35), wc=mul(IVY, .9), grime=.12),
+    "strap": dict(base=lin("#5E4C80"), wc=mul(VGR, 1.2), grime=.18, fine=.08),
     "skin": dict(base=IVY, wc=mul(IVY, 1.1), grime=.08),
     "dark": dict(base=mul(OBS, .6), wc=mul(VGR, .8), grime=.22),
 }

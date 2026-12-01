@@ -67,7 +67,7 @@ def get_mats():
 MI = {"suit": 0, "plate": 1, "trim": 2, "strap": 3, "skin": 4, "dark": 5}
 
 # ------------------------------------------------------------------ geometry helpers
-def hull(bm, pts, mat="plate", dis=2.0, bev=0.0045):
+def hull(bm, pts, mat="plate", dis=2.0, bev=0.0105):
     old = set(bm.faces)
     P = [V(p) for p in pts]
     vs = [bm.verts.new(p) for p in P]
@@ -80,12 +80,12 @@ def hull(bm, pts, mat="plate", dis=2.0, bev=0.0045):
     ee = list({e for f in fs for e in f.edges})
     bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(dis), verts=vv, edges=ee)
     ext = min(max(p[i] for p in P) - min(p[i] for p in P) for i in range(3))
-    b = min(bev, 0.12 * ext)
+    b = min(bev, 0.16 * ext)
     if b >= 0.0016:
         fs = [f for f in bm.faces if f not in old and f.is_valid]
         es = list({e for f in fs for e in f.edges if len(e.link_faces) == 2})
         try:
-            bmesh.ops.bevel(bm, geom=es, offset=b, segments=1, affect="EDGES")
+            bmesh.ops.bevel(bm, geom=es, offset=b, segments=2 if b >= 0.005 else 1, profile=0.6, affect="EDGES")
         except Exception:
             pass
     mi = MI[mat] if isinstance(mat, str) else mat
@@ -288,7 +288,7 @@ def part_torso():
         for z in ((1.19, 1.25, 1.31, 1.37, 1.43) if HI else (1.20, 1.28, 1.36)):
             r = rxu(z)
             hull(bm, [(s_ * (r * .92 + .004), .10, z), (s_ * (r + .016), .0, z + .004), (s_ * (r * .92 + .004), -.10, z),
-                      (s_ * (r * .92 + .004), .10, z + .034), (s_ * (r + .016), .0, z + .038), (s_ * (r * .92 + .004), -.10, z + .034)], "strap", bev=.0015)
+                      (s_ * (r * .92 + .004), .10, z + .034), (s_ * (r + .016), .0, z + .038), (s_ * (r * .92 + .004), -.10, z + .034)], "strap", bev=.004)
         for (a_, b_) in (((.31, .128, 1.58), (.335, .168, 1.45)), ((.335, .168, 1.45), (.19, .188, 1.255))):
             A_, B_ = V((s_ * a_[0], a_[1], a_[2])), V((s_ * b_[0], b_[1], b_[2]))
             hull(bm, [A_, B_, A_ + V((0, .010, 0)), B_ + V((0, .010, 0)), A_ + V((s_ * -.008, .004, 0)), B_ + V((s_ * -.008, .004, 0))], "trim", bev=0)
@@ -325,9 +325,9 @@ def part_torso():
     for s_ in (1, -1):
         for k, z in enumerate((1.075, 1.035, .995) if HI else (1.06, 1.015)):
             hull(bm, [(s_ * .27, .10, z), (s_ * .315, .02, z), (s_ * .315, -.08, z), (s_ * .27, -.12, z),
-                      (s_ * .26, .10, z - .05), (s_ * .295, .0, z - .052), (s_ * .26, -.11, z - .05)], "strap" if k % 2 else "plate", bev=.0015)
+                      (s_ * .26, .10, z - .05), (s_ * .295, .0, z - .052), (s_ * .26, -.11, z - .05)], "strap" if k % 2 else "plate", bev=.004)
         hull(tf, [(s_ * .10, .210, 1.08), (s_ * .19, .190, 1.07), (s_ * .17, .205, .99), (s_ * .10, .218, .98),
-                  (s_ * .10, .226, 1.08), (s_ * .19, .206, 1.07), (s_ * .17, .219, .99), (s_ * .10, .232, .98)], "plate", bev=.002)
+                  (s_ * .10, .226, 1.08), (s_ * .19, .206, 1.07), (s_ * .17, .219, .99), (s_ * .10, .232, .98)], "plate", bev=.005)
     parts["LowerTorso"] = bm
     parts["TabardF"], parts["TabardB"] = tf, tb
     return parts
@@ -649,7 +649,7 @@ def extras(P, glow_h, glow_t):
             t = (k - (nsp - 1) / 2) / ((nsp - 1) / 2)
             h = (.20 if arch else .14) * (1.0 - .35 * abs(t))
             spike(H_, (t * .085, .0, 1.865 - .015 * abs(t)), (t * .115, -.04 - .02 * abs(t), 1.865 + h), .0105 if arch else .009, "trim")
-        hull(H_, [(-.10, .0, 1.855), (.10, .0, 1.855), (-.10, -.07, 1.85), (.10, -.07, 1.85), (-.098, .0, 1.885), (.098, .0, 1.885), (-.09, -.07, 1.875), (.09, -.07, 1.875)], "trim", bev=.002)
+        hull(H_, [(-.10, .0, 1.855), (.10, .0, 1.855), (-.10, -.07, 1.85), (.10, -.07, 1.85), (-.098, .0, 1.885), (.098, .0, 1.885), (-.09, -.07, 1.875), (.09, -.07, 1.875)], "trim", bev=.005)
         spike(H_, (.14, -.02, 1.72), (.15, -.04, 1.98), .005, "dark")
         hull(H_, [(.138, -.02, 1.72), (.165, -.01, 1.72), (.165, -.07, 1.70), (.138, -.07, 1.70), (.15, -.04, 1.76)], "trim", bev=0)
         emblem(U_, (0, .205 * TORSO_DEPTH + .028, 1.40), 1.7 if arch else 1.4)
