@@ -231,7 +231,15 @@ require(Services.AppearanceService).start()
 -- ambient pressure layer (2026-12-01): patrols hunt independently of player noise. self-gates on
 -- GF_InMission, so an unconditional start is safe in every boot configuration — inert in the
 -- lobby, live wherever a mission actually runs. design: docs/ai-rework/07 + runbook 08.
-require(Services.PatrolService).start()
+-- pcall-guarded: a missing module must never take mission boot down with it.
+do
+	local ok, err = pcall(function()
+		require(Services.PatrolService).start()
+	end)
+	if not ok then
+		warn("[GF] patrol service failed to start (mission continues without it): " .. tostring(err))
+	end
+end
 -- Phase 2 world: seeded terrain first, then all dressing sits on it.
 local TerrainService = require(Services.TerrainService)
 -- Battlefield mode (GF_BattlefieldGen): anchors come from the generated plan — LZ/primary
@@ -509,7 +517,12 @@ require(Services.TelemetryService).start()
 require(Services.TeleportFlowService).start()
 require(Services.MatchmakingService).start()
 require(Services.BossReplayService).start()
-if contractIntent then
+-- beginMission scope fix (2026-12-01): contract-only activation left self-generated mission-place
+-- boots with no wave economy at all — the mission went online but nothing ever pressured it. in
+-- the mission place there is no station to gate activation behind, so a booted mission IS the
+-- mission whether a contract carried it or the fallback generated it. lobby/shared-place boots
+-- are unaffected: GF_AmMissionPlace is never set there and deploy still owns activation.
+if contractIntent or workspace:GetAttribute("GF_AmMissionPlace") == true then
 	EncounterDirector.beginMission()
 end
 

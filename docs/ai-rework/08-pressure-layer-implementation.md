@@ -48,18 +48,54 @@ implements the whole channel/flare/gunship loop. Do not rebuild.
 
 ## Implementation checklist
 
-- [ ] PatrolService.luau (new) — timer bucket, spawn-band positioning with outpost orientation,
+- [x] PatrolService.luau (new) — timer bucket, spawn-band positioning with outpost orientation,
   waypoint re-issue loop, despawn logic, heat model, post-objective surge multiplier, pop-cap
-  respect. Publish diagnostics as GF_Patrol* attributes.
-- [ ] Boot wiring — start PatrolService in the mission-place boot chain (find where
-  ReinforcementService/EncounterDirector start — Mission.luau or Main chain).
-- [ ] Surge wiring — patrol interval x0.3 post-objective; ALSO small EncounterDirector touch if
-  evidence shows objective completion doesn't raise pressure before extraction is called.
-- [ ] Commit + push mirror.
-- [ ] WHEN STUDIO REOPENS: inject PatrolService.luau into BOTH places' Edit datamodels
-  (ServerScriptService/GF/Services/), plus any modified files (Mission.luau boot wiring,
-  EncounterDirector). Playtest-verify: patrols spawn in band, walk waypoints, engage on contact,
-  despawn when far, surge post-objective. Save both places. Report.
+  respect. Publish diagnostics as GF_Patrol* attributes. DONE — committed 77b6913.
+- [x] Boot wiring — PatrolService.start() in Mission.luau after AppearanceService.start()
+  (self-gates on GF_InMission). DONE.
+- [x] Surge wiring — patrol interval x0.3 post-objective (built into currentInterval);
+  EncounterDirector one-shot surge (alert+35, phase assault, next wave pulled, +2 tokens,
+  Voss line, GF_PressureSurge attr, reset in beginMission); ReinforcementService cooldown
+  halves post-objective via cooldownSeconds(). DONE.
+- [x] GFDevBridge patrolprobe/patrolforce verbs. DONE.
+- [x] Commit + push mirror. DONE (77b6913).
+- [x] Static syntax verification — luau-analyze clean on all 5 touched files (only
+  platform-global noise, no syntax errors, no new type errors).
+- [ ] WHEN STUDIO REOPENS: inject into BOTH places' Edit datamodels:
+      ServerScriptService/GF/Services/PatrolService.luau (NEW module — must CREATE the
+      ModuleScript, not just set Source), Services/EncounterDirector.luau,
+      Services/ReinforcementService.luau, GF/Mission.luau, GF/GFDevBridge.server.luau.
+      Playtest-verify per protocol below. Save both places. Report.
+
+## Verification protocol (execute when Studio reopens)
+
+1. Inject the 5 files into the Missions Edit datamodel. PatrolService is a NEW ModuleScript:
+   create Instance.new("ModuleScript") Name="PatrolService" parented to GF.Services, set Source.
+2. Start playtest in Missions instance. Console must show no require errors.
+3. Wait for arrival release (player on ground). GFDevCmd "patrolforce|" → expect
+   "force=spawned_N". Then "patrolprobe|" → GF_PatrolsSpawnedTotal>=1, patrolBodies>=2,
+   closestPatrol position 95-140 studs from player.
+4. Watch 30-60s: patrol should WALK (positions change between probes) toward fuzzed player
+   ground. Verify no console errors.
+5. Teleport player far away / let patrol despawn logic run (or skip — slow).
+6. Surge test: set GF_ObjectiveComplete=true via devbridge or complete objective naturally →
+   expect GF_PressureSurge=true, Voss line, alert spike (GF_ThreatAlert), patrol interval
+   shrink (observe spawn cadence in probes over minutes).
+7. Heat test: move player within 50 studs of extraction anchor → spawn cadence should rise.
+   (Indirect — verify via interval timing; acceptable to verify statistically over several spawns.)
+8. Save Missions place. Then inject same files into Playtest1 Edit datamodel (lobby must have
+   identical service code or split-booted missions diverge) and save Playtest1.
+
+## Deferred deliberately (documented decisions)
+
+- Wave spawn-bubble calibration (65→85) — SKIPPED: GF waves already use strict LOS validation,
+  strictly stronger than HD2's band-only rule. Bubble size matters less.
+- Garrison-dead heat gating — heat from objective currently gates on objective completion only;
+  HD2 also gates on defender death. Needs a defender census the sites layer doesn't publish. v2.
+- Fabricator/nest producers — separate large item depending on stronghold layer, NOT in scope
+  of the approved three items.
+- Patrol long-leg pathfinding over 300+ studs may degrade to straight-line if waypointsFor
+  fails — mitigated by 180s stale-leg re-issue. Observe in verification.
 
 ## Verification environment cheatsheet
 

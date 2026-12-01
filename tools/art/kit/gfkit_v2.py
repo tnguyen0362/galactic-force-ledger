@@ -187,7 +187,8 @@ def housing(root, name, m_frame, m_glass, cx, cz, w, h, yface, depth=0.36, rim=0
     yb = yface + depth if yface < 0 else yface - depth
     V = [(xa, yface, za), (xb, yface, za), (xb, yface, zb), (xa, yface, zb),
          (xa, yb, za), (xb, yb, za), (xb, yb, zb), (xa, yb, zb)]
-    F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    # open reveal tube: NO back cap, so the glazing behind it is actually visible
+    F = [(0, 3, 2, 1), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     if yface > 0:
         F = [tuple(reversed(f)) for f in F]
     _obj_va(root, name + "_recess", m_frame, V, F)
@@ -213,7 +214,7 @@ def louvres(root, name, m, cx, cz, w, h, yface, n=6, depth=0.30, pitch_deg=32):
     step = h / n
     for i in range(n):
         z = cz - h / 2 + step * (i + 0.5)
-        rbox(root, "%s_slat%d" % (name, i), m, cx, ay, z, w - 0.10, depth * 1.08, 0.10,
+        rbox(root, "%s_slat%d" % (name, i), m, cx, ay, z, w - 0.10, depth * 1.30, 0.17,
              rx=(pitch_deg if yface < 0 else -pitch_deg))
     t = 0.16
     sgn = -1 if yface < 0 else 1
