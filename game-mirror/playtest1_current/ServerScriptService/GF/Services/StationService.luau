@@ -1503,14 +1503,30 @@ function StationService.deploy(player: Player, missionDifficulty: string?, templ
 			local region = geo.regionForOperation(operationId)
 			local crossesRegion = type(region) == "string" and region ~= "" and workspace:GetAttribute("GF_Region") ~= region
 			if crossesRegion then
-				-- an operation already in flight owns the ground: regenerating terrain under it
-				-- would delete the world its sites/actors stand on. Cross-planet deploys must wait
-				-- for the active operation to terminally resolve (extraction complete/failed).
+				-- an operation in flight owns the ground — but a squad that picks another planet is
+				-- ABANDONING it, and abandonment is a legitimate answer (2026-12-01 owner directive):
+				-- the operation fails unresolved, everyone in the mission zone is recalled to the
+				-- station before their world is replaced, and its hostile actors stand down rather
+				-- than orphaning into the regenerated terrain.
 				local activeOp = workspace:GetAttribute("GF_OperationMode") == true
 				local exState = workspace:GetAttribute("GF_ExtractionState")
 				local resolved = exState == "complete" or exState == "failed"
 				if activeOp and not resolved then
-					return refuse("operation in progress on this planet — extraction first")
+					workspace:SetAttribute("GF_ExtractionState", "failed")
+					workspace:SetAttribute("GF_OperationAbandoned", true)
+					print("[GF] operation abandoned — squad re-tasked to a different planet")
+					for _, other in ipairs(Players:GetPlayers()) do
+						if zone[other] == "Mission" then
+							zone[other] = "Station"
+							teleportTo(other, STATION_SPAWN)
+						end
+					end
+					local actors = workspace:FindFirstChild("ActiveActors")
+					if actors then
+						for _, actor in ipairs(actors:GetChildren()) do
+							actor:Destroy()
+						end
+					end
 				end
 				local regenOk, regenErr = pcall(function()
 					print(string.format("[GF] deploy crosses into region %s (bound: %s) — regenerating world",
@@ -1697,7 +1713,45 @@ function StationService.deploy(player: Player, missionDifficulty: string?, templ
 	-- The extraction ship must land at the mission site. Deriving the LZ from whoever
 	-- pressed the button spawned it at the station when the caller had already returned,
 	-- stranding the run 800 studs from the ship.
-	teleportTo(player, spawnPoint)
+	-- cinematic-masked arrival (2026-12-01): the dropship descent covers the drop instead of a
+	-- teleport blink. The client theatre is fixed-length — players materialize at the ramp mouth
+	-- at T+10.4 — so the physical move happens on that clock. Stream-in is requested now: the
+	-- dive's first seconds ARE the streaming window (same contract as MissionServerInit).
+	local cineFired = false
+	do
+		local gfFolder = ReplicatedStorage:FindFirstChild("GF")
+		local remotes = gfFolder and gfFolder:FindFirstChild("Remotes")
+		local cineRemote = remotes and remotes:FindFirstChild("ArrivalCineStart")
+		if cineRemote and cineRemote:IsA("RemoteEvent") then
+			local heading = 0
+			local objAnchor = workspace:GetAttribute("GF_AnchorObjective")
+			if typeof(objAnchor) == "Vector3" then
+				local dx, dz = objAnchor.X - spawnPoint.X, objAnchor.Z - spawnPoint.Z
+				if dx * dx + dz * dz > 1 then
+					heading = math.atan2(-dx, -dz)
+				end
+			end
+			task.spawn(function()
+				pcall(function()
+					player:RequestStreamAroundAsync(spawnPoint + Vector3.new(0, 40, 0), 20)
+				end)
+			end)
+			cineRemote:FireClient(player, spawnPoint, heading)
+			cineFired = true
+		end
+	end
+	if cineFired then
+		-- ramp-drop landing: the player materializes exactly when the cinematic's ramp opens.
+		-- Deploy grace keys off the LANDING moment, not the button press — the descent is long.
+		task.delay(10.4, function()
+			if player.Parent then
+				workspace:SetAttribute("GF_DeployGraceUntil", os.clock() + 4)
+				teleportTo(player, spawnPoint)
+			end
+		end)
+	else
+		teleportTo(player, spawnPoint)
+	end
 	publish(player)
 	-- Paint the mission HUD on entry instead of waiting for the first combat event. Without this the HUD
 	-- was blank in a mission until something happened to fire an update.

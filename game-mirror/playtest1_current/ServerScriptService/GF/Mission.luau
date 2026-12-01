@@ -57,7 +57,12 @@ do
 	local missionId = workspace:GetAttribute("GF_MissionPlaceId")
 	local amMissionPlace = (type(lobbyId) == "number" and lobbyId ~= game.PlaceId)
 		or (type(missionId) == "number" and missionId == game.PlaceId)
-	if amMissionPlace then
+	-- station-first boot (2026-12-01, owner directive): players boot into the orbital station and
+	-- pick their planet at the war table; nobody is cargo-dropped into a mission they did not
+	-- choose. Arrival control (the battlefield drop) belongs to the place-split teleport path —
+	-- it activates when the split is live, and stays authoritative there.
+	local splitLive = workspace:GetAttribute("GF_PlaceSplitLive") == true
+	if amMissionPlace and splitLive then
 		local ok, err = pcall(function()
 			require(script.Parent:WaitForChild("MissionServer").MissionServerInit)
 		end)
@@ -498,7 +503,13 @@ do
 		})
 	end
 end
-ObjectiveService.setup(objAnchor, missionTemplate)
+-- station-first boot: the world generates as backdrop but no mission activates until a squad
+-- actually deploys at the war table — resetMission re-runs objective setup and beginMission per
+-- template, so nothing here is needed for the deploy-driven loop. Contract-driven boots
+-- (place-split teleport arrivals) keep immediate activation: those players are inbound already.
+if contractIntent then
+	ObjectiveService.setup(objAnchor, missionTemplate)
+end
 local dressed = require(Services.WorldDressing).build(objAnchor, lzAnchor)
 print("[GF] world dressing parts: " .. dressed)
 do
@@ -509,7 +520,9 @@ require(Services.TelemetryService).start()
 require(Services.TeleportFlowService).start()
 require(Services.MatchmakingService).start()
 require(Services.BossReplayService).start()
-EncounterDirector.beginMission()
+if contractIntent then
+	EncounterDirector.beginMission()
+end
 
 -- Extraction pressure begins the moment the squad calls the transport.
 task.spawn(function()
