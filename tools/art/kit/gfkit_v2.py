@@ -209,9 +209,10 @@ def housing(root, name, m_frame, m_glass, cx, cz, w, h, yface, depth=0.36, rim=0
     if yface > 0:
         F = [tuple(reversed(f)) for f in F]
     _obj_va(root, name + "_recess", m_frame, V, F)
-    gy = yb + (0.05 if yface < 0 else -0.05)
-    box(root, name + "_glass", m_glass, xa + rim * 0.4, xb - rim * 0.4,
-        min(gy, gy + 0.06), max(gy, gy + 0.06), za + rim * 0.4, zb - rim * 0.4)
+    # pane sits just inside the mouth and nearly fills the opening, so glazing reads at distance
+    gy = yb + (0.10 if yface < 0 else -0.10)
+    box(root, name + "_glass", m_glass, xa + 0.08, xb - 0.08,
+        min(gy, gy + 0.07), max(gy, gy + 0.07), za + 0.08, zb - 0.08)
     sgn = -1 if yface < 0 else 1
     yo = yface + sgn * 0.11
     for tag, (bx0, bx1, bz0, bz1) in {

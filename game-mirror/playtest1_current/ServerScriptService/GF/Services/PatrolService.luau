@@ -110,7 +110,9 @@ end
 
 local function currentInterval(difficulty: string, players: number, samplePos: Vector3?): number
 	local mods = Difficulties.modifiersFor(difficulty)
-	local interval = BASE_INTERVAL / math.max(0.05, mods.pressure or 1)
+	-- dev tuning override: playtesting density is a dial, not a redeploy
+	local base = tonumber(Workspace:GetAttribute("GF_PatrolIntervalOverride")) or BASE_INTERVAL
+	local interval = base / math.max(0.05, mods.pressure or 1)
 	interval *= playerCountInterval(players)
 	if Workspace:GetAttribute("GF_ObjectiveComplete") == true then
 		interval *= POST_OBJECTIVE_MULT
@@ -126,6 +128,11 @@ local function patrolTarget(playerCount: number): number
 	local target = math.max(1, math.min(4, playerCount))
 	if Workspace:GetAttribute("GF_OperationMode") == true then
 		target = math.max(1, math.floor(target * OPERATION_TARGET_SCALE + 0.5))
+	end
+	-- dev tuning override: force the concurrent-patrol ceiling directly when testing
+	local override = tonumber(Workspace:GetAttribute("GF_PatrolTargetOverride"))
+	if override then
+		target = math.max(0, math.floor(override))
 	end
 	return target
 end
