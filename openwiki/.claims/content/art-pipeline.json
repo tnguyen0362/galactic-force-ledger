@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f53910418d26cc2c156d816b2e7721b2635864af58e9e2675c1e31f8df5fa938",
+  "claims": [
+    {
+      "id": "claim_476971f8a7d14e88beb641961728a5e6",
+      "statement": "ArtService reads its template library from ServerStorage.GF.Art and returns nil instead of erroring when an asset is missing, so gameplay degrades without failing when art is uninstalled.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ArtService.luau#L9-L45",
+          "version": "repo-lines-v1:sha256:73bf2167a3ea7690e2796d5c549a0849445939d272dc2bfa39af11247fd81528:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4ZjVhMjA2MWQwM2RjZDhkYmE1YjM3OTc5MWU4NmIyODM2MTllZjcxNzE0MGU0MjYwODNlZDQxN2NjNzZkYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MDdiMTZjMmUzZjRmZTkzMTRjZWEwNWJhMDA1ZGQ1YzNhY2NlMjUxNDY4Y2E5ZmI4MjNhMjQ0ZGQyOWU2MjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxZWEzN2I2ZjdmNGNiZGY5ODA5YzdlM2UxYmViZGVjMDgyY2NhNzhlNGYzYTViZGE4OTU3ZGMxNDgyYWRjYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1NDliYThmNjFiMzA3ZTAxMmFjZmMwMmE1OTY4MWZhY2I5MjM0YWNlODhjYWQ2ZTQ0NWZhNWFmYjQzYzViNDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_099b1f3e99984b86b0cfc403453eb0e3",
+      "statement": "ArtService.actorsFolder find-or-creates workspace.ActiveActors because objective and outpost art can build before the first enemy spawns.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ArtService.luau#L18-L27",
+          "version": "repo-lines-v1:sha256:b4d066600a625e7ff4bc67a7207aa213e40d0635233eba7fc0b75e3faa069e38:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YjU1MzhjMThkNzgwZjdmYmNiOGI2MzM0OWJlY2EwZTI2MDY1Mjk4NWE5ZDFhNDNiOTQ3NGFmMmQ4MzljZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwNjIwZWExYTE1NTQwMzM0YTIyOTU2Y2E3ODcxZDU1MWY5ODdlOGUxODYzMjQ2MDRjYzY1YjA3ODE4YWEzYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlZTdmNWJjMmRiMGEzMjQ5YWFjNTRiYzFhOGQyYzRhZjAzMmY4MzNkMzNjZGU1NmJlMjJkNDIzNTBhMTAxZWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cbf7167ebc734dee9635a7be0b0e73c0",
+      "statement": "placeKit scales with ScaleTo about the bottom-centre pivot, preserves authored palette textures instead of reskinning, and skips Neon parts when applying the Ascendancy weather tint.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ArtService.luau#L88-L130",
+          "version": "repo-lines-v1:sha256:6b8b3a1df456d2eaa5dcaea9d42233a8f0a5ea5858a9c3caf3fb266a86f3670d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0Mzg0YWI0ZjczOTk3NDY0M2E0YmZhYTc3MTI1ZmMxZDc0OTA0NmI0ZDQ1MmExN2EzY2IxZGY3OGJhYjI2YTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDAwYjkxNjUxMzk2MjY2M2ZmMTFiYmYzOTU3YjA1ZDg0NGY1OGUyMWNhZTkyMDg3YmUwYjYzOTliMTdiMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYTMzNjVmNTU5OWM3MTBhOTgwMDNkMmIzNTQzMjQxYjVlOGZmYjM4NTdlY2Y2YjdkYmQzYzI5ZjczZTFhOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjOWFhMzJhOGQxZDY4NDRjZTYyYWM3MjBkMGNmYWRkZmI0YTRmOTI4OGZiNzg5OTg4ZWJlNDk4Zjk5NDE2YzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a3a649da660848a1a37d2c36b9908ef7",
+      "statement": "RigBuilder constructs the AscendancyTrooper rig in place in ServerStorage.GF.Art with Motor6D C0/C1 pairs that express the same world pivot in each part's bind frame, so joint rotations pivot anatomically.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/RigBuilder.luau#L1-L12",
+          "version": "repo-lines-v1:sha256:f5a5dedd3f91b25cf340d6521283c2c0f8660ea9aed4780557cbd51aceda4a24:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZTJlMjBhMmRlZmE4MTVlMTc4ODg1YzA3ZTdlNWVmOWJlMzBjZDIxMTFhNDA1MjgxMzFlMWU5MzNhZWE4ZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5NjE4YTU4MDdiNjRjNDM1NzUxMjczZWM3ZjZiZDNhYjNkZGYzNjMwYTMyZTY2M2FhYjI4NmY1NDEzODlhNjYifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/RigBuilder.luau#L104-L120",
+          "version": "repo-lines-v1:sha256:eb870c77821478d91ce2e37a1ef5809e64e56d783498bec4cc9601edddaa52d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZDUyZjY0MTMzZjNiN2JiOTQzOTRkY2M4YWMxYzc3OTgzMGRjZTRlMWJlODVkZjg4NGFmM2NmMTEzNWNlNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0MTRiYTE0NTFhN2U2NzcwZDlmNjZiYTZhYjllZTI2OWFjZGE1MDJlOGIyNjQ2YzkwZGYxYjhhYjlmMWRiOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyMjViMzAxODVkODZjZWY2NzhhODg0NGYyYTg5NjhjNTJiOTgxOWRjOGRlM2NhYTlhNzhiMDU4ZTM2MmJkMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQzMzMyNDZhZWVkNmM2NTk5MjExOTIzNzVkZDdkM2NiODc0OTA2ZTFkYmQzYWI1MDI0MTUzMzM3MjU2YTFlZjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_63b1212199c04813a12271bd23d9c3f1",
+      "statement": "WeaponVisuals.build wraps the arsenal template in a GF_Viewmodel whose invisible Grip root is the PrimaryPart, and anchors every descendant part so the viewmodel is PivotTo-driven rather than physics-driven.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/WeaponVisuals.luau#L24-L58",
+          "version": "repo-lines-v1:sha256:dec64e0f40977eed128c0e90e9afc415cc901fec4fa4c790184118a815ee5830:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZjBkNWM4NTY0M2NlNTIxZjUzOGNjNDhiNTg5OWVmZGNlZWJhMDA3OTk4Mjk0NDRjZGNhNDM3MDYyOTk3NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwOWUxYmY1N2NlMjliMzg4NTAwZjZlNTkwNjE0ODJmYWU5ZDNjZWQ2NTZmYTk5ZDcxOTQzZDYzMTQwYzY5NTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1N2ZlOGE3NDQzOTFiMGZiNGQ0YjgzMzg1ZDg1YTk1YzQyZDE5ZWRhZGQ2OWJjMGE0YzBjMTM0YThmN2RlYzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_71396c7abb8a4c9696189418b8daa4fd",
+      "statement": "When the arsenal template is absent, Weapon.luau builds a primitive fallback viewmodel using the same Grip/PrimaryPart convention, and muzzle position resolves an attachment by recursive search with a part fallback.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/Weapon.luau#L365-L400",
+          "version": "repo-lines-v1:sha256:53edb6f5169ce3d58600c5809e9a33175c5123c20d34ef89be50c7c2d719436f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiODdkMTgyOTUwN2NlZmM0MWEwNDVkZDIyYjdjYjQxNTg4MWIyMTE5M2RkMjc0M2EwZDM3NTdkNGVkZDgyZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhZDYyNDUzZTIwY2NmNGZiM2E5NzMyYThhZjMxMWZlZDU2ZjlkNjc1MDYyZDU1OTZjYjg0Y2Y5YWExNWNiYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkYWJmZWRiOTcyYzE2MDJhOTc3N2RkZjIyOWQ4MjFiMDI0Mjg0YTllMmRhODdiZDk5YzNiMTg3ZTM1N2I5NWUifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/Weapon.luau#L66-L80",
+          "version": "repo-lines-v1:sha256:c4435168cf53843d698549669b7260cafdcbdfb5727d9709b3b7395b6d84b98c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxZmU3ZmE3NDQ3ZGVmZTBmZjJhM2ZkMTU3ZmNlOWMwMWQ0ZmM3NDVhZDE1ZjJkZDdiZGVkOGJlZGJmNGIyZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NDQ4NjdiMTA0YzVlNDI5M2NhZTRlMjE3MjFmZTUzMWNkYjk1NmYwMjliMzZkYzMwODJkYTk3MWRhZDc3ODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyN2Y2ZTYwNzFlNjNiMzIwMDg4OWM1NGVmZmI1OTBlNDg3ZjAyZTRiYjFlMTcxODJhNzYxMWEyNzg1Nzg0MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxY2U0YzJhMzk5NGJiYTNhZjdlYTRkNmM0NTAyMjhhYjdiNjRiYTI5MWFmNTA1MWQzNGZkMWQyZWQ4MjM5MjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e1179c6edd2940e58c5393b22c437335",
+      "statement": "The Blender arsenal generator appends the AR01 collection from ar01_v1.blend and builds seven more weapons, reporting triangle counts against per-weapon budgets.",
+      "evidence": [
+        {
+          "resource": "repo://gf-art-build/blender/gen_human_arsenal.py#L1-L40",
+          "version": "repo-lines-v1:sha256:e08b77d98affd8bec600c6d0c770bb6eaf51dc5d72f830813bd3c6c8e5c70a44:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2MGNmOTZmMzUyMzk5ZGM2MGJiZGY4NTg3MjUwYjU5OTI2YmZjOTYwOWNjNjE0NjQwMTQzMWE0NDAxMTVmMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0MGFhMzZiMjg5MTQ1YzI2NzA2YzQyMzNhNWFjYzVmMWNhZWRiMDAwYTc1YzhlN2ZiNTRkNmNmMWMwM2YzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3NzM3MDQwZjYxYTI3OWY1MWUwYmEwM2E0NDJkMTcxYjFmZmQwOWRhNmU5MDhjZWM5MzM5MTEyOGYwNGU5NjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e73e9e23136541219cec8c3a98e6cfc9",
+      "statement": "arsenal_data.luau is generated from guns.blend v3 LOD0 assets and stores each weapon's uploaded asset id plus attachment offsets in a -Z-forward weapon-root frame.",
+      "evidence": [
+        {
+          "resource": "repo://tools/art/arsenal/arsenal_data.luau#L1-L12",
+          "version": "repo-lines-v1:sha256:ad406780f544addf0b5496c4ef76af03da063724c02681340b47cbc27bf12f39:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0Y2RmODk5ZTEyZDEwNzQ2NWYyOTFjNjE3NWE0NGIzZWUxOTFkYTdkZTJkYWNhZjdlNzc2N2VjOWVlN2FjZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjOTFiNjQxMDcwM2FjMDg3YTZiODljNTRjNTA1NzliMzBiODZkOTNjNjlhYTI5YzY5OTUxMWJiZjNhNThmMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3ZWYyZmYzNmU5YmIyNjA4OGU5YTBjZjQwODc1ZjM2MGJmODg2YmRmMTFiZGVlZjk5OTQ2MTVkMzdiNTE0ODAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e04932f3449a41acbafb5060fd99de5f",
+      "statement": "The arsenal installer loads each asset by id, picks the largest part as PrimaryPart, welds the rest, rotates the model 180 degrees about Y, creates named attachments from the data table, and tags the model with its asset id and arsenal version.",
+      "evidence": [
+        {
+          "resource": "repo://tools/art/arsenal/install_arsenal.luau#L1-L10",
+          "version": "repo-lines-v1:sha256:16c806bffbc094dbad0c8a9f2d2801e65918d20d507fe318654d5a7032a41734:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwMzk0NGRkYjA1YmFhNGI1NTI0MDhhMTZkMjEwYzZhNDIzZjkzZjAyNThjZmFiN2UzNjE2NjExMGZkYzEyMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5M2JmZTZmMTUzZTM1OGY2NzRmYmFkOTYzMjQ3ZDViYjQxYWVmNGQwYjBiMTI4NWYxY2QxNzQ4MjZkZDQ0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxY2EwNTdkY2ZmMDE1MjUzZjg3NGQyODc5OGU3ZDRiODkyZDMyZDk2Mjg1NTdmY2U5YWJjNzQ1OTk5NWUyOTgifQ"
+        },
+        {
+          "resource": "repo://tools/art/arsenal/install_arsenal.luau#L28-L62",
+          "version": "repo-lines-v1:sha256:768fa35c6079e3f152bec61cbec5e07b45e2da01b1b23d48a4f4c0195a80449e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0Y2U4MDNhMmJmYTU3Y2Q2NGI2NWU5MjA2ZjdiMmNmNDEzYjg5ZjRhODdkNTM3NzJlOWJjNjgzMTIzYjQzNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YjZjNjU4OWRiZjI3MDkxNTI4ZmMyMTNlYTNhM2M2YmVmNmYzNzBmNjQ1ZTdkNzc3ZTMyMTAwMzYxYzc2NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkOWI5MzMzOGE3ZDRmYWY1MDc2YzQyZjk5OGYwZjQ1YzU0MTExYThhOTMxYTJkYWNjNzViYTc3NjhkY2YxY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhYWYzYzA5NWE3NWExYzk1YzM1ZjI5OGZkNTc3ZTEzNjJkMTBiNGJlMmRjMDc5OGRmYzVlNDRlNDk2OTU5ZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d75fffda91894d37b84a886aea8d94d7",
+      "statement": "The kit generator produces two independent faction kits with one mesh, one material, and an embedded 128x128 palette per faction, modeled in metres at x3.57 scale with origin at bottom centre and named Kit_<Faction>_<Piece>.",
+      "evidence": [
+        {
+          "resource": "repo://tools/art/kit/gen_kit.py#L1-L15",
+          "version": "repo-lines-v1:sha256:96b5a421671252334bd7eb56ce783caa8aed2cd923928b253c6a7e12c5f48c2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NWQ0NTg5ZTkxY2M4Y2I5NzQ4ODlkYWIwMWRlMTVkYjE1NzRjYTEwZWVjNzI5MGExMDliZjU4OGM5NGUwMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNzA4NTgxNDdlOTg4MTBmOTRlYjg0MDcwN2RkYWIwZDU2NWFjYWUzMWU4ZjNlNmQ1ODVmMWNhZDgyNTA4MWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzYTQzYThiMjY4ZTdjNzA3YjU0MjM1NDE2OTVkNmU0YjJjMTdiODcyYzYzNzMxYzllOThiZDBkMzRkNzU2YTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee6424f614784592b77e23a67254f750",
+      "statement": "BASEKIT v1 extends the kit to 103 pieces on a fixed 14.28 x 1.4 x 10 module grid with frozen bottom-centre pivots, so damage and variant pieces match their base footprints.",
+      "evidence": [
+        {
+          "resource": "repo://tools/art/kit/BASEKIT_V1_HANDOFF.md#L1-L10",
+          "version": "repo-lines-v1:sha256:de6919570c32ddae74eadda0563bfeb2bb0d0ac11d735cbfc78250f8c2da4a27:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMDQxZjEwZjc1YmQ1ZjE5ODA1N2UyY2JkNDQ5MjczZGU2MjBlODkzMTMyZGE5OTFkYzg3NDA2NzlhMWUwMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MzA1ZjE2NTA3MTczYWY2MmZhNmMxN2JmNWFiMWVlNzFiMjk0ZjNmMzE0OTY4MzE0MTRjMWQxODhlNWUyZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3NDlhYzc2MmZkZTJhOGIzZGNjOGU3MWVmMGUxNTRiOTYzY2E5MGIzMTRmZWQ4MmRkZjc3ZWVjNGIxMjQ3M2YifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

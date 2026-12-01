@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:cc691a42b394135b61d3d0db2cf37e9df989386dc7a02bcca4abf42f1426de48",
+  "claims": [
+    {
+      "id": "claim_923b6a3ce5fa4910a9079b4b932a82fe",
+      "statement": "GeographyService reconstructs terrain from twelve real-world foundation crops with a shared grid contract (36 chunks, 1250 samples per side, 0.25-stud quantization) and keeps fv3 retired from active rolls.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/GeographyService.luau#L1-L30",
+          "version": "repo-lines-v1:sha256:6cd46d9a0fafe2972057c15c61f858687bd4cca2afaa3fc851f614c1947adcc0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyZWI2NmJkNzZjMjYwZWNjYmZmZjA3YzBiNjRkMGMzMWFlM2Y5NTY1OWQzODZhNzFmOWY5ZjZiMDExYzQ1ZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ZGUyYmVjMzcxOGIyODc3MjhhNjM3YThkYzQyMDhjOTllMzRkYjE4YjNlYTUxMDQ0YzJjNzRjYzZjZWZjZmYifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/GeographyService.luau#L36-L62",
+          "version": "repo-lines-v1:sha256:073f60eef28f3c21e5b76b24abb7018756bfabe17c6662f2641aed5a6bdfb755:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5YmViZjhjZWY5Yjc2N2QwODZmNDlkZDI2MWU1ZWZlMTNhYjUyYWZmMzgwNmExODVkYmZhNjIwNGMxNTFkMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0OWQzZDVmNzJkZGRmMWU3MDhiNTMyOTYwNjNjYzMyMmU5MDZjZjhiYmQ5Yjc4YzJjY2JhZWZlNmI0MDliYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNWZiYTNiMGYyNTkwNzdjZGE1ZDY4YTk3MWYxYTIzY2Y0Njk5NTE3MGUyY2NkMThhYWFhOTg0NDI1MjhiODYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7edf71d6934b45c6becf32e29f6bb2f3",
+      "statement": "specFromSeed deterministically picks a foundation, 90-degree rotation, mirror, and height scale within ±5% from the seed, weighted by operation family and constrained by the territory foundation pool.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/GeographyService.luau#L135-L166",
+          "version": "repo-lines-v1:sha256:6e33eb411e8ff31928e396156392143749caf2bbf9752df1675b160ddcd5b375:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhYTY4ZWVjYjY1MjM3NTkzN2U3YzlmMTJiNDRmZDA4MTlhMGY1ZjQ2NGYwZGI3OThjZGYzMjI1Mzk2ZDNlNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNzc5ZWE0ZWNiMWQ4M2MwMjU3YTdmMjQ5MDgxNmVhNDk3NzhiOGMyYzJkMWYwMzRhZDAxMTllZjI3ZDM2YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzMTM0YjhmOTFhNzBiODhhMGRlNTMyMDJlMTU5ODMxYzA3MWEyODYxNDBjMzg4NTNjMGYyMDlkZjAxYTNlNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1MGU5OTZkZjRkYTA3ZDM5MDE3NTQ5Y2M4MDc0YTY4OGM1NDlmNTIzNmRiODJjYjg5ZTJjMmVkOTYxZmFmMjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_92b6d637ead04653a1d431073ab26f72",
+      "statement": "The territory pool filters unknown and retired foundations and falls back to the global rotation when the effective pool is empty, so a bad config cannot yield no world.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/GeographyService.luau#L98-L133",
+          "version": "repo-lines-v1:sha256:7231688950dcc03c8dcecd55110afb7f309497a183a5ac0cb488a621a2fef32b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NDQ4NjdiMTA0YzVlNDI5M2NhZTRlMjE3MjFmZTUzMWNkYjk1NmYwMjliMzZkYzMwODJkYTk3MWRhZDc3ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYTcxZDMxYTE2NDhiYTMzYTRjMGQ3MzliZjNkNzJhNDAzZjRkYTY5MWI0NzJhMmU4Njg2MWU1NjU2NTIyMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwNDMwMTE1Y2NkYmRkZTEyNThkNDMwODZmM2FjOTQyMmE3Nzk2NTgwMGU0Yjg5YjkzNGEzYmU0ZjQ0NTE4ZGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c2133155cd1449e686e65456a31234c1",
+      "statement": "validateSpec enforces anchor existence, LZ-to-objective distance and route directness, objective-to-extraction distance and route directness, traversable area fraction, largest connected component, and at least 120 placement sites before any terrain write.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/GeographyService.luau#L991-L1035",
+          "version": "repo-lines-v1:sha256:5fbc2cfbf9be24ddb61bf82d4f1ed327aa8e1c236daaebe1eec583580b94494f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkMDU4YTA3YzcwY2UxZTVhM2E5MmE4ZWFiNmE3Y2IzZDg2Y2I1OTRmNjQxZjAyYzlmMzE4ZTJmMTQyNGIwYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZTJhMjQyNDUwZmJmMWFlN2VlNzdjYzFmYWQ0ZTZmNmFjMzM0MTBjOWU3ODNjNmQ3ZDkxZGFmYTM5ZTU1NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiZjFlN2NjMzc0MDJlNTIwNzQ4YTQyODk3ZGYxNjk4MDAxODY5MGZkMGY5ZWE2NmU4NmU5MWIyOGJkMjEzZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1NjJhYTM4M2NjZjI5NTZlNTE0NzIyODk2ZTVjNzI2MWIwZDBjMjc3YWI0MTVmN2EzZTdhOWNmNmIzMjMyMmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ded99fb503684de9920412cad72d0eaa",
+      "statement": "A failing spec enters a deterministic fallback chain over active foundations with height scale capped at 1.02, ending at the fv1 regression reference with neutral orientation.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/GeographyService.luau#L1063-L1100",
+          "version": "repo-lines-v1:sha256:aaec9de2e58dfad5a0c64aaff6742485a1b2d3a963a09eb50552a8639e96be80:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MzE0Y2E3OWQ1YmJlMDY1NTUwZTI1NzI0ODVmNTNmNGQ4ODk3NzdjZjczMzc0YWViZjQwMmI3MTFmZmNjYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMmZhYTlkNGQ4ZjVlY2JhOWQ4NDRkMjg3OTgwNmRmZmIyYWQ5ZDAyMTQ4YjZhMzU5YjY0MWI5M2Y4ZjA1ZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1Mjk1NWZjM2M5MjhhMTcwZDNkYzYyYzVjMWM0ZDkyZTA5YzllYTI5NjUzNjZiOTEyMDczZDdjNDBiNzQxNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmNmJhNmU2NDMyM2EyZjlhZGNiOTY4Y2E1ZTQzMDdlYjc5NWVkMTJmNGM5YTE0OGY1M2QzZjFhNjUwZjVkZDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c859ab4a964140b5aa1d288bdfa5ab12",
+      "statement": "Generation derives oriented samplers, clears terrain, writes the foundation, records probes and timings, and publishes foundation, seed, validation, timing, and memory attributes.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/GeographyService.luau#L1120-L1180",
+          "version": "repo-lines-v1:sha256:ba6196a211053cfe3e5fbcad51b85fbd08e130f4a8fb9635223ee8ea9ffd23a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2MjJlNWNlZmRmNzEwNzkwYzFkZTM4NjdjYjE0OGYyNTI4YzQxZGQ3N2JlM2ZhMmM1YzE5MzQyYWNmZjU5YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNDMyYjI3NzBlM2E5MDZlMjA1YTI3Y2M1N2U5MTRlNjQ1NjM2ZTg0MjFjYzRhYzc1Y2M0MGM0ZTYxZmE4N2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1MGU5OTZkZjRkYTA3ZDM5MDE3NTQ5Y2M4MDc0YTY4OGM1NDlmNTIzNmRiODJjYjg5ZTJjMmVkOTYxZmFmMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlNzQ5NGNlZTU2YWNjMDI4NDJlZTEzZWU1NGZiMjEwYTI0NTM3ODAwMTU1NDA3MDA1MDBlYjkyZWU3YzQ4ZDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c85a508525045e7b17e26f6c701cecc",
+      "statement": "The heightfield format quantizes to 0.25 studs, stores each row as an absolute uint16 followed by signed byte deltas with an escape for out-of-range values, base85-encodes the padded stream, and splits it into 55k-character Luau chunks decoded by pure arithmetic.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Bake/HeightfieldCodec.luau#L1-L16",
+          "version": "repo-lines-v1:sha256:0cf180c291ff0492040a9d2bc2d4fdeb97c8faf68ea4bad7a8f7cb39f7cd2de5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzN2ZlMDIwNDdmNDQ1MjA5NDk0ZGM1MzUwZjdmNWY2YzNkY2UxMTRmOGIwMmNlNjY1OTM3MGI3ODY3MWZhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4Y2I3YzA4ZDliYzM2NThhZjkzNmQyNjE4NTVlMWQwYzY5YzQ3MzZjMWJlYmI5YzhkNWY4MWM1ODg4OTVjNjgifQ"
+        },
+        {
+          "resource": "repo://geo-pipeline/export_modules.py#L1-L45",
+          "version": "repo-lines-v1:sha256:cdc1d2dc415c6ff192cc76aa09af2fdc2fc4668109453f9abcfbae00767b2d88:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxYjY2NzEyZjk0MDVjMjlmZWFhMGE2MDEzNGE2MWQyYThkYzE1ODE2ODc4MTQwMzQ0OWE2OTA5N2NlMmJiZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljYzVhMjBmMDkyM2VlYjQzNjA1ZjdkNTE2M2UwMTNmYjkzNzZmN2EzYTllMzU1YmI1MWU1MGZiNjBiMGMzZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5ODIyZWM3ZTljNzlmMWNmNmZlZTZhMTBiOTc4NjAwOTRlOGY1MDY1OWU3ODFlZWQxZjEyOGI0ODAzMGJiMWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8777b7fb3d91457385464669515b0f6c",
+      "statement": "HeightfieldCodec decodes the chunk stream into a buffer-backed uint16 grid with sample and raw accessors, and its header pins the exporter contract so both sides change together.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Bake/HeightfieldCodec.luau#L40-L80",
+          "version": "repo-lines-v1:sha256:41756c817011551e0bf4f91fdae7986497dedc40cb595d9d130040babd1a33c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyY2QwMmZjNzg4ZmMxYWZiOGVlODRmMTU5MTgzNmNiMzk1ZDZjZTBjNDE0YzQxYzM3MmRhZmJmN2E4MjEyYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNTNjYjY1ODY1NzQ1ZGY3OGEwMTljNDc3Njk2OTg4ODRmMjhkOTg0N2RhMWRjNDI3MjY5YzJhYWNhZTc2MDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2OGQ2ODQ2ZjhhNzAzYjdiYTgzYzEzOGIwYWE3ZTM2MzJjZjU3Y2IxYTkzY2IwNDA1YTRkZGZkMTU2ZTg3NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4NDJlNWMwZTkyNDBmMmU1ODFlYjg0YThkYTQyNmM4MDAyOTU1MTBlMDA4NmMzODBhYTU5MjUzZDNkN2RkNTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2dfa730936eb40beb20b5bb7d827cc3f",
+      "statement": "SectorBuilder writes 128-stud tiles through Terrain:WriteVoxels on a 4-stud voxel grid with fractional occupancy and yields between tiles so a large write cannot monopolize a frame.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/SectorBuilder.luau#L145-L150",
+          "version": "repo-lines-v1:sha256:67be4dd94cc68d651c018ba6f730dd6585207d2b90c7e0ae53ba4d99708366e4:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTM2ODRhYTNkOGE0MmFmYmQ1ZmZhOTI4NmY1MTczOGMyMDZlN2ZhODE4NjAzM2I1ZTNiYzM3ZDhhYTFmZjBiZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM1NGYzZGQ5NGJlYmVmZmU0MjYzM2IyM2E0MDI4OGQ3ZTFmYjA0ZTFmMjc2Nzk0MjZkN2Y4ZDU5YWZmMzEyMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQwNTIyZTkxZjk3MDJlZjIzYzQ5YmVhMTczODNmZTMxYzUxNDdkMDhhMTI4NzlmYzFlOGI1ODBjOWIxZWQ3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2NmYWE5MTJhN2E5YTdhZDRiNmY0OWY5ZDI1NWI1NGQyZjg4ZmEzYjZiMWI5NDUyYTAxNmMwZWE0NDFiNjhiNCJ9"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/SectorBuilder.luau#L55-L80",
+          "version": "repo-lines-v1:sha256:17651cd99d4ff354b99295ec034febd1a9c0b2391c78fef42207ad5fb4204791:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyNmZmNTYyMjY0YzRkZDYwNTg2M2ZjYTMyMzcwMDhmY2VhODIwZGFhMGIxMmY3YjY3ZTFiMzBiNzEwMDYwOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NmNiNzM1N2U5MzY1ZTc0ZmY1MDQ4N2NmYjMwNDBlMGU2NWJhZGJmY2FjNjRjZjJkZGIzYTM5MTM5ZjEzZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NDM5YWMyZjE2MzdhNTJlZGY5MDRjOTc4Yzk5NDAzYzEwN2VjNDgyNjlmNTVhZDFkNjg1ZGQ4NmFhMWI1MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODMwYTc4OWNjZWJkYzQwMzE4MDIwM2Q3MjQxNzY1MDI0NmYxOTRiMDcxMmI0NjBmNjlhMDUzMTAzMTA0MDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e10d7722c5a4b20b46da2c20dd2138a",
+      "statement": "The runtime writer optimizes by decoding without a concatenated string copy, sampling directly from buffers, computing each height sample once per tile, sharing all-air rows, and splitting write rectangles in high-relief terrain.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/GeographyService.luau#L10-L24",
+          "version": "repo-lines-v1:sha256:2d83a14dbd259634a4e984f9ded79a8207130eb45992cd53070ff30af1205f95:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYzNlMDYzZjIwODQ3N2U3Y2M5NTNlZjY2ZWI5YzRhNjJhZGZjZjRiOWIyODdjOWExZjdlNjMwZmI3NmNhNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZGM4ZmU3OWNmNzY0NWIxNTE3ODNlMDZhMDgwYTU1ZmI3NTllMWI2Y2Y5NjQ1NjkzYTQ4MzM1NDVhNjBlOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNDgzMmY1YzExMDg3ODA1NmI3MGQxNDczNDZkOGEyZThiMDAwYWIxZjkxZjFmNzMyNGNlODc2ZTAxOGI0NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzZmQxNjk1ODBlOGM4NDBjOTE4OGE4NDU0NjI4ZjJjZmRmMjA4ZGUwNjExYmNmYmFhNmEyMWUxNmFiYWQ4ZGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a0281850a60a406a8352c1150476a816",
+      "statement": "BakeDriver is an edit-mode tool that decodes the full-resolution heightfield once, caches it, exposes a sampler, and writes requested tile slices without paying runtime generation cost.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Bake/BakeDriver.luau#L1-L15",
+          "version": "repo-lines-v1:sha256:d3f2edda63ade1485bb6f586726a04bdde4acfe6d446fd683f01d7c00a65ff01:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOTgyYmE0ZjY0MTdkZjdjMmM2NGU5NzQ3NjI1NmQ2NTNmODgxMzIyNjEwODE2Y2YzMWIwOGQ4M2VlYmI5MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5NGNkYTkzMWZlNTFmYTRjNjBiYTQwMTM5MDU5N2JhZDViZTFkN2FhZWZkOWRkNzhlZWNhMWNhM2IzMjdhMTMifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Bake/BakeDriver.luau#L23-L62",
+          "version": "repo-lines-v1:sha256:779fa6bfce97d4bd7563c2f3ee050191606c4b6bee8e17be0679ca08e7b05f35:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkMmEzMzViM2QyMjAxNWQ0ZDVhOTlmNmNhZGRhYTgyNjNkMTA0OTJhNzRlNzA1Njc0ZjZmNTg1MmFkNjYyN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YTliNWU5MDE5YzhkYjg3ODNlYzljM2ZlYmIwYTJjOTg2MmY2MWEwNWMzMDhmZTg5NWU0YTliZWQwM2VkYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5MzA0OGY3NjRhNzliMGNlNjg0MTEzMzhlMWRmMzYyZjQ2YTc3MTk2ZTgzOTEyMDIzOGQ1M2YyMTdhZTQwMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4YTViZmQ1MjFiYjVhNDAzZTZhM2Q4Mjk0MTFlMjc5OTA5ZjdhZDA5NWFmOWMyOTVjYWIzODRiZTQ0NWFhYTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ce4c28a64b6a4ff19a018847d9cc6b78",
+      "statement": "TerrainService.build clears the ready flag, dispatches geography generation async, publishes terrain-analysis anchors and a grounded extraction LZ before vegetation, plants vegetation from the same sampler, and only then sets GF_TerrainReady.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/TerrainService.luau#L99-L170",
+          "version": "repo-lines-v1:sha256:ffad55a8e9e39ee2fda0e07e4252639626b46c706cbaea861b83301fe8382814:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YmE3ZWNlNmU0ZjJhYmNlZmJiZGQwMGNlOWNkZWI1ODkwYmE1ZGVhMzk2MjMwOWZiNTQ1M2JmZWYxZGRkMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExYzg5YWMzMGFjZWE2M2Q5YTkxYTA5OTliNmFkOWIyMDgzNGVjNTI1ODAxZWJlMjQ0MDdjODk3YTc5ODc4NGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmYjUzNDkxNzU4Yjg5MTM2OGNlOWM0YTczOTgyNDA1Y2IxNzRjZTNmZjc4NWE2NzU4NmNlOTEwMDE4ODE4NjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6e3bfe36b55454e8c3e0b99a5ededf9",
+      "statement": "VegetationService plants authored mesh species per biome and role, skips roles with no authored species rather than building part trees, and stamps GF_VegTier for client-side density culling.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/VegetationService.luau#L1-L25",
+          "version": "repo-lines-v1:sha256:27ead920df94278d2937187255b1c31d70ad8acfbcab7b91e704f17ca700efd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMTg1M2VhZDhjYzc5MTEwZDE5Nzc3YzFhZjFlM2E4YjFkYTZiN2RmYmU0M2Q3NzI5NmQ0YzYyYTFiZGFiYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ODBmMzA4OTkwYjEyMWNkODcwZDlmYTE3YjYzYmVlY2Q4M2QxYjRmYTk5MGE1OWExZjA0N2U4N2QyZjYyOGMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

@@ -59,10 +59,13 @@ do
 		or (type(missionId) == "number" and missionId == game.PlaceId)
 	-- station-first boot (2026-12-01, owner directive): players boot into the orbital station and
 	-- pick their planet at the war table; nobody is cargo-dropped into a mission they did not
-	-- choose. Arrival control (the battlefield drop) belongs to the place-split teleport path —
-	-- it activates when the split is live, and stays authoritative there.
-	local splitLive = workspace:GetAttribute("GF_PlaceSplitLive") == true
-	if amMissionPlace and splitLive then
+	-- choose. Arrival control (the battlefield drop) belongs to the place-split teleport path.
+	-- deploy-loop fix (2026-12-01): the gate keyed off a locally-baked GF_PlaceSplitLive that was
+	-- nil in this place — so production arrivals never got the hold, never landed at the LZ, and
+	-- never received GF_MissionParticipant (which only the orchestrator writes), making extraction
+	-- permanently unboardable. the split decision belongs to the LOBBY; a proven mission place is
+	-- always a receiver. the id pair alone is authoritative here — no flag dependency.
+	if amMissionPlace then
 		local ok, err = pcall(function()
 			require(script.Parent:WaitForChild("MissionServer").MissionServerInit)
 		end)
@@ -462,15 +465,27 @@ end
 do
 	local State = require(Services.State)
 	if not State.getMission() then
+		-- place-split fix (2026-12-01): tickets were hardcoded 0 in the mission place because the
+		-- real computation lived only in StationService.deploy — which runs in the LOBBY and does
+		-- not cross the teleport. zero tickets made every first death a squad elimination and an
+		-- instant failMission return to the lobby: the deploy loop the owner reported. contract
+		-- arrivals scale off the squad roster; direct runs off live player count.
+		local Difficulties = require(game:GetService("ReplicatedStorage").GF.Shared.Configs.Difficulties)
+		local squadSize = math.max(1, #Players:GetPlayers())
+		if contractIntent and type(contractIntent.squadUserIds) == "table" and #contractIntent.squadUserIds > 0 then
+			squadSize = math.max(1, #contractIntent.squadUserIds)
+		end
+		local tickets = Difficulties.ticketsFor(tostring(missionDifficulty or "Normal"), squadSize)
 		State.setMission({
 			seed = missionSeed,
 			difficulty = missionDifficulty,
-			tickets = 0,
+			tickets = tickets,
 			startedAt = os.time(),
 			softDeadline = os.time() + 15 * 60,
 			objectiveComplete = false,
 			extractionCalled = false,
 		})
+		workspace:SetAttribute("GF_ReinforcementTickets", tickets)
 	end
 end
 -- station-first boot: the world generates as backdrop but no mission activates until a squad

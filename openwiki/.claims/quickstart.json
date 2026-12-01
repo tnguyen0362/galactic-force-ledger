@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5714b8768679668b1370bfc6dfefd7d3b52e5d742923a51650728d2f376b42f9",
+  "claims": [
+    {
+      "id": "claim_8299240bb4f547d69bfcf1baf93ef9f5",
+      "statement": "The project is GALACTIC FORCE: COUNTEROFFENSIVE on the Playtest1 place (placeId 120646942844931, universeId 10778576038).",
+      "evidence": [
+        {
+          "resource": "repo://BUILD_MANIFEST.md#L5-L12",
+          "version": "repo-lines-v1:sha256:17d5f678daff3b612530f2ac242a1e5fb3eb383845750e6fb1b9f1e2149f6a21:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmI4NWJkOWViYzUxZmJjMjM1ZjE3MDNiNTlkMjlkOTU1ODNjZTNlMjc5OTZiYmI2MzllY2EzMDlhNzQ3NWY5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI0NTRiMjY1ZTdkNWMzOGIyM2EzZjE0NjA5ZTA5ZDQxNGYwODYwMjc4ZmUyNzRkMWFmMjI1MGRmMmVmYzM3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTQ0MDBmMDY3NzJlMTAwMDQ1ZmViZTRjYzI0MTgzZTM1MjMzM2YzNzRmNmY1NWY1ZTkzMDU3ZTM1ZmFjMjIwYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzJmZDkxNGUwYWM2Y2JlY2EzNWNlNDdmYWY0NmU1MWJkN2I5N2I5NDcyNmE3MzExZjFmNzhhNzUxZjAxZDg2MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1fb8c6b265e24a35b3e45cecafdac19b",
+      "statement": "Main is the server entry point and establishes infrastructure in order: ActiveActors container, remote creation, config check, then services.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Main.luau#L1-L19",
+          "version": "repo-lines-v1:sha256:2bbcc70897017311f0a4f9ee5cd15094b2c77fd89300d891dad83a6c1a3ae09a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMjliYWIzYjZmODVhNmFlZTEwZDg5NTY3NTlmY2QzOTgzOGExODZlNDE1YjdiNjhjOWQ0ZjdjMWIwYjA5MzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhODAxM2ZjMmNlYTRjYTY0MmVhYzA3YzYxMTdiY2U4ZGRhYTEyODI1ZjM5Yjg0Y2ExZWVhNjY0ODRkNjhjMTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2aafc4bb2e61416e98a7365f877f2c66",
+      "statement": "Mission is the mission controller that wires services for a single generated operation and also contains the lobby boot gate.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L1-L4",
+          "version": "repo-lines-v1:sha256:fedd539fcf6d6c8eb3b351ddaec13fdc57a75d14b04159a7a8cd543d87bfa48b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NlMjQ1NTFjN2U5NzYyN2U3OTZkNWU1ZDk2ZjMwZTExY2E3MGY1NTk5NzdiNWEyYmM4YjlmYWRmYmQ0MDI0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmZhMjViNzVjYzhiZjEzMTBiYTg5OWU0MmY4NmU2ZjY4ZDFkZjE3ZmJmYzQ3ZDdhMzE5NTNhZThmYjhkZTIxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzVjODE0MmQwOTgwNDg1NjQ0MTlmMzlkNjk5OTY2YWZkMjk1ODMyZjI2M2I5MTA5NjQ2ZjBhOWQxZTEwMjk5NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7148fbc363d14e6e9bd39be81b4f35af",
+      "statement": "Deploy intent crosses the lobby-to-mission boundary as a shared schema-v1 contract carrying seed, difficulty, template, squad ids, and lobby place id.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/DeployContract.luau#L1-L12",
+          "version": "repo-lines-v1:sha256:e6a9b9106acd4c8684df579877954105ec81c9c40a96e12ba43c14ce3a6e62c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzMDVjNjg4YzNmODE3ZjQ1YTg0NTQ3YTYxYmJiZWUxMTNmNGM3Yzk0OTA1ZjI5YzM0NmE4NTQ5M2U2OTI1ZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmODNkZTVhMGZkMGY5YmY2ZTZmM2RiYWFmNzdiMWI5Mjg3ZWEzYzVhZDY4YmMwZmZkMmU3NDZkYjFlOGY2MmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4cafe7dbf96458abcdb5fb29e8be10c",
+      "statement": "Extraction runs squad consensus, validated landing zone, boarding commitment, settlement, and return, with settlement durable before any teleport.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ExtractionService.luau#L1-L9",
+          "version": "repo-lines-v1:sha256:05e104201dad8773eaa7087f80fc2912516d5db0f937974b1f07784a4f5a898c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NlMjQ1NTFjN2U5NzYyN2U3OTZkNWU1ZDk2ZjMwZTExY2E3MGY1NTk5NzdiNWEyYmM4YjlmYWRmYmQ0MDI0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTg1MjliOTQ2YzhhM2E1ZTliOTNkZmJmNjNkYTg4MjJmZWUxMWVjZmM4ZTY0NWY0YzRhMDQ0MGYxYTAzNGM0NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQxYzcwZDAzYmMyZjRkYmZhOWExMjAzZDk4MTg2NGMwYWE2OGY2NjRlZGNlYzcwMDdjYjczZWYyMGIyNGI2MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c706f132bce4ad287e55b2cbe2b9f3f",
+      "statement": "Operations provide the objective dependency DAG with explicit states and orchestrate existing geography, site, encounter, extraction, and objective systems.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L1-L20",
+          "version": "repo-lines-v1:sha256:03941487b84e1913d69203e68fdd6882d69c89624865f5eeb9cab7f29330300f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MGRjODg2NTVhMDE4ZDg5M2EwYmIwZjcyZGE3MWY4YmI0ZjM3YTAyOTcyOGUyMWY4NjJmZWI2YWM3Yzk0ZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiMTc2MGJiOTliMTI3ZGNkZDdkOGU3MzJhMDIxOTNjZDBiZjJkM2Y1YTUwNDgzYzhjYjg2Yjg3YjdmMzMxN2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0b1bbc126b504eb1bf4e8de734e1755c",
+      "statement": "The config check runner is the boot-time proof that the project still works and is invoked after remote creation.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Test/CheckRunner.luau#L1-L6",
+          "version": "repo-lines-v1:sha256:f6291f5ced6219ea1efb93f0f165b5ed6e5352a4140d2df4cc0e3befc8f87a46:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdiZjM0ZDgyMjY2MDEzZDNkYzgzMWIzNzM2NzhiNmI2YzE3MjBiOTQ5OTk5ZWIwY2ViODlhOTRiMDE2MmUwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ViNzAyNTc1OTNkYTA2ZjY4MmEzZGRkYTU0YTlkMjYwZDRmYzUxNGY2NDUyMzdmNWNhNzRiMDhmOGRhNjFhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjEwYWVlOTk2ODNmNWMzODk1OGJhMTEzOWMzYzA5MDBiMzQ3ZTg0NWZiZjQ0NTUxM2IyMDc5YjU0Zjg1NTllNiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

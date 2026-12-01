@@ -450,3 +450,792 @@ Continue until the functional prototype requirements and subsequent private beta
 [2026-11-25T06:04:52.873Z] iteration 38 — 815 rows | OWNER-ACCEPTED 0 | EVIDENCED-PENDING-OWNER 0 | VERIFIED 51 | IMPLEMENTED-UNVERIFIED 0 | IMPLEMENTED-UNPROVEN 0 | PARTIAL 176 | ABSENT 23 | UNKNOWN 565
 [2026-11-25T06:05:53.030Z] iteration 39 — 815 rows | OWNER-ACCEPTED 0 | EVIDENCED-PENDING-OWNER 0 | VERIFIED 51 | IMPLEMENTED-UNVERIFIED 0 | IMPLEMENTED-UNPROVEN 0 | PARTIAL 177 | ABSENT 23 | UNKNOWN 564
 [2026-11-25T06:16:56.970Z] debug all sessionStart reason=resume saved={"active":true,"goal":"Use GOAL.md as the authoritative specification and REQUIREMENT_COVERAGE.csv as the persistent implementation and verification ledger.\n\nAudit the existing project against the checklist before making substantial changes. Preserve verified working functionality. Populate observed counts, implementation paths, dependencies, statuses and actual verification evidence.\n\nDo not treat the checklist as an ordered list of 815 separate coding tasks. Group related requirements into coherent, dependency-aware implementation batches. A single well-designed implementation and gameplay test may satisfy multiple requirements.\n\nRead only the relevant checklist rows and GOAL.md sections during each implementation batch. Update affected rows rather than repeatedly processing the entire file.\n\nDo not mark requirements VERIFIED merely because corresponding scripts, models, configurations or interfaces exist. Demonstrate actual functionality, integration and applicable edge-case behavior.\n\nPrioritize correctness, maintainability, performance, efficient context utilization and verified development progress. Defer expensive final graphical refinement without deferring functional requirements.\n\nContinue until the functional prototype requirements and subsequent private beta acceptance gates are genuinely satisfied. The owner retains final acceptance authority. here are the paths to each file read them careuflly first before you continue any work \"C:\\Users\\tnguy\\Downloads\\GOAL (1).md\"\"C:\\Users\\tnguy\\Downloads\\REQUIREMENT_COVERAGE.csv\"","iteration":39,"startedAt":0,"compactions":0,"ownerSessionId":""} owner= sid=01a20fcb-4538-756a-ba48-24f3043900a6 ready=true
+[2026-12-01T08:31:36.107Z] debug all sessionStart reason=reload saved={"active":true,"goal":"Use GOAL.md as the authoritative specification and REQUIREMENT_COVERAGE.csv as the persistent implementation and verification ledger.\n\nAudit the existing project against the checklist before making substantial changes. Preserve verified working functionality. Populate observed counts, implementation paths, dependencies, statuses and actual verification evidence.\n\nDo not treat the checklist as an ordered list of 815 separate coding tasks. Group related requirements into coherent, dependency-aware implementation batches. A single well-designed implementation and gameplay test may satisfy multiple requirements.\n\nRead only the relevant checklist rows and GOAL.md sections during each implementation batch. Update affected rows rather than repeatedly processing the entire file.\n\nDo not mark requirements VERIFIED merely because corresponding scripts, models, configurations or interfaces exist. Demonstrate actual functionality, integration and applicable edge-case behavior.\n\nPrioritize correctness, maintainability, performance, efficient context utilization and verified development progress. Defer expensive final graphical refinement without deferring functional requirements.\n\nContinue until the functional prototype requirements and subsequent private beta acceptance gates are genuinely satisfied. The owner retains final acceptance authority. here are the paths to each file read them careuflly first before you continue any work \"C:\\Users\\tnguy\\Downloads\\GOAL (1).md\"\"C:\\Users\\tnguy\\Downloads\\REQUIREMENT_COVERAGE.csv\"","iteration":39,"startedAt":0,"compactions":0,"ownerSessionId":""} owner= sid=01a2309e-d979-743e-869c-9713ca030f5c ready=true
+[2026-12-01T08:34:23.479Z] debug enter disk={"active":true,"goal":"Use GOAL.md as the authoritative specification and REQUIREMENT_COVERAGE.csv as the persistent implementation and verification ledger.\n\nAudit the existing project against the checklist before making substantial changes. Preserve verified working functionality. Populate observed counts, implementation paths, dependencies, statuses and actual verification evidence.\n\nDo not treat the checklist as an ordered list of 815 separate coding tasks. Group related requirements into coherent, dependency-aware implementation batches. A single well-designed implementation and gameplay test may satisfy multiple requirements.\n\nRead only the relevant checklist rows and GOAL.md sections during each implementation batch. Update affected rows rather than repeatedly processing the entire file.\n\nDo not mark requirements VERIFIED merely because corresponding scripts, models, configurations or interfaces exist. Demonstrate actual functionality, integration and applicable edge-case behavior.\n\nPrioritize correctness, maintainability, performance, efficient context utilization and verified development progress. Defer expensive final graphical refinement without deferring functional requirements.\n\nContinue until the functional prototype requirements and subsequent private beta acceptance gates are genuinely satisfied. The owner retains final acceptance authority. here are the paths to each file read them careuflly first before you continue any work \"C:\\Users\\tnguy\\Downloads\\GOAL (1).md\"\"C:\\Users\\tnguy\\Downloads\\REQUIREMENT_COVERAGE.csv\"","iteration":39,"startedAt":0,"compactions":0,"ownerSessionId":""} nextActive=true sid=01a2309e-d979-743e-869c-9713ca030f5c pristine=false
+[2026-12-01T08:34:23.480Z] started: # GALACTIC FORCE — EXPANDED HUMAN BALLISTIC ARSENAL
+
+## 1. Assignment
+
+Act as a senior AAA hard-surface weapon artist, military science-fiction concept designer, technical animator, and real-time optimization engineer.
+
+Using Blender MCP, meticulously recreate the complete expanded weapon arsenal depicted in BOTH attached reference images.
+
+**Every distinct named weapon in both images must be produced, including additional weapon variants. Do not restrict production to the original eight weapons.**
+
+The references represent the desired visual designs, not merely general inspiration. Study each weapon individually, including its overall silhouette, receiver, stock, grip, optic, ammunition housing, forward assembly, color distribution, and three-dimensional proportions.
+
+The desired quality is near-AAA stylized military sci-fi, optimized for Roblox on PC, mobile, and original Xbox One-class hardware.
+
+## 2. Artistic direction
+
+Combine Star Warfare 2: Payback's creative ballistic weapon designs with Helldivers 2's military practicality, Destiny 2's hard-surface craftsmanship, and Halo's futuristic proportions.
+
+The attached images establish the visual benchmark:
+
+- Substantial, sculpted weapon housings.
+- Chunky but sophisticated proportions.
+- Layered angular composite panels.
+- Recessed mechanical components.
+- Distinctive stocks and ammunition housings.
+- Integrated and externally mounted optics.
+- Graphite, navy, steel, and ivory color blocking.
+- Restrained yellow military markings.
+- Believable industrial manufacturing.
+- Clean, controlled bevels and premium hard-surface shading.
+
+These are conventional futuristic projectile weapons, not plasma, laser, or experimental energy weapons.
+
+Do not make every weapon a derivative of the same receiver. Each must possess its own visual identity, even within the same weapon category.
+
+---
+
+## 3. Assault rifles
+
+### AR-01 — Service Rifle
+
+Reproduce the balanced angular rifle from the second reference.
+
+- Substantial ivory upper receiver and dark lower housing.
+- Distinct triangular skeletal stock.
+- Compact rectangular optic.
+- Straight dark magazine.
+- Elongated upper ventilation recess.
+- Three diagonal yellow identification stripes.
+- Rounded transitions between angular structural panels.
+
+This is the standard military rifle establishing the faction's common manufacturing identity.
+
+### AR-11 — Bulwark
+
+A heavier, more unconventional assault rifle with a pronounced elevated carry-handle structure.
+
+- Large enclosed rear housing.
+- Substantial angular receiver.
+- Forward-positioned grip architecture relative to the bulky rear chassis.
+- Integrated raised sighting structure.
+- Dark segmented forward housing.
+- Ivory upper armor.
+- Short exposed muzzle section.
+
+Preserve its compact, rear-heavy silhouette. It must not resemble a Service Rifle with a different stock.
+
+### AR-19 — Valiant
+
+A longer and more refined assault rifle.
+
+- Elongated dark forward receiver.
+- Angular ivory central armor plate.
+- Prominent cylindrical optic.
+- Open skeletal stock.
+- Distinct lower magazine.
+- Yellow diagonal markings near the forward housing.
+- More exposed barrel silhouette than the Bulwark.
+
+Communicate a streamlined, advanced military design.
+
+---
+
+## 4. Submachine guns
+
+### SMG-03 — Jackal
+
+A compact conventional military SMG.
+
+- Short angular receiver.
+- Narrow extended magazine.
+- Small rectangular optic.
+- Compact skeletal shoulder stock.
+- Short forward assembly.
+- Ivory central housing and dark structural components.
+
+Its proportions should communicate mobility without appearing miniature.
+
+### SMG-08 — Fang
+
+An aggressive, more angular compact weapon.
+
+- Pronounced geometric stock.
+- Distinct vertical forward grip.
+- Layered ivory receiver panels.
+- Short, substantial forward housing.
+- Angular transition between the stock and receiver.
+- Compact upper sighting assembly.
+
+Preserve the more aggressive mechanical silhouette shown in the reference.
+
+### SMG-17 — Viper
+
+An unconventional compact enclosed-chassis SMG.
+
+- Large integrated rear frame.
+- Distinctive enclosed thumbhole-like silhouette.
+- Short forward receiver.
+- Curved magazine profile.
+- Angular ivory armor surrounding the dark internal structure.
+- Restrained yellow markings.
+
+The Viper must be immediately distinguishable from the Jackal and Fang. Its compact enclosed body is its defining visual characteristic.
+
+---
+
+## 5. Light machine guns
+
+### LMG-12 — Suppressor
+
+Reproduce the heavy support weapon in the second reference sheet.
+
+- Large rectangular ammunition housing.
+- Visible feed-like detailing.
+- Thick angular receiver.
+- Long exposed forward barrel silhouette.
+- Compact upper optic.
+- Reinforced skeletal stock.
+- Dark perforated forward housing.
+- Ivory structural armor.
+
+It should communicate substantial weight and sustained-fire capability through its visual appearance.
+
+### LMG-12A — Suppressor
+
+Reproduce the more heavily armored interpretation from the first reference sheet.
+
+- Particularly substantial layered central receiver.
+- Large box-shaped ammunition container with military markings.
+- Prominent exposed ammunition-feed detail.
+- Raised carry handle.
+- Reinforced rectangular optical housing.
+- Wide, heavily protected forward assembly.
+- Thick adjustable-looking shoulder stock.
+
+Preserve this as a separate visual variant of the Suppressor family rather than silently merging it into the LMG-12.
+
+### LMG-12B — Bastion
+
+A support weapon featuring a prominent cylindrical ammunition housing.
+
+- Large dark drum.
+- Angular ivory upper receiver.
+- Reinforced forward housing.
+- Raised carry handle.
+- Substantial shoulder stock.
+- Distinct elongated barrel assembly.
+
+The drum and receiver proportions must give the Bastion a different silhouette from both Suppressor interpretations.
+
+### LMG-18 — Hammer
+
+A longer industrial support weapon.
+
+- Elongated exposed barrel profile.
+- Large box-shaped ammunition housing.
+- Prominent feed-like detail.
+- Larger cylindrical optic.
+- Open skeletal stock.
+- Extended dark ventilation housing.
+
+The Hammer should appear longer and more industrial than the Suppressor family.
+
+---
+
+## 6. Shotguns
+
+### SG-04 — Breacher
+
+Combine the consistent Breacher design characteristics from both references.
+
+- Broad forward housing.
+- Substantial angular ivory receiver.
+- Heavy cylindrical lower forward assembly.
+- Reinforced compact stock.
+- Distinctive visible shell-related detailing.
+- Compact raised optical housing.
+- Short, imposing muzzle profile.
+
+Preserve the chunky close-range weapon silhouette.
+
+### SG-04B — Riot
+
+A heavier Breacher-family variant with a prominent cylindrical ammunition housing.
+
+- Compact reinforced receiver.
+- Large dark drum.
+- Thick forward assembly.
+- Angular pale protective panels.
+- Compact optic.
+- Yellow military accents.
+- Substantial lower silhouette.
+
+The Riot must possess visibly different proportions from the ordinary Breacher.
+
+### SG-09 — Ravager
+
+A more streamlined military shotgun.
+
+- Long angular ivory receiver housing.
+- Open geometric shoulder stock.
+- Compact lower ammunition housing.
+- Dark reinforced forward assembly.
+- Subdued upper sighting profile.
+- Distinct layered transitions between housing components.
+
+Preserve its relatively elongated, streamlined shotgun silhouette.
+
+### SG-15 — Cauldron
+
+A particularly substantial close-range weapon.
+
+- Large enclosed forward body.
+- Broad ivory protective housing.
+- Prominent repeated cylindrical detailing beneath the forward assembly.
+- Heavy enclosed rear stock.
+- Thick central receiver.
+- Compact upper sighting structure.
+
+The Cauldron should feel more massive and industrial than the Ravager.
+
+---
+
+## 7. Marksman rifles
+
+### MR-07 — Ranger
+
+A balanced military precision rifle.
+
+- Long angular ivory forward housing.
+- Prominent cylindrical magnified optic.
+- Reinforced central receiver.
+- Compact rectangular magazine.
+- Skeletal shoulder stock.
+- Long exposed barrel profile.
+- Restrained military markings.
+
+Maintain the refined and elongated appearance shown in the reference.
+
+### MR-14 — Longshot
+
+A slender, extended precision weapon.
+
+- Particularly long exposed barrel silhouette.
+- Narrow forward receiver.
+- Refined skeletal stock.
+- Compact ammunition housing.
+- Large cylindrical optic.
+- Restrained layered armor.
+- Cleaner profile than the Ranger.
+
+The Longshot's identity comes from its elongated proportions rather than excessive bulk.
+
+### MR-21 — Sentinel
+
+A heavier and more technologically refined precision rifle.
+
+- Large enclosed angular shoulder stock.
+- Substantial central receiver.
+- Prominent rectangular optical housing.
+- Long dark forward assembly.
+- Reinforced ivory structural panels.
+- Pronounced angular ventilation details.
+
+The Sentinel should visually communicate greater mass and technological sophistication than the Longshot.
+
+---
+
+## 8. Grenade launchers
+
+### GL-22 — Arcus
+
+Reproduce the distinctive launcher shown in both references.
+
+- Prominent cylindrical ammunition housing.
+- Broad launcher-style muzzle.
+- Compact armored receiver.
+- Substantial geometric stock.
+- Dark cylindrical components.
+- Reinforced ivory mounting structures.
+- Compact rectangular optical housing.
+
+The first image shows a more exposed cylindrical assembly, while the second presents a more compact enclosed silhouette. Reconcile these into coherent source assets, preserving separate interpretations if they are meaningfully different.
+
+### GL-22B — Hammer
+
+A heavier, more enclosed Arcus-family design.
+
+- Elongated dark forward housing.
+- More pronounced receiver protection.
+- Centrally positioned cylindrical ammunition assembly.
+- Angular ivory side armor.
+- Compact reinforced stock.
+- Yellow identification markings.
+- Distinct upper optic.
+
+Preserve its longer and more heavily protected appearance.
+
+### GL-27 — Oblivion
+
+A compact, industrial grenade launcher.
+
+- Large central cylindrical assembly.
+- Thick forward launcher housing.
+- Distinct open geometric stock.
+- Angular ivory receiver accents.
+- Compact sight.
+- Substantial dark mechanical structure.
+
+Its proportions and external housing must distinguish it from the Arcus family.
+
+---
+
+## 9. Rocket launchers
+
+### RL-09 — Atlas
+
+A substantial shoulder-carried military launcher.
+
+- Large elongated tubular or polygonal chassis.
+- Prominent angular muzzle housing.
+- Heavy reinforced exterior panels.
+- Distinct optical targeting housing.
+- Large gripping surfaces.
+- Dark structural components.
+- Ivory protective armor and restrained yellow markings.
+
+Preserve its particularly heavy silhouette from the first reference while incorporating the cleaner side profile shown in the second.
+
+### RL-09B — Thunderhead
+
+A more enclosed and streamlined heavy launcher.
+
+- Long rectangular protective chassis.
+- Reinforced angular end housings.
+- Recessed dark side panels.
+- Refined upper optical assembly.
+- Substantial lower gripping structure.
+- Strong horizontal silhouette.
+
+The Thunderhead should look more enclosed and angular than the Atlas.
+
+### RL-17 — Breaker
+
+A distinctive cylindrical military launcher.
+
+- Long rounded central body.
+- Reinforced circular end housings.
+- Angular ivory external protective panels.
+- Compact upper targeting optic.
+- Yellow diagonal identification stripes.
+- Substantial central grip.
+
+Preserve its cylindrical industrial identity rather than duplicating the Atlas's polygonal exterior.
+
+---
+
+## 10. Pistols
+
+### P-01 — Service Pistol
+
+A standardized compact military sidearm.
+
+- Angular ivory upper housing.
+- Dark lower frame.
+- Pronounced forward profile.
+- Slanted dark grip.
+- Restrained yellow markings.
+- Clean, compact silhouette.
+
+### P-05 — Talon
+
+A more aggressive and angular sidearm.
+
+- Distinct stepped upper housing.
+- Sharper transitions between armor panels.
+- Compact upper sighting structure.
+- Substantial grip.
+- Dark central mechanical details.
+- Pronounced forward housing.
+
+### P-09 — Warden
+
+A heavier-looking enclosed sidearm.
+
+- Broader, more uniform upper chassis.
+- Substantial angular exterior armor.
+- Refined dark grip and lower frame.
+- Distinct yellow identification markings.
+- Clean, reinforced military silhouette.
+
+All three pistols must possess distinguishable geometry rather than merely different colors.
+
+---
+
+## 11. Physical proportions and R15 compatibility
+
+Model the weapons against the actual Galactic Force human R15 character, including production armor and gloves.
+
+Weapons must possess substantial length, width, and depth. Avoid thin, flat-looking models that only resemble the references from the side.
+
+The models should feel weighty without being disproportionately oversized.
+
+Validate:
+
+- Primary and secondary hand contact.
+- Grip dimensions.
+- Shoulder alignment.
+- Forearm and chest armor clearance.
+- Weapon positioning during movement.
+- Existing aiming and reload poses.
+- Third-person camera readability.
+
+Use consistent scene units, root transforms, orientation, and scale across the entire arsenal.
+
+## 12. Geometry quality
+
+The weapons must look exceptional even in untextured Blender solid shading.
+
+Prioritize sophisticated primary geometry and meaningful secondary forms before adding surface details.
+
+Use custom polygonal profiles, controlled bevels, overlapping composite housings, recessed surfaces, clean hard-surface normals, and deliberate negative space.
+
+Do not simply assemble primitives and conceal weak geometry with textures.
+
+Reproduce the visual depth shown in the reference close-ups. Side-profile accuracy alone is insufficient.
+
+Resolve AI-generated inconsistencies between perspective views and side views into coherent three-dimensional game assets. Do not reproduce impossible, disconnected, or malformed geometry.
+
+## 13. Materials and colors
+
+Use the established human military palette:
+
+| Material | Color |
+|---|---|
+| Graphite | #252D35 |
+| Dark navy | #3B4D60 |
+| Steel | #83909B |
+| Pale ceramic | #D8DCD9 |
+| Cyan technological accents | #58C8F0 |
+| Military gold markings | Approximately #D4A447 |
+
+Match the reference images' substantial ivory panels, dark blue-gray housings, exposed metallic accents, dark polymer gripping surfaces, and restrained yellow markings.
+
+Use subtle material variation, controlled edge wear, and refined optical glass.
+
+Avoid excessive weathering, unnecessary emissive surfaces, and unrealistic plastic-like material responses.
+
+## 14. Strict triangle budgets
+
+Apply the following production ceilings to EVERY weapon within its respective class.
+
+| Weapon category | LOD 0 | LOD 1 | LOD 2 |
+|---|---:|---:|---:|
+| Assault rifles | 2,000 | 1,000 | 350 |
+| Submachine guns | 1,800 | 900 | 300 |
+| Light machine guns | 3,000 | 1,500 | 500 |
+| Shotguns | 2,000 | 1,000 | 350 |
+| Marksman rifles | 2,500 | 1,250 | 400 |
+| Grenade launchers | 2,500 | 1,250 | 400 |
+| Rocket launchers | 3,000 | 1,500 | 500 |
+| Pistols | 1,000 | 500 | 200 |
+
+These budgets include the entire rendered weapon, optics, ammunition housings, stocks, and moving components.
+
+Measure evaluated triangles after all modifiers.
+
+Do not exceed the budgets simply because a reference contains many small surface details. Reproduce that detail through efficient topology, texture baking, and material craftsmanship.
+
+## 15. Aggressive optimization
+
+Quality and performance are equally important.
+
+- Target one or two material groups per weapon.
+- Reuse faction-wide materials and texture atlases.
+- Standard weapon textures should generally be 1024×1024.
+- Use 2048×2048 only when justified.
+- Bake screws, markings, fine seams, engravings, and minor ventilation details.
+- Reserve geometry for silhouettes and prominent mechanical assemblies.
+- Remove unnecessary concealed geometry.
+- Minimize unnecessary transparency and excessive bevel segments.
+- Consolidate compatible nonmoving geometry.
+- Preserve separately moving components.
+- Maintain efficient UV layouts.
+
+Produce three LODs for every weapon while preserving its silhouette, scale, material identity, and attachment positions.
+
+Optimize draw calls, mesh instances, material counts, texture memory, and animation overhead alongside polygon counts.
+
+## 16. Rigging and animation
+
+Prepare every weapon as an editable, mechanically articulated game asset.
+
+Preserve separate visual components required by existing or future game animations.
+
+Include:
+
+- Weapon root.
+- Primary grip attachment.
+- Secondary grip attachment where applicable.
+- Muzzle and visual-effect attachment.
+- Appropriate ammunition-housing attachment.
+- Independent visual animation components.
+- Correct local pivots.
+
+Use rigid mechanical articulation rather than organic mesh deformation.
+
+Inspect the existing Roblox animation and weapon attachment contracts before finalizing the export architecture.
+
+These assets are visual game representations. Do not model unnecessary internal mechanisms or create real-world functional engineering designs.
+
+Do not invent gameplay statistics for the additional weapons. Their gameplay balancing and acquisition systems will be handled separately.
+
+## 17. Production workflow
+
+Work through Blender MCP autonomously.
+
+1. Meticulously inspect both reference images.
+2. Establish a complete inventory of every distinct named weapon.
+3. Block out all weapon silhouettes at consistent scale.
+4. Validate the silhouettes against the references before detailing.
+5. Complete professional hard-surface geometry.
+6. Apply shared materials, UVs, and textures.
+7. Prepare weapon-specific articulation and attachments.
+8. Produce optimized LOD variants.
+9. Validate R15 compatibility.
+10. Prepare exports and technical documentation.
+
+Work in category-based batches to maintain consistency without sacrificing individuality.
+
+Do not declare completion after producing only the original eight weapons.
+
+## 18. Deliverables and acceptance
+
+Deliver the complete expanded arsenal represented by both reference sheets, including all additional named weapons and meaningful visual variants.
+
+Produce:
+
+- Editable Blender source assets.
+- Individually organized weapon models.
+- Optimized LOD 0, LOD 1, and LOD 2 meshes.
+- Mechanical articulation and attachment points.
+- Shared materials and textures.
+- Game-compatible exports.
+- Individual side, front three-quarter, and rear three-quarter renders.
+- Untextured geometry and wireframe reviews.
+- Complete same-scale arsenal lineup.
+- R15 holding demonstrations.
+- Measured triangle, material, mesh, and texture statistics.
+
+Inspect every asset and correct weak silhouettes, primitive geometry, inconsistent proportions, malformed components, incorrect grips, and reference artifacts.
+
+The final arsenal must possess the breadth and individuality shown in both reference images. Every weapon should feel intentionally designed, professionally manufactured, visually distinctive, and suitable for a premium military sci-fi game.
+
+**Do not reduce the scope to the original eight weapons. Recreate the entire expanded reference arsenal while maintaining near-AAA craftsmanship and aggressive game-performance optimization.**use mcp dont stop until you finish ALL weapons work on them metiocusly one at a time i need you to rig all of them too
+[2026-12-01T08:34:36.158Z] cleared stale owner record 01a2309e-d979-743e-869c-9713ca030f5c
+[2026-12-01T17:40:35.133Z] debug enter disk={"active":true,"goal":"# GALACTIC FORCE — EXPANDED HUMAN BALLISTIC ARSENAL\n\n## 1. Assignment\n\nAct as a senior AAA hard-surface weapon artist, military science-fiction concept designer, technical animator, and real-time optimization engineer.\n\nUsing Blender MCP, meticulously recreate the complete expanded weapon arsenal depicted in BOTH attached reference images.\n\n**Every distinct named weapon in both images must be produced, including additional weapon variants. Do not restrict production to the original eight weapons.**\n\nThe references represent the desired visual designs, not merely general inspiration. Study each weapon individually, including its overall silhouette, receiver, stock, grip, optic, ammunition housing, forward assembly, color distribution, and three-dimensional proportions.\n\nThe desired quality is near-AAA stylized military sci-fi, optimized for Roblox on PC, mobile, and original Xbox One-class hardware.\n\n## 2. Artistic direction\n\nCombine Star Warfare 2: Payback's creative ballistic weapon designs with Helldivers 2's military practicality, Destiny 2's hard-surface craftsmanship, and Halo's futuristic proportions.\n\nThe attached images establish the visual benchmark:\n\n- Substantial, sculpted weapon housings.\n- Chunky but sophisticated proportions.\n- Layered angular composite panels.\n- Recessed mechanical components.\n- Distinctive stocks and ammunition housings.\n- Integrated and externally mounted optics.\n- Graphite, navy, steel, and ivory color blocking.\n- Restrained yellow military markings.\n- Believable industrial manufacturing.\n- Clean, controlled bevels and premium hard-surface shading.\n\nThese are conventional futuristic projectile weapons, not plasma, laser, or experimental energy weapons.\n\nDo not make every weapon a derivative of the same receiver. Each must possess its own visual identity, even within the same weapon category.\n\n---\n\n## 3. Assault rifles\n\n### AR-01 — Service Rifle\n\nReproduce the balanced angular rifle from the second reference.\n\n- Substantial ivory upper receiver and dark lower housing.\n- Distinct triangular skeletal stock.\n- Compact rectangular optic.\n- Straight dark magazine.\n- Elongated upper ventilation recess.\n- Three diagonal yellow identification stripes.\n- Rounded transitions between angular structural panels.\n\nThis is the standard military rifle establishing the faction's common manufacturing identity.\n\n### AR-11 — Bulwark\n\nA heavier, more unconventional assault rifle with a pronounced elevated carry-handle structure.\n\n- Large enclosed rear housing.\n- Substantial angular receiver.\n- Forward-positioned grip architecture relative to the bulky rear chassis.\n- Integrated raised sighting structure.\n- Dark segmented forward housing.\n- Ivory upper armor.\n- Short exposed muzzle section.\n\nPreserve its compact, rear-heavy silhouette. It must not resemble a Service Rifle with a different stock.\n\n### AR-19 — Valiant\n\nA longer and more refined assault rifle.\n\n- Elongated dark forward receiver.\n- Angular ivory central armor plate.\n- Prominent cylindrical optic.\n- Open skeletal stock.\n- Distinct lower magazine.\n- Yellow diagonal markings near the forward housing.\n- More exposed barrel silhouette than the Bulwark.\n\nCommunicate a streamlined, advanced military design.\n\n---\n\n## 4. Submachine guns\n\n### SMG-03 — Jackal\n\nA compact conventional military SMG.\n\n- Short angular receiver.\n- Narrow extended magazine.\n- Small rectangular optic.\n- Compact skeletal shoulder stock.\n- Short forward assembly.\n- Ivory central housing and dark structural components.\n\nIts proportions should communicate mobility without appearing miniature.\n\n### SMG-08 — Fang\n\nAn aggressive, more angular compact weapon.\n\n- Pronounced geometric stock.\n- Distinct vertical forward grip.\n- Layered ivory receiver panels.\n- Short, substantial forward housing.\n- Angular transition between the stock and receiver.\n- Compact upper sighting assembly.\n\nPreserve the more aggressive mechanical silhouette shown in the reference.\n\n### SMG-17 — Viper\n\nAn unconventional compact enclosed-chassis SMG.\n\n- Large integrated rear frame.\n- Distinctive enclosed thumbhole-like silhouette.\n- Short forward receiver.\n- Curved magazine profile.\n- Angular ivory armor surrounding the dark internal structure.\n- Restrained yellow markings.\n\nThe Viper must be immediately distinguishable from the Jackal and Fang. Its compact enclosed body is its defining visual characteristic.\n\n---\n\n## 5. Light machine guns\n\n### LMG-12 — Suppressor\n\nReproduce the heavy support weapon in the second reference sheet.\n\n- Large rectangular ammunition housing.\n- Visible feed-like detailing.\n- Thick angular receiver.\n- Long exposed forward barrel silhouette.\n- Compact upper optic.\n- Reinforced skeletal stock.\n- Dark perforated forward housing.\n- Ivory structural armor.\n\nIt should communicate substantial weight and sustained-fire capability through its visual appearance.\n\n### LMG-12A — Suppressor\n\nReproduce the more heavily armored interpretation from the first reference sheet.\n\n- Particularly substantial layered central receiver.\n- Large box-shaped ammunition container with military markings.\n- Prominent exposed ammunition-feed detail.\n- Raised carry handle.\n- Reinforced rectangular optical housing.\n- Wide, heavily protected forward assembly.\n- Thick adjustable-looking shoulder stock.\n\nPreserve this as a separate visual variant of the Suppressor family rather than silently merging it into the LMG-12.\n\n### LMG-12B — Bastion\n\nA support weapon featuring a prominent cylindrical ammunition housing.\n\n- Large dark drum.\n- Angular ivory upper receiver.\n- Reinforced forward housing.\n- Raised carry handle.\n- Substantial shoulder stock.\n- Distinct elongated barrel assembly.\n\nThe drum and receiver proportions must give the Bastion a different silhouette from both Suppressor interpretations.\n\n### LMG-18 — Hammer\n\nA longer industrial support weapon.\n\n- Elongated exposed barrel profile.\n- Large box-shaped ammunition housing.\n- Prominent feed-like detail.\n- Larger cylindrical optic.\n- Open skeletal stock.\n- Extended dark ventilation housing.\n\nThe Hammer should appear longer and more industrial than the Suppressor family.\n\n---\n\n## 6. Shotguns\n\n### SG-04 — Breacher\n\nCombine the consistent Breacher design characteristics from both references.\n\n- Broad forward housing.\n- Substantial angular ivory receiver.\n- Heavy cylindrical lower forward assembly.\n- Reinforced compact stock.\n- Distinctive visible shell-related detailing.\n- Compact raised optical housing.\n- Short, imposing muzzle profile.\n\nPreserve the chunky close-range weapon silhouette.\n\n### SG-04B — Riot\n\nA heavier Breacher-family variant with a prominent cylindrical ammunition housing.\n\n- Compact reinforced receiver.\n- Large dark drum.\n- Thick forward assembly.\n- Angular pale protective panels.\n- Compact optic.\n- Yellow military accents.\n- Substantial lower silhouette.\n\nThe Riot must possess visibly different proportions from the ordinary Breacher.\n\n### SG-09 — Ravager\n\nA more streamlined military shotgun.\n\n- Long angular ivory receiver housing.\n- Open geometric shoulder stock.\n- Compact lower ammunition housing.\n- Dark reinforced forward assembly.\n- Subdued upper sighting profile.\n- Distinct layered transitions between housing components.\n\nPreserve its relatively elongated, streamlined shotgun silhouette.\n\n### SG-15 — Cauldron\n\nA particularly substantial close-range weapon.\n\n- Large enclosed forward body.\n- Broad ivory protective housing.\n- Prominent repeated cylindrical detailing beneath the forward assembly.\n- Heavy enclosed rear stock.\n- Thick central receiver.\n- Compact upper sighting structure.\n\nThe Cauldron should feel more massive and industrial than the Ravager.\n\n---\n\n## 7. Marksman rifles\n\n### MR-07 — Ranger\n\nA balanced military precision rifle.\n\n- Long angular ivory forward housing.\n- Prominent cylindrical magnified optic.\n- Reinforced central receiver.\n- Compact rectangular magazine.\n- Skeletal shoulder stock.\n- Long exposed barrel profile.\n- Restrained military markings.\n\nMaintain the refined and elongated appearance shown in the reference.\n\n### MR-14 — Longshot\n\nA slender, extended precision weapon.\n\n- Particularly long exposed barrel silhouette.\n- Narrow forward receiver.\n- Refined skeletal stock.\n- Compact ammunition housing.\n- Large cylindrical optic.\n- Restrained layered armor.\n- Cleaner profile than the Ranger.\n\nThe Longshot's identity comes from its elongated proportions rather than excessive bulk.\n\n### MR-21 — Sentinel\n\nA heavier and more technologically refined precision rifle.\n\n- Large enclosed angular shoulder stock.\n- Substantial central receiver.\n- Prominent rectangular optical housing.\n- Long dark forward assembly.\n- Reinforced ivory structural panels.\n- Pronounced angular ventilation details.\n\nThe Sentinel should visually communicate greater mass and technological sophistication than the Longshot.\n\n---\n\n## 8. Grenade launchers\n\n### GL-22 — Arcus\n\nReproduce the distinctive launcher shown in both references.\n\n- Prominent cylindrical ammunition housing.\n- Broad launcher-style muzzle.\n- Compact armored receiver.\n- Substantial geometric stock.\n- Dark cylindrical components.\n- Reinforced ivory mounting structures.\n- Compact rectangular optical housing.\n\nThe first image shows a more exposed cylindrical assembly, while the second presents a more compact enclosed silhouette. Reconcile these into coherent source assets, preserving separate interpretations if they are meaningfully different.\n\n### GL-22B — Hammer\n\nA heavier, more enclosed Arcus-family design.\n\n- Elongated dark forward housing.\n- More pronounced receiver protection.\n- Centrally positioned cylindrical ammunition assembly.\n- Angular ivory side armor.\n- Compact reinforced stock.\n- Yellow identification markings.\n- Distinct upper optic.\n\nPreserve its longer and more heavily protected appearance.\n\n### GL-27 — Oblivion\n\nA compact, industrial grenade launcher.\n\n- Large central cylindrical assembly.\n- Thick forward launcher housing.\n- Distinct open geometric stock.\n- Angular ivory receiver accents.\n- Compact sight.\n- Substantial dark mechanical structure.\n\nIts proportions and external housing must distinguish it from the Arcus family.\n\n---\n\n## 9. Rocket launchers\n\n### RL-09 — Atlas\n\nA substantial shoulder-carried military launcher.\n\n- Large elongated tubular or polygonal chassis.\n- Prominent angular muzzle housing.\n- Heavy reinforced exterior panels.\n- Distinct optical targeting housing.\n- Large gripping surfaces.\n- Dark structural components.\n- Ivory protective armor and restrained yellow markings.\n\nPreserve its particularly heavy silhouette from the first reference while incorporating the cleaner side profile shown in the second.\n\n### RL-09B — Thunderhead\n\nA more enclosed and streamlined heavy launcher.\n\n- Long rectangular protective chassis.\n- Reinforced angular end housings.\n- Recessed dark side panels.\n- Refined upper optical assembly.\n- Substantial lower gripping structure.\n- Strong horizontal silhouette.\n\nThe Thunderhead should look more enclosed and angular than the Atlas.\n\n### RL-17 — Breaker\n\nA distinctive cylindrical military launcher.\n\n- Long rounded central body.\n- Reinforced circular end housings.\n- Angular ivory external protective panels.\n- Compact upper targeting optic.\n- Yellow diagonal identification stripes.\n- Substantial central grip.\n\nPreserve its cylindrical industrial identity rather than duplicating the Atlas's polygonal exterior.\n\n---\n\n## 10. Pistols\n\n### P-01 — Service Pistol\n\nA standardized compact military sidearm.\n\n- Angular ivory upper housing.\n- Dark lower frame.\n- Pronounced forward profile.\n- Slanted dark grip.\n- Restrained yellow markings.\n- Clean, compact silhouette.\n\n### P-05 — Talon\n\nA more aggressive and angular sidearm.\n\n- Distinct stepped upper housing.\n- Sharper transitions between armor panels.\n- Compact upper sighting structure.\n- Substantial grip.\n- Dark central mechanical details.\n- Pronounced forward housing.\n\n### P-09 — Warden\n\nA heavier-looking enclosed sidearm.\n\n- Broader, more uniform upper chassis.\n- Substantial angular exterior armor.\n- Refined dark grip and lower frame.\n- Distinct yellow identification markings.\n- Clean, reinforced military silhouette.\n\nAll three pistols must possess distinguishable geometry rather than merely different colors.\n\n---\n\n## 11. Physical proportions and R15 compatibility\n\nModel the weapons against the actual Galactic Force human R15 character, including production armor and gloves.\n\nWeapons must possess substantial length, width, and depth. Avoid thin, flat-looking models that only resemble the references from the side.\n\nThe models should feel weighty without being disproportionately oversized.\n\nValidate:\n\n- Primary and secondary hand contact.\n- Grip dimensions.\n- Shoulder alignment.\n- Forearm and chest armor clearance.\n- Weapon positioning during movement.\n- Existing aiming and reload poses.\n- Third-person camera readability.\n\nUse consistent scene units, root transforms, orientation, and scale across the entire arsenal.\n\n## 12. Geometry quality\n\nThe weapons must look exceptional even in untextured Blender solid shading.\n\nPrioritize sophisticated primary geometry and meaningful secondary forms before adding surface details.\n\nUse custom polygonal profiles, controlled bevels, overlapping composite housings, recessed surfaces, clean hard-surface normals, and deliberate negative space.\n\nDo not simply assemble primitives and conceal weak geometry with textures.\n\nReproduce the visual depth shown in the reference close-ups. Side-profile accuracy alone is insufficient.\n\nResolve AI-generated inconsistencies between perspective views and side views into coherent three-dimensional game assets. Do not reproduce impossible, disconnected, or malformed geometry.\n\n## 13. Materials and colors\n\nUse the established human military palette:\n\n| Material | Color |\n|---|---|\n| Graphite | #252D35 |\n| Dark navy | #3B4D60 |\n| Steel | #83909B |\n| Pale ceramic | #D8DCD9 |\n| Cyan technological accents | #58C8F0 |\n| Military gold markings | Approximately #D4A447 |\n\nMatch the reference images' substantial ivory panels, dark blue-gray housings, exposed metallic accents, dark polymer gripping surfaces, and restrained yellow markings.\n\nUse subtle material variation, controlled edge wear, and refined optical glass.\n\nAvoid excessive weathering, unnecessary emissive surfaces, and unrealistic plastic-like material responses.\n\n## 14. Strict triangle budgets\n\nApply the following production ceilings to EVERY weapon within its respective class.\n\n| Weapon category | LOD 0 | LOD 1 | LOD 2 |\n|---|---:|---:|---:|\n| Assault rifles | 2,000 | 1,000 | 350 |\n| Submachine guns | 1,800 | 900 | 300 |\n| Light machine guns | 3,000 | 1,500 | 500 |\n| Shotguns | 2,000 | 1,000 | 350 |\n| Marksman rifles | 2,500 | 1,250 | 400 |\n| Grenade launchers | 2,500 | 1,250 | 400 |\n| Rocket launchers | 3,000 | 1,500 | 500 |\n| Pistols | 1,000 | 500 | 200 |\n\nThese budgets include the entire rendered weapon, optics, ammunition housings, stocks, and moving components.\n\nMeasure evaluated triangles after all modifiers.\n\nDo not exceed the budgets simply because a reference contains many small surface details. Reproduce that detail through efficient topology, texture baking, and material craftsmanship.\n\n## 15. Aggressive optimization\n\nQuality and performance are equally important.\n\n- Target one or two material groups per weapon.\n- Reuse faction-wide materials and texture atlases.\n- Standard weapon textures should generally be 1024×1024.\n- Use 2048×2048 only when justified.\n- Bake screws, markings, fine seams, engravings, and minor ventilation details.\n- Reserve geometry for silhouettes and prominent mechanical assemblies.\n- Remove unnecessary concealed geometry.\n- Minimize unnecessary transparency and excessive bevel segments.\n- Consolidate compatible nonmoving geometry.\n- Preserve separately moving components.\n- Maintain efficient UV layouts.\n\nProduce three LODs for every weapon while preserving its silhouette, scale, material identity, and attachment positions.\n\nOptimize draw calls, mesh instances, material counts, texture memory, and animation overhead alongside polygon counts.\n\n## 16. Rigging and animation\n\nPrepare every weapon as an editable, mechanically articulated game asset.\n\nPreserve separate visual components required by existing or future game animations.\n\nInclude:\n\n- Weapon root.\n- Primary grip attachment.\n- Secondary grip attachment where applicable.\n- Muzzle and visual-effect attachment.\n- Appropriate ammunition-housing attachment.\n- Independent visual animation components.\n- Correct local pivots.\n\nUse rigid mechanical articulation rather than organic mesh deformation.\n\nInspect the existing Roblox animation and weapon attachment contracts before finalizing the export architecture.\n\nThese assets are visual game representations. Do not model unnecessary internal mechanisms or create real-world functional engineering designs.\n\nDo not invent gameplay statistics for the additional weapons. Their gameplay balancing and acquisition systems will be handled separately.\n\n## 17. Production workflow\n\nWork through Blender MCP autonomously.\n\n1. Meticulously inspect both reference images.\n2. Establish a complete inventory of every distinct named weapon.\n3. Block out all weapon silhouettes at consistent scale.\n4. Validate the silhouettes against the references before detailing.\n5. Complete professional hard-surface geometry.\n6. Apply shared materials, UVs, and textures.\n7. Prepare weapon-specific articulation and attachments.\n8. Produce optimized LOD variants.\n9. Validate R15 compatibility.\n10. Prepare exports and technical documentation.\n\nWork in category-based batches to maintain consistency without sacrificing individuality.\n\nDo not declare completion after producing only the original eight weapons.\n\n## 18. Deliverables and acceptance\n\nDeliver the complete expanded arsenal represented by both reference sheets, including all additional named weapons and meaningful visual variants.\n\nProduce:\n\n- Editable Blender source assets.\n- Individually organized weapon models.\n- Optimized LOD 0, LOD 1, and LOD 2 meshes.\n- Mechanical articulation and attachment points.\n- Shared materials and textures.\n- Game-compatible exports.\n- Individual side, front three-quarter, and rear three-quarter renders.\n- Untextured geometry and wireframe reviews.\n- Complete same-scale arsenal lineup.\n- R15 holding demonstrations.\n- Measured triangle, material, mesh, and texture statistics.\n\nInspect every asset and correct weak silhouettes, primitive geometry, inconsistent proportions, malformed components, incorrect grips, and reference artifacts.\n\nThe final arsenal must possess the breadth and individuality shown in both reference images. Every weapon should feel intentionally designed, professionally manufactured, visually distinctive, and suitable for a premium military sci-fi game.\n\n**Do not reduce the scope to the original eight weapons. Recreate the entire expanded reference arsenal while maintaining near-AAA craftsmanship and aggressive game-performance optimization.**use mcp dont stop until you finish ALL weapons work on them metiocusly one at a time i need you to rig all of them too","iteration":0,"startedAt":1796114063477,"compactions":0,"ownerSessionId":"01a2309e-d979-743e-869c-9713ca030f5c"} nextActive=true sid=01a2309e-d979-743e-869c-9713ca030f5c pristine=false
+[2026-12-01T17:40:35.134Z] started: do the honest gaps  in priority order ignore workstatre md and requirmnenets csv
+[2026-12-01T21:52:23.910Z] debug all sessionStart reason=reload saved={"active":true,"goal":"do the honest gaps  in priority order ignore workstatre md and requirmnenets csv","iteration":0,"startedAt":1796146835129,"compactions":0,"ownerSessionId":"01a2309e-d979-743e-869c-9713ca030f5c"} owner= sid=01a2309e-d979-743e-869c-9713ca030f5c ready=true
+[2026-12-01T21:52:35.698Z] debug enter disk={"active":true,"goal":"do the honest gaps  in priority order ignore workstatre md and requirmnenets csv","iteration":0,"startedAt":1796146835129,"compactions":0,"ownerSessionId":"01a2309e-d979-743e-869c-9713ca030f5c"} nextActive=true sid=01a23398-3e90-77ef-bd9c-48dcd525bdf5 pristine=false
+[2026-12-01T21:52:35.699Z] started: # Goal: First-Principles Architectural and Mathematical Optimization of the Pi Agent Harness
+
+Conduct an unrestricted, autonomous research and engineering initiative to fundamentally optimize the Pi agent harness. Approach this as a problem in applied mathematics, computer science, information theory, decision theory, systems engineering, and artificial intelligence—not merely software refactoring or incremental feature development.
+
+The objective is to maximize the effective intelligence, reasoning reliability, autonomy, computational efficiency, and task-solving capabilities of an underlying language model through superior harness architecture, without requiring modifications to the model's weights.
+
+## 1. Fundamental Research
+
+Begin by comprehensively examining the existing Pi source code and establishing a rigorous understanding of its architecture.
+
+Investigate:
+
+- Agent execution loops and state transitions.
+- Context construction, retrieval, compression, and retention.
+- Tool selection, invocation, and result processing.
+- Model communication and inference scheduling.
+- Session persistence and state representation.
+- Planning, reasoning, verification, and error correction.
+- Extension mechanisms and architectural boundaries.
+- Computational, informational, and temporal bottlenecks.
+
+Do not assume that existing architectural decisions are optimal. Identify their underlying assumptions and determine mathematically and empirically whether those assumptions are justified.
+
+## 2. Mathematical Formulation
+
+Formalize the agent harness as a sequential decision-making system operating under partial observability, uncertainty, and finite computational resources.
+
+Investigate mathematical frameworks where applicable, including:
+
+- Partially observable Markov decision processes.
+- Bayesian inference and belief-state estimation.
+- Information theory and mutual information.
+- Optimal control and dynamic programming.
+- Sequential decision theory.
+- Graph theory and dependency optimization.
+- Optimal stopping theory.
+- Rate-distortion theory.
+- Computational complexity theory.
+- Multi-objective optimization.
+- Resource allocation under uncertainty.
+
+Define the harness state, observation space, action space, transition dynamics, resource constraints, and objective functions.
+
+Develop a formal understanding of how architectural decisions affect the probability of successful task completion.
+
+A representative objective is to maximize:
+
+J(π) = E[Q − λ₁C − λ₂T − λ₃R]
+
+Where:
+
+- π represents the harness decision policy.
+- Q represents independently verified task quality.
+- C represents token and computational cost.
+- T represents execution latency.
+- R represents the severity and probability of failure.
+
+Do not arbitrarily select objective weights. Investigate Pareto-optimal solutions and characterize the trade-offs between competing objectives.
+
+## 3. Architectural Optimization
+
+Explore architectural improvements without restricting research to the existing implementation.
+
+Potential research directions include:
+
+- Dynamic, relevance-aware context allocation.
+- Information-preserving context compression.
+- Hierarchical and structured memory representations.
+- Adaptive reasoning depth and inference budgets.
+- Uncertainty-aware tool selection.
+- Dependency-aware parallel execution.
+- Adaptive task decomposition.
+- State-aware planning and replanning.
+- Independent verification mechanisms.
+- Intelligent checkpointing and rollback.
+- Dynamic model routing.
+- Evidence-based termination criteria.
+- Failure detection and recovery.
+- Elimination of redundant inference and tool calls.
+
+These are potential research directions, not predetermined solutions. Discover additional architectural opportunities through first-principles analysis.
+
+Avoid introducing architectural complexity unless its contribution can be demonstrated.
+
+## 4. Context and Information Optimization
+
+Treat the model's context window as a constrained information channel rather than an unstructured transcript.
+
+Investigate how to maximize task-relevant information per token while minimizing:
+
+- Irrelevant historical information.
+- Redundant observations.
+- Information degradation during compaction.
+- Recency bias.
+- Context fragmentation.
+- Loss of architectural and implementation constraints.
+- Interference between unrelated reasoning trajectories.
+
+Develop mechanisms that determine what information should be retained, retrieved, compressed, reconstructed, or discarded based on its expected contribution to future decisions.
+
+Distinguish between information that is merely semantically similar and information that is causally relevant to solving the task.
+
+## 5. Reasoning and Decision Optimization
+
+Investigate whether the harness can improve model reasoning by changing the structure of the computational process surrounding inference.
+
+Explore mechanisms that enable the agent to:
+
+- Recognize uncertainty and incomplete information.
+- Distinguish assumptions from verified facts.
+- Identify when additional investigation has positive expected value.
+- Detect contradictions and invalid intermediate conclusions.
+- Allocate more computation to difficult or consequential decisions.
+- Avoid premature convergence.
+- Recover from incorrect reasoning trajectories.
+- Independently verify implementation correctness.
+- Determine when further reasoning has diminishing marginal returns.
+
+Do not assume that additional agents, additional reasoning passes, or longer contexts inherently improve performance.
+
+Every additional computational operation should be justified by its expected marginal utility.
+
+## 6. Empirical Research and Falsification
+
+Establish a reproducible baseline using the unmodified Pi harness.
+
+Construct a comprehensive evaluation framework encompassing:
+
+- Repository-level software engineering.
+- Complex architectural design.
+- Multi-file implementation.
+- Debugging and fault localization.
+- Long-horizon autonomous tasks.
+- Mathematical reasoning.
+- Instruction adherence.
+- Context retention.
+- Tool-use reliability.
+- Recovery from unexpected failures.
+
+Measure:
+
+- Verified task completion rate.
+- Functional correctness.
+- Regression frequency.
+- Token consumption.
+- API expenditure.
+- Wall-clock latency.
+- Tool-call efficiency.
+- Unnecessary model invocations.
+- Long-horizon reliability.
+- Performance degradation as task complexity increases.
+
+Use controlled experiments, ablation studies, repeated trials, confidence intervals, and held-out evaluation tasks.
+
+Hold the underlying model constant when isolating harness improvements.
+
+Actively attempt to falsify architectural hypotheses. Retain negative findings and reject modifications that fail to demonstrate meaningful improvements.
+
+Do not optimize against benchmark artifacts or memorize evaluation tasks.
+
+## 7. Engineering Principles
+
+Maintain high standards of software and systems engineering:
+
+- Architectural modularity.
+- Explicit state invariants.
+- Deterministic behavior where possible.
+- Fault isolation.
+- Observability and instrumentation.
+- Reproducibility.
+- Concurrency safety.
+- Provider independence.
+- Security and permission boundaries.
+- Extensibility.
+- Minimal unnecessary abstraction.
+- Backward compatibility where it does not prevent substantive progress.
+
+Prefer simple mechanisms with demonstrable effectiveness over elaborate architectures supported only by theoretical speculation.
+
+Preserve Pi's lightweight characteristics where they remain advantageous, but do not treat its existing design philosophy as an inviolable constraint.
+
+## 8. Autonomous Research Mandate
+
+You have broad architectural discretion.
+
+You may redesign, replace, remove, or introduce components when supported by mathematical reasoning and empirical evidence.
+
+Do not limit the investigation to the suggestions contained in this document. Identify fundamental problems independently and pursue promising research directions even when they depart substantially from the original architecture.
+
+Do not stop after producing recommendations, documentation, or theoretical proposals.
+
+Implement, instrument, benchmark, falsify, and iterate.
+
+Maintain a research record documenting hypotheses, mathematical formulations, experimental methodology, architectural decisions, quantitative results, negative findings, and remaining limitations.
+
+The final deliverable must be a functioning, empirically validated harness—not merely an architectural proposal.
+
+## Ultimate Objective
+
+Develop a mathematically grounded, computationally efficient, adaptive agent harness capable of extracting substantially greater effective intelligence from a fixed underlying language model.
+
+The central research question is:
+
+**Given a fixed language model and a finite computational budget, what harness architecture maximizes the probability of correctly solving arbitrarily complex, long-horizon tasks?**
+
+Pursue the answer through rigorous mathematical investigation, architectural innovation, empirical falsification, and continuous engineering refinement.
+[2026-12-01T22:36:32.365Z] debug all sessionStart reason=reload saved={"active":true,"goal":"do the honest gaps  in priority order ignore workstatre md and requirmnenets csv","iteration":0,"startedAt":1796146835129,"compactions":0,"ownerSessionId":"01a2309e-d979-743e-869c-9713ca030f5c"} owner= sid=01a2309e-d979-743e-869c-9713ca030f5c ready=true

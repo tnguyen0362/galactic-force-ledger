@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:dd29bcd089f00447f461d2fd410cbd04a0c6ee916d4b3479c17f47fca9249386",
+  "claims": [
+    {
+      "id": "claim_b9109b915e3543de9ee7ae39cd891b4c",
+      "statement": "A shot is accepted only after server checks of the per-weapon RPM interval, swap/reload/ammo state, finite vectors, a 10.5-stud origin offset, a 100-degree facing cone, and a 2.5-stud muzzle obstruction ray.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/CombatService.luau#L700-L780",
+          "version": "repo-lines-v1:sha256:b9e87a59209111de1d97cc86d9fd3cfc3703d563a8e00be1657eaf1a2a9fce9f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiZTVkZjdhY2IwYmUxNjZlYzg1NjgzOTk0NDk1ODgwMTdiNWJlMDI2NmI3Njc3M2U1OTg1NjAyNDdmZGIyM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwMmZhYWY2ODkwNmY2M2VkNDk2M2M3MGRjMTcwNDI3MWUwNDdmM2JhN2ZjOTUwMzQxMzY4ZGI4OTc2ZDk3NDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxN2VjN2IyZWNiYzRmYjgzMTBmMzM0NmQ2YTNjNzVkMjQ2Y2Q1ZTJlMzE4NDhmZGZkMDE1ODg5NGU4NDE5YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZTdkNWZhYjczMmIyZDhkYjViNWE4ZGY0N2ZjODc1ZTY0MjFjMTU1ZTdmZmU3ZWRiNTRkNDZiNTY1ZDNkNTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dee412bd279547a29f5bf57d38037b7c",
+      "statement": "Spread and pellets are server-computed, and range falloff is linear from falloffStart to falloffEnd reaching falloffMin, applied per pellet before the hit multiplier.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/CombatService.luau#L890-L985",
+          "version": "repo-lines-v1:sha256:6522d7dceca8b6c05e85594cc4c9ef02577398fb303f53f2fa423027046cab0c:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlNTM2MTFiNzcyOWI3ZjU0NWVlNjk2Mzg0MThjOGY0ZjRkYzVmMTAzYWRjNDBlN2Y3NjljMjcyOTNhYjAyYzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYWU5ZTkyNzc5YWQ5ZTRlZGMyOTg1YTc4YTkzMmM5NjI2ZDZjY2RhMjIzM2JmMGVkYzUzZWZhM2I5NzdjMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0M2FiYjkzMDdjNmQyNTYxNjU4ZjIwY2MzYmFjZjc5ODNkODcyZWEyNmNlMDc3NTFmN2Q5MjM1YTIwOTlhNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3N2Q5ZTlhMmZmMDY5MWU5N2FlZTlmNmRhMzBkODI5MWM3OWJkMjllZjU4MDBiN2JhY2UwYTM5MmRhYTQ0MjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_12282811b2d24f24856ca4f51bd7fe53",
+      "statement": "damageEnemy recovers raw damage by dividing out the hit multiplier, then routes component damage, weak-point and armor augments, shield absorption, and health-only multipliers in a fixed order.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/CombatService.luau#L368-L470",
+          "version": "repo-lines-v1:sha256:981b27997dbdbdc5601d9be9bda49eda247fa8090c57b3bf627cebec743f8b98:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlZjcyZTkwYmNkNWU4NDAwZDc4ZWQ0ZmQ4MDg1YjRjM2Y5ZGQ0Y2E5ODk0NDdlOGI4M2Y5MzE5YmQ4MTliYjIwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhNGJlZDUwOWJhZWE5OWU0NTYyYzRkYWU1ZWNiMWUxN2ZjMjhmYjQ2M2NlOWVkZDE5MGUzZjZiMmZhN2Q5NWE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2Y2IxZTMzYjMyZjU2ZWU4OTZmNzZlMDI3NzhlZThjMWE0YmQ0ZmM4ODExNzRhYTc4MTBmOTM4MDkxNzAxODQ2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZjMzYTI4Y2Y1YzA2OGQ0NDdiNWRlZGEyNWI3YjViMzE0OTA1NTQ3OTQ3Yjk4NDQ4NzllMjdmZmFiOWE4OGI5In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_66f9121762e047cfbb02940840964f33",
+      "statement": "Shields absorb raw damage scaled by the weapon shield multiplier, and only overflow reaches health where hit multiplier, weak-point factor, and armor factor apply; armor penetration reduces mitigation without ever protecting shields.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/CombatService.luau#L462-L510",
+          "version": "repo-lines-v1:sha256:556f883edb0f72c0a54034fbcfa95d91a5562f31d14f592f4b9659db389349b8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNTYyOGIzNTI5ZTgyZDI4OWQ3MjljMWU4ZWM5NWE1NGEwZGUwYzM1ODg5Nzc1ODM5ZjU5NGZmMDA2OTljYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ZGIzNmI0ZmE3ZDljNzFlMTUyM2Y5ODM2MzdmM2I2ODhiODdmN2M5Y2JkODg5ZWVjNTM4MzVmNDZmM2UxNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2NjFjY2NhNmI2Njc1NjkzYWZiN2NmOGY0YmU4MzkwZWJkNWRhODc4M2UwOTY0YzQwOWYxNTU5NWI2NDdiY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNDcwYjAzMmM0N2E3Nzc0NzhmZTkzOWZlZDZkZjMyMjhhOGQxZTRiYzA3MDM3ZTY3NTIxM2NhYmE2NTk4YmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f114c67156464915bbdb0d171217aedc",
+      "statement": "Kills increment killer stats, award weapon mastery only to the killing weapon by enemy archetype, grant one qualifying assist half mastery, and store mastery as pending until the primary objective completes.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/CombatService.luau#L520-L560",
+          "version": "repo-lines-v1:sha256:75f3607435a6f3000767ca0043e915d72aaaea034ed84088356ff4dc6a529887:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmOWFkODEwODkwZmQ3NjM2MGNmN2I1YzM1MDQ2NjZjZGUxYzg5Zjg5ZjcxODAxNDVjZTBiZTg2YzgwZTA3YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3MmI0MTkzNzA2ZDM3ZGYzYjgyYjFkNmFlY2VlZDQ3Mzc0NTZkNDJiZTEwNDFjNjY5ZDk1MDdhOWQzMWYzMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1OTE2NjYyNzVjOTljZWJlODU2NzgzOThiNjc3YTQ1ZGRkYzUwZTFjMzkxMGExNWI5YjE0YzVkMTA4NGE0ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwYTc1MjY1YTlmNjEwMTBjOWM0M2E0M2MzYjdkNGVkZWJiNGZkMjE4NDc0OTQ4ZDM1NWQ1ODEzZDM4ZGJhNmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae40852396314fd68e68503ed5b1afe8",
+      "statement": "Player damage can be nullified by being aboard, being outside a mission, deploy grace, server-set roll invulnerability, a Reflective Barrier interception, or a deployed dome before it reaches shield and health.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/VitalsService.luau#L80-L135",
+          "version": "repo-lines-v1:sha256:9e671fad41549d62cffcacac378c8a7279f118feda05dafdf9e2f75e19d19924:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMjM4MDE5ZjQ2NmE1ZDlkZjAzNWJhZjU4ZGI2YmM5MTg3MmFjMDAzNjYxNzcxNzA3ZDJhYzljOTUwNmQ3YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZDdhMjg5Yjk5YzhmZDczNDc0OTExYmY4MTJkMmZmYTU5NmI4Yzk3OWM0ZGExODEzZjRjZTAwNzE4MjU3NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2YWM0YWZmNzk0YzFlM2Y4YWI2MzRkMjg0YjkwOTUxMDk1YTljMzA1ZGExYjM2NWI5M2E5ZDJiYTY1NzcwNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhMTI0MmJjZjdmMDhjMWU5MDk1MTg0YmM4ZDIyMjY5YTk0MjkyNDkxOGM5MDhkZGJmMDg2YmNlZmRhZDlmMDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f78b7f391b0f4dc2a1e0b6dac706c73f",
+      "statement": "Shield and health regeneration run from one shared heartbeat, gated by separate regen delays and rates rather than per-player loops.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/VitalsService.luau#L287-L315",
+          "version": "repo-lines-v1:sha256:91a458432f7cac8755ea8da9e1f77b6145dd099212872fcafc71b4fa3db2256c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNTFkMjNjNjBiZGU4NWQ2NDQ4N2M5Mjc1MWJiMmM5Nzg3ZGVhM2EwNzgwMzczNDE4NzgyYWI2YTNiYzNkYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhOWE3OTgyZTI4Mjc2MTUwZGFhZjU3YzkyZmUyNzVmMjVmYTExNjVhZjkzZjA2ZTcxOWNkNGIzNWM4Zjg5MjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3ZjZkZDMxMjVkZDI4ZTU0OTVkZGFhYzMyMWNmZjg3YjJkOTYwMWYwMWEwNGMyODZlZmE1MjBlMzNkM2UwZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxYzc5ZDkxNmViMGQ5OWZjODQxYjYzZjIyYTlmNGE3MzNmYzY5ZmRiMjY4ZTczZjY0ZWViMTg3Nzk5ZjAwNDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_138ae180cd344f73b44e078d32e15abd",
+      "statement": "Downing sets crawl-speed movement, disables jumping and collision, and publishes both a DownedChanged remote and a persistent Downed character attribute; revive restores 50% health and shield.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/VitalsService.luau#L228-L285",
+          "version": "repo-lines-v1:sha256:c8f3fdad037819841daddb75ef0bf490ccae0d04edfe06f7672f280cf483ea91:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjZjkwZjBiNjlkNzllM2M1NDNlODUwOWE3Y2ViMTI1NmZiM2VhYTMzM2Y5YTEzNGJiOGI2YzdhZWQyYzg1M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiYWE1ZjVmYzBiMDM0MjE2NmJlNTBhNzhmYWI4ZWQ3MzU0MTdmNjkyODdmN2UyZGEyMmUxMjUwMDQ3OWNhYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNzc4MTcxOTQzMDMyY2Y1ZjE0OTBjMzcyODRlZTA4YWI4NzYyYjlmZTVhNWIxOTRiMzI5OTA0ZDdhODRmMDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_12dc995df8ac4e1d8b32532c4e43fb11",
+      "statement": "DownedService centralizes bleedout, revive time, and revive range from shared Constants (45 s, 3.5 s, 12 studs) and uses a 3-stud move tolerance for the positional revive hold.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/DownedService.luau#L11-L41",
+          "version": "repo-lines-v1:sha256:70d39b0e851c304c6a8c91d2b21793193d67a26189d3eee9ede7d86663f7dd6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiYjEyZWI0ZjczMWFkYjE4MTEzYThlMTI2YzQ5NTY4N2I3YTY4YmIzYTc3OGNmNzE2MWRmZjkwODEyYmIyNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0Y2FlZDA2YzVjZTgzZDliMTM0ODM5ZjIyOGJjMzQyZTU3OGJkNWE1M2U5MTM3NWEwZWFlNGM1Y2ViMGQxYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzYjdlOWU2ZTA1OGExNDM4MmQ0NDRhNjMzYjM3MmJmNzIwZWE3NjkxMDdjMjk3MWI2YmRiNGZkMWRiYTc3YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ZWM1ODFhNjEwZjkyNmNhYmNiMmY4MmY3NTQxMDcxZGQ4Mjc3YzU1NzkzODYyZmU5Mzc4OWE3ODA4YzE4ZjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dfe2187a5a904e64964a5b56aef1869a",
+      "statement": "Redeploy consumes a reinforcement ticket, waits an 8-second countdown, restores full health and shield, refills ammo and grenades, preserves ability cooldowns, spawns a pod near a living squadmate or the LZ, and grants brief ForceField protection; no ticket means the player is out.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/DownedService.luau#L137-L200",
+          "version": "repo-lines-v1:sha256:d7b82ce4960bcaf0c68be94010538b22a882319ada05823bff70d7e1ae869659:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNjlmOWQxYzFmNmQ0MWU0MTNmYjJjZDM5YWE1NzU1MzM3MjZlODc0MTdkZWYzNTY2MTViNzQ2MDAyMWMzM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmZTk5OGQzZjlhYjljOTMwNzRlYzE2ZmM5ZTNiOTU2NTk0NjE0NWY3YjViY2RlMGI4YjAwNmJjNjQ0YjE0NzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmZTNiNWIyYTI5MDMzMDUyNTBjN2NlZTE5NmZiNjU3M2NjMmRiYzE0ZjhiMjU0YjhjZDY3NzgwY2Y0MDFhMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViOTg4MDRlOGFiMjFjODlhYTIxZjZmYTQ2M2Y4ZGM0Nzc0M2NjNWNkNTBjMzI0YWNkMmM1MjMzY2Y3YWJhMmEifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/DownedService.luau#L281-L295",
+          "version": "repo-lines-v1:sha256:c3168609f1359fb5ac2286fe3cd95887dbd5d06ca7edb32ea14b54482b0e52e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0OWUzNjM5YmYwZTE5NDgzZmIwODcyZWQ4ZTRlYThmZTYzMTFjZjg4MGYyNzFmMmJkYTMwMWM4MzFjMTcxZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDAwYjkxNjUxMzk2MjY2M2ZmMTFiYmYzOTU3YjA1ZDg0NGY1OGUyMWNhZTkyMDg3YmUwYjYzOTliMTdiMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ZmJiZWYzMjZiNjlmZGU3YWYzYmY5NGMxNjlmNTMyNWI2MzdhZjA5MGU3Y2JkNGI5NzlmOWJiYjVmNTgyNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2ZWVkZTBmN2JkYjdiYmE4NDI3MjhhM2QxNDM5ZmQ4ODRkNThkOGY0N2UwNWI0MTZiYzk5ZjRiODQ3MTdkZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bfa0e00bf5354c1dac889b4efb2ef66b",
+      "statement": "Launcher rounds are server-simulated kinematic shells with per-weapon speed/gravity/lifetime, stepped integration, and collision-or-lifetime detonation rather than physics ownership.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ProjectileService.luau#L1-L60",
+          "version": "repo-lines-v1:sha256:b80533cf5af22c77e1e55d3fbd77e90d5755a06756741f8029f839371ab3920b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4OTdmYjI0ZWFmNDA4YjQ0MmZmMmI2NDA1MDRhNDg3YzRhMTRlZGQyOGNhM2ZkNGYzMWE3MzYzZmQ2ODE1ODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyM2E2NzQ0NzVlMjE0NjIyZGNkMDllYjMyYTBlZmVmZDA3ZWU4OGY1ZDE1ZTc5MTdhODA3NWQ5MDUxZjQ3NDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_501918579a384235bcd2ecf26b85afa4",
+      "statement": "AttackScheduler enforces a Ready/Preparation/Telegraph/Active/Recovery/Cooldown lifecycle, never shrinks telegraph windows with aggression, budgets encounter pressure, and penalizes repeated attacks with exponential recency.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/AttackScheduler.luau#L1-L45",
+          "version": "repo-lines-v1:sha256:4a0115acf8b5df0196b1e159ff0e57355d36bbc739a102a9b7ae0cd79ae44cb5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmVkYmNhMDBhZTRiZGNiYmM0MDMzODE3M2I1N2VlMWJlMTQ1MjEwMzI2ZTZhYjBlYTBlNWRiNWRhMDJlNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMDM1MjZiNjY2YmFkYThkOWE0YTc4NTM4NWU1NzM2NjQ2MDdhZTYyMWFjNzk3ZGJmZGYyY2Y5N2EzN2RmMzYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

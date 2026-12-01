@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:ccd374fe0e596912a9b1c3c6c402929d4169639d5d873264025bd23e2ab38cd8",
+  "claims": [
+    {
+      "id": "claim_cf8d79e5003745e09dfc3ad90c3fb3ef",
+      "statement": "Tokens is declared the single source of truth for interface color, type size, spacing, and motion, with per-file ad-hoc constants prohibited for new UI and legacy surfaces migrated one at a time.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/UI/Tokens.luau#L1-L25",
+          "version": "repo-lines-v1:sha256:5a3475450e2eab058ab33fc192a3600cde2bb2e899f8bbd20fdeb6e09cf94ab5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhZjgxMzcxNzA0ZWYyZjg2ZGY4ZmQ4YTEwZDQwYWYzNzU2OTk4NjEwOWM2NzgxMDFkNWUyNGIyMjE2NGQ4OGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad6f61fe7035417b9e577ea20a60e418",
+      "statement": "Tokens defines exact Galactic Force and Ascendancy faction palettes plus derived semantic roles for panels, borders, selection amber, and text.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/UI/Tokens.luau#L17-L66",
+          "version": "repo-lines-v1:sha256:8c9ce287734f8c641a64f8ffe5bae84927e35d362780632e85d137c8f59233cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NDJmMTUwMzU4ZGFhZGQ4ZTI4NDk0NmMzZjg1NzJjMmFhYzU2YWU4ZTc5OWFhMTlkNDdhNmZiZWFjZTZiNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OTdiNGUyNTlhYzYzMDBiNGE5YzRjOGI4MTYzZDg2ZjNiZmUzMmZiODg4N2ZjN2M3YzNkN2Y4YWVkYmQ0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3Yzk2NmYyYjZhZGI5YzAwOWM1MmNkYWI0NDJjZDg1OTU3NzA0ZmQ0ZjRhYWIwMzliMjFiM2RmMzE4YjEzNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0NjljYjFlMmZjNGZiYzljYTM0ODgxNDM1MDc5MTgwM2RiZTFmNTZkZGQ3M2E3N2NmNjEzZWE1NDBkOGNjODUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0b97a0705250406cb7a33229820b9944",
+      "statement": "Motion tokens are restrained (0.12/0.22/0.34 seconds, Quad easing) and the file records an accessibility contrast floor of 4.5:1 for interactive text.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/UI/Tokens.luau#L230-L250",
+          "version": "repo-lines-v1:sha256:1a80ad17bd27fd105ea948983311727541075d1c9978ee0da3fbef2dc4fcfa66:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3ZjdkYjBkNWYyNTE5YzVlOTc1YmNjOGU1MzdlYjBmMTYzYjcyYWEwM2M5YWM3YTdmODUxYjhhZTE4Y2VlODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNDI5OWE2MTI5MjFmZmZiZGNmNTJjN2Q1YTBhOTJiMjhmMDgwNjhkMjU5MmQxZjlmNmY5NGMyZDQ2YWZiYzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1ab81803d84340cd80e21dae8336dc84",
+      "statement": "Components builds angular chrome (corner brackets, chamfer accents, dividers, scanlines) and panels with thin strokes and a quiet material gradient rather than rounded rectangles or images.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/UI/Components.luau#L127-L200",
+          "version": "repo-lines-v1:sha256:b0c86ade39545915128f65fef89c9e8bc74ba8e15770faf98b0929fd04fd5460:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkZGUyZWFhM2VmZTlmOWY1OWZjOWZlYzBmYjBiNDFiNWVhNjNiMTM4MzZhMWY4YWY5YzRkNjgxMDgyNjdmNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkMGEzNzg0OTZlNDVhZTE3NDY0N2MyY2U1YjRmNWU5OTkyNTVlMWJhOTA5NmZmMzE5NWFmMWE0M2E1MjdjMTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2MzM3NjE0ZmVmODczMjlkYmYyYzZkMDdkNDZlODhkN2ExY2ExNzZlMGQxYzk2Y2VjMWJmNmQ0MmJiNDVmZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjZTMyMTgxMmE3OWUxMDlkMWJlNzJhYjg3NzE2YTM0YWM3NzBiMzZlOTk2ODI5ZmE5OTEwNTRjNWMzYWEyMjAifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/UI/Components.luau#L296-L320",
+          "version": "repo-lines-v1:sha256:f3e78e4c8f376db2fc251133c8fc8a227537b4f6255a028bb93622596fcb2fd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMzVlNTllYzRiMmNlNWQzOWQ2N2FjNmRlNmY1YzIwNTlmOGFiODNkZjU5ZWE0YzUxMjU3ZGZmNzQ4ZDU1ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YTliNWU5MDE5YzhkYjg3ODNlYzljM2ZlYmIwYTJjOTg2MmY2MWEwNWMzMDhmZTg5NWU0YTliZWQwM2VkYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1ZjkwY2I5MjFmZTcxNmM1MjExMjMzMjhiN2JlMzEyMTBlZDkzOWJmZWYyMjE1NzIxNTcwNWJlMTVlMzM2MGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyNWQ2OTZkZDA5NWU1OGRiOGE2NzJhN2UxMzgxYTRiZTk1ZTVmNWY0MzE0MzM0YjI3ZWFhNDhlYjNlNDYzODUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5cef20fe5c9a4ee582d5df30d6f1450f",
+      "statement": "Buttons support primary, danger, and ghost kinds, disable automatic button coloring so the system owns feedback, and expose kind and selection state as attributes.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/UI/Components.luau#L503-L530",
+          "version": "repo-lines-v1:sha256:66541c6a75daa28fcdbe4131237f20d5c46f40fcff157a1bb915fff5a74f27d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0OWNlMWY0MGQ0NzgyOGM1NzBiYTIzZGY0NTkxNmEwMjNjMTBmYjcxODZhZmMzNWM2ZTM3ZDQ5OWQwZTgyMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjMyOTM4MGQyMTZlNzA3MGEyYjhiYzQzNGNjMjI2ZDc0ZGRlNDQ5MDc3NDAxNzhmMTYwNTNlZmI1MWIxMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMzBkZmZjNmM0NDNjOGRiNjE1NWEyZmZkMjYyNTUzYmQxZTZjY2JkZDdiMDkwNDQ4YTJkMmJkM2JhNzY5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViNmExODk3M2Q4MzUzYWFiZmUzN2EwOTM5OTU3N2Y4NjQ3MzE4ZTMwM2RhNzcyMDA3NDgyMmE0YTJhMjhjNDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c78d37491afa48ed99773d5c783891e6",
+      "statement": "MenuShell implements a full-screen rail-plus-content layout where sections register a glyph, a page frame, and a builder, and setActive swaps pages while updating the shared header title and meta line.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/UI/MenuShell.luau#L1-L30",
+          "version": "repo-lines-v1:sha256:8bfd3312f7cd2dc38e3527c48bfe851a62b737b1b21482e18969ab4a1462dd03:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhOTc1ZWI5ZGYxODM5NjgwZTRkYWQ4YTIyOWJiZGQ2MjdiNjkwOTc5YmJmMGU0MmVjNDFmMzIzMjU5OTk1M2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhNmNmNzIxZGQyNjJiYTY1YzNjMzkyN2MzNmQwMzM1MmZjOWZlM2E5ODMxMGU0NTkwNDBkNDYzZWVhYmM2ZWIifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/UI/MenuShell.luau#L283-L330",
+          "version": "repo-lines-v1:sha256:e14353b623b05836c159d6e75e1019db6137400737e91d8fe4122c33d20c918a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkOTZjYzNkMmRhYmRmNzgzMTM5Mjg5YzIwMzY5MzQ4YmE5OTAyMmRiZWYxZTdlMjUxN2ZjOTNiNDA1MzMwNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZjgzZDhiNWE5YmI3NDRjNjk0NjFmMTdhZjBkMzVmOTE4YjFiNjE1ZjhhYjE4ZmE0ODUyMDhhMDFlN2Y4ZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2NDE4OTRmMDY3YWUwYTgwN2JjODA3NjYzOTBkNzk2M2QzZDZkY2I5OGU4ZjRkMzhlNzJmZTgzNjQzYmFjNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2YWFjYzBlNGRmYWZiODI3ZTRkMDg1ZmMwY2FiNTg4ZThiZjk3MzhhMTA5N2U4MGMxYWVkZGMyZWQ0MzEzNTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b359e0d1efd04c25adf511dba69cdb34",
+      "statement": "MenuController is a shared registry that lets one client script register a shell while another opens or closes it and preselect a region filter for the deploy section.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/UI/MenuController.luau#L1-L30",
+          "version": "repo-lines-v1:sha256:54c3ff86003f52f70d7c414ca70ccbbeb78bcb5d8c2d68dae525b4119b0be429:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZDg2MjNkZDFhMjY4ZDlkYWY0OGY3MTlhOGZmYTY4NWJmMTFiZDNkMmM5NjIyOGFmNTU1YWE0ZjA3YTM1NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmNGIwMWEyZmIyZTVjZjY0MjMxMGMxYjM2ODMzY2FmOWNjZjZiZTBmMmE4NDgwMjE3NzE5NzUyYWU5ZDdiYmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f0f1865ab707472ab1b4e8b4e3b8da93",
+      "statement": "SquadBrowser creates a MenuShell, registers it with MenuController, and declares SQUADS, WAR TABLE, and FORM sections.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/SquadBrowser.luau#L614-L616",
+          "version": "repo-lines-v1:sha256:a7b05713c6061ab1d3168fedc7ede08fb425198246eb59ad1fb2e90f8fc11db0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTNkYzgyNWZkNzhhYmM4ZmRlMjkxYWFjMzBmMjE1ZjA1NWM4YWVhMjM2YzExM2Q1NDFhMzRiOGU2NjNjZmQ5MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2VkZWE3YjkyY2RhMjAzMDA1MWZiNDVjZTYzZmIyNmJhZjU1ZDdmYWI4YzZiOTJiMjM2M2QxNDcxMTJmMTg4MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2NmNTdhMTllZmQzNDBkM2EwZDAyYjIwMzkxNDlkZGU0N2UwNWQ5Zjc4ZWNjZTRiNTVhNzM0ZGJhMmU4NWVhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzNlYWY4Mzg3Y2NkMjk5ZjM4NWQ2NWUxYjU3NGE5MmUxY2I4Y2JiNDFkZjg4ZmVkOTFkMjBmMWEzNTc4MTc0NCJ9"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/SquadBrowser.luau#L9-L34",
+          "version": "repo-lines-v1:sha256:2a64d948763300698ff3c66bc7cdf70ddce444fed603ac755d5e4b62cce16d04:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlNDM0MzI0NzgwOWFmMzIwMzkyZWQ1ZWEwYzQzMmI0NDI1NjJmN2ViN2RkYWJjNjc0NzA5OGM0Mjg1OTg5NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYmU3MzgzZmJlNGMzNjE1ZTJkOTc5ZTEwZGZjZTgzNmQyZWNlYjhlMDc1ZTc1OTdiZDhjZjY4OWMxNTk1ZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyMzM5MWIxOTYyZjNmNjdjYWE1MDk3ZGU1MTM3YjRlNjUwNWZlOGQ1ZTkxOGIwYzRmMDQ1NDQ2YjkyNDIxMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljYjVlYTk3ZWM4OWY2OWMwMjM0OGIzMWUxODNhMGMzYzcwNGQyOTA2ZTI1MjIyNzliZmM2YjgyZjA1NzI1NjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d24ffa773a945b7a1b5f631c191ea9f",
+      "statement": "The static QA checker bans UICorner under the angular design language, reporting uicorner-banned and directing authors to strokes, brackets, or chamfers instead.",
+      "evidence": [
+        {
+          "resource": "repo://tools/luau_qa.py#L1143-L1160",
+          "version": "repo-lines-v1:sha256:4cd5de6bfdb88d8d84e1a56e26cf328ad6f4af9425fa1f5d49232fa9fbe24623:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMjRlZWU2OGRiMDA1ZTU5ZmM4MGFjMzcyNzA5MDc2N2NmYTcwYWIyMDFhNmIwYWM4YjZmMTk3Y2NhNTAyNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1MzI0YmIyY2U0MjYwZjVmODg2MWI2NWJlMzNkMDIzZGRjN2E3MjVlNDhjODA5NDg3MjY4OGUxZjU4ZWM4NjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNzk2YmYxMjQ4MTVmMGM0MmRlZDAwMWNiYjNmMTcxMGVlMmEzMTUzYTRhOWQzMjZkOTI2OGVhZmNmZWU1MzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bf32aa872be446f485473dacd6f4f4bb",
+      "statement": "The armory UI deliberately avoids UICorner and communicates bevels with thin borders, cut-corner ticks, and diagonal accents.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/StationArmoryUI.luau#L84-L88",
+          "version": "repo-lines-v1:sha256:8720d48cea2c56b3b8fc3874344cf56918f7483dcd679c31b11d7f7eed7211b9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UyMzA0YjdkN2QyNmRhMzg4ZTc0YTExZDlhM2FjMGM2MzhlMTQzZDZmZDVkZWNjY2UwYThlYjBmYjgzYmIxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFhMWY4YTE0YWNmZGQyOGI3NDUzOTc3ODJmZWFlZmQyYjcyMGEyNzk0NDYxOTQwZmE0ZTZkOWFkZjM4YTUyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGM5ZjU4NWRlMTEwMDE3Y2UyOWVkYzliODRmMGJiMzE2YTdmNWQ1NWM0NDA2MTM4NDEwZjI3ODBhZWIzMGViOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODRlZjFhYTNjMTVlODMyMzM3N2U0MTRhNjBmMGJiM2UwMWI5Y2U5NWNlZWQ5N2FlMDkzNzE4N2RmYjc0MTNjZSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:ceff7e1eace6489c4283b32fb44c58b264ab90e3930414196646cdabaa0c136e",
+  "claims": [
+    {
+      "id": "claim_16ead5cbdfe942cebdf5e833c830396f",
+      "statement": "Campaign defines eight connected territories across four biomes, each with a foundation pool, optional biome override, and neighbor list; WhiteRidge pins the Teton foundation and overrides its dressing to alpine tundra.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/Configs/Campaign.luau#L1-L24",
+          "version": "repo-lines-v1:sha256:2c184f58ca765bcc8b78d420972e2da200ffbad363f23b97b1096408d42cdb0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2OTkxYzMxZDFmYTU3MWVkZDE2ODNlY2NhODMyMWE4N2RjM2YwODk3MmRiM2NhYmZmYmM5ZDcyYWE4ZWMwZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3MDllYzVjZjg3MDgyM2ZlOWJjNjIxYWM4OTg1M2NhOTdiMDg1MjI5MGQzZjVmY2U2YThkNTdmZGEyODZlY2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_120af37367bf495cb543c8d8a7de059f",
+      "statement": "Legacy campaign points follow round(10 * difficultyWeight * familyWeight * (1 + 0.20 * (qualified players - 1))), with a cold-start target of 200 and a 72-hour defense phase cadence.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/Configs/Campaign.luau#L42-L52",
+          "version": "repo-lines-v1:sha256:d820b319846f8c2651a5f7b4d214a5e68921b960bf36dabc06d8ca1037081aea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjMmZiOTFlNzJkMjdjNmZjZWM0ODNiNDEyMzU4MWVkNjU3NzQyZGZmZDAzMGYxNjE4MDQwZGVhZGVlNDAyZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5MjZmMzNkZWZiNWMyYWM5MDE4Mzc2Y2FlNjU4Mzk2ZjFhNGU3OTY2YmZhODg3MjdiZjVjNTE4MWY5ZTNhNzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a208e436ce924f7388921e91a303c84b",
+      "statement": "GeographyService resolves a territory's foundation pool and biome override from Campaign and reads the same GF_FoundationPool attribute for both biome derivation and terrain generation, preventing landform and ecology divergence.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/GeographyService.luau#L185-L212",
+          "version": "repo-lines-v1:sha256:1ad1637e4c467581801cda3f8ec9f1404d35687576fe3154b8945f7e6bcc8d14:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNzE3NDE0MzcxNmU5NmZjNTExMzhhNzI0ZDlkYzQzMmIxZThjY2Q4NjNkZjcyYWMyMjk5NmYyNmZlYTU1ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwYWY4ZGFlMmE1ZWVjMWMxOGRmY2NhNmRlNzJlMDM4YTkyMmJiZTIxNDViM2E3MmViYjE0MDI3NGViODljNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjYzA4NmUwOGQ3YTM3MjAzOTA4ZDBmM2YyMGI0OGNjNjg1MTI1MjExMjdlOTg0NDNlMGYzNTNmNWJhY2U2OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExNWRjOGM0YTIyMDc3MDAxMjZjOTNhOTEwMzhlNDI5ZTZlZTU0ZjNjM2E5M2JiNTdhYjY0NjgyY2Q2NTRmYzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7fc30a0578f44d2a91a40f6ef187eb01",
+      "statement": "WarModel is a production port of a validated Python reference and declares a validation gate requiring diff-match on seeded trajectories before tuning or production use.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/WarModel.luau#L1-L13",
+          "version": "repo-lines-v1:sha256:c26c7c24640dded712f20dcae9ca524f5b3fe8f04468850ecb331353627eb0ee:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZWFlZjBjM2E1MjIyYTQ5YzkzMjQ3NjBmOTc0MzI2NGQ2MTBlYTgzNTU0NWNkMzA0Y2MyZDgwZjg4ZDEyOWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwMWJlZDQxYjIzOTk0OTY3MmUwM2U5MWU2ODgyZjA0NTMzYzk2MGYwNTQ5YWI0ZGI5OTkwN2MzYWIxZDkyNTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a38340d2efc14374826d98b61689095c",
+      "statement": "WarModel models each region as five components (E enemy strength, L logistics, H human presence, I industry, S security) and defines operation effect vectors per operation instance.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/WarModel.luau#L13-L35",
+          "version": "repo-lines-v1:sha256:005304f08d63f020b8dee613ec0d83d2aa3c9a667e0b540578c51847716b0481:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZWFlZjBjM2E1MjIyYTQ5YzkzMjQ3NjBmOTc0MzI2NGQ2MTBlYTgzNTU0NWNkMzA0Y2MyZDgwZjg4ZDEyOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1ZjI5ZTg0NjMxNjBlN2M4MzdiNGNjMWE0NGEzMTk5MmY1NmIxOTFiYTdjZmRmNzFiYWRkMDRjZTE4ZDhlNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNzhjZDM5ZWYyNjJkNzAwYmI2OTE5ZDM2MTY0YjVmYWNjNjI4YzU0MTQxZjljY2VmNGM3MmJhZTc2MjU5MTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlZGJkODM0NWQ4NDZlNmFiYTI2ODI0ZmEzYmFhNmNmNGIyNzY3MTA2M2E3MmI0ZDAzNzg3ZmYxNzE5ZGMxMTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eaaa3d1b62e643b5b330fff676bc63cf",
+      "statement": "stepRegion is the single dynamics implementation: reinforcement relaxes toward capacity scaled by blended logistics, presence decays with contest unless security shelters it, and security relaxes toward a presence-scaled ceiling.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/WarModel.luau#L90-L118",
+          "version": "repo-lines-v1:sha256:44d098fdefb00316b6c529fe6057a56a1afe9bc17000982dfec0596ccafeee25:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3ZTIwMDhhYzRlMTJkMTFlNjY1YzgzZmI4MGM4OThhNDFiYTk1NTI2NjVkYWU4M2ZjNTU5YmQxN2RjY2Y5MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0NjVkMzg0MGUxMzNlNWM0Yzc2MDUzNTk3NDg4OWIyZmMyNmY5MWZhNGI0OTM1YThhMDI5NzY2YTFiZDM0ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhMDIyODkxNzI1YTYzMDU4MzQ5OWRiNmQ3YjY5ZWQ2NWFiOGZlYjYwMmQyM2Y2ZDE5NmNlN2FhYzIyNjI2ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwOTQzNmY0YjZmZjQ3ZTA1M2Q0YWVkMjY1NTgwYjMyYTYyNzZkODdkNzllNGIyZDcwNmZkNTMxYmM0NGVjYjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_38efdbc25ab94a0392cfd8007f8e982e",
+      "statement": "Region classification uses five statuses with a 48-hour hysteresis before adoption, and operation availability is gated by status plus family-specific conditions.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/WarModel.luau#L190-L230",
+          "version": "repo-lines-v1:sha256:7399f3dcc7115c34152cc643a7fe3e1a05e7294cb017801e26a459165fdd1e0b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YjMzZjk2NDU3MzNiM2IxMzI5Yjk0NDc0YTVlYTk1YzlmZDhjZTBhZDZhNmNlODE5ZjhmNjc2NmU3NjlkNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzNmJiYjg2ZGE5OTg5MjBiODcwMGZiYzc1YmZjZjZmMGNiMDQ1MzNhY2FhMTZlZjFmZTcxYmIwYmJmOTJjMTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NWM3NTBmMGY0OGQ2NjI4NTRlYjZmNTFiZjI0NzVjNTkzM2FmY2M2OTQ3ZDA0YzZmMDcwZWNmOTJjZDg4NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4MzEwYTA0MjBhMTQ2Yzk0MmE5ODcxZGQ0MzZhNDE2NmY4ODhmNzAyMDI0ZWNhMDY4MWNjNWJkZTZjZGI3MDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bea45cbf03a741589b9f948a410b5f0b",
+      "statement": "WarStateService persists per-region DataStore records with a separate meta record, an idempotency ring of 200 operation ids, and a 45-day catch-up cap per integration.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/WarStateService.luau#L1-L27",
+          "version": "repo-lines-v1:sha256:e3d611aa5033e3e7dcfd62f61deb9a45eba8f9bfd7b2edf52968885f6bb5882d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1NTA1OWVmZDAyOTIxYzc2MGJmZDZjMDlkZDhiZTEwMDJhZjI2NzAyYWE3Y2YxN2U1MjQ1NDkyYmI5NzY5OGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmYjllM2NkZTY0ZWJkYjgxNzdjNTMzMDRjODE4NjhiMDI4ZDZlNmI4Njk2OGE0MjE1YzE1MzUxYTE4NWY1ZjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b5a35b27aa64f87a9cb1731ed7d03f8",
+      "statement": "Region integration runs inside the atomic UpdateAsync transform, uses piecewise-constant neighbor coupling read before the transform, and seeds counteroffensive RNG deterministically per region and hour window.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/WarStateService.luau#L126-L180",
+          "version": "repo-lines-v1:sha256:ecdd577868954eff2751683c61e3662010cd8cbf173746d70c3810d349ffbf3b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NzE4MjNiZjc1MjRiOTM3MmYwYTFjNDQzMjEyZDlkMTFkODgwN2U2OWE2Mzg1ZDQxMjgyMTM3ZWU4MTAwMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5YWIzZWMzYWEyMDA2NmQwODI3NTE0MzA4NzJiMzlmZWI1YWY5ZGVjMjk0ZjE3NWY4YTY0OWZhNzE2MWI2OTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0ZGQzMDQxZWFkNDI0ZTk0ZjNmMmZiNjhiZjYxYjFmNzkwZjlkM2ZiOTQ4MmUxMzJkNDU1NWFjZWEzZTg2MWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiNWY1ZDM3Yzc5MTlkMmIwZGZlZDhlNWExNThlMmNkZmRiNDU3N2E0ZTgyYzIyZDlkMTU4ZGU4NTM4NzY0MTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b5df2747df8845bf8657f8723864c143",
+      "statement": "recordOperation validates region binding and difficulty, rejects duplicate unique operation ids inside the transform by aborting the write, and appends the id to a bounded recentOps ring.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/WarStateService.luau#L238-L295",
+          "version": "repo-lines-v1:sha256:9d1c0e0ac4b4bcf808941a3852e7c366d1f9fcedba716e11f9c0fe6ac4e56caa:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4YzczYWM3YTAxZDIxM2IwNzBmZjc3MzZjMzJmMDlmMDhmYzNjZjcyZTdhMWI0ZmVjZTUxN2FmMTY2ZTQ0NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2OWY4MGIxOGZlYWU5MmFhZjFhNjc2OTQ1MGYzMDg3NGQ2YTQ3ZDM2ZDMyZTEwZDYxZTk2ZjZkZGZjODAyYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1NDBlN2VjYjQ0ZjRlYTIwNDI4OGNlMmQzMjFhNTNmMWU0ODVlNGIwY2I1MGE3MzdiOGU0YWY4ZWZjNGY3MTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1NWMwYTIwNDM4YTYzZTc5OWU1MDc5NjkzMDQyNjQ2NzBiZDJmYjQ1Yjg2YzIwN2QzZTE1ZDE5ZTc4YmVjOTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d7e8d446d554dd7a1c40a09e7c225fd",
+      "statement": "Committed region state is cached in MemoryStore and published as GF_WarState_<region> E/L/H/I/S/Status/T workspace attributes for clients and probes.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/WarStateService.luau#L304-L322",
+          "version": "repo-lines-v1:sha256:569dae6502c81b37622e6d7aa47ef2de7ec0cd5cd886bfa55467adc6ab54b7df:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NGZhMGE0ZWMwZjUzNmNkMDE1NmNkZWQ5NmIzNmU2MTEyZTA3NzNiOGRiNTE5N2Y2NmI1MjA4MzMxNDJlNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZGE5MjU4NTM4MGQzYzQ2MjFkODA3YTRkN2IzZmI1ODA3YmM3ODdmY2M1YjNmNGI2ZmM4OTA3YTE2NjJlMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlNTVmNWQ4MmJmNjVlMmFmMmUwNDVmZTg3N2NhZTdhZmFlYzQ1NDU1Yzg3N2M2OTUwYzcwNWM0NGQ2NmY2OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5ZDgxOTc4ODhiY2NmNzg4ZTNmMTdjNzEyM2EzOTgyYzhiMjhlMTA1ZmZmYTFjODA4MmRmOTEyMzM5M2VjNjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2dc3d1a738cb437583a02e267d0f5d87",
+      "statement": "WarOperations binds each mission template to a primary operation instance and back, documenting that this is a transition seam until deployment becomes region-aware; the tutorial is deliberately unmapped.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/Configs/WarOperations.luau#L1-L28",
+          "version": "repo-lines-v1:sha256:7521d2e2861fbcdda57d47a9be527f3173f28166fd897317c4fd5077ff862f56:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4MTQ1Yjg4NDdmMzU5NjExYjA0ZTcxNTA4NjA2YTQyZGY4MzNlMGIyMDUwNzgzNDQzYzRlN2Q5M2E0YThlNzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_51602e62643c48659bc1372e0601f91b",
+      "statement": "The legacy campaign increments win/loss counters, awards points exactly once per mission id at primary success, applies them to the active front, and flips a territory to Human at 100% while opening a neighbor front.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/GalacticWarService.luau#L90-L150",
+          "version": "repo-lines-v1:sha256:cdedc34c2357d485e9846cf2ec70986bb6af5ec4b071de3828e4a5d2c332ee45:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ODJiMDVkMDFmYTc2Y2I5ZmVhNjdkMTFlNjhiZTg4NTA5ODEzYjRjYTQzNzNmN2I2MDcxZjhiYjM0Y2FhYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYWQ3MzY5MDgyM2Y1MWExN2U3NTRmYzllOTc0YzBkNzJjMDA0Y2IyZmZiMWZmZTQwM2FkYTcyYzZlOGExMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0NjZiYWZkZDUwZmRhMTY1ODExYjk1M2JiNjcyMjEzMmNiMDM5Y2U0YTk1ZGVmZGI1YTc4M2I0NWYwYzVmY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmOTliYjNhY2JmNDhjNTE4MGY2NjNmMmUwNWU3ZTAyN2JiNTQyYmY5NzdkOTdiYTRiMDM2YWY3NmNiNGM4OWQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

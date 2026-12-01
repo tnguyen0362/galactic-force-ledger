@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:2761b919335f1c1463b9d82d76c22236750eb2c7ee2809a710f21e071b27ecd0",
+  "claims": [
+    {
+      "id": "claim_f43ebb89652e4662959b0d5b330c33a5",
+      "statement": "All gameplay remote channels are declared in one shared registry (Remotes.Names for RemoteEvents, Remotes.Functions for RemoteFunctions), and lookup helpers assert membership, existence, and class, so an unknown name fails closed.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/Remotes.luau#L10-L107",
+          "version": "repo-lines-v1:sha256:7560fdb47435a62456a6117fd89d2c96d1335c58d04a0eaeb5a97dfa2c4e0b59:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNTc0ZGEwYTU5NmUyZTA2YjdmM2QyYjE4YTc2MzdhNDY4ZTFmOTI3N2E5ZDc1OTA0YmFhMTg0YWUxMjBjOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyYzAzMTU4YWY3OTk4YWI2MjY4YjY0YjQwODdhYjdiOGM1Yzc0ZjVkZWYxZjA3ODcyMTgyZjdhZGYzZmViMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExNWExZWUyZDRiNDM4OGJmYjg1NDViMjJmY2EwYjUyNzJiMzM0NDZiZmY3MTdhMTg3MzFiYTFlNTc5MGVhYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkNTI4ODg3MjcxMGUzZjlkYjU3NmJkMDNmZjE2MTUxNGQwOWRlY2JkNWY1MzVlNTFkMTkwYmE2NTdiNmMyNGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_84fa68d1ea604a70a7145c0f805fdb69",
+      "statement": "RemoteService.ensureRemotes idempotently creates any missing registered remote instance and returns the number created, which makes it safe to call both at boot and from the config check runner.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/RemoteService.luau#L8-L21",
+          "version": "repo-lines-v1:sha256:aad85cded036dcb3d6a0c46e37d597ca09b70e4ca31273bbc049d8e0b1c6d9cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyM2IzNDk3M2Q2YmVlMGQ4YWFkMTQ0MTEwNzhkOTEzMmU4NTRhMGE1NDRlNjAzZmZkZjg3YmEwY2NhN2EzZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NDI5ZTQ3YjhlY2MxMGI0NjJmYzlhMmNhZGIyYjIzOWIzODUzOTg5Mjg5YTU2NGQwZmZhMWE0NDZmNzliYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliZGQ0Yzk1ZGU0MWU0Nzc1NmEyYmU5ZWE5YjBmMmRhN2U4YzI5ZGVhMjYwZjViNjZmMWQ0YmRlOWQ1YzM1MTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxNWVkZjgzZTc2NzRiZWJkY2U2YTI1ZWFjZjNkNTI5MDM0OTg2NGJhMThjNWI1Yzg5MzhkYTE4ZDMwMzllZTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d47badcb97d4e0aa7a596453c3667cd",
+      "statement": "Remotes.ContractVersion pins the remote payload contract at version 1 and is the declared bump point when a payload shape changes incompatibly.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/Remotes.luau#L4-L8",
+          "version": "repo-lines-v1:sha256:110007cdff7ed280ef11a00b9f29e1a41eaa4bf352a05f6a98ca3bd0b1bcee9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ViNzAyNTc1OTNkYTA2ZjY4MmEzZGRkYTU0YTlkMjYwZDRmYzUxNGY2NDUyMzdmNWNhNzRiMDhmOGRhNjFhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzJmMzNmOTk1OGUzYzZjMjY2MjA3YzhhYjVlMjJmZDQxZDRlMDVhNDNkNGRiYjEzNGVlOGUzOGQ4ZGQxYTgyNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmE1NjA5NmI2ZTdkNjQ0Yzk3N2Y0Njk2ZDQyZTRmMTMzYzk2NTQxODY4YzBjODdhNWFiMGE5NGJiODI2MzYyZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQyZTY4YzIxYTY2YWI1ZDJmMjkwYTQ1MTdiNWVmNDEyZjk5NWQ1ZTk4MDk5MDFkNDE3ZDU0MjM2NWQ3NGZmNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_dad0611c438b4001b6b0eb69c8fd2117",
+      "statement": "NetGuard applies per-player, per-action token buckets whose capacity equals the configured rate (one second of burst), with fire capped at 20 requests per second as an outer bound and unknown actions falling back to 10 per second.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/NetGuard.luau#L17-L31",
+          "version": "repo-lines-v1:sha256:a87fd75008c39eb9e94db26886392ac4899853e77711c8df3a689bf1e752bbf6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MThlNjFmYTM2YzNlMjk2NGFkMGYzYWZhMjI5NTkwY2YzMWIzZTg1YTFhYjI2YzExOTdmMDhiOTc4OTNhNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0OGYyYTBhNGFmNzA1NDFmOTA5ZDQzZDFkZGNiNDk2Yzk2NjJkYTNjNDY2M2M4YzU3YjI5NWY4ZmYwMmUzZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiYWE0ZjdmODI5YzQyOTkzYmViODkzOGI3NjExNjMwMTcxN2I5Yzg3M2I5YzNmZDkyZWNiN2NkMWY3ODZjMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiZDY3MTU5NDM5NTVkNjg5ZWVlZTYyYWYzZWMyNDU3NzNmYmM5MWRhNTAxNWY1ZTBlMDg2YmVlNDllNDE0OTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_995768fc457c490e9df37c5012ff8abf",
+      "statement": "Throttled requests are counted per action and published as workspace attributes plus a LastThrottle value, and console warnings are aggregated to at most one every five seconds to avoid console flooding as an abuse vector.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/NetGuard.luau#L53-L94",
+          "version": "repo-lines-v1:sha256:ec97717090c90f1bc540eaca628e08ee888284913f09d034fcba40444768b324:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNmMxNGM3N2NmOGM3MjVlZTc4YzQ3OWQ3ZGU5N2NlYWM3NzRhODgwNDljNjk1MDU0NjljNDRlNWEyYzE1ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyNGUwNzI3ZTZiODhmNjE3ZTc2ZDMzNmQwNGE0NTBhOGQzNzEyMTE1ZmQ2ZGYxNzAyYmY2MWE5YzBjODk0Y2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3MzMxMDUxZGQ2MTc0MjI2MzAwNTlhYjZhMTNkNzhkYWFkNDY2NzMwNGQzYjhmMThlM2YxZTNlNTQyOGFiYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkZWEzYzQyYmZmODg0YTI0MzhkODUzNTg4YWE3ZmU0MzlmOTg5NDgwMzc5NWVjMWY3NGYyOTI5MGM5OGIyZTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4ee92d0681d545e08da247d0bd2b1c07",
+      "statement": "NetGuard validators reject non-finite numbers and NaN-bearing Vector3 components, cap string ids at 64 characters by default while rejecting control characters, and bound payload table roots to 32 keys by default.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/NetGuard.luau#L108-L158",
+          "version": "repo-lines-v1:sha256:84cc2c2a272ef3154bca03d518a46c87973d1cb8522011cc3ac16c669493279a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiM2EzOTg3NGQwNTU3ZDkyYjgzMWI5NDljZTc2ZjIwY2RjYjYyOGQ5Njk0YjI0YjBjZmI2OGQxNTMzNGQwOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhYzRlMmU2MjdmZTAwZjY5MTljYTRlZDU5MGQ2MTVjZWY3OGI3MDg4NDA0YjJjM2NjYmNmNWQ0ZmNkNDgzYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwZWQxMTA2ZmE1MmE5ZDc1NmI4ZDdmYmEyOThkNzQ5ZDU2OTY0OTM0YmJiYWQyYTZhM2Y2YzdiYmFiM2U0NWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmNjE5MGQ2NmMyNGRhYmU3Y2EwN2E3YjBlNzEyMzM4OWIzYWMzZDhjNjE1YTc0MDYzNzlhOWZkYWZhNWQ4ZWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1e675eb8a4d44cfcb2bc9761b306550c",
+      "statement": "NetGuard.allowPayload rejects any payload estimated above 8192 bytes and charges at least one token per 1024 bytes, so oversized payloads fail even when the rate budget is full.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/NetGuard.luau#L194-L205",
+          "version": "repo-lines-v1:sha256:74675d5bf8459852a8060f3f1e38756ede42d8fb57ccde13c7762347558d6952:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZjMyOWIyYmE1MDBkM2MyYzUxYzEzNGU2ODJmOWQ0NzRkZDBlZjI3Njc5ODc4ZGE5YjMxZDhjMmZiYmViZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YjZjNjU4OWRiZjI3MDkxNTI4ZmMyMTNlYTNhM2M2YmVmNmYzNzBmNjQ1ZTdkNzc3ZTMyMTAwMzYxYzc2NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4YTQ1NDc4NTVjMDQ1OTU2ZGE3YzBlYzVlNTM2N2U5ZjJmNGNjY2UyYTU2NTEyMGI5Y2IwZTQzYjQxNDIwMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiMWFkNzM4NmNiYWE5NDhiMjlmZmQ1Y2IxMjQ5MjA1YjY2Zjk4NzI2MzBiMzE3ZGQ4YWU0ODVjM2U4MjhhY2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_95f67b9688c443a0bf25fd664b459742",
+      "statement": "Weapon fire is re-validated on the server against the per-weapon RPM interval, a 10.5-stud maximum origin offset from the character root, a 100-degree facing cone, and a 2.5-stud muzzle obstruction raycast from the head.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/CombatService.luau#L700-L780",
+          "version": "repo-lines-v1:sha256:b9e87a59209111de1d97cc86d9fd3cfc3703d563a8e00be1657eaf1a2a9fce9f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiZTVkZjdhY2IwYmUxNjZlYzg1NjgzOTk0NDk1ODgwMTdiNWJlMDI2NmI3Njc3M2U1OTg1NjAyNDdmZGIyM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwMmZhYWY2ODkwNmY2M2VkNDk2M2M3MGRjMTcwNDI3MWUwNDdmM2JhN2ZjOTUwMzQxMzY4ZGI4OTc2ZDk3NDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxN2VjN2IyZWNiYzRmYjgzMTBmMzM0NmQ2YTNjNzVkMjQ2Y2Q1ZTJlMzE4NDhmZGZkMDE1ODg5NGU4NDE5YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZTdkNWZhYjczMmIyZDhkYjViNWE4ZGY0N2ZjODc1ZTY0MjFjMTU1ZTdmZmU3ZWRiNTRkNDZiNTY1ZDNkNTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ce4e20f9a9ba4b5089ff4efbc9507a1b",
+      "statement": "GF.Check asserts that every registered remote exists with the expected class and that no unregistered remote instance is present in the remotes folder.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Test/CheckRunner.luau#L191-L207",
+          "version": "repo-lines-v1:sha256:93b5c72fe9cd074f4619d6e1f6c199e63200b5a3625fb9ec98c55e95a2859504:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwNjY4OWI5ZjlkYjZkZTM5MWQ2MTYwYmI1ZWU2ZWQyMDY0MzAxYjA0NmUzN2ViNjFiOWRkZDZlOGU5ODU3M2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZDdhMjg5Yjk5YzhmZDczNDc0OTExYmY4MTJkMmZmYTU5NmI4Yzk3OWM0ZGExODEzZjRjZTAwNzE4MjU3NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMTVjYWJkMjAzYjE0NDU5NTdkZWRmOWE4ZTY5YjdhMGMyYTY3MGQxNWYwMWE3MDIzYTI5YmM2YzdiMjBmOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkNzMyZDFlYzQ1MmMwMDQxNmRjZjZlODE0OGViNjY1ZmNkZDI5ZWQ3YTc0ZTBkNzczOTA3YmQyNDc0ZDIxYjUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

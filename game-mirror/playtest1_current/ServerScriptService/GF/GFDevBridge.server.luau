@@ -561,6 +561,44 @@ verbs.actorprobe = function()
 	return string.format("actors=%d parentless=%d targeting=%d ticked=%s", n, parentless, targetN, tostring(workspace:GetAttribute("GF_AITicked")))
 end
 
+-- extraction|mode — force the extraction sequence for sequence verification. mode 'emergency'
+-- bypasses the objective gate (same countdown/land/board/depart/return chain downstream).
+verbs.extraction = function(mode)
+	local ExtractionService = require(ServerScriptService.GF.Services.ExtractionService)
+	if mode == "call" then
+		local plr = Players:GetPlayers()[1]
+		if not plr then return "no player" end
+		return "call=" .. tostring(ExtractionService.call(plr))
+	end
+	return "emergency=" .. tostring(ExtractionService.emergency())
+end
+
+-- exprobe — full extraction sequence readback for verification
+verbs.exprobe = function()
+	local ExtractionService = require(ServerScriptService.GF.Services.ExtractionService)
+	local bits = {}
+	table.insert(bits, "called=" .. tostring(ExtractionService.isCalled()))
+	table.insert(bits, "landed=" .. tostring(ExtractionService.isLanded()))
+	table.insert(bits, "emerg=" .. tostring(ExtractionService.isEmergency()))
+	for _, k in ipairs({ "GF_ExtractionState", "GF_SquadDeparture", "GF_BoardedCount", "GF_ReturnDelayed", "GF_ExtractRejected", "GF_ExtractionRejected", "GF_ExtractSplit", "GF_ExtractionVote" }) do
+		table.insert(bits, k .. "=" .. tostring(workspace:GetAttribute(k)))
+	end
+	local ship = workspace:FindFirstChild("ExtractionDropship", true)
+	if ship then
+		local p = ship:GetPivot().Position
+		table.insert(bits, string.format("shipAt=%.0f,%.0f,%.0f", p.X, p.Y, p.Z))
+	else
+		table.insert(bits, "shipAt=none")
+	end
+	local plr = Players:GetPlayers()[1]
+	local root = plr and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+	if root then
+		table.insert(bits, string.format("playerAt=%.0f,%.0f,%.0f anchored=%s aboard=%s", root.Position.X, root.Position.Y, root.Position.Z, tostring(root.Anchored), tostring(plr:GetAttribute("GF_Aboard"))))
+	end
+	return table.concat(bits, " | ")
+end
+
+
 task.spawn(function()
 	while true do
 		task.wait(0.25)

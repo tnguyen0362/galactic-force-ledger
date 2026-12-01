@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:984ce29fdf41b7e1e7122c47a3c24733426e5c1460cb2f4e87bcabac2fcb8120",
+  "claims": [
+    {
+      "id": "claim_eb181d8c8322411f894d372e7715439b",
+      "statement": "GFClient is the client entry point and initializes Input, HUD, Weapon, and the CameraCtl shim in that order, then mirrors device changes into both Input and HUD.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/GFClient.luau#L1-L24",
+          "version": "repo-lines-v1:sha256:05211843bb49d65192c0c35e57e858467a63296b9440fc04c326150c9a0fa62c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3da178b981f94c108241b79a876b3554",
+      "statement": "Input defines a semantic action-to-binding table with keyboard, gamepad, and glyph labels, so gameplay reads actions rather than physical buttons and prompts derive from the same source as behavior.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/Input.luau#L1-L60",
+          "version": "repo-lines-v1:sha256:7a2fd656d5b782246d6e51a454fd4f2cf216d524eaabcd9b48067480a7b605fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwYWViZGE5ODUzMDFjNDk1ZTdkMTgyYTZiMGY0NjJjMDcwNzBjZDU5OGEzODgzNDI0MmQ4Mjc3YzEzNWU3OTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZWU0MTcxYWM5NTA0ZTk0NGUzNjcyOTlkYzM0OTAwMjY3ZDg2NDRiNzRiODE0NmYyNGEzZjVhNGE2NTJiMmQifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/Input.luau#L77-L80",
+          "version": "repo-lines-v1:sha256:faa1439d8bda1bd5bc8a5b78efb7ebdafa70d601ce405fc9f8dd56cc141920e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmEzNGUwN2ZjYWFmMThkZThhNzExOGRiOTA1N2ZmOWE2YjRjMmVkYzMwNjJiMWQ5NTRiZDYzZmY4OTk0NzJkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjMzZTQ4YTY2ZDY4NDQ3Mzc4ODNkMDNlOTA1YTliZDQ5NDllMmE2YjgyMDIxMjgwYjg1MTcwNDFiMGU1MDhhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWExNjAwYTVjYTQ5MmMwZDU2MWM0OTBiMTIzZTgxN2YxY2QwNGYwMmVhMmM5Nzc3N2VjOTdjNmQzNmQ4ZTlkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmE1MmNkZGJiMjIzN2VlY2ZmODdhNTIyMDhlN2M0NzMxZDg2NTM4MDBlMTBiY2FlM2M5MjYyNTQ3YmE2NzI2MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5cf197f225f94e90a4291945da3b78e9",
+      "statement": "QuickResponse and SquadBrowser are documented as context-dependent lobby bindings, with the gamepad Y quick-response reserved and forbidden in-mission.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/Input.luau#L20-L31",
+          "version": "repo-lines-v1:sha256:deb742bad29168028a431acdb4bfeff462adc1f0d316adbfaebee0c321b4af75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZmZjYjFkMjlhOTkzYjY4MGQ4ZWFiNzUyZmZjZGQ1NjQ1YzcwNWQ2MGZkZmE4YTIwZTg3NWI3ZmU2MmJkN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MzVhNGZmZmZjYzc1NmRjNjAzMzA0ODY5NjgwMTQ2Njg1OGZiODkzYTIyMjJlZWJmNjYxNjBmYTJiMDBkNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1MTUzMTljZjJiMzEzOWNlZDIxMjk3ODU5MWIwMWM3NDAxNDNhZGYyZTU4NWVhMWQwYTJiZDRhMmM4ZmRiOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmMmM2MmI4ZjUxM2EzMTY5ZjlhMjRlMTJkZGJjNThkZjJmYjhmNjRjYTNhNDI2ODA4MDAxYzA5OTc1OTZkMjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_de7e900ab8b94d2f92b38bd4f6f89bac",
+      "statement": "PlayerController is the single client movement authority: one input sampler, one state machine, one per-frame humanoid:Move writer, native humanoid physics, and explicit Grounded/Airborne/Rolling/Vaulting/Climbing/Downed states.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/PlayerController.luau#L1-L27",
+          "version": "repo-lines-v1:sha256:b70991a85a91d1a3cff036f99803cb07d5c08199c1488ac447227402e3ec51e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNmM0ZmRkMGI5YTBjNTU4ZGY4N2Y1ZGFkZWY3NzNjNzc2NDM2OGIzZWVlZWY3MmNmYWY3MmNlZmUyOTY4Y2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_125c4354b6d24cd28d4ae25daa595052",
+      "statement": "Sprint uses magnitude and direction hysteresis and notifies the server, dodge is a server request, and vault/climb performs multi-probe validation plus a ceiling check before notifying the server through VaultNotify.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/PlayerController.luau#L176-L210",
+          "version": "repo-lines-v1:sha256:12070376446b82310929365114e24a3844045a5bf0038a3e0e7e1b81231f36dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMDgwNDM2NmUyMGEyNjhkYmIyNzZiNGUyNjljNTcwMTM3MzhhYjllMzQyMjQ1Yzg0Zjc4MzY4MTg0MmNmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MzZiY2ZlODU2MWEzZDI3MTY3NTkzZDI0NWQwMDlmMzUzMTg5YTUxNzQ0MTY1MzU0N2U4NTZhY2EzODIxNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyNGU5MGQ4ZTA3MDBhYTNiOTM1ZmFlMTAxMzYzYjNiYTcwOTViOTQxNzJjMjA5Y2MzMmVkM2U0MTIzMDM3YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkYWVhZjkzYWJlNmY4MGZmYTlhMzRmMTliY2I4ZTFlMGJlODczNzU1M2Q0ZTcyOTJiYjJkZTY1ZGFlOWM5MWEifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/PlayerController.luau#L255-L285",
+          "version": "repo-lines-v1:sha256:7a86bfd323d008f6b1aababe96bd570fc7e98f806cee0b1dda07d375d8e952ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NDQ4NjdiMTA0YzVlNDI5M2NhZTRlMjE3MjFmZTUzMWNkYjk1NmYwMjliMzZkYzMwODJkYTk3MWRhZDc3ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZWUyNGFiMTRjYjA0MTc1NWZiMWZjODJiMzBkNmVkMmM3ZDM1ZjlkN2Q4OTYyM2YzNjBiMTA0YWE1MzI2ZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0OGMwYzYwY2U0MTgwMDY4M2Q4NWZlZjg5NTQyMDRlMDRjMjU3YTkyMzdhNThmMDYyMjZhNGU1MmM0OWU0YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExNWNiMTUzYmI3OTMyMzRlYzExOWY5ZDgxNTVhYmIyYzQwZWQxOTk3NzgzY2Q5ODA4ZDZiNzFkMzlhZDA3OTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7bd0890f05ac47349fb7edcf0ce04ea7",
+      "statement": "Controller owns only non-movement glue: ability input resolves the equipped ability from a player attribute with workspace fallback, and targets Self abilities at the caster and Ground abilities with a camera raycast.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/Controller.luau#L1-L10",
+          "version": "repo-lines-v1:sha256:dfa9168be5a271f594fa9f7f293491ef0201577ed191089d0e9c249bb0959a1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmY2MyM2QyZjFlYjc4MWM3ZmRhZGMwOWJhYWNlOWI4YTg4OWY3NDc0MGYwNjBlNDIxN2Y3NGNhNTUxZmY1M2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExYjYwOWFjZTI4NTNhZTFjZjk5MDg0YzRhYmIxYWFjMDE5YmFkZTQ2NzkzMTgyMzBlNjNiOTZjMmQzNzU3MGQifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/Controller.luau#L33-L60",
+          "version": "repo-lines-v1:sha256:839a20876cd46a9af4a1ab469f3d90e1c23240233695f20abf6c8352141fbcad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhODVlNTE1OGIyZGQ3MWQ0MTk2YjlkMjNkNjIyMzkwODM5YjcwYzNlMzdhMzZhNjRiMjE5ODhlNjAyZWJlNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlMmNhNTg2NGRkZDEzNWI1MjRiZjUyZDk5NmMyNjFmNzY3OWE4MzAyNzIzOTBkNjAwZTEwNmEzZjMyZmRhNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxNjQ2ZWIyZmE5NDRjZWMxMWU0YmM2YjMxNGI1YzdjMGI0YjA3NzJiODEwNDQ4M2E4NzkwZDdlMTk0N2Y1NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0MzQ2NzkwMjNlZTkxNmQwNTc2ZTE4OTBhYmIwNzA2NjcwYjk3YjE2MjYzNGQzNjU3MjAwNDMzZmI3NzJlZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_82eb50c5309a4aae8fe155a6b0c1e13c",
+      "statement": "Controller polls every 0.15 seconds for visible interactive UIs, publishes GF_UIOpen, and locks or frees the mouse accordingly so menus own input while open.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/Controller.luau#L74-L120",
+          "version": "repo-lines-v1:sha256:5a9edb0385af08115939472fd5c980907d719846e46a8b3ca38b111485f21bc0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYTc1NzM4NDdlNDQ1Yjc3NjY1Y2U0NGIxMzk5ZWQ4YzExZTFhNmE2ZDczYjA0ZjRlNTc0MzI0NDA0NGJhYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZmRhYzVjOWY3MzhiN2Y2YjUwNmJkMTFiYjA2ZmZhODRjY2UwYjBlYTVjMTM5NmQyNWNiODg5OWI2MWI2N2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwOTdmM2RiZTdmOTA5ZTUyODFmYmExNGIxZmJjMTkwZTFkNzZhZGEyNGE4ZWMzMzZkMDFjMjQ3YTdhYzg1NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljODAwOGM5NDgxZjU4YjUyOTQyNmYzMmJlNDlkZTVmZGU1YzY4ZGVhMTA3ZWVkY2RlNDI1YTc0OTk4ZDY0ZTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3280424a1364d85b65759eca41761e3",
+      "statement": "CameraController is the single camera write point per frame, applies rotation raw, damps only position/offset/FOV, and treats shake, bob, recoil, and landing as additive decaying post-passes.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/CameraController.luau#L1-L56",
+          "version": "repo-lines-v1:sha256:a0c1d6d9d0b2f5a76ca4dfaacc5c10f381f2325cf8efb660ab53e9d993bf4900:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkZTRjZjA5YzM0YmFjODgwOTAwNzQyNDZmMGQ4ODg5Y2ZiZTYyZjg5ODFmOGEzNWM4ZDdkNjU0MWU5OTI5OWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2M2I5MTk3NzcwZDg4MDFlYTlkN2QyYmI2OGM4M2IzODQwNzk0ZTc5MmQyOGY2NTBlNjkzYjcwNjU5N2QwMGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_10012794fa9e4dcc997bb4238513836a",
+      "statement": "Camera look sensitivity scales with the aim blend, and aim assist is implemented in the input layer for gamepad and touch rather than by writing camera CFrame from a separate script.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/CameraController.luau#L212-L260",
+          "version": "repo-lines-v1:sha256:01c1c8b7b962b9a8eea6b11b8456b69d1178f8582cdf6d9460c7abeac29540c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyODZhZjQ2ZTdmMjJkMTEzODA0YzA2ODNiNTAzZmQ1ZjkyM2E0MDQ5OTJkMTQwZTEyOTcxNWY5MzlkYTE2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NGIxYzE0MjBmYTQyN2NlMDAxNzliYTU0ODQ2ZWEzZWM2N2ViOGU1ZDg5OGU1ZGM4YzljN2Q2ZjFjMzk5MDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllMzBkNTdiZDlkMzNlZjgwN2U5Y2NkYjg4M2VlMWY0MGNiMjA3MDljYmVlZmE3MzAzNzk5MTZkOWMxYjg4MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwOWViNjJiNjM3OTg0YjlkOWRhYjU0OTIwZGNhYzdkMmZlMDM3YWFlNjNkOTUxZDgxODAxOGEyYTU5ZmExNjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_45841014a4bc46aeadbaf65754b926ba",
+      "statement": "AimAssist is intentionally inert and retained only so references do not error, because its old direct camera writes conflicted with the single camera authority.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/AimAssist.luau#L1-L5",
+          "version": "repo-lines-v1:sha256:946503e0318fbca675db962658b5aaebe15b1438636b138edc95c0b81ba1a7c2:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdiZjM0ZDgyMjY2MDEzZDNkYzgzMWIzNzM2NzhiNmI2YzE3MjBiOTQ5OTk5ZWIwY2ViODlhOTRiMDE2MmUwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYwNDk2ZThlNGVjYTAzMmNlMzdiMjVkYTU1ZDM4NWQ5YTdiZDVjZWYwODI5NzFjY2E0MDM4M2IxYjhiZTA2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_043e05f21dc84cf4b0af49507a353559",
+      "statement": "The HUD enforces color-independent status: health uses bar length plus a number, shields use an icon plus a bar, and damage direction uses positional indicators rather than color alone.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/HUD.luau#L1-L12",
+          "version": "repo-lines-v1:sha256:2e4fc628c955ab378c4373fa4bb2eef20dad4ad42fc7257b4bb97a680217c022:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NzA1OGQ3ZTdkYTg4ZGNlZjI5OTFhMjFkNzgxN2JhMjRiZWVmOGU5YTE0MjZiNDVlMzA0YjIxZTE1N2I3MzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyYjBiZDkyYjUwMTRkNGFkNGJlOGM4Zjk2OTFmMGQxY2QzOWEzOTQyM2VkZTMwZGQ0OGI1YTY0NmU4N2RkYmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c1a7c5fae5364406a8eee13889a9bfff",
+      "statement": "HUD state is projected from server remotes (VitalsUpdated, DirectionalHit, ShieldBroken, DownedChanged, DodgeUpdated, AbilityStateChanged) and from workspace attributes for redeploy countdown and boss state.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/HUD.luau#L653-L745",
+          "version": "repo-lines-v1:sha256:18f9a3dd2a690f50a15fbed32c24f383f94e773235123fc5a5aeb586c02ea8b3:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNGMwMDBlMTJkMmU3YWRmN2E5MTExYmZhYzZiNTkzM2RhYjZmMGM0NDBlYWY3MWNjZmQ4Y2I1NGY1ZmUwYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MmYxNzIzMDE2YWJmN2QxZDYwMTM5MWI0MmZiYzczMjM0ZDg1ZjhmYTllYzY5MmZlNjI5YzJhMGQ2NjE1YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0OWExZjM2ZmEwZmQzM2UwZDViYTM3NWRlNjZmMzZiZDYwZDc4N2VkOTY2M2EzZGY5YTJlMzk4NTA4ZTFhMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzNTIwMmZjZWQ2MzUyMWM5MTBjNzk1NWQxYzgyZWRlYjU3N2UzYjhkZWY4M2NiZTMwYjJiZWEyMzEyNzkzZTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_90985b7554db4508b9e4eae21d8c4935",
+      "statement": "GFUIGate enables the mission objective HUD only while GF_EnvironmentPreset is 'mission', re-applies on attribute change and on new PlayerGui children, and leaves the base combat HUD available on the station.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/GFUIGate.luau#L1-L27",
+          "version": "repo-lines-v1:sha256:eeb7d7b45e87e577bd4e73f6154ae20fd72b3a840cc9f479220f59ef323ebca3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

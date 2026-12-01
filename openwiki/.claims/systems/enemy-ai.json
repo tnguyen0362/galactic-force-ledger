@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:bdab23c1e1c37868e86c197cc0dd06af51b8a494f5e00f4d39114d5ccfd1d858",
+  "claims": [
+    {
+      "id": "claim_94d45e45db424d8ab09fd2f91f4cfab7",
+      "statement": "Enemies are server-owned kinematic CFrame-stepped models with one throttled AI tick each, not Humanoid characters, and the baseline cognition tick is 0.2 seconds.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EnemyService.luau#L1-L3",
+          "version": "repo-lines-v1:sha256:915b40808ec18dba3dc88a7bcc6d9ec03659ed2fe9688bf787aba29d8891594f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NlMjQ1NTFjN2U5NzYyN2U3OTZkNWU1ZDk2ZjMwZTExY2E3MGY1NTk5NzdiNWEyYmM4YjlmYWRmYmQ0MDI0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU3MDU4ZDdlN2RhODhkY2VmMjk5MWEyMWQ3ODE3YmEyNGJlZWY4ZTlhMTQyNmI0NWUzMDRiMjFlMTU3YjczMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTY1ZmQzY2UwYzJiN2I2ZjVjMDJlNzMyZmZkYzFjNmJkMjUxMGI1NGQ3NGRmZmY4YTg2OGNhZDdjMjZkMmFlYSJ9"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EnemyService.luau#L222-L224",
+          "version": "repo-lines-v1:sha256:357239fd6bd9d4b37d8db286be6a494e981f092846189a44bf89ed49290dd1c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZkYzgyNjFmMzQxMWY4MDliNzA4OWRmY2M3NzRjMjAxODNkOWMyZTkzZDM3NGI5ZjA3MDkwMTAyODE3ODA0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmY2Mzk5ODhiNzI2OWE1YjBiMzViZjI2ODhlOGY2NDI3ODgzNTUxMDUwOGI3MjYyNjUyZWI0OWRiMzkxNzkzNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBmMjk0NWY5N2U4OGU4NGIzOGI2MjhmZGRmYWNhYmM0MmQ3YmViMjEyMDI3ZmVmNmNiYTg2NDlmMmZmZmNjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2IyNjM5YzE3Nzk2ODEzY2QwODNkMTBhZmRlMTJhZjdkNjM2MDM1OTE5ZDkwZDVhYjQwYjQ0MWUwOWM1NTI3ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f98ac3f30f0411ab2a8f06b9a9549cc",
+      "statement": "Perception is evidence accumulation over exposure, distance, angle, motion, and alertness with a 1.0 detection threshold and 1.4 evidence/second ideal exposure rate, rather than a binary cone plus line-of-sight test.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/NPCPerception.luau#L1-L24",
+          "version": "repo-lines-v1:sha256:cefc835c3ff086d60339fe12dfa900845002446baf2be58ec696056cba4cbea8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5MDc3NmMxOGMxMjM3MTZkNGEzMjQwODY5ODUzYTA0YmViNzE1YTM3NTBiZWJjYjQyODgzYTY1ZjNjNjM3MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMWRhYmFjOWQ2YWI3NTc4MWQ4ZTA0NmVjNjUyMjMwOGM2Y2Q2NTYzYTQzNzY3NGQxMDM5OGVlNTUzMjcyYjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_37bf191b28354d41a2d18a5230f20fd5",
+      "statement": "Perception memory decays confidence on a 9-second time constant, grows spatial uncertainty 1.1 studs per second, bounds velocity prediction at 2.5 seconds, and caps allied report confidence at 0.65.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/NPCPerception.luau#L25-L35",
+          "version": "repo-lines-v1:sha256:51ce45ab196f5f7d2018c08f944e9df52decd810b4405faf6d35b1313f732885:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMWZiYjdhYjJhMjI2MDNmYzNhNTZlMjE5YjZmNzA2NTE4NGZiN2I4NjljNmIxZmU5NzhkNTdiM2MwNGNmOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZjYzYWEzODE3YWFlODNhNzlhMmZjN2EzOGMxZGM5NGQ2NWFlODk0YWRmNWUzNTM5NDE4Zjc4MWEzYTg3YWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExMzhmMGQ3ZGZlZjZkMWRiZTQ0MjQ5NzlhOTc3ODM3ZTA0OTc1MGYzMzY4OWQ3NDk1Nzg4MTVmOGMwOTA3YWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMzhhNzg5YjE1MDhmYjQ0ZmE4MWQzMmIzYWNlZGNiMTgzZjEwYjFlNGVhMGE0ZWI2NWZmNDU4OGZhZTU5M2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf491f082c6945a3a9770c860c230d14",
+      "statement": "Gunfire hearing alerts actors within the weapon noise range for 8 seconds, adds distance-scaled positional error, attaches shooter identity only for close or loud shots, and adds suppression within 18 studs.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EnemyService.luau#L2768-L2805",
+          "version": "repo-lines-v1:sha256:8dc0b9e11a5ba2650087f95d49e9c8acd23ecd1bbc1f9ad75ecf7a53a41bec62:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1OTZhY2JhYjdjYWU4MWZjMDYyOGYxNWJmZGVkMTMxMzhmMzljY2Y4MDkwNzg3ZGZmMjNhY2M1YjJiMjgyMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjMDM2OGFlYjFlMzk5M2I5ODJjNmY1MzBmNmJiMDg3NzM2MTY3NDQ4YTQ3MGE4ZmE3ZWZlYjAwNzdhNjhhNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyOWFkZmE3OWQ5Mzg3ZjQyMzRjMDMzMjVkMGQwNTljYzgzYjc0NTQ5N2M0ZTQ4YzM0MTAxOGQ2YzVkMjQwYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzNGEzNjJlZDJiM2RmYmZhMmY4NjYzODY3OTRlMGQzYWU2MjgyYTZlNmY2MWIxZTQ2NzU1NTEzZTk4NDMzOTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b703ec22278c42a083e6c2d4a9f19100",
+      "statement": "Cognition intervals widen with distance from the nearest player (0.35 s within 140 studs, 0.65 s within 280, 1.0 s beyond) and stay at the 0.2-second tick while engaged, telegraphing, reloading, or on a squad mission.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EnemyService.luau#L3033-L3060",
+          "version": "repo-lines-v1:sha256:0d02940daf211d45ed8ce0a8275cdfd0233c175e3739019c199c220c8f8fe22e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxMzBmZTcyMWQxYTBmMDAxYzM0OWExMmRhYjhiYzllY2ZkODEzMzk2YTNkNzBhYTdhNTI2NTUyOGFmOTIzYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlMDkwMzZiYmFiZWM2MzcwYzJiNzI2ZmY5YzNmYjJmMjBkOTlkOWM4Y2MyMGU3ZTIwZGRhZjRjZjk4NjU0ZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhYmIwYzI4OWEyZTI4YjY3NWExZGU3NGRlYzVmNWFlNDZkYzM0YWYxMDRjMGMwNmQ3YzEwOGVmZDdlOTk3MTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f4f0f7f138c4cdbac9b191bf13cc65a",
+      "statement": "NPCLocomotion is the sole writer of actor root CFrame during ordinary movement and implements velocity convergence, bounded turning, arrival braking, and per-archetype walk/combat/relocate profiles.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/NPCLocomotion.luau#L1-L40",
+          "version": "repo-lines-v1:sha256:3dfb495261876f6b787355fab6875793ab37941c1a8498da6cf300ab5be6a3e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmZhYTUzNWJkMmVhM2Q1MmU3NDFlZDQ1NDQzNWI3ZmU0OWU4MzU4NmU5NDNkOThkODJiYmZiMjRkMWY1YzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMDI3ODA4ZjQyNTYyYjNkNTAzZmVlZWVhYTI4NDljODg3ZGRiYjg2MTJiZDhlMDEyZjhiNjA5YzRhMzRlZTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_38e73642f567429cbd440fd7d5123954",
+      "statement": "Neighbor separation is refreshed every third heartbeat frame with reused scratch tables rather than per-frame allocation, bounding O(n^2) separation work and GC churn.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EnemyService.luau#L3070-L3100",
+          "version": "repo-lines-v1:sha256:eef2f08b9e91c0a4e5352888c7fff1489f4048bf5afe5926d56cdc12927ec531:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ZjhhYmU1YzBkNGFkZmM5OTVhMjM3NWYxNzllYjExZTZmMmNkYmY1OGE4MTFmYWNkMTY2ZmRlMWY2OWI3MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MzA1M2RhY2QwODg5ODEzYzM1OWJkMmMxNWJlY2Q2NGY2N2MzNGMwYzBmYjY3NGZlYjFjYjQzMDZhYjZiMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1ZDhjMGZiZjQxYzc5ZTkyZjA3Zjg4N2UwYWJlNGJjNTI2M2VmZTJlNjQ1YTY0Yzk0ODY5MGNiMWY4MGFjYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkNWZiZTViMDc4ZmU0Zjk1MDNkNDQ0YzdiMzc1YTJhYjVlMjM4MjQxMDc4MjY2ZTljYTU2MjEwZTU4NDYxNTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_22971f97d0a9410a918ba7812421a629",
+      "statement": "Squads form locally by proximity (55 studs), cap at 14 members, reserve cover for 12 seconds, assign roles at most every 4 seconds, allow at most one flanker per squad, and scale commander influence over a 60-stud radius.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/NPCSquads.luau#L1-L26",
+          "version": "repo-lines-v1:sha256:34e321916656a2f4d1c1d0ee36d422d0fd6337d19261a2401deca71e22f812f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxYzdlZDhiMDA4Y2M3ODcxMGFjN2U0NTkwNDkxODA0ZTc0YTVjN2IwMThkZGZlZDQ3MGVlZTI1ZjMyMjI3MzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1ZmZiMmY0NzRjODFkODM0YzAyZDlkZGI5ZjUyMzkyNjNjYjI1YjY5MzdhYTdlNDU4NWM2MjQwY2E0NTIwYjAifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/NPCSquads.luau#L204-L264",
+          "version": "repo-lines-v1:sha256:1e3bff612cc4f46d56de7416878f5a2e4e3ea686a734abc61d359f83abd10cf1:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwYTQ1YzUyOGM1YTM1ZmFhZjU1OTI5ZGExMjFjMDZjMTVhMDZhYTZlYjE4ZTFjNGYyNTc4YWQ2YjIyODIxNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMjRlNDRlNGZlMTM2Yzc3MjlkNDRlY2NiYmVkYmNjZWE3MjdjYzg4NWYwNzliNmUwN2VhMzhkYTcxMjFjOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2Y2U3NDU4ZTJmZDBmZjZhMjliYWE3M2EyNmRkZjk1ZWI5YjE3MTMzMGJlMTQ3ZjBkMDNkNDNjZDJjNTkyZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxZjdhMGM1N2UxNzRmMTdkM2NjZGI1MDY4M2MwNTY1ZmEwYzQ2YmIwNDE5ZDM4ZDRlYmE3OTE3ZmFlYWE0NjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2eee246da1a9408ea6c40de173e68eb5",
+      "statement": "NPCNavigation runs ComputeAsync outside decision ticks with at most 2 concurrent computes, a 1.2-second per-agent cooldown, 4-second staleness, a 10-stud redestination threshold, a 400-stud local limit, and a 24-entry queue.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/NPCNavigation.luau#L1-L30",
+          "version": "repo-lines-v1:sha256:b86b5f75bcb09acadb33de0fabaca0984b74092a0619174841cc9810def6370a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MjM5Mzg5YzEzNDVlOGJhYzJmZTFjNTFiZjQzZmQ4NWJhNjc2YjQ3NGJhNTI4ZDQ4MGMzNTY2NTUzOTRiMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3ODU2MDAyN2FhZTE1OWExY2U3YzA0Y2IxNjRhYjBiNDgyMzZlMzNlNDY3MDljZTU2ZTY3ZmUyY2Y0MTFlNmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6f8b36a370354e3abca1dbc4f16024a6",
+      "statement": "PathThrottle enforces a global token bucket of 4 concurrent path computes refilling 2 per second, with 3-second staleness and an 8-stud destination threshold, falling back to local steering when throttled.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/PathThrottle.luau#L1-L20",
+          "version": "repo-lines-v1:sha256:3531da9020879b4cb64742f6bcc7a331f7d91821d3d4ad3f122e369330ea2541:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMzZhZTczMTc5YjFkZjhhOTc5YzNkODk4NjZiM2M1ZTI2YTgxYzJkMDU4ZjRkODUyYzFjNTkxZjNjZjViODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwODJkNDA2MjlkYjZkMzZlMDNjYzU2NDE3Nzk5YmI0MjQ5ZGVlYzBiNzk4MTYyYmQ3YzZiYmZkNGVjMmYyNmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_611bd37b58934550b249abf9dae617c2",
+      "statement": "EncounterDirector caps concurrent actors at 20, bounds a whole mission at 100 spawns, separates garrisons under a 64-actor cap, and launches 4 opening patrols.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EncounterDirector.luau#L14-L40",
+          "version": "repo-lines-v1:sha256:d3c806b8e5c8f40224abef1e51d4ae6d1b531266bfc5c6269d2f54cdb9e79382:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NjBkY2NiM2U5YzU3N2NmN2I0YTQzOGFhZDU4MTk5MzViMDdlMGUzNDU5ZmQxNzBkNjlhYTU1ZDkwZDA5MmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMGFjODExYjM0NmExMjk1M2FmZjZjOGUxNDllOWY3M2MyMDE4ZWNjYjY2YTIyOTM2NDUzOWRmNmI4OTQzMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4NjgwNmM5NzhlN2M4OTZmYzIxMGNlOTE0ZWJhNjgxYTFiNGUwMjI3OTZmZjdlNTA5YjUzMzdkMTQ3ZGFjZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllYmIxMzA1NmVmMTQwYmNiMjliODFmMTZkNzM0YzI4MDFkMjExOWI2MzA2MmRlNjkxMTVjZjVhNjhhMzgzN2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e3e33ba66ee042d1a53b28cc96490a8f",
+      "statement": "Reinforcement is a token economy (0.4/s base refill, 16 burst) with alert decay, off-screen spawn bands of 65-140 studs and a relaxed 210-stud fallback, seven-second wave telegraphs, and 18-34 second wave spacing.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EncounterDirector.luau#L28-L40",
+          "version": "repo-lines-v1:sha256:3d49458dd530322fd30d36d4e3f002a47b36f64dd1b7467e22c3bd788daeb84c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2YWEzOTI0MzgzMjU3ZDBjMTVlOGU4NTJmY2Y2M2E5MjEzNWRhYjE3ZGM2MjBhZDQyMjgzNmRjMzhiZTVjMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMGFjODExYjM0NmExMjk1M2FmZjZjOGUxNDllOWY3M2MyMDE4ZWNjYjY2YTIyOTM2NDUzOWRmNmI4OTQzMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5MDk4NmQzYWQ2Nzg1Mjk3OWVhOTMzNDMwZDkzZWUwNjA0MjAzMGZhZmNjM2M2ODkzNTBiYmViMDczOWM0ZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllYmIxMzA1NmVmMTQwYmNiMjliODFmMTZkNzM0YzI4MDFkMjExOWI2MzA2MmRlNjkxMTVjZjVhNjhhMzgzN2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a34635e8f6a442ab8313d10e621c22b",
+      "statement": "The active actor cap is floor-safe round(16 + 4*(players-1)) scaled by difficulty pressure, clamped between 1 and twice the absolute active cap.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EncounterDirector.luau#L102-L108",
+          "version": "repo-lines-v1:sha256:33478aab12e698477fdd781243f800909ff15ebe884f48847f4ba0df9cd53d9b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQxNjQ3ODUwY2M0NjU1Njk3OGI2NzBjZGI2ZjkxZGE2YTAyN2IwNjAxYTExNTBkYTgyZDkxZDVmYWYzOTlhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmJmMzUwNjgzMzViY2U4ZmEyNDE3NTdhMTk3ZTNlOWUzZjRlNDY5ZDE5YTFlYzRlMDJhZjU5YWQ0ZDE5MTgyOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2QwMWIwNGIyZGViZTBiZjNmNzQ3OWRjYTEwNWNmOGUzZTJhZmQ0MDhmYzU0NGYzZmE3MGQ4MmJmNDNjM2I0ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b1309b5de3a04ca9b751a82c9ae428ff",
+      "statement": "An active boss reserves two reinforcement seats for its escort so the arena does not starve while still preventing a full infantry wave during the boss fight.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EncounterDirector.luau#L109-L119",
+          "version": "repo-lines-v1:sha256:b192a02ddf9e125e9b11f3d4f0c5e36815bd256004e9f24fbc9c102a5615c7a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZGY4MDY2MDM5NzI3ZmQzOGZiOTI1Y2U5NmNmMTlmZmNiNzZhOGM3NzU0MDY0YzNmOGM2ZTBhOGEwY2ZkMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNTJmNDQwYzVmYTc1ODk5ZThjZjFlNDBjZmE5MTlmMThjMjMyMGUyNmQ4N2YwMTE5ODY2N2IxZjZhOTcyZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3YmZmNGU4MDFjNWFjZDk4MGRlMzIwNzZhY2ViMjlkYzc3M2I3OTQ2MzBmNWI2N2Q3MzY0ZWRkY2NiNjY1NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1MmVhNDMyYjc0Yzc1NGU3ZjE4MWFmNDQ5ZjkwNDIzMTAyYzY4N2RhYzFiZmRlZjdlY2ZiNzczYThjNTQ2MjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_95727fcc2444454c9f2ca243b4c513ea",
+      "statement": "Regional memory records contacts and casualties per 180-stud cell with a 420-second memory and exposes a coarse security posture instead of simulating a second AI brain.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/NPCOperations.luau#L1-L12",
+          "version": "repo-lines-v1:sha256:09f3512e98c4859ffd5889c0c80fd6be4905f2362befaecee44e0e683a371c10:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxOTMxODM3Y2M2MDcyZjM0NmUwNDNjM2FmNzI5ZGIzNDQwYWZjZTY0Y2FjYWZjYzNkZDFkYTdlODM5MTM1NjYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

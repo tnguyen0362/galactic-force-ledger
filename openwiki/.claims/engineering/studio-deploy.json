@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:aaab02d5d52572ffb38f701864e5de9f8801bf31c46d1d7f7e802a236277f279",
+  "claims": [
+    {
+      "id": "claim_1855868fbb94421c825ce2f7fa523e50",
+      "statement": "Deploy scripts speak JSON-RPC over stdio to StudioMCP, initialize a session, select a studio from list_roblox_studios, and drive execute_luau against the Edit DataModel.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/gf-deploy-win.py#L65-L100",
+          "version": "repo-lines-v1:sha256:747e981c471c66ad1e3eb83b792cdbadfe264acb0d9271be948d0542f7c5a34a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhNDc3MmYyMTk0MjdhMGM2ZDJlNzg1ZGEzNmUyY2Q4YmI2ZTkwMmE5YWEyYjUwOTk5MDI4MDQ3ZDlmM2VlZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MDc3ZGFkYWFhYjdmYTk3ZTRiMjdlNGU3OTRiOThhYzlhOGVhZWJlZTYwOWYwNDE5OTBjYzU5YjYxMjliN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2OTJkNTM0MTAzMTYwY2RiZjNiZDJhOTZmZTI0ZWI1NjQ0NmZhOTkxNWE2ZmExNjcyMDVlOTc4ZmNkOTE4MmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxYTllZTVmMDA2M2JkYmE5ZTVmYzhjMmM4MmI2ZjQzZTAzNWEzNmM4MTY2NzBkM2FjNDI0YTA4NjEzOGU2MzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7556e104ba14fbdafc4bb7e3355cdcd",
+      "statement": "Each deployed file is pushed by walking its path from game, creating a ModuleScript when missing, assigning Source, and compiling it with loadstring, so a syntax error is reported against a named file during deploy.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/gf-deploy-win.py#L88-L101",
+          "version": "repo-lines-v1:sha256:c76ecf28dcb0cb23eaa4e895c4b692947d0828432e02ea97f22dbb8e4542d54e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmNzJlZGI3ZTNhYTZmMmQ5MGNiMWZjNTE5NzYyY2MwNGVjOTY1NTJiOWRhNWYxZDhkMTIxMjkxMmMwYmU2YjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0MWI5MTVhN2I3ZTU1NDZhNWQwZDQ0OTNlZWIwN2QzNTliMTQwODMyYmRkM2ZhOGFiZDEwOTk1NzYyYzdmY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjODczOTc5MjNjYmVjNjk0OTZlYmI3OGRjZTY3MmNhMWNhOGJkMzg0MDhkZjQxZjRkYTc0ZDhmM2Y1OTVhNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyOWYyNmJmZGNiMWUxYTg0NjAwNTQ3MTczYjVmYjAxMGVlZDE2NDNjZGQyMGJmOWU3ZjAzNjExNWQwM2VmNjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eb1ebc22df7d4613b2b396dfe22b8694",
+      "statement": "The beta deploy uses a curated file list, applies explicit deletions such as TouchControls, and deliberately never saves the place.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/gf-deploy-beta.py#L1-L6",
+          "version": "repo-lines-v1:sha256:20093a5bf7ae4f0b274f7b7affdcdf9c922366b8af4c2e4be5ede8d7ffacc26e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmRmOTQ0OTY4NzExMjIzZjhmYTgyNWMxODNhYjg1OTMwZDMzNDRmNzlmOWI3ODg3ZDk2MTc4MzEwMjdkMmE2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWRjODRiNjAxYWQzNDM3ODg3MjY5ZTRjZGFkYjhjNDNlYzI2NmVhOWIxYmI3M2NkMjg3ODc5YTU5YmQ5MGZmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDVhNjQwODA1YjYxMGIxZjQ1ZDUzYzZmMDU5ZmQ1MDc5MjBhMTRmZTBmMWI4MjhiMThhMjFjMDRlMGE3OGQyZSJ9"
+        },
+        {
+          "resource": "repo://game-mirror/gf-deploy-beta.py#L140-L153",
+          "version": "repo-lines-v1:sha256:6a59606ce3615e188d79b90f46c6eba857bfa1d4f2d8ee48aedff6777def2bc6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViYTZiMDdlOGU4MmMzMWQ1NDg4ZTMyZWU5YmNhMGEyNTk2NWZmNDJlOGI5ODdhYjBjY2U5ZWNlYWQ3MWZlN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNzMyZDY3MGI1MTVjMmRjYTQ3MDBhNjI3NmNlOWY4MjE1OTQ1YTMxYWIxMTQ1YTZhM2Q2YzYzYjcwMzEyNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ZmRlZjIzNTU2ODQ2ZDM3MjA1OTc4MDkwNjdhNmFhMjRjMmMzMTEyODI0YTgzNmI5YjFmZjhmYTQyMTA1OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwNTcxZjRmM2QzN2ZlMTU2ZWRmOWNmMjQ0Mzk3OGQyYjgxZjJiMWYyYTA1ZGMzNmVlYTBhYTZkY2E1NDIyM2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a23ee99c38ca4df6a357d1549eeb1a4c",
+      "statement": "The tarball deploy can save the place, but only when the NOSAVE environment variable is not set, and it can run a probe script in Play mode before cleaning up.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/gf_deploy.py#L1-L3",
+          "version": "repo-lines-v1:sha256:1f94d7d47832541c6fd0941c7870d233d316af5f39a15b3838314f609a102e9c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWFhMWQxYmQ1ZDY2ZmYxODVkYTFmNGFlMjgwYjM4YmQ4YmZjZmEyNWQyNDc3MTI1OTc5NmIyOGZlODE0Y2E2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVlMWU1Y2JlNmQ3ZmZmYmVlYjM2NzEyNTViYzA1NjM5NTBmOTRmNmNjYTlhOGU0OTViNzVhOGE1ZGM4YmUwNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjNjZDA0NGNjZmE4NDI2M2I2YjIzNDRmM2E3M2E0MTc2MDU3ZTBkZjA2MTFlMDk0YzZhNDYyNjQ5MDY1ZjE0NyJ9"
+        },
+        {
+          "resource": "repo://game-mirror/gf_deploy.py#L37-L37",
+          "version": "repo-lines-v1:sha256:e7be0a6870ecdebf6d269921e98295892fa7f93b974bf7b0650aa2ec9aab802d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdiZTBhNjg3MGVjZGViZjZkMjY5OTIxZTk4Mjk1ODkyZmE3ZjkzYjk3NGJmN2IwNjUwYWEyZWM5YWFiODAyZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdiZTBhNjg3MGVjZGViZjZkMjY5OTIxZTk4Mjk1ODkyZmE3ZjkzYjk3NGJmN2IwNjUwYWEyZWM5YWFiODAyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDIxYjEyYTFlZjJlMWE2MTdkZjcyZmQ2MjEwYmU2Y2ZkMWRiNzQ3YzdhYzk0MWYxMmQxZGRlODgyMzE1N2FjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmFiNGI3YWMwMzQ4NTUyMjA1ZGQwNThlNWQ5YzZiNWQ2ODdjNTFmMWY0OTZiNWIwMjM1MzRjZTRjYzI4ZTEzOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a20ed5a837344fd9be1e62dd94a23199",
+      "statement": "The Studio-to-disk bridge binds 127.0.0.1, optionally requires an X-GF-Token header, rejects path segments containing '..', '/', or backslash, and writes into a fixed service-to-directory map under src/.",
+      "evidence": [
+        {
+          "resource": "repo://.rojo/bridge.py#L1-L22",
+          "version": "repo-lines-v1:sha256:6345fc17312afa0e4ea71d9420a05391132073228b2eeef76697db8aba5596ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ODJjYmRiNGM4YjA3NTE4YmY0ODZjNTg5OTBmYzM5MTc4M2FhMjBhOTE2YmZiMjdhZDIxMWViMWQ1YzM2NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNzE3NTQwMTQyOTlhNDczNTBiNzQyZWE3OWJkZTYzOTVjOWFhZWNmOWFjYTIyODU4MGNmYWRlODhlMjU0OGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4MmIzMTg0ZTZkZGY5YWNlMjA1NWE5Nzc0MzNhMDMxZmQyZmRjZGY3ODhmMjFlYWEzYzFhYjc3NDhmMTEzNDEifQ"
+        },
+        {
+          "resource": "repo://.rojo/bridge.py#L26-L45",
+          "version": "repo-lines-v1:sha256:2d287173b07ad288069d7065dba618cde4b9f4b7871fecdd66a9d1bbc37d031f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNmM0ZWRhMDZmNzI3MDRhYjU5OGY2ODBhMmI2OGEyMTAyODBmZDZhOTcyMjBkNjZkZGI4ZmVkMDIyZjhlNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZGRiNmQ4ZmNhYzk5Y2Y3OTg4MmE0ZjkzMWYwZDVhMDRkMWI3ZTZiNjY1OWY5YjI5NWJhMzFmOWVjNTkxMjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4MmIzMTg0ZTZkZGY5YWNlMjA1NWE5Nzc0MzNhMDMxZmQyZmRjZGY3ODhmMjFlYWEzYzFhYjc3NDhmMTEzNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNzdmMjA2OWM2ZGJiODc1NDJiYzdlZDAzM2Y4MTUxMDY5OTM4ZjY4ZTA0NzY3NGM5ZGQzM2E3MWE5ODQyNDIifQ"
+        },
+        {
+          "resource": "repo://.rojo/bridge.py#L82-L82",
+          "version": "repo-lines-v1:sha256:e93a2fdd955aa03e4619c07a5400883960a6e68d26f4fa383198d2aefb216780:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTkzYTJmZGQ5NTVhYTAzZTQ2MTljMDdhNTQwMDg4Mzk2MGE2ZTY4ZDI2ZjRmYTM4MzE5OGQyYWVmYjIxNjc4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTkzYTJmZGQ5NTVhYTAzZTQ2MTljMDdhNTQwMDg4Mzk2MGE2ZTY4ZDI2ZjRmYTM4MzE5OGQyYWVmYjIxNjc4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzY5YzFjMTAwODc0MmI4ZmQ2YTlmMTljNzRhMThlM2FhMTE5N2M1MDJmY2EyZmM0Mjk0YTkxN2E4ZGFiYzllZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_52bceaa06c2e49fc823be4a2af5fa45e",
+      "statement": "The disk-to-Studio file server binds 127.0.0.1, exposes /health and /file, and rejects any resolved path that escapes the repository root or is not a file.",
+      "evidence": [
+        {
+          "resource": "repo://tools/studio_inject_server.py#L1-L39",
+          "version": "repo-lines-v1:sha256:9f80dc2b11bf00058e3ab58a2a7789a2a34721878739472c699fc990046ec581:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ZDk3MDA2ZmM1ZDRiMmY2ZWM4OTUwMzg1NjFlZjdjNzNmOTdjMDJlMjM1NTExMDM5YjEzM2E4ZmRlNjQ3MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4Yjg4MDI1MTY2NmM0ZmZiMGUxODU4NWNjNWY3MGJiYjhlNTI1ZjFmNmY2MGMxMzg1ZmE3MDU4YmM5YjVlNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_74e2f7c240964674bbd6919f093160be",
+      "statement": "The dev bridge exists because MCP execute_luau runs in a separate plugin module registry where spawned objects never enter the game VM's module state, so the bridge boots inside the real server VM and only when RunService:IsStudio().",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/GFDevBridge.server.luau#L1-L11",
+          "version": "repo-lines-v1:sha256:0fffc66a14d0c36483f6f4f61c8dfb06b110dfa28047736ef5e2fb12546a736d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjZDQwZWVlOWIwODkyZTY1NTBjOGZiYWE5NjU2ODBlN2M3YjdlMDdiY2ZlNGY2ZjcyYmNkYWUyOGNkNTkyMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2Y2JmNjU5NjhiYWU2NWIwYjVhZGQ5OGMxZjE4ZTg2ZGE3ODBhMzVhYTZiN2EwODMxZDdjOGFmMDUyM2Q0OWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_635ae2809eb6479286d77971464dabc9",
+      "statement": "The bridge polls the GF_DevCmd workspace attribute every 0.25 seconds, dispatches verb|arg|arg commands, optionally strips and echoes a SEQ<n> correlation argument, and publishes OK, ERR, or BADVERB results to GF_DevResult.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/GFDevBridge.server.luau#L563-L587",
+          "version": "repo-lines-v1:sha256:00a10b1f167ab919ca6ac06219113cdd6550816d1c289241bf52b124eb2a4d61:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYzk2NGRjNmUxNTM3MDgzZDJhNGZiMjk5MTUwYWI0YjA3NDE5YzljODE3NjllMDEzNmJhYzI5YzFhNWRjMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2ODc5NDA5NDcyYWQ2MmM4ZWYzMTZiYWE4ZjBlODQxYmI2NDY5MDk5YzllNGYxM2YxMzU1ZmFhYWI3MzJiMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d0152fdf70b423e9c5acfe19b193019",
+      "statement": "Dev verbs cover experiments that must run in the live VM, including injecting a gunfire noise event, spawning enemies, spawning a boss, and scripted movement patterns.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/GFDevBridge.server.luau#L54-L200",
+          "version": "repo-lines-v1:sha256:049d5bd9622ebea69d2f1840c1e619e1ff603949ccd0b2c7d0754d670414cff6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNTUyNjE0YWI5ZGYwYzM2NzQ5OTA5NTJjMjlkNGU2ZWI1ZGE5NmMzODBjNGFjYzY3OTBkNjg4MTliMjdjMWNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmZjFlNTM3NjcyNjYxOTZkZWY0YzY0MTEzYjI3M2QzYTJmMTI0Yjk0NTk4MDcyMzcwYjQyNTY0NjhmODQzNzdjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyMzFmZWE5YzNlY2E0ZGFkYmExNmQ3NTJiZDFkMzNiYjEwZTQzZWJjNmFhODY3NmZmZjZkMmMwN2ZkMGMwYTU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3MzllMmViZDNlMGI2ZGY1NDgyNDQ2NDdhM2Q4ZmE0NDU1MjA4OWRlZjY1ZGVmMGRhODNmNzY2MDk3MDcwMDJkIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_625dcf6f3f604ccd9367f8bc9919ffac",
+      "statement": "A scheduled GitHub workflow runs daily, installs openwiki, executes openwiki code --update against a full-history checkout, removes transient run state, and opens a pull request for the documentation changes.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L3-L36",
+          "version": "repo-lines-v1:sha256:197b89595c92720de2c337e5471fb171a077468af2f741c70ce7c1e72a994dde:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MWM2MGQ4MzU5N2M3NmNjYTY5NmFhYzc0ZGZiN2FjNWRjMzM2MmZlNjUxZjhjYWI1YTMwNDk5NjMwMTdkNDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YjFmMjRlNjE4MDVlZTFhOWJjNzgwNDdlMWU0YjNkODYxNTdkNmUzN2Q4YWMwYmNiZWJkNWU2NWU1ZWYxYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5MjQ3NzIxNDRhNmNhNTFhMjljNjljYjg0OTU4ZWY1MmZjOGQ0YThmMzdmOGExNTk5ZTVkNzRmOTk5NGY2MDUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L50-L70",
+          "version": "repo-lines-v1:sha256:c7531f82a4bd25e5e9f8fe6cb3f21c5a2b961de85972fd4c2845034a9992fd34:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3OWM4ODBmNjJkNDIyNTM4YmNhODRjYjU1ZWNlOGZlMTBlOTY1OGIwNjExMTVjM2ZhYmNkYzdiM2JlY2Y0NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNjNiMWQ4NzlhMTQ5YTE4MTA2MjM5ODJlZWRiOWYxODdjZmFkZDJjMGRlNjEyMDE3YjUxZGEzZDA2YzE3MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxOTEzNzMyNTgyYzNlNjAzNTkwNzg2Yzg2ODM2OTUxZmYzNWU5YjJkMGY4ZDMxMDY3ZDRmNGM4NzQzZGIyYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MzZmMzlkMzA3YTkwMTA1NzIzODIyMGQ3NjJhODk0NDE5OTExMWQyZDgyN2Y2MmY4ZTJmYmNlZjU4MmU3NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:a4d59d768e1ea45f0185b7051605828acc1b77b840778b8f0a67877bc9433b68",
+  "claims": [
+    {
+      "id": "claim_5644bc52256f43979e3fe0d57f0bc318",
+      "statement": "CheckRunner runs at boot and asserts shared-module loading, presence of ten required configs, unique ids, per-domain value ranges, cross-references, economy invariants, augment fields, monetization boundaries, constants, and remote registration.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Test/CheckRunner.luau#L52-L207",
+          "version": "repo-lines-v1:sha256:20977e81e2df94d5a8949e7077d7a131677f014729d4e29cafb41df1b4182936:eyJzZWxlY3RlZExpbmVDb3VudCI6MTU2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNGY5Njc3MmI4MmFjZjI0YjkwOTA4Mzk0MDU0MWNhZWM1ZjRkNjFhOGMwNDU3YTIzMzcyYmY0YzhjYjk2NTFmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2YmQ3YTI4OWI5OWM4ZmQ3MzQ3NDkxMWJmODEyZDJmZmE1OTZiOGM5NzljNGRhMTgxM2Y0Y2UwMDcxODI1NzUwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMjIwMWZlZDUyZWI5MGE4MTcxY2RkNDQ2YzQ0MDQ5ZDE1ZmIyNDNiZGUxMDM0OTk2YjA1MjNmZGZjYjY5MzU2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZDczMmQxZWM0NTJjMDA0MTZkY2Y2ZTgxNDhlYjY2NWZjZGQyOWVkN2E3NGUwZDc3MzkwN2JkMjQ3NGQyMWI1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6bbd56886f874b58aeea0f58dd6b86e5",
+      "statement": "Spec conformance compares transcribed weapon, ability, boss, and Constants numbers against config and publishes mismatch count and detail to workspace attributes GF_SpecDriftCount and GF_SpecDrift.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Test/CheckRunner.luau#L209-L216",
+          "version": "repo-lines-v1:sha256:d18472766cc69ab24a2c2db1e74865f4952c8cc049e39ffa8d01a32d5fda2203:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODY1YTg2YjY4YTcwNTA5ODY0MzI0MWM3NTYxMzVkYjNjZmI5OGU3M2JjOGJhNTA3MDMyNjJkMDMwYjFjZGE4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRhZTFmYTJiNzQ2NzZkZGEzNjU0MTBmNjA5YTQxZjE5ZGViNjJiNTMzN2I1MTQ4YzVhM2YzNGQyOGMxYjNiMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzM1NzQ1YWYzZjkyOTY0NDk0YjExMGVhNjJlM2Q1MmM1MDA5NjFlMTBkMDQ4MWJmM2RjNWIwOTUwYzJiNjljMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjdmYzdjOTAwZDRiYzM4Nzk0YjMyZTQwNmEzOGQ1NmQ5MTkyYjRiY2MyM2VmNTZiMjAxZWY5M2UxYTc4YTVhMyJ9"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Test/CheckRunner.luau#L333-L334",
+          "version": "repo-lines-v1:sha256:b0ad348aaba949ff6b60bcf38a39d9bafc19e91d84af79f157189e5ce86c3c7e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg2MzY0NjA3ZWU5Njg5ZjRiODUzYjJjODAwMThhYzM0YjM4NGQ1YWRmM2RiYWY5NGY2OTNmM2Y1MWUzYjM0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTFkY2Y2Y2QyZjY5YzlkNTYwYzgzYzI3ZjYxMDEwNWNlM2RmZWI2MWFkZTljNjZmYTRjZjg3MDEwOTdkYzgxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDU1MjY3Y2U4NmY0MGNhYTQ5ZjFhOTU1MjExN2E4MTdlOWUwNWZiNjk4ODkwZDU3NTJjNWQzYTNlZTIwNGM4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzRhMDcyOTc2MjBjNGM2MTc0YTVlOGU3OWMwODkyNjRiYTJiOWRiNmE0NmQ3NmRjNDhiZjc2NzVkYjhhNjhiYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_38fb253011c240b496dbb6446ef8a923",
+      "statement": "Spec conformance deliberately excludes values with no consumers or contradictory sources, such as weapon rank/cost and AdsSpeed, documenting that asserting them would certify dead config.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Test/CheckRunner.luau#L288-L305",
+          "version": "repo-lines-v1:sha256:1430fad756d63611318ba909f438b97d9a21469650b40a4165fa1c01d7b98a9b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDAwYjkxNjUxMzk2MjY2M2ZmMTFiYmYzOTU3YjA1ZDg0NGY1OGUyMWNhZTkyMDg3YmUwYjYzOTliMTdiMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMTJhZmViNGYyMzRjMDIwOTBhOWI1NGIyYTE1MTViMGEwZjZiZmIyNGNkZjY2ZDQ2NmVhZmViMzYyZDlkNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjOTNlNWUwOTJjM2Y2NzM4NmVlM2M1NGNjNDBiMjdmMTgzZjIwMTRlYThkNzJhNDkxNTg5ZGExZmFiNTVjZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MjJmYmNkNThlZDAyYTM3Y2M4ZDI3YTM0ZDY1MDlhMTkwNzg3MTE4YTc0NzJhMWZjMzQ2NzIzYmRhYWQ2ODEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8d327ee32f924a36a8083773d7a26657",
+      "statement": "The boot runner invokes DamageChecks directly, so the damage-model battery runs as part of GF.Check.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Test/CheckRunner.luau#L336-L341",
+          "version": "repo-lines-v1:sha256:4e78b78219f9a1f34b284857ba75c9c249a40d2fa750d11104c4736fcc0cecd3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTk5ZDYyM2Q3ODc1YzU5ZWEyZTRiMzEyN2VlNTBmYzhkOGZhMDNlNzMzZGRkZTg1N2JlNjgxZTc0M2JjYmRiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM1M2EwMDFkNDM5MTZhOGJlYmEzYmYwOTk5MmM3MDQyNDEzYTJmYjI5ZDZhNWRhNzZhYmJhY2ZhN2RmNTFiOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWJhZjQ3ZWU5Y2QwODg5MTg4MThhOTYzYmUxMmE1ZGUzNTAyNWU2ZGE1NDMwZjVjNzMxZmRkZGIyZDk2ZGQ1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjFiMGQ2MGI0NTQyYmExZjc4M2Q5MTYxMTQ4OGQ5ZmExZDk3M2Q0NjI4OTgzOTRkN2I3ZmYzYWNjMjJhZmZkNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0a992a758814bc08f9d513785bf9395",
+      "statement": "DamageChecks builds scratch models with only the attributes the damage path reads and exercises the real damageEnemy code to verify shield-first absorption, multiplier exclusion on shields, armor on health only, overflow handling, and single-hit area damage.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Test/DamageChecks.luau#L1-L85",
+          "version": "repo-lines-v1:sha256:240719dadfd12a5bb3f886170ae0820fef94b548d953f1ef8604166898e42d15:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZDdhMjg5Yjk5YzhmZDczNDc0OTExYmY4MTJkMmZmYTU5NmI4Yzk3OWM0ZGExODEzZjRjZTAwNzE4MjU3NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwZDg5ZDU5MTk0NzQ3ZTMwYTZiZjAxZmYyMmY2N2E4NzUxNDcwMDU2NDE4MTliNjRlODFlYWZjNGU0YWM5ZmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3c3c29c31fbf4dacac39f8fab9c161bd",
+      "statement": "AugmentChecks is a manually invoked battery (require ... .run()) covering socket migration, per-weapon resolution, clamps, generator statistics, and resolver algebra, and it is not called by CheckRunner.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Test/AugmentChecks.luau#L1-L6",
+          "version": "repo-lines-v1:sha256:53b1fb9e41e1a901a5d6dce6a100e143b11f1d61c013bfe6e3051e1ea2ae1b3a:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdiZjM0ZDgyMjY2MDEzZDNkYzgzMWIzNzM2NzhiNmI2YzE3MjBiOTQ5OTk5ZWIwY2ViODlhOTRiMDE2MmUwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTkyMzM4ZTkwNDlkMGExMWE2ZGE1NTFmMGMxNWQ3NjBhMjJiY2Y2YTg1ZmJiMWFlOWQ3Njc2YmQ2ZGZhNTZhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGY5ZjQ5M2I3MzRhYjdhNzMxY2ZhOGIxNmMzYWUyM2QxZWRlMTgxYTljYmE0NGM5YjllN2Q0NDhlYzIwODQ1YSJ9"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Test/AugmentChecks.luau#L165-L176",
+          "version": "repo-lines-v1:sha256:e201e893388fb46f9d91f03dfb40312a4f28e91d74b11eb05acbca2d79a0dd2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4YjRiZmJjNDVjNzNkNDZhZjM3ZDZhMmM5MGNlYjFjNjQxNWQxNDQ4NWExOWE3MmRkMjg0NjQyNmQ5MTNmY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ODA4NjYwNTMwMGQyNWUyNjU2YWUwMTYwNzA2OWFmOWRkOWQzOWIxMWFjMTEwMWI0OWQ1ZGM5ZDA4OWZiZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyOTk5NDU5NDUwYThhZTg0ZDYyMWRkNWRjODBiZDZiZjk1YmMyNDBjZjlhNDA4Y2EwOWY2NjdlZGYwNDIxZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5894ae7c0ec54948b8b7a991a90197be",
+      "statement": "The seed determinism eval compares a 64-point surface profile across three terrain rebuilds, asserting same-seed reproduction, a different-seed change, and exact restoration, which makes it falsifiable.",
+      "evidence": [
+        {
+          "resource": "repo://.goal/evals/seed_determinism.luau#L1-L45",
+          "version": "repo-lines-v1:sha256:18847cae8f30792fd4b0f4d2ca642b633198ca450617357f522e7f483f18157b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhZTFlZTE1YjliMTgxYzlkOWQyMTNmYzRlMWZlMDNjNjQwZjc3ZDc5NWI3MzRkZjFmZGNjMmM0NGY0NmFhMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4Nzg0MzM2MjM1ZmU3OWU4OWQ5ZDAyNDFjNWZhNTliZjBjYThiYWM4M2ZmN2NjNjllMWU2NjNiMTYxYmM5MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2OGJkZTBjY2QyMWEwMWM4MWQ2MTAzYzE3ZDQ3NjJlZTBhYjQ1YWVmMzQ4MGU0YmIxNDE2M2VmYTlkNWFlZWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7368d298ed045828ecf416b3fa7704d",
+      "statement": "The wire matrix scans live LuaSourceContainers and classifies each declared remote as ORPHAN, LISTEN-ONLY, or FIRE-ONLY, because grep silently skips ServerScriptService and produces false negatives.",
+      "evidence": [
+        {
+          "resource": "repo://.goal/evals/wire_matrix.luau#L1-L10",
+          "version": "repo-lines-v1:sha256:677f6a77b71813dbefee2914269150ede86145b5a05c5d7d112fa0fcc3303563:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYWRhZTdmOWRiODE4MzFjNDk0ZTk5YTY2ODZiNGNhODRiYTY4MDgxMzQwNmQyNGZlNjNmZDI5MzQzMmRkNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZjA2NDU0OTAxZjBmYWRjNjg4MWMyNjczNmY3MzUxNmNhODJkZWUwNTA1ZTllMjY2ZDc4MzJjYzU2NTU4ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmOGM1YjJkNTk2NjNhYmYxZWFmYmYwZjQzZDhjMTE5YjJhZTQzN2UwMjkwMWRlOWI2MmFkZjJhYWU5YjVkNGQifQ"
+        },
+        {
+          "resource": "repo://.goal/evals/wire_matrix.luau#L49-L60",
+          "version": "repo-lines-v1:sha256:42261392e50f00efa2bb289e81920b1ac1ad779524ba48024d50e94dcaf234da:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2YWQwNTEzZjI5NzJjZjlkYzIyMGQ0NjIzNzBkMDVlZTJmNWViZGQ0ZmJhYTcxODlhYzY3ZDE1ZTMyODVjOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkYTMxNTEyOGE5YWVjNGE5OWNmZjQxMzg5MjkyNmU0MzNhYjAxMWYwNGZmNDg0NjNkMTc1MTYwNmU1ZjU2ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxNGE0MGI5ZjhlNGZjZjRhY2I4NjRjMjFlYTM4MGQwYWRmNTFiYzdkYjkzMGUzMzhjOGNiZTA3N2UyMjBjNzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f40c2eaf6e3642b2ac57f426d497101a",
+      "statement": "The mission geometry eval validates that mission geometry sits on terrain by comparing TerrainService.groundSurface against a raw terrain raycast within 0.1 studs, with a play-mode half for the deploy/objective/extract loop.",
+      "evidence": [
+        {
+          "resource": "repo://.goal/evals/mission_geometry.luau#L1-L25",
+          "version": "repo-lines-v1:sha256:eff6373e74193d714d81ab8222ca11381eb60d48ba2a9eb477160c6553047939:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YmFkOTFmMjBiNTYyZTk0OTg4OGYwNDdjNDczYTcwZWNhOTFjMWRiMDhkZTQ4YTI4OTA5ZDNhMjE0ZjQyY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NDZlOTM1MDBmMDRjYzlkMjNmY2MzNjI1MTM2NTBhOTk1NzdjN2Q4NmM4OTc2MmIzNzcyY2UxMDZmOTFiODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3OTA2YmU1N2Y4OTA1MTFmYzI0MjUyNWZhNDNkOTc0MGYwOGJiNTE4ZDMxNjQ1YjExYmU2ZDU0M2I3YWM3MjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b14a1e61d20f4f5ea5d58a2b8a9d31d5",
+      "statement": "luau_qa.py is a token/regex static checker for use-before-declaration, design-token and UI API drift, unregistered client remotes, banned UICorner, and workspace attribute reads with no writer, plus a real luau.exe syntax parse.",
+      "evidence": [
+        {
+          "resource": "repo://tools/luau_qa.py#L1-L19",
+          "version": "repo-lines-v1:sha256:9cd44c1a000a7d80e086cdcdcb84dbdac784d8cf584df8ce2eeb7b3495d7d794:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OWE0OGYwODY0ZGZmMzNiMGEwOTE1ZGJiZjNhYWY2MmE3MWI3MjFmMGY2N2U4ZTMxNTAxYWZlY2Y1M2ZmMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNWViMzE4MzI0NDcyMWY0MDZmMWVhMzNlYTU4MmM3OTA3ODM2ZDU5NjcyNWU2MDFhMGVkOWYzZDI1M2Y0MGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZDYwNjFjNmJkOGU4NjI0MzhiMmVkOTEzOTgzOTQ4MDQxOTNiNGEzMGNmZmIxMTA5NTYxNzZmODZmM2Q2NDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_25a4283116ae46efa6f3313074fd5270",
+      "statement": "The verification harness wraps Studio MCP as a JSON-RPC client with studio discovery, datamodel-scoped execute, and play start/stop, so scripts can drive a live session instead of a static read.",
+      "evidence": [
+        {
+          "resource": "repo://tools/verification/studio_mcp.py#L115-L150",
+          "version": "repo-lines-v1:sha256:27659088e764406fc0f8cf28d6d6e0c3156fa8c00ce8b18ac1e282560427bdd3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZTQwNDUwOWQ2MjZlZThmMThlZjAyODk2Y2VjN2YzNjMwOWMwNTkyNGJlN2Y3NzM3NjY2MTA4YjU3MDNkMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMDlkZThiOTUzOTc5YWVlNDRiNGE4N2ZmZDE2NDBhMGRmMGM5YjE3ODNkMzE1Njc3YTJiNTFjYWRjZWI4NzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwOTFkMTFiMTdiZjJjMWI4MWVhZjFkODQyZmNlZTcwOWJkN2JjY2E3NTZjNDU3N2I4NGFiZDQ3NzVlMmE1ZDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a9b56f073564842a0af353dd94522cb",
+      "statement": "Runtime verification runners record structured check logs and captures into an evidence build directory, so a verification pass leaves a reproducible artifact rather than console text.",
+      "evidence": [
+        {
+          "resource": "repo://tools/verification/run_deathflow_verify.py#L1-L28",
+          "version": "repo-lines-v1:sha256:3af4be1e406bd184942a7c3e5d49a87666f524f865c29b941699bd993212c17a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5MGJiMzkzZDVhZjk3ODY2Njk4Y2JlZTljMDZkMzZmYWVlNjUyMjJlODUwYzdkYTFhYzk1ZmM2ZGZjNjNiOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjOWUwODRkMmNiN2FlNWZmMmJhMTg4NGNmMWQwM2MxMDE2OGVkNTE4OGVlODhjNTNmMjdlZjc0ODdiOTVhNGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4ZWRjOGNkZjQ1ODAwMDAwMmU5NzU5ZjM4ODBhNmY5MWZhMjlkZDg3ZWZkZWVkYzJmODFjZTgwYWIzNDI1MjUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

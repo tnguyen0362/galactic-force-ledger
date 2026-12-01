@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "/openwiki/architecture/remote-contract.md": {
+      "pageVersion": "sha256:2761b919335f1c1463b9d82d76c22236750eb2c7ee2809a710f21e071b27ecd0",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/architecture/repository-layout.md": {
+      "pageVersion": "sha256:024348c0447d38446f9ade2ade8b369ced07de87d052943af9d28326448e42c5",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/architecture/runtime-topology.md": {
+      "pageVersion": "sha256:663f4574ec201a7d5abf2a665fe04a005bc5a3aba159cac91c201fb2971a7e00",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/architecture/shared-config.md": {
+      "pageVersion": "sha256:fb61bc3caa62964762b10462b558bfb39b26ac82351d294457c522500271db1f",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/content/art-pipeline.md": {
+      "pageVersion": "sha256:f53910418d26cc2c156d816b2e7721b2635864af58e9e2675c1e31f8df5fa938",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/engineering/studio-deploy.md": {
+      "pageVersion": "sha256:aaab02d5d52572ffb38f701864e5de9f8801bf31c46d1d7f7e802a236277f279",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/engineering/verification.md": {
+      "pageVersion": "sha256:a4d59d768e1ea45f0185b7051605828acc1b77b840778b8f0a67877bc9433b68",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/quickstart.md": {
+      "pageVersion": "sha256:5714b8768679668b1370bfc6dfefd7d3b52e5d742923a51650728d2f376b42f9",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/battlefield-planning.md": {
+      "pageVersion": "sha256:00e2b65c9ffc1789c55a006f66eadcbfa9387ea097a7d54228fd58b1dfa06bfa",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/client-runtime.md": {
+      "pageVersion": "sha256:984ce29fdf41b7e1e7122c47a3c24733426e5c1460cb2f4e87bcabac2fcb8120",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/combat.md": {
+      "pageVersion": "sha256:dd29bcd089f00447f461d2fd410cbd04a0c6ee916d4b3479c17f47fca9249386",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/enemy-ai.md": {
+      "pageVersion": "sha256:bdab23c1e1c37868e86c197cc0dd06af51b8a494f5e00f4d39114d5ccfd1d858",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/extraction-and-settlement.md": {
+      "pageVersion": "sha256:e94cfbd783ee27673698b5567eb15cb4f93f9407efb4a317ad2da4605d611fbe",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/galactic-war.md": {
+      "pageVersion": "sha256:ceff7e1eace6489c4283b32fb44c58b264ab90e3930414196646cdabaa0c136e",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/mission-lifecycle.md": {
+      "pageVersion": "sha256:0fc2f06e1bc1bc5f78bb60169fb696f3862834b0ffdae0dc18b79ab1ebfb5c2e",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/operation-generation.md": {
+      "pageVersion": "sha256:e6218010081d0995ff2b71cd7c303f63734c314ae4ef9764f27d3be3d85b2d06",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/presentation.md": {
+      "pageVersion": "sha256:57d0622126d30283f19916a65258621d6b4053764059a137e7e561ee55012183",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/progression-economy.md": {
+      "pageVersion": "sha256:c941fa15c1b67e65a05849ce4dafa7bd343fdc73329ea4e9faae2be504393f70",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/station-and-squads.md": {
+      "pageVersion": "sha256:377c6b6e0ed48bf9bb92a1aea7a437cb8f37a839bbf72e3872da9e399d2371b8",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/ui-system.md": {
+      "pageVersion": "sha256:ccd374fe0e596912a9b1c3c6c402929d4169639d5d873264025bd23e2ab38cd8",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    },
+    "/openwiki/systems/world-generation.md": {
+      "pageVersion": "sha256:cc691a42b394135b61d3d0db2cf37e9df989386dc7a02bcca4abf42f1426de48",
+      "completedBy": "pi",
+      "completedRunId": "f5085fcb-5ed5-4014-8389-6c155fe0a11f",
+      "gitHead": "85ea06799b5cd07ddc1534ec58386aa47c20d240",
+      "sourceFingerprint": "sha256:2ee8d91fd776cb8c40bea2769016d4de3f952ec9eba2d074b23c96d735743dac"
+    }
+  }
+}

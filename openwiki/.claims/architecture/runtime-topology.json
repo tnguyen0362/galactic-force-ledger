@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:663f4574ec201a7d5abf2a665fe04a005bc5a3aba159cac91c201fb2971a7e00",
+  "claims": [
+    {
+      "id": "claim_0b4eae0854f845068f652742a297288d",
+      "statement": "Boot creates workspace.ActiveActors before requiring any service, because ArtService.place errors and aborts the whole boot when the actor container is missing.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Main.luau#L5-L13",
+          "version": "repo-lines-v1:sha256:222a70d353d1ea8e144c0073f203595685762ea20862dce32b3600c896581950:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzk4MmMzYzE4YzRkNjA1ZWMzMTVhZjBmMmJjODY5ZjI0OGM4MThkZDQ4MDhhOGMzMTU2MTYyZjAxOTI1YmY2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQyM2RmZWYyYjRiOGViYjAyYTI0ZDE4ZjA1NGU5MjVmYjQwMTI4NWJjYThlOGFhZTRlNTY5OTAwNDJiNWRjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE0NzFhNGU1NTExM2NkMDc5ODFhYWY1N2I2MTk0ZmRiYjE5Y2Y2NDllMmI0YjQ0NmZiOGMxNWQzODVhOGIwZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e41c76b93ea42a097b6a54682f5bbaa",
+      "statement": "Main ensures remotes from the registry and then runs the config check; a failed check prints every error and warns but does not abort the boot, so drift is diagnosable in a live session.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Main.luau#L14-L28",
+          "version": "repo-lines-v1:sha256:13a93e4db09f89f1eb574f4660f7d28c90258b3b91c298dd77248f2439d8d0d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiYzg1ZmM3NTk2Njk3YWNhZWZhNjliMDZiYWMxYzhhYTJmNjYxNDhmNmM2YmU3OGY5OTQxY2Y0ZmFiYWU2NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ZTIwNTI5M2VhNzNiZDkwY2ZjOTk3MjE1MTNiZDZmYjE1MjliYzYyM2Y5NDFiNGRhMjAwMTFjMWVhZTdkNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkNDkyOGJiNjI1NDcwOGU5ZGZjOGRiYWYxNWE5YTNiZGE5OTUyYWFmNTFiM2MwNGQ4YTI4ZTExYzZiYWFhNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNjQ4YzA5ZmRjZTEyYTgxMzVhZTA5MjA2MzdjNTQ5NzZiMjVmMTBmYzZmMTg4NGZhNmNjNTQ0OWQ3NmY4MDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d6005188b26241bf88a8a7a2362f648c",
+      "statement": "Services start in an explicit dependency order, with optional or heavy starters deferred and wrapped in pcall (tactical map, station pods, crew, war state, war table, matchmaking) so one failure cannot take down the boot.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Main.luau#L45-L135",
+          "version": "repo-lines-v1:sha256:83c2c4f55e3cc25d4870945c1cf5c9ce8528d1c8ed70440862f4366ce26c50c7:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2MDkzYzY5MjdlNzRiMjY3YzI4ODI1NDFlNGQ5MDdkYWEwOWNlYjEwMDdiYzMwZGJkMDEwMjFlZGRlYjcxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlMGNiYTdlZDA3ZjlkMmVlYmYxYmIzMGYyYjAzN2FhZjc3MjM1MzI3YTY0ZDhiYmVhZTU3MzkzMDBkNGU2OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkZTJlOGU5YzRkNzQxYjAwYzMwZTA2YzQ3NTFiOWE5NWMzMWYxNzI4OGQ2ZTIzODk2ZmUwZjMyNTg5YjI3NDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8149a1e373bb487a9100d359cc2173d2",
+      "statement": "A six-second station safety net rebuilds the station only when the Station instance is absent, and it explicitly skips a server that is provably the mission place.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Main.luau#L74-L95",
+          "version": "repo-lines-v1:sha256:4c7e73ac93beb4621866e3492c8f1248a14723e377e84fe6dd0a933cfea1688c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxMjI1MjM5YmZiYjIxMzRjMDc2MWM4MGU2ZDYxNDA5MDRjY2VmNTBlMGMwNTBmYjJjNzAzYTQ5NzY4NDcxMzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlMjZlZDk2YWRjNGY2YzIzOThjZDJjODY3YjI5MmE3ZjFmNGUwZGZjYjc0ZTIwZTVhYTMyNjg4NTVhZmE1ODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNzMyY2MyOTIyNTM1NTVjZjFjYjI2YjRkN2VhYzQwMDZhZDJlZmQzZDRlZGM0YWUyMzhkOWNlNmUyNzJhZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YzNlOGU3NzE2ZDUzZmE3M2NiM2NmMzAwMDNhYmEwZTQ4MTUzODlhNWE4MzJjMDQ3NDNhM2Y0MWJjMzkwZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe0d89947e604aefa8e399c3d06d8fde",
+      "statement": "Streaming is enabled at the earliest boot line with a 512-stud minimum radius and 1024-stud target radius, inside a pcall, to stop clients from holding the entire generated world in memory.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L131-L139",
+          "version": "repo-lines-v1:sha256:3a6555928fb96102956f79c3e4f0b961a317863da573855c649bb7fbe5eb009d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjM3ZTNjM2QzYmE5OGNiZTFhZDA0ODNjNDA1MWFhYTA1NGMzNWY4NzVjNTU1YTJmYTkzOWM4N2QwYjQ3N2E3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGViNWI3MjI2MDI5NzNkY2MxMTVjMTM4OWNmZTc5YzkwZDMzM2EzNTdmNWU5ZWE5MmVkMjYzMWVjZWM5YWNlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzIyNDVmNDJlNzg3MTQ4MGNlNTdmYzFiMDgyNDUwMTNlZjZjN2I2OGU5N2YzYTFhM2M1MzYyODE5ZWQzNjdjMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZThkOTIyYzQ1NTk2ZDE5NmVkN2VjOWMzODBmZjgzYWExNjMzZTJmYjI2YThjNzJmYTA3M2I3OTUwYzk3ODcyOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e97701ece00c4de8b0fc4edc3f61a42d",
+      "statement": "When the place split is live and this server is provably the lobby, Mission starts only StationService, AppearanceService, and SquadService, then returns before any mission world generation.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L4-L46",
+          "version": "repo-lines-v1:sha256:65385c4c4cc4268732a419e8dcffb0c82b60a609a6eecb60394d274189b7dab1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYTI1Yjc1Y2M4YmYxMzEwYmE4OTllNDJmODZlNmY2OGQxZGYxN2ZiZmM0N2Q3YTMxOTUzYWU4ZmI4ZGUyMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NmEzNDI0MWRmZDdkZTIyMzg2NTY3ZDE1ZWUxN2RlZWIyZmY5NGY0YjExMzQwMWVhNzY1MzJkMmEwZDk1N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0MGVjYTRiYzQzYWQ3YTM5M2QzODljY2IxZTYwYjlhZDFlYTMzMjhmODA1ODBkODc3OTVlNGY3Y2ZhNGE2MDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlMzBkZmZjNmM0NDNjOGRiNjE1NWEyZmZkMjYyNTUzYmQxZTZjY2JkZDdiMDkwNDQ4YTJkMmJkM2JhNzY5MjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c9671546b8040268b4acb0c529510ee",
+      "statement": "Arrival control (players held above the write volume until terrain is verified) is required only on a live mission-place server; the legacy single-place flow is left unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L50-L72",
+          "version": "repo-lines-v1:sha256:8144baa69ec841646eeab5fa7b19a925337c2d3c5ce285a313ec42b13d674348:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZjkxNWRmMmJhNGE1OTI2ZTExNWU0ODhmYzdhOWQwNGM0ZDA1YzFhYjkwYmEwNWIwN2VmMGZhNzE2NmQ4YjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMzBkZmZjNmM0NDNjOGRiNjE1NWEyZmZkMjYyNTUzYmQxZTZjY2JkZDdiMDkwNDQ4YTJkMmJkM2JhNzY5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjOWY4MWUyY2M4MmJjNGFhOWQ4MzkxN2FjYjc4YzE4MjE1ZWNlYjVjYTRlYTA1M2RiNGFlMDhlZmNlOTM5ZTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_01010610c4d34531b18ddc4d28b0e9c9",
+      "statement": "The mission server reads the deploy contract from the first arriving player's join data, checks already-present players before connecting PlayerAdded, and waits at most 10 seconds before falling back to self-generated intent.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L149-L200",
+          "version": "repo-lines-v1:sha256:784874da6a4193285c93695ae3be9077dd3278cacaaa704332afd10d70fb6327:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZjI2N2U2MzdlY2JmYzliYTYwMmQyNWU1NzEwM2I0ZGMzMWU0ZTNjNjkzNWRiZWZlOTcwNjNmNjJiZWU0YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjN2Q3YmZmODkxZGI3OTQ4MDMxMTg3ZWUzZDVlYzNlMDBmNTY0ZDRiMTJjOTE0YjMyNmU2ZDljNDVkMmZhMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjYmExNTAzNGE5ODA4NWI3YjYyNTQ2MTBjMjc4MjQ3Y2I2MzUwOTZjNzdkMThhMjYzMmM3ZDNkYjUwN2EyY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxYzQxNWUwMjQ3ZWFjZTE4NWQ5YWI2ZTAwYWRiNTE3YWRkZTdlYTgwODg2MThlYzFmNzBkYWE5NjMzM2I4MTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf8e2ff8f12e46f391c7ef4fdd24d2e8",
+      "statement": "World construction waits for GF_TerrainReady with a 35-second cap, then warns and proceeds rather than hanging indefinitely if generation failed.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L333-L347",
+          "version": "repo-lines-v1:sha256:2ea2af6b01de1c50dd617f2d271a088fc61c7b16cdc2f872d6f3b85c62dd064c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5MWU0MmQ0ZTM0OGI5NTMzZjZjYmFlYjRhNDQ1N2IxZmI0NjgzZDE3OTc3YmQ1YTE1MTg2MDI1ZmIzMjAyMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NTQ2MGMxODUwM2MxMGQyYjlmOTVhMWZmNjRjNjAzNjcxODFlZTYxYzFkNThkYzhlYTNhOTNkNmY0NjQwYzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxNGI5ODY3MTk0MTEwYzNmMjhjNzY3ZTJiMjViM2VhNmZjNjJiNGY5MWU1MjhlZjRhMDQ0NmQwMDY5Yzk1MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1Nzc5MDcyMmQ5NmI3ZDJjMjA1OWY1ZDRiZWI5ZmE1NWE2MzEyZDBmYTdjYjgwZGU2ZWE4ZGI5NGEzZmI4OTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_42654d663b0f4ce8b36e6f92aade86cf",
+      "statement": "Objective setup and EncounterDirector.beginMission are gated on a deploy contract: a station-first boot generates the world as backdrop but does not activate a mission until a squad deploys.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L476-L495",
+          "version": "repo-lines-v1:sha256:827e61373cf56fa803e1b509aed769be782d2515044c7ee32f1f2481c6c2e483:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3OWUzYThjNjg2MGMyZjgxNDFjYjI2NjZiNmFmYmY1YTBkYzE4OTAwODVmYWVmYWRiMDAwMTRjNTJkMTIwNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiZDcxZWMyNDZlMzA5NGVkNTM5NWNjZmNiZDk0NGViNjM1NzhlY2RmYWM3NGJmOTBkOGNiM2M4ZWE2N2MyMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwODZhZThhN2Y4ZWEzM2NkNDI4Y2I5NzBlNzljNWU0NjU0NmMyNmExYzE1OGE5ZWJmNzI4MmI2NDVmZmM2NjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5c38f4df74245efb356e3b459f726a5",
+      "statement": "Boot publishes GF_GeneratorVersion (1.4) alongside the mission seed, making same-seed reproduction conditional on the generator version and therefore verifiable.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L112-L120",
+          "version": "repo-lines-v1:sha256:ed1c2ce442d313bb88cc978cb826f278b10d8a58d76b5f29c5671073a10a2e5a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVmOWI3MjY0YTI1YjNjOGYyMGU2Y2I2OGU3NzlkY2QxZDU5NjYyNTk1OGYyYmViN2M5OWI1YzIxMWMxMWI5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWVmZjdmYmQxZTk1MWJhZGEwNjdlNjNjZTI1MjNjNzVhODRkMmM0ZGVkODdmM2YxODRjZWUyODdiMzA3MGQ4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGUyNTUyYjEzOGVmZTIwN2Q5NGVkMGU1ZDAzNGUzMTI1M2I1ZjQyZmU1Nzk4OGI5N2ZiYWMyZGI2OTU2MWEzMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2bda183a77424ef89845286a8ed62a29",
+      "statement": "Main publishes _G.GF with EnemyService, PlayerService, State, and Check so studio probes can reach the live game VM objects.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Main.luau#L136-L143",
+          "version": "repo-lines-v1:sha256:47f4504b42dc11faa0d6904315ccc0beee3559543109d722a1055eab0e82d436:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZjNDI3ZTkxMDk5MmU0ZDdjM2NjNzhhNDA5NzAxYWFjMzgwZGQxNzM0OTkxY2VjY2I5YTllOTQxY2JhN2YxMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTAzMTI1NWZmZDJmYTAwNGRmYTUxM2E1YzA1ZDM3OTIxMGQwZjhiZTNhMGI2NzcwOTdmMTAyYjgyNjBmOTI1MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

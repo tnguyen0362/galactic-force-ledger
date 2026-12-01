@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:024348c0447d38446f9ade2ade8b369ced07de87d052943af9d28326448e42c5",
+  "claims": [
+    {
+      "id": "claim_370a799ef242437f8c0f70ead72d6286",
+      "statement": "The Bake/Data directory holds generated heightfield chunk modules (468 files, each a base85 delta-packed string with a 'generated - do not edit' header), produced by the geo-pipeline exporter rather than authored by hand.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Bake/Data/bfh_d00.luau#L1-L2",
+          "version": "repo-lines-v1:sha256:a808cbfa7c37291d1382fa7590b4a127bd109bd0809473e6a7d984224a52b9b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTYxMzhjYjM4M2IyZTdmOTExMGE5OWRiZjg4NDVkNjY5ZDRiYzYwYTNhOTFhZTU1Yjk2NjQ5MGQwMGMwZjYyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVmOWI3MjQ5OTU2ZjZlOTk2Njk3ZWJhMmI0ZDY4NjY0N2IzNDQ0NjI0OTBhZGMxOWNhMmMyZTI5ZWE3MDFkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://geo-pipeline/export_modules.py#L1-L10",
+          "version": "repo-lines-v1:sha256:7f9acc5763f5245ea3ade098547ef66817d857f74ce3a6abc88812a494d7acb4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxYjY2NzEyZjk0MDVjMjlmZWFhMGE2MDEzNGE2MWQyYThkYzE1ODE2ODc4MTQwMzQ0OWE2OTA5N2NlMmJiZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkYmMwMDYxOGQxY2Q1MDE5ODVmMzQ4OTk0ZjAwYjQ4OWFjYTIxYzk2NWIyNjUxY2Q2MWZmMjVhNDg1Yzk4OTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiNzcxNmQyNzViNmYzZDgyMmIxYjQzZTkzMjIzZjFkMGU5MTBhNmI1MDU3ZjQ2ZWE1NmM1NDY2N2Y1OGMyYTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a8759bcd7e38434e948801857538dc8f",
+      "statement": "manifest.json is a snapshot inventory mapping dot-separated Roblox instance paths to mirror files with class, line, and character counts; it lists 517 entries and omits newer files, so it indexes instances but does not define the file set.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/manifest.json#L1-L7",
+          "version": "repo-lines-v1:sha256:dff255bbd170d8f5a0970299f8eb5033cb7fca7d70d8ba556fe09106358e7257:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTVkMmIxOTM0OTMxNjkxNjY5Y2MzNWE4NzYxOTUxODAxNTMzNjIxM2RkYTBhNjBmZTFiMDlmOWI4ZTNlOTkzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDI4YzdlZTAzYjdlODM1MGY5OTcyY2E1YjI3MTAwOGUzY2RhNWI4Y2Q5Nzk0Y2VjZGE4MTZkN2ZiNjY5NDM3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2NlZWYzMzExMThhOGM3NTIwZWNjZDkyYzg4NTU4Y2JiMTlhNjRkY2FjZmJmOTI1OGZkMTVlY2M4ZDYyMmYzYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7fed64570f547439b6a1f83fd3fa6a7",
+      "statement": "The .rojo bridge writes Studio-pushed scripts into an empty src/ staging tree using a fixed service-to-directory map (src/server, src/shared, src/client, src/server_storage, src/startergui) and class-based filename suffixes.",
+      "evidence": [
+        {
+          "resource": "repo://.rojo/bridge.py#L14-L22",
+          "version": "repo-lines-v1:sha256:dd3693a74c43fcbaaef13ab514aeae31d83ffbc9a890e75dbd59e51315a4e4b2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWQzMDAwNDQxMmE5NDJhZmQ5NjA5MmFhYWFmYmNhMGUzYjAwZDg4NmNhOGVhMTIzYTUxMDUyOGE1OGQ1MzUzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDM3MTc1NDAxNDI5OWE0NzM1MGI3NDJlYTc5YmRlNjM5NWM5YWFlY2Y5YWNhMjI4NTgwY2ZhZGU4OGUyNTQ4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FiOWZjZWU1MDZjNWIxYTY0NGE2N2RiNjI3YTY3N2Y5N2EwZmU0OTY3N2QzM2Q3MTBkNjhlZDI0NTg2YTYxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzgyYjMxODRlNmRkZjlhY2UyMDU1YTk3NzQzM2EwMzFmZDJmZGNkZjc4OGYyMWVhYTNjMWFiNzc0OGYxMTM0MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a6fbfb2d8404448abc679a5e3950cdb4",
+      "statement": "Place binaries and build output (*.rbxl, *.rbxlx, *.rbxm, build/) are deliberately untracked, so git only carries text sources and the Roblox place is versioned separately.",
+      "evidence": [
+        {
+          "resource": "repo://.gitignore#L11-L19",
+          "version": "repo-lines-v1:sha256:0e08ba00c24cfbf8d3c202d1a2887b28a45656e844ffa5c406fad61afadcf509:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Njk1MmIwZmIxM2JmOGY5YjZjMTNhNmQ0YzM0YTA3NWJhYzNhZjQ0NzYzNmExZGY0MzM1ZDc1NzZlMmY5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgxMzE0MDY1ZGYyZjJmZGFmOTIwYjFhOGI1MzExZGFhMjE2YTJkNjQ4OWEwNmFkYTViNDljYzUxNGQ4OTQxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjM1MzU1NGY4Njk0MzYzMmFjNzFhOThjODA0ZWExNDM0OWFmOGQ1MWUyYzI5MTA4YzJjYmNmZDYwMGIzNjM2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2E4YzhlZTk1NTgxODNhOGYwYjg3ZWFkZjA0NmVjMGNiZjQwYmRmY2JlODc4YjdlZmIzMTZkZjRhYTllZDJhOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c9b15da72c2b4a0a82db308fc560c667",
+      "statement": "Studio deployment is file-by-file: the deploy script names an explicit list of mirror files under playtest1_current, pushes each into the live Edit DataModel, and compiles each with loadstring so a bad file fails immediately.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/gf-deploy-win.py#L5-L20",
+          "version": "repo-lines-v1:sha256:fce8a9be4007e05c6f4c67ede8f159e839ad8fce6d0d05ab5f5ac80dd07d2429:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYWRmNzIyNTZjOTEyMTY2ZjYzNzJiYzZlZjk2OGU2ODc5ODEwZjA2NDViMDhlM2Q1NDMwNjg2NmU5YzNmZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjNTBlMzA5ZDQwZWQ5NWIwMzY0YTA4YmEwNDZjNjE3YjhjNDFlZjk2ZWMwZmRlOGI4YzhlZDYxN2JhYTkzMjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwMjEwNjNiOWUyMTMxZDg1ZWFjMDcxZTZjMzBiYzBiYjZlYzU1YmE2NTRjZjA0OWY2ZDdkZjMwNTM4ZTQzMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MDg1MDZjMzE0YjhiMTU4ZjNiZGE3NzFkOTEzYTc2MDEyNzRiMjQzOTc5NzU2ZmU1MjZkZTU4YTU5YjlmODIifQ"
+        },
+        {
+          "resource": "repo://game-mirror/gf-deploy-win.py#L90-L96",
+          "version": "repo-lines-v1:sha256:455ffb249b81931fd65bcb6b2f2a2b9a7220461a7be4ebc15096c863ba9a7951:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWM2NTU0MzNlOTU1MjYxOTI1ZWIwYjU4OWU4NjAzNWNkMzVhNjYxMzVlYjJjYTVhODAwNDllNzVjZDQyYmY1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZkYWZmZDZhZGFkNGE5MmZhYzYwYThjNTg4MGQ4YTI0MDU3OTJhYjgwODEyZmVkMzdiNTllNDZmYjA4NDJkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDhmMzhlZjZmZTU1ODgwODI4ZjcyYjZmNWI2N2M4MDgyZTRmYzFjYzExNTljNTUzMjdiNjQxNzg4MWUzNjU0YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDVjNjU2YTJiMGJiMDQyYjEwZWNhODViMTI4ZjgyZTRhM2RhMWMxNmY2NTZjY2RmMjk1NTNiYjY5OTcyMWM0MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_42d48eb379f5485081446fa1c3012e6f",
+      "statement": "A second deploy path ships a tarball of the mirror to macOS StudioMCP and can run a probe script in Play mode, which is how runtime evidence is collected without manual Studio steps.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/gf_deploy.py#L1-L10",
+          "version": "repo-lines-v1:sha256:6562bb8beb510c0a97a290e06900c9deabadefbbb8340fd4bf988ddd5ac0a500:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhYTFkMWJkNWQ2NmZmMTg1ZGExZjRhZTI4MGIzOGJkOGJmY2ZhMjVkMjQ3NzEyNTk3OTZiMjhmZTgxNGNhNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NDIxNWI3ZmYxNTc1YzAxOGZlYjNhZTg5YTQ2NTdhMDVkZGUxMjU5YzViYzUwZjBjYTEwYTg4NGQ0ZTc3YzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxZjcyNmEzMWZiYjQ4MjQxMmMxOWE1NDg4ZjcyNjQwOGU2Y2Q4MTEyZTcxNGExODY5NmNlYzgzMGMyMDYzYjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6da562f9ee4a43d894e6b8931478fecd",
+      "statement": "The terrain exporter uses row-delta byte packing with base85 encoding and a fixed chunk size so Luau can decode with plain arithmetic and no compression library.",
+      "evidence": [
+        {
+          "resource": "repo://geo-pipeline/export_modules.py#L1-L5",
+          "version": "repo-lines-v1:sha256:8cfca2841e260106cc0df8a2a056d842cc991b67b314d4ebe09fe3cd6c2009ad:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFiNjY3MTJmOTQwNWMyOWZlYWEwYTYwMTM0YTYxZDJhOGRjMTU4MTY4NzgxNDAzNDQ5YTY5MDk3Y2UyYmJmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmYxMDQyYjdmMjcxMjdmOWI3MjQ0OTE3ODQ3NDBkODA1MTdjNTg3NGJkYjQ5MzRlODY1Y2IwMmM3NWVlMWZmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDlhMjM0NjdlZDZjNjJmNDQ1Nzc3NTYxYTAxZjk5YWQ1MmVmNzdmYWE5MjRmYWU5ZDkxN2EwNzBhNmIyZTAwNSJ9"
+        },
+        {
+          "resource": "repo://geo-pipeline/export_modules.py#L32-L36",
+          "version": "repo-lines-v1:sha256:c87f9b8cbe97f37e715a2163c028a9061e07b27a7b2cd671a9e187b060703e59:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE2MWFlMjVkOWRlYmI3ZjU4NjFhMDkyYzQwZmFmODhmZjRjNDMxYzQzYTE0MjNmOGY0ZWMyM2U3Yzc0N2U2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDg2ZmI4MjdiY2MxNTdhZDM4ZTA0NTRkY2RkZDBmYjMyNjA1MzYzMGJiYzYyNTUyNTUwOTg3NTVlY2FhZTYwMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjJhNTBlZTMyZmUzOTVhYWM4MDQ2NzJjNDcxNDgxNzBjZjdjNDJlZjM2NDM0MjAzZjI0YTc3N2YxMzE2YWRiMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2FlNGM4N2VhMWQzNWY2ZTQ1M2NmMTI5NTcwMWJkNjY2ZmNmM2Q0NWRlMWFmZGVkNDY1Yjc2YzYyZWVjNTJkNSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

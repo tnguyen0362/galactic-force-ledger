@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:0fc2f06e1bc1bc5f78bb60169fb696f3862834b0ffdae0dc18b79ab1ebfb5c2e",
+  "claims": [
+    {
+      "id": "claim_4235a87a0b8340609b9ff9b8f40e39f8",
+      "statement": "DeployContract is a shared schema-v1 JSON intent carrying seed, difficulty, template, squad user ids, and lobby place id; decode fails closed on malformed or unknown-version payloads and tolerates missing join data.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ReplicatedStorage/GF/Shared/DeployContract.luau#L1-L45",
+          "version": "repo-lines-v1:sha256:f5313692a73697b54b93e19241d210755d378efa96766b31e0af7875efe3f814:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxMmZjOWIxNmYxNTUxNTliOTEzNzY3NGRlMjYyM2IzYzYzODYxYzhiNWZjOTNjMmM2MDlkY2JiYmNmZTU2MjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkM2UxYzMxM2FkODU2M2MyODYzMzk2YWZmM2Q0M2M2YzAxNWZhZDEwMDdkNmVjYzlmOGQyMjNhMGI2N2YxYzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b20a6331c62343bbb8aa172487c9144c",
+      "statement": "The mission server reads the contract from already-present players before PlayerAdded, waits at most 10 seconds, falls back to self-generated intent, and treats the contract lobby id as authoritative for return teleports.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L149-L200",
+          "version": "repo-lines-v1:sha256:784874da6a4193285c93695ae3be9077dd3278cacaaa704332afd10d70fb6327:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZjI2N2U2MzdlY2JmYzliYTYwMmQyNWU1NzEwM2I0ZGMzMWU0ZTNjNjkzNWRiZWZlOTcwNjNmNjJiZWU0YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjN2Q3YmZmODkxZGI3OTQ4MDMxMTg3ZWUzZDVlYzNlMDBmNTY0ZDRiMTJjOTE0YjMyNmU2ZDljNDVkMmZhMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjYmExNTAzNGE5ODA4NWI3YjYyNTQ2MTBjMjc4MjQ3Y2I2MzUwOTZjNzdkMThhMjYzMmM3ZDNkYjUwN2EyY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxYzQxNWUwMjQ3ZWFjZTE4NWQ5YWI2ZTAwYWRiNTE3YWRkZTdlYTgwODg2MThlYzFmNzBkYWE5NjMzM2I4MTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eb9eef2210904b3bbab072ed7b9e2961",
+      "statement": "Template and difficulty are resolved and published before the geo seed; the region resolves contract first, dev pin second, random territory last, and WorldRegenService.publishBinding writes GF_FoundationPool.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L261-L300",
+          "version": "repo-lines-v1:sha256:3e8c79c98e0cae657fa150eda80b00ceca5a4e03d1b74c3691f54c2ec635ee3f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3NjM5Yzc0OTRlOTY5OWIwNDQ4YTljYzA3ZGY4YTEwNjk0YjkwMjg2OTlkNjc1MjEzNjdiYzZjNmY2OTY1ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3MzU0ZWQ0MmVmNDJiZDNlZTdjNjYyNjMwYTMxNDZkNGU1M2JlOTRlYjk0ZTZlNWI5ZjgzNTZhMWI0YTM2NDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4YjM1YTIzNDQ5NWIzOGZkMjVmM2E3N2QxYzE5YjZhYjRmOTdkZTJlNmQ4Y2QwMTRjNGI3NzFmYmI2M2E2OWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bd033aed41934a74bc10ccff02aff126",
+      "statement": "WorldRegenService.publishBinding is the single write site for GF_FoundationPool and clears it to an empty string when a region has no foundation binding.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/WorldRegenService.luau#L40-L52",
+          "version": "repo-lines-v1:sha256:91602ac06ff17570f10780fe0613690f3824d393bd68341342638ae87579bf2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4ZjU2ZDViM2QxZTY0MmY3YWI5MDBjYTY5NjUwN2E1NGI5ODFiZjZjMGJlNGRiY2U5NzUwMWM3ZGY2ODVjZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2OGYyMzdkODY4ZTBmMzAxNjNhNzQ0OTAwMjgzMWJjMTFmOTAwYTU4ODI2NjdmOGJiMjFjOWMyOGY3YmIyNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5OTZjMzA5ODk2N2E0YTAyNzVhYzkwZGVmMTY3NzJlOGYxZDI2NmExMzhmNDRkYjlmNGNmNzNkYzkwN2E2YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjNjUyYTJiMGMxNzc4MGUyODc5ZWNjNTlhOTg1NzEzYjM0NjQ3Mjk2YzhmZDhiNWU3ZGZmYTU0MTA5ZDg4YzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_70fa5f0b5c6d4902840c001b3e9082d2",
+      "statement": "Biome derives from the geography spec and the same foundation-pool attribute used by terrain generation, an override attribute can win, and the mission applies the mission lighting preset before building.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L301-L327",
+          "version": "repo-lines-v1:sha256:cccfe243c218d041c08c3f56f9c6099cdf941f75cbdf81afe816db19b7689991:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlYjFjZTI4YTYzZjIwZGU2OGQ1MTZhYjM0NDJlYWQxNDdhMjZhODY1N2U0ZTA2OWM4ZmVhYTViYWI5YjI4NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyMDIxZWVkZmUwODNiZDdjMjUzYjFhMDUwZjE4MmZkODhiNzU2ZjE4ZGRmYzU4NWNkNDVlMzAwYmY1MDViN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5MDAxOTdhZDAxNmI5OTUzNTkxMDRjMzYxNDExOTcxM2Q1OWI5ODQ1NjEyY2ZlMTVjMWY3ZWUzYTM3YjAyNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3NzIzYWVlMjk3YmJiZWI5NDk0MWQzZTczZjk5ZTM3N2RjNDZkMDY0NjVmNGQ0MjkzODNkZTZiNTE5ODVkMWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_88decb46e0ae402b86c7368818ad8eb9",
+      "statement": "The mission publishes GF_MapSeed from the contract or a generated seed, calls TerrainService.build, and waits for GF_TerrainReady with a 35-second cap before continuing.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L326-L347",
+          "version": "repo-lines-v1:sha256:4b39a2ade98016a04e432d5b66d114f284f0ec236f45c21a54d46c2c06515500:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxMjdkN2JmZWU4MjAzYzQxY2Q4YWM4NDlmNzI5YjZmZjc4OWI0YTI4OWVhZGZlYzMxNjk3NzA2ZjYwMDQ0M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NTQ2MGMxODUwM2MxMGQyYjlmOTVhMWZmNjRjNjAzNjcxODFlZTYxYzFkNThkYzhlYTNhOTNkNmY0NjQwYzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3NWQ3MjFkYTk0NTRkZWY2NDM2MzhiZDNmOWJkYTNmNzViY2Q2MWRlN2ZiZDhiOTFiNTM1YzUzNWY1OTE5YTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1Nzc5MDcyMmQ5NmI3ZDJjMjA1OWY1ZDRiZWI5ZmE1NWE2MzEyZDBmYTdjYjgwZGU2ZWE4ZGI5NGEzZmI4OTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c76e4421679542eb8c26f3cb74f6b276",
+      "statement": "Anchors resolve in three tiers: legacy compact points, then terrain-analysis GF_AnchorLZ/GF_AnchorObjective, then battlefield plan nodes, which also publish GF_BFObjectiveX/Z.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L391-L416",
+          "version": "repo-lines-v1:sha256:0c30d70ccad3d859b40d730bfe6c81e82d0081309a16c587439a094f4eb805d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlMmYzZWJjYjQyZThhMTM3NGQyMGQ0ODBmNTI4YTVkMWJmZDhkNjM5NDE1ZjUzZjBiM2FjMTFhNzA1NWYwNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwN2IwNzYwMjRlNWQ1MzU3M2ZhM2ZkMDlmYzQ4MThlZmNmMDI4YmY4ODQ5ZTYyYzQzYTk3YzlhNmM1YjRhMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4MWNiZDU1OWJmZjkwYTMyZDU5MWJmMWExZDRhY2RjZWRjZDhhYTc2MGFlNWYwNGE1Mjg1YmI4ZDViZmQ3ZjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d276e00319b49438f5ba6c1169c7bb5",
+      "statement": "MissionServerInit runs before arrivals, holds players at Y=4200 until terrain is ready, then lands them on raycast terrain; its timeouts are 40s arrival, 3.5s stream, 3s ground settle, and 6s character wait.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/MissionServer/MissionServerInit.luau#L1-L20",
+          "version": "repo-lines-v1:sha256:ce6f22c984bc0e64a42af07ac0356b28a50c67bd0e6d2a644b47f5f61e5492be:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3M2QzMTRiN2IwMzk3YTdmMzA4ZTMyZDA3NGU2MzkwNTY5YTg3OGViMDk0NjhkYzc5NjcxM2U5MmQ5OGE2NGQifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/MissionServer/MissionServerInit.luau#L39-L46",
+          "version": "repo-lines-v1:sha256:792f67edb5859660680af7f0ab42647be3083beb68034b4762f6f7f144d6edf5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZiOGU0YTBjYjNkYzg2NDFiOWYxZjAwZTRjOWFhODZmZmFiNzNjN2Q0ZTU0ZTMzYmQyMmUzMWM4YWY4MzVlZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTlmNGZhZjg0YWFmNmYzOThhYTZmMmI4NGVlZDQzZDU2OTkwYjg5YWMyODY4Mzc2ZmVkMTIwMWExMTIwNDYzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2EyN2NmMWMwMTA3ZjMzMjkzNWRhYThlZGQ5OTdjZmNlYjg2MWY3ZTZiMWQ5ZDQ1ZmY5NzA2MmFlZmMzMzQ3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjRlZjlkOWM3NzM2MTc2NDI5ZjQyMDMyNTQyMGUxZDI3M2VmNTE2MmQxNDE4NzRkYWM0ZjZkZTMwZGVkNjYwYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f97cdfe4285402aaf8e85f838c750b4",
+      "statement": "Arrival state is machine-readable through GF_ArrivalState, GF_ArrivalReason, and held/positioning/released count attributes.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/MissionServer/MissionServerInit.luau#L82-L108",
+          "version": "repo-lines-v1:sha256:f6ef8e69a49dafcb50ef2955fee030382e428dc7a2f70edf5a04fc03b2d33dfc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlODg2NGRjODM1ZTY2ZDBkNTFlYzNkZmFiMThiMDM0Mzk1ZjgwMmQ5NTQ2ZWIzM2UzOTllMTM1NjY5ZjU1OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YzUwN2ExNDgyNGYwYjkxN2M3Y2U0ZDRmNTU3NDM1MDg4M2YyYWQzMWE1NGI5Y2JmODAyY2VkOWRlZTY4ZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkNjM3ZjVjYWU3MjA4MjkzY2U4YzI0MWM1YWVhZjdjZDQ4YzRlYjQ2NWI0ZTBmNTgxOTZhMmUyOThmMjM4ZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyNDVhM2ZiYWI5ZTU4MzUzZmU4YWZiMGNhODE4OWViY2I4YTBiMTY1MTkwYzk4MTBhMmMxMWY5Zjg2MDZhMDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aea4e2a0d81e453cb91cd5f04d054c81",
+      "statement": "When no deploy contract exists, the direct-run path lands every player on raycast-verified ground at the real LZ after terrain is ready, rather than leaving them at the default spawn.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L428-L450",
+          "version": "repo-lines-v1:sha256:b0caecc0c0015723044bb2909da0f4f4a4364cfe6edab2ece7ce8e1579e30fbd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5OTVjYTIwNTViYjU2MjU4MjcxOGFmNWFkZjBkMmRmZmY3Zjk2NWI3NWMzNjgzYmNlNTliOTdhYmMyMTMwNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MmNlNTVhYmM5ZTQ2NDM4NTdjNmFkMDYzYzQzZDViN2VhYjQ3ODRmNDhkMjgxNDVmNDY0ZWExNDc4M2EwY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MjRmYjMxNjcxNTRjNDA4OTUxYzk5MThiMzdkZWNiMDgyMmMwMjk1ZWRlOWMzZDk0ZGI4YjkyYzllZmNhMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3N2RhNjhmMTQ5M2ZmNjZhYTViZjE1YTJmMmMwOTk0ZDZmYzBhYWI1MDFhMTg5NmMyODhhZjk5YWMyNDkwZjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b7208edfa78f4a2a81a0f87875b0fdae",
+      "statement": "Objective setup and EncounterDirector.beginMission are contract-gated, and extraction pressure starts only after ExtractionService.isCalled() returns true.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L476-L502",
+          "version": "repo-lines-v1:sha256:b5af0a779a545d3752dd71ad6cc73431c5463feb37c39100a9b228f3d4462e40:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3OWUzYThjNjg2MGMyZjgxNDFjYjI2NjZiNmFmYmY1YTBkYzE4OTAwODVmYWVmYWRiMDAwMTRjNTJkMTIwNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiN2MwNWY3NThiNmZmZTIzZThjYzFhNjM2MWFhZmEyNGFhYjcyMTIxZTgyMWNkZGZkMWFkMGU4MGQ3NTUwM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiZDcxZWMyNDZlMzA5NGVkNTM5NWNjZmNiZDk0NGViNjM1NzhlY2RmYWM3NGJmOTBkOGNiM2M4ZWE2N2MyMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0Yzk5MGMyYjk5YmQ5N2IxNTJjZjlmZWE4ZmM1ZTgxMjhjM2JmZDUwYzM4ZTAxMmY3OGEzYmRmMGVkMDQzMzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_abb7b50f8a1c475da695a43af13414a2",
+      "statement": "A 15-minute mission timer is published as guidance through GF_MissionTimerDuration and a per-second GF_MissionTimer, not enforced as a fail condition.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L212-L222",
+          "version": "repo-lines-v1:sha256:8a5fdabcc46fd4f19d8a538c56ab328734f6d64590dc1158555c8bc5762f6fd1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YWY2MzdhODJkOTk5NTM2N2I5NjEyNzhjMGMwMDAxZWM1ZGNlNjQ3MGNjZTMwZDczODNkNmUzNmMzNWU2MTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NDQ4NjdiMTA0YzVlNDI5M2NhZTRlMjE3MjFmZTUzMWNkYjk1NmYwMjliMzZkYzMwODJkYTk3MWRhZDc3ODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMzBkZmZjNmM0NDNjOGRiNjE1NWEyZmZkMjYyNTUzYmQxZTZjY2JkZDdiMDkwNDQ4YTJkMmJkM2JhNzY5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxNjBkOGYwZmE4M2RkODZmMGY2NzQxNWRlMzlhMzc4MmQyMmJhZjAzOGVjZGU3ZDFmZThjNzUzMzEzYWM1NDgifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

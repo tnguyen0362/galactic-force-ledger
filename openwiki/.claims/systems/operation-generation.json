@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e6218010081d0995ff2b71cd7c303f63734c314ae4ef9764f27d3be3d85b2d06",
+  "claims": [
+    {
+      "id": "claim_8e6094e6b4d64d9e94b173ab7360a039",
+      "statement": "OperationService is an orchestration layer that reuses GeographyService, MissionSites, EncounterDirector, ExtractionService, and ObjectiveService mechanics instead of rewriting combat, AI, extraction, or rewards.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L1-L20",
+          "version": "repo-lines-v1:sha256:03941487b84e1913d69203e68fdd6882d69c89624865f5eeb9cab7f29330300f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MGRjODg2NTVhMDE4ZDg5M2EwYmIwZjcyZGE3MWY4YmI0ZjM3YTAyOTcyOGUyMWY4NjJmZWI2YWM3Yzk0ZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiMTc2MGJiOTliMTI3ZGNkZDdkOGU3MzJhMDIxOTNjZDBiZjJkM2Y1YTUwNDgzYzhjYjg2Yjg3YjdmMzMxN2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf7a742a1232434eb9ab7a52b34da3de",
+      "statement": "An OperationDefinition is a versioned seed-reproducible manifest carrying operation id, seed, generator version, geography id, family/variant/template, difficulty, deployment and extraction regions, primary objective, objective nodes, time limit, and circumstance.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L70-L101",
+          "version": "repo-lines-v1:sha256:7d070ba692fd77926f9a13ddbe1cb61d000f3727c034e02937b2ed30f2e89189:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmZjdiNDAwMTcwZWMzMjg4MTljMTI5YzE0YWZmMDc0ZGI0MWM3YzU5MDM2NTA5ZWEzZWI0NDc4MzFjYzViOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZWEwOGFjY2U2ZjBiMDJjZjA2NjQwZWM1NjIwZmFiNWIzOWFjY2JkMjc5NzJmNjc1MTU0Y2YxOGZmMjQzNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNWUwNTY0ZmFkM2Y0NWM0MzBmMjg5NGE5NjYzMDIxMmU2OTJmODlkNDg1MjQyYTVjZGU0MDk3NmU1YjRhMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNWZlODUzYjZlYTQyODdhMmMxNjIzMDQwODgxNmM1MzcwODJjZTg4YWRjZWI1NjExZGIxYjA1ZjM4MDI5YWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d9e39aed510548749d4254ad649766a3",
+      "statement": "Objective nodes declare a mechanic from capture/destroy/disable/recover/defend/eliminate/locate/restore, a site type, AND and OR-of-AND prerequisites, optionality, one of five explicit states, and consequence events.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L60-L76",
+          "version": "repo-lines-v1:sha256:33a547754aa6eda284e8a4cb94ada4eff9ba807c4ef3664798f165c2ef9c7c70:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2YmIwNTZkNjVlYzkwZjZhN2NhNjMyNjZlM2UwMzkxNDg3NTFjMjdhMjFjMmY0ZDliZjU2NGQ4ZTAwMTk3MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZDQyOWM2NjIzNmYzMWQ5YWVmZDM2NzIzODc0NzMzODJlYTlhODk0MDBhOWExYmMzMDRlODhlNjZhMThiNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmNjRmMWQzZjE4NDRiMmJjNGY5NDI0ZmNiOTExY2JiN2JjYjcyYWFlNzRkODZkMTBkOWQ0NzUwOWY1ODAzODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MGVkZTk2Njc3Njk3OTE3ZDliNTNhN2Y4NWVhOTA3NjJiNTc5OWU0OWY4ZjVlNzk3YjUxZjdhNmY5MmFmMTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6fa241e3c0c4f339f60fdcf5375bd19",
+      "statement": "validateGraph rejects duplicate ids and missing prerequisites and detects cycles with iterative white/gray/black DFS, which avoids false positives on diamond dependencies and guards graph depth.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L135-L190",
+          "version": "repo-lines-v1:sha256:0f1fe15a921f73aba73b3fd41e55442e5b689e68354d36117b5d3f75b8c18fdf:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjNGMxM2U0YmVjZmRlMWFiYmQ5Y2NmMWZmNGNkMjliYTA3ZTI1NWJhMzE0YjhiY2M5MTUzYjhkNjM2MDNiYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3ZDVhOGRiMzBkYTZiYjdlZDM4YmZhMTM2ZjMxNjFhYzA3OGFmYjhjZjRkYWM4NmM2NzA5OTQzZTVmYWMyYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzMGVlZjVjNDZlNzdkYzhhYTIyYTk0MWQxOWNiNTI0YWY3NjNlM2ZkYmIxZmRiMWYwNzUzMDk1Y2M1NzRlMTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_656e3e37c3274dba91d0a3da5b959a47",
+      "statement": "completeObjective is idempotent per objective id and operation id, refuses locked or already-completed nodes, publishes completion, fires consequences, unlocks newly satisfied dependents, and calls ObjectiveService.complete when the primary or all required nodes complete.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L641-L688",
+          "version": "repo-lines-v1:sha256:00449ac85df97e7f73b55e97224f3ef2a2d7f068509c95fb7a43176ed3f6098f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3MzIzNGIyMGE3ZDk3ZTU3ZTZlOTJlYWJjNDQ4YWZkMTdiZGU0NWIyNTA3OWE4MTI3MTE2NDE2ODkxMjE1M2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiN2FhZjgxMDZmMDJhNjA2MTNjN2MzY2M2YzY1MTNjZTY4MzU5NjQ3ZGIwMTFkNmYzYTdiMjkyYzhhNjkzMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMzBkZmZjNmM0NDNjOGRiNjE1NWEyZmZkMjYyNTUzYmQxZTZjY2JkZDdiMDkwNDQ4YTJkMmJkM2JhNzY5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ODhlZTE2NTc4NjBhMDJmZDY0MDEyNTA4ODc5NzkyYjRiNDYzMWNmNTYxM2I2YjcyZDZhNWNiOWIyZjI5MDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_13bb305171ac4b5f8ade93676416e54b",
+      "statement": "Consequence events publish workspace state (reinforcement cut, stronghold shield down, stronghold captured) rather than mutating enemy internals directly.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L631-L640",
+          "version": "repo-lines-v1:sha256:a79b7dea46ad68663906cea29eeb240f30a2484c1f3ebfab38a05bee554ad8f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzMTU1MTY4Njg1OWZmYWQ0ODY0YTdhZjFlNmQwYzNlZjUwNGZiMmQ1NzdhZWRiODhjYjY1ZjY0NmQ2NjJlNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhOTQ1NDhiZDk1MmRjMTM3YWUzY2M5ZWMxNzZiNjZiMWFiN2IxNzg4NGVkZWI2YjQ2MWE4ZTNkNzdlOGE0OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlY2M5NDMxYTg2MjdkZDc5MzQ0NjUwNzg0MzAzYjNlMjQ0OTcxMjgzM2VlY2MzMmFlZDhhOGNkNDlhZjI5YTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4dd4275cba0439c84a9a5ef9f93dc4f",
+      "statement": "activate validates the graph, debounces reactivation within 5 seconds, resets operation-scoped alarm state, builds sites oriented toward the deployment region, and assigns each node a deterministic sub-seed of operationSeed + index * 7919.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L845-L930",
+          "version": "repo-lines-v1:sha256:abc801bb161bdda18ebfa35a6d02ee31c219ab033f91712dee8c3b6379bb811a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NGU3MzA5OTg3NDNkZDU3NjdlNGIwYjU4NDhiZWUyNzMwMTgyYWI4NTZjYzEwODEzNDNjNzcxMTQ2YzYxNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExNzlkMGMyNGYwZWI0YzRhNzI2MWMyZThlYjU4ZDAwZTQ0ZjZjMmM5YTY3ZjgxY2Y1Y2Y4OGE4NDliYTMwNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkZTkxMTUxNjBjMjU2ODQyYzlkNTk4MTgzODQ5ODY4ZjVkZjVkZWYyNzE3YmJkOGEzMmYxNjE4MDVhNjAxYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZGM2OGFlN2EwNzdlNmMyNDM4MjZjODcwMGY5YWNiY2Y1ZjNmMmNjNzZjZTIzZWY3Y2VkODU0YWU5MDQxMjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d257d31e17e44cea6b2e099b92321e6",
+      "statement": "Shield-generator prerequisites are physically coupled: dependent structures get GFShielded plus forcefield shells that drop when the generator is destroyed, so the damage pipeline enforces the causality.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L930-L1000",
+          "version": "repo-lines-v1:sha256:0b8e60af8845a92ce594d7e1876e5dba03cabdd67a4964f23bcd7c0979a2db40:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExNzlkMGMyNGYwZWI0YzRhNzI2MWMyZThlYjU4ZDAwZTQ0ZjZjMmM5YTY3ZjgxY2Y1Y2Y4OGE4NDliYTMwNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZDg1ZDRkZGRlZmM2OGUwYjg3NjBlZmY3MjM4MTI0NTVjMzMwNmZmNmVmYzlkYTc1ODFiMmMyODMyNDgxNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmYTFkOTFkMzhmM2ZiMzNhOWExMmE2Y2VkMGFjYjBlZGE0OWJkMWQ4ODQ5OWUxOGRkZTllYTRkODBkOTU1MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5ZjQ4N2FjYzBjNTMwNTIyZmM0YjczNWM5M2JlMDhmYjcyNDFkN2EzNDRiZGJkMDQzYTI2YTA0YjlkZGZiZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_881e2e7a24704fa8acc99f1044f4788d",
+      "statement": "Six operational circumstances are weighted and difficulty-gated (fortified requires rank 3, standard weight halves at Hard+), and selection is deterministic from the operation seed.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L23-L57",
+          "version": "repo-lines-v1:sha256:72d390abf478a2a7f966ef33ffab1d9099c2d2c8cbd62e08c95301bc77ecff61:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzY2NiMDU5NDIyN2QwOGIzN2FhYWZhZDgwMjViMjRmZGQ1OTc1ZTAxZWYzMGE3Njc3MTlhZGZlZTE4N2Q1NjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZTJhM2NhYmFkNTlkMjJjM2MyOWNiZmQ5YTFlYjFhYmFlMGY4YzcwZTUwZGQ0Njg1MzA0MTZjOTk4ZGYzOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkMjlmNGJhNzY5NWVhNThhZTg3ZTYzZTk5Nzg0YzllOGRlZjBmZjg3YTk3MzEyOTEwNzg2ZGIzYmY2YmEzMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkODA3M2I3NzMwMjU3ZjJmMGUzYjdiZmM2MmE3ZjJjMzQ1NTc4ZDE1M2MyZGZjNzMwMmE4OTg1ZDllOGE0MGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_93cf93fb3ed0454b9147473499c3d9fb",
+      "statement": "Fifteen mission templates are mapped explicitly into the five families Sabotage, Recovery, Defense, Elimination, and Conquest.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L1310-L1326",
+          "version": "repo-lines-v1:sha256:fa406c004cfd94b1a0e53ce8f5c28374c33698081f585adcea7788771bdcd4f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MGRjNjAyNjIzZDUyZWI2YzRlNDgzOTUzZjkwYmQ3NThkMjkzNjAzZjE1ODBkNjQ2NzE3YWU3NmZkMjBiMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMGZlYWQzODJmMzVkZWU4NjRlZmNjNDE0MWI4ZWM5YWY1YmUyZDk5M2JmOTg2MmEyNjkzYzdmMzRlOTJkNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2MGFkZGYyMjYxMTNkZjU0M2VkYjY1OTMzMDgwNDMxNDNmMDYzYmQyMTVmNTU5NjBkMjYxZWYyMjliYjBmMjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ea4b2a9a211431992b8ba251184711f",
+      "statement": "OperationFamilies.frame builds one shared spatial skeleton with edge deployment preferring concealment, primary placement in a 2400-4200 stud band, family-aware tactical fit, and extraction off the primary axis.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationFamilies.luau#L1-L60",
+          "version": "repo-lines-v1:sha256:e86ff77c12950400c0a48716169d36ac07a305754a097c13adb96d4d44104169:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZTk1ODYwYzJkMDkxZTZiZTA2NmI0OWUyNWY5NjRkYjBkNjc4MGNjNjU1MTMzNjRhZGUzNTgyMTUwNmZkYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhODg2NjgzYWQyYTczNTY0ZWYzNzQ1ODI3OTQ1ZjVlMGFiYjEzZDA1ZTk0YmI5ODIxNmJkY2FhYmE1YjE1MjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cccdb82e345f4381b4a110b5b1362ead",
+      "statement": "Generation requires terrain analysis with at least 8 sites, routes CONQUEST_DOMINION through the validated reference generator, and dispatches other templates through family generators before enforcing footprint-aware site spacing.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/OperationService.luau#L1348-L1405",
+          "version": "repo-lines-v1:sha256:c6f4be50cbbead6b981c493f387482f291d540189af152f666bcbd31c4a0047c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlYTBjNjI0OWI4OThmYzZmMWY5N2ZhNDUxYWY5ZjhhM2UxMjUzYmJjOWY3ZjhiYTViMzQ3NzJkOGM2ZjcwNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2ZGE5NDdkZjYzMmY1N2FhMzQ1MDI0NjdjYjMwYzk2NTY5YzIzNzQxNjMwNGYyNDc2MjA0NTQ4MmY2YjViNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3OWNjY2E2MzM1ODE5MGNlM2U1ZmRhODc4ZDI4MGZjZmQ0YTNiNzE1YjE4NDcwMWI3OWM2YmUxMDk5YTRhYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwZmEwOTQ2MzY4M2E3YzliNzc2ZTE3ZWJiYjNhMjAzYTM1MmY2MjUwNjQ4NTU3MTEyZTE1ODFkNWU5OTA4YTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e28b6f56ddff4ba6bd1e25e40b622366",
+      "statement": "MissionSites is a physical blockout library grounded from live terrain probes, with builders for stronghold, shield generator, comms relay, supply cache, extraction pad, and artillery, and it errors on unknown site types.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/MissionSites.luau#L1-L10",
+          "version": "repo-lines-v1:sha256:7442e86ed2893dfdd8afcb422a27d4126ad7b3ae89f1e4124fe5c5184c7994b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjZWUyYmVhMDNiMzMyYzc4OGVkOWE1MjI5ZjM1NTAzMzZkYWUyY2VhMGZhNDIwODk4ZjI1N2ZkNDJmNzc2MzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjZjE3MWQ5ZjI0N2M3NzY3Nzk0ZTk5OWJmMzU1ZmZmODJiYTZiMmQxMzc2NTU1ZmYxM2M1MTk3ZWM3ZmM0YmUifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/MissionSites.luau#L947-L960",
+          "version": "repo-lines-v1:sha256:8cae9abfc6fce68a48c903dca70181a48c2c75805df66affdee9f962e05aa321:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NjExNWM3YmRkZmRmMWMwMDEzZGJlMjk1MzM5NmVjNzk2NDRjOWY1ZTZiOGNkZmRiMjAyYTM5ZjFmY2RlODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwZGE3NTgwZjNmMTNmODVmMGIwZDM3ZWYyOGMyYjEwODNmNzdkNTI0N2YxMjc0NmJlNGJiYzdjMWYxNWFkYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NThlN2E3OTgxOGY3YjIzZWNjNWE5ZjI5ZGIyYzdjODlhZmJjMGE4M2ExNzhmNjc4ZWYzYWVlYzdhM2NiMjUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

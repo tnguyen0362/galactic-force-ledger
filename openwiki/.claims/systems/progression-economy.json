@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c941fa15c1b67e65a05849ce4dafa7bd343fdc73329ea4e9faae2be504393f70",
+  "claims": [
+    {
+      "id": "claim_69050bac6e0e40a9bf74274931a22d61",
+      "statement": "ProfileService defines a versioned profile schema with progression, ownership, equipment, UID-keyed augment inventory, economy history, settings, and revision/lease concurrency fields, and repairs loaded documents against defaults.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ProfileService.luau#L1-L10",
+          "version": "repo-lines-v1:sha256:a8aae9bb10e1fbd549def0e4ef4da562c4c61b14c2c005036827bd2a7a541a50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMzI2ZGFjYzFmZWE5NmQzMDIxOGYwMDhkYTVmNWE5NDhmZTA5OGI5MDFjYmNjMThlZWNhNGUzN2Y1Y2ExOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2N2M5ODE5NzQwN2EzYTZkNjU3ZmFlYmU3ODVlNDg2YjczODRlNjFmNzAxNDY5NTVjZDA5ZjJhNmY2ZGIxZTMifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ProfileService.luau#L22-L90",
+          "version": "repo-lines-v1:sha256:f0a1cba6bf27c962678b4c952aab59a299e4cb93fc1ccfd5f0ffeeb52a53637f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkNjlmNjY5ODVlMDczNGFjN2U3OTg2YThkOTM1NDg5ZTkzZjE1Y2RjYjc4ZjIzNzNjOTZlM2IwYzhjZDM1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlNzE4MTQ4NDVjN2YxZWI2YjU2OGFhYWU0MmZiZGVhYzM0Mzc2ZjM1MTljM2JjMjMwNDQxZWRhYWVkYWMyYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlNzhiYWRjY2U3YTY0NzFmZDExOTRiMmE0ZDhkODRkY2M3NmU3YTk0NzA0YzRjNzkzZDIxNGIzZDZjNTg3ZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmYzJiMzI3MGU3ZWU2OTAwNThiNjc0ZDA2NTkxYmE3ZDgyZTllMDljMTQxNjA5YzI3NzBhNDRmMjcwMjA2NTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_08fc1c697f5a4b57936d743c4415cb8e",
+      "statement": "sanitizeLoadout refuses to equip unowned gear, degrading corrupt or legacy documents to the free starter loadout instead of failing the load.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ProfileService.luau#L104-L130",
+          "version": "repo-lines-v1:sha256:b6f5d5e2300a7098c926835629a6e1fada2b89466d1180470d2b44c3e181a4f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMmM1MWUyNGNiNzBmZTg1MTA2MTk2OGIwYmFjNWNlYzlhOGJhMWYyMzc3YWNlYjM1ZDU3OGQ5MmViNjQ3NTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0YWZmNjNhNWYxNjE2ODIzNDA3YWQ2YWM1ZWVjYmY4MTA1MjNkMDQ0ZjUzMjZiODA5NDBkOTkzZWRlMDI4NTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyMWFhNGNhMDEwNTQwNzc0OTdmMTE2NmJkZmQ2MzYwNzhjMTExNDY0NTc5Y2JjYjlmY2JiZGJlOTQ5ZmUyYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxZmEwMTdiNmI2YmEyYTY3MTIwZTE4NThhMjBkNGI0NjRiMDIwMjZkN2JlMmFkMzE0ZDhkMGMzOTI0YTkxMWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_865b9579a2a745f3b8bb70cb8e84da0d",
+      "statement": "If DataStore acquisition fails, profiles run session-only in memory and boot warns that they will not persist.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ProfileService.luau#L520-L535",
+          "version": "repo-lines-v1:sha256:16c50a60222646acc28942b458a33dfdf531a51b7020abc64ddf9f13b027caee:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NDgwODQ3NzJhNWNiY2Q1YzkxODMxZjUyNmY4NmFiMTc4ZGNmZGIwNDEwOWYyNzI0MTQ5ZTk0OTJlNWRlZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNGYzMmQyODZiN2Q5MTIzOGYwZDNlZjliM2YyMTMzOGJkYjk0NDM0MDNhZDkxYjE1OWM2NWUwODk3MWY1YzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5Mzc5ZTU5YWU4N2YwMzkyNDdjOTgzMGU2ZWM0OTc5ZGNmMWMzZDRiMDhkNjEyZDRmZDEzYWNmZDM3OTg1ODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0YjU0MmNmNjMyYjYzN2E2YjgwOWY5MDk1ZDY2ZmVhOTczMmI3ZGIyNzMyYjFhMWI2MDcyODA1YjJkZTRjZDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6ce835751b5345d089f10f71c36e983b",
+      "statement": "Profile saves use a revision plus session-lease token and abort the UpdateAsync write when a newer revision belongs to a different session, preventing teleport-handoff overwrite; retries use three jittered exponential backoffs and publish save-failure attributes.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ProfileService.luau#L633-L700",
+          "version": "repo-lines-v1:sha256:6ca43cefab0ac91675c6922e4f1562f1fb2f61908efa6031a1a9b94dbb48c672:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZDk5MWM4NDM2MWI2MjNlZjdkZTI3MGY5M2I4ZDc4NDllODg1ZDY4MTIzNTAyZTBkNDIyOGFiMzAwMDZkMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NDQ2MzEyODVhMjAyMGMxYmU5NTNjNzIyZjA3ZDViZmE4ODI3YjZjOGU1MDM2Y2ExY2Q2NWEzYzAwMmRhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzNjIzOWE1ZGNiYTMwMzU1ZGE0ZTExZTY5ZGM2NzhhMzZkNmZhZDE1ZDVlOTFmYTVmNDZhNjQ2Mzc0OGU3ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1YmY3MmRiNjFjZDczOWU5ZWM2ZGZiMzZkOTlkNjcyZDI5NTAwMTMwZTgxYzVmZDRmYWVkZTc2MWNiNDgxNDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0415b9243b844d018c062d20b2165429",
+      "statement": "Every persistent economic mutation routes through EconomyTransactionService.apply, which validates schema, enforces idempotency, journals transactions in a bounded per-profile ring, and never trusts client-supplied amounts.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EconomyTransactionService.luau#L1-L40",
+          "version": "repo-lines-v1:sha256:d8492e472416d35e19954ec4e79d2007662c3266f7a7acc52f0d5b9fd848bac3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZWJjMzM0MmFjOTVmMjAzYjk4OWE4ZWE1OTc0MTExMmY2OGI4NzRmYTc4MWVhOWIxZGI0NTNjY2E0ZmZiMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiZmVhZGUzMDFhOGZlMzdhY2ZhMDRmZWE3NzFmMDkwZDliMGExNDZmOGQwM2M5Y2QzNDQxOTU2MjY3YmE2MDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_be4f0b4e46ea4c099d3eb5dd52e834d7",
+      "statement": "Idempotency keys are family-specific, including settle:<missionId> for mission settlement, cache:<inventoryUid> for cache opening, and receipt ids for premium grants.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EconomyTransactionService.luau#L10-L30",
+          "version": "repo-lines-v1:sha256:0fa6f68bd0b9031f99419d9f2ad74d78039581c7c3e622af51b3a7f22c4af2bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYmJhNWUzZWIxMDg4NWYwZGU0ZWYzMjM2MzU0MjVhMDMwM2Y4NDM2MzE2MjVhYzJlNzQwZjIxNzllMDc3ODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZWJiODE5MDliYmFhZWE3MDM2NzY3MGQ5ZWVlNTA3MDZjY2RkMDk2NjI4YTFmYTY0ZDNiMWUzYmNkMWY5NzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyM2U3NTE1Nzk3YWY5NDAwODkyZTQzZTI0ODQxODUwZmM1Nzk0ZTIwYzZlMmQ0Zjk0ZTAwMDkyYzAyZDVlZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjNmU4MjdhM2M3MGQ1OTYzNWM4NTQ2YjBmMDc5OWY3ODU2NzM4MjRiZTY4ODY4YzY0Y2RhZjE1ODBhNTQ3ODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8bf99d9aad2e4e199def406c20c8af29",
+      "statement": "ArmoryService is the only writer of ownedWeapons, selectedLoadout, and selectedClass, and its purchases are idempotent through ownership checks.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ArmoryService.luau#L1-L10",
+          "version": "repo-lines-v1:sha256:e1bf4e996a3f8db424186c8c9d0f16c7906b3da7adfb5003644919907dc716f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1Y2E5OTkwZjFmYjQ5ZjczYzBlMDJiYzdhNjNhNGIyZjJmZTgwZDExOTFjZWYyYTI4OWZiYzNmOGFkMTUwYzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhOGY1ZmRkYmQxZGYxY2YxMzY3OGNhMTZhYTE2NzFjNjJmOWQ1Zjk5MTdiMTkwZDFlYWE1ODM3OGI1MTIzMDkifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ArmoryService.luau#L231-L260",
+          "version": "repo-lines-v1:sha256:ef26ac6312d30e1763ac123e3cffcf9c751b8baaf25c8d8b86173090e9acfb5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxOGNhYzhkMDE0YmM3MDBjODcxZTU0MDdhYzY3YjE4YjRjNTBkYTYyZWRkMTQ2MzQ3MDJmZmJlMWJiMzRkMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YjZjNjU4OWRiZjI3MDkxNTI4ZmMyMTNlYTNhM2M2YmVmNmYzNzBmNjQ1ZTdkNzc3ZTMyMTAwMzYxYzc2NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzYyMzA0NjQ0NmFkNDM1NzNjODBkODlhMDg2Y2IzOWQ3NzcxNzAwODRlZjVhMGE3ZGU0MjA1M2YzOGNmOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxMzQ0NGI4MDJiZGFjZGI5NmQ4Y2I1MTVkNDc5NjM5OGJlNDhhZDZkMjZiZTUzYzVhMjRiMzM3MDljMWUyOWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e81dab7eebbf4c30b7538b22b8ce6ccb",
+      "statement": "Augments are server-authoritative UID-keyed instances rather than catalog ids, which supports duplicates, rerolls, dismantle/fusion protection, and persisted trait rolls, and effect keys outside the allowlist are dropped.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/AugmentService.luau#L1-L20",
+          "version": "repo-lines-v1:sha256:90aff010c015db7529188c6c1367d10e6a2721dbbb4c2082c365bace6fc69f66:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYjM1OGI5MGQwODlmNDA1YWM3OWZhNzcwMDZjYmRiNWE2ZTIyODFiMzIyOTc5MGRiNDJiYzliZGQ0Y2YxNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYzA4NjA1NWY4NzdmOTcxZjU5NDQ3Y2FjMGNhYzk4ZTFiMzVhMGFmOTM3MDBjZWY1OGFmYmUyMGFmMWU4Y2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiYjJhZjQyMDBlN2VkNGIxOTljMmJkYTU0MDZkZjFlNDRiYjA1MWVmYTlkMzZmNGYzNjMxMGRjNGVmYzQwMDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a2e99bbfcda42a99699bc461a929238",
+      "statement": "Each cache is claimed once, yields independent augment instances, and uses a dedicated Random seeded from server-clock entropy rather than the shared global stream.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/CacheService.luau#L1-L25",
+          "version": "repo-lines-v1:sha256:d29d2d59c6ae34dab0fb25daf0a5542df93223c912c2d49e654320ccab78bbd6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYjM1OGI5MGQwODlmNDA1YWM3OWZhNzcwMDZjYmRiNWE2ZTIyODFiMzIyOTc5MGRiNDJiYzliZGQ0Y2YxNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3Y2E3NWI5YzNjMjA3NjVjOWEyYzNkNDY4Y2RhNTYyNmE1ODMxZDQyOTcwZTEyYTBlZGIzNmUyNzE1NmZiMzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4ODlmNWZlYmQyYWYyMzFiNmJiM2VlMmU4MmE4OTM4ZDdiMDk3ODFmOTI5YTY3YjdiYTA5Y2E0YTQxMTA5MmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_03c5100a56f446188d89b6d7ff8f2a2f",
+      "statement": "Requisitions grant catalog access rather than items, open tiers by credits spent inside the requisition, and share ownership tables with the armory so a purchase is never charged twice.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/RequisitionService.luau#L1-L10",
+          "version": "repo-lines-v1:sha256:6fedf2a697aa83f88546527266e1135ec97b4388bdc50172a1e357f24200e495:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhYTM1MWY0NTcyYmY3ZDA0YTI5OTdlNGQyZTE4MTMwODRlMzlhY2UwODZjODBkMDc1MDdjNmI3YjI3NzBhOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1MTEzMTE4MDA2MjBkNjJhNGVjNzI3N2JlYTU5NzczNzdlODVlOGYxOTMzZmFjNWM1NzQ3NTI1NGY2MDJjMTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9089120127d84b2d8224c8202c2eebf6",
+      "statement": "Monetization is reachable only through MarketplaceService.ProcessReceipt, validates player/product/purchase fields, requires non-random approved-convenience products, dedups by purchase id, and refuses placeholder products outside test mode.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/MonetizationService.luau#L1-L10",
+          "version": "repo-lines-v1:sha256:8c94aba0b702964622a0fb7496e01cec6550f8b5e9235b06c6a33fe05ccd6943:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNjMzZDQwMGZjMDg3OWVmNGVmODUzOGU0YTZkNzVhYTYyZDdlMTVmYzI2ZjE5NjkwNGJmOGM0MDllNWMyODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyODMyNjA1ZDdmZTcyNTgzOGJlNGNlODE2ZjJhNTBkMDI3OTllYmQ5NGEyM2I3MTY2NGY2NmNkMGRjY2Q0NzYifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/MonetizationService.luau#L120-L170",
+          "version": "repo-lines-v1:sha256:389a573ba9f9ca8cf10a14601471ae570345008980a919716efbe3785941b9bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MjZkNzIxOWE5YzIzNjIxZWZlYzA3Mzc2MWE3Y2VhOWY2NmQxN2ZiNDlmZmVmZDhjZTJhN2NkOTQ2NzBjYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiOGI3NTJkMzY0ZjM1ZTFjNGUzNTUzYWM5NjUwZWEyY2UwNmNjNjU2MGNkMDYxMmJlYjgyYWM2NzM4NjY4MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0OGRjODIwYWJlOGM1ZTRkMGRjMGVhYmRhNjY2NTQxMjY5ZTBlMWVhMDkxMDY1YzBlNDEzZjc1YzJiN2JhYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0YTFkOTY5NTEwZWFlZDU0NmNiMzE3MWYyN2NkZTQ3NGE0NTg0YTljOWJjNWFlNTQzNDE1Y2NlMDM5ZGY5YmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f0b2bd51f9d944aca11c00c966b821b8",
+      "statement": "A server-only processTestReceipt path exercises validation, granting, and idempotency without a real platform charge, and the ProcessReceipt callback is installed explicitly at start.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/MonetizationService.luau#L200-L225",
+          "version": "repo-lines-v1:sha256:f028dba7e6164d41df7fb7b08a99c72d14bee76968d36a515e2d08890620c064:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZjZjMjFkNTY1NjkwNWI2OTMyYmE1MTQ5ZDJmMDM2YTY4NDA0MTQzYmI4YjNkNjA1NTcxMTI5ZDcwOTIyYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MWJhZmQzYWRiOWJkZWNlZDUwYTI3NGY3ZDBhZGUxOWEwOTUxOGZkODZmMTVhYmYzZWMxMmM1MGExODZiNGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyZWM3YTI1NDQzZTYwZjQ2MmNlMWYxOTlmZjY5NDg0NjI2ODYwYmM3ZTMxN2M4NGVkNGE2ZGViNjgwNjgxMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0ZjZhMjkwYWY5ZGEzMDFmY2M2NDVmZWUzNjc5NTQwNDMyMjUwYWVkZmM1MWJmZTNjODA0ZmE4MjFiZjNkZTIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

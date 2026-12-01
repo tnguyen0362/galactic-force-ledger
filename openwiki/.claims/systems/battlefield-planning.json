@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:00e2b65c9ffc1789c55a006f66eadcbfa9387ea097a7d54228fd58b1dfa06bfa",
+  "claims": [
+    {
+      "id": "claim_5e47a453e41347a4937f7b1bf7b81822",
+      "statement": "BattlefieldService turns seed, template, and difficulty into a validated plan of sampler, grid, nodes, routes, installations, cover, encounter zones, and report, with no Instance creation.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/BattlefieldService.luau#L1-L5",
+          "version": "repo-lines-v1:sha256:0c81ca806145d400b87b778ae7a612f9f40046bb4d63fd0033910e118f846bea:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdiZjM0ZDgyMjY2MDEzZDNkYzgzMWIzNzM2NzhiNmI2YzE3MjBiOTQ5OTk5ZWIwY2ViODlhOTRiMDE2MmUwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ViNzAyNTc1OTNkYTA2ZjY4MmEzZGRkYTU0YTlkMjYwZDRmYzUxNGY2NDUyMzdmNWNhNzRiMDhmOGRhNjFhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2JiOGQ5ZjJhYjNmMzhhZGQ4YTIxMmZlNDQ3NjRiNjFhOTE3NTI5MzRlMjEzMmM0MWE1YWY1YjE3OWNlN2YzMSJ9"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/BattlefieldService.luau#L317-L330",
+          "version": "repo-lines-v1:sha256:42a7d5a6cb101da8b2870de84aaf364ab78cc00461fcbc29e1808ee3122ff61b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmVkYmNhMDBhZTRiZGNiYmM0MDMzODE3M2I1N2VlMWJlMTQ1MjEwMzI2ZTZhYjBlYTBlNWRiNWRhMDJlNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNGIwYWJjNWEyNTE4MGM5MGMwMzk4NzJhN2RiOThmZmM2Zjc1OTNjZmZjMDBmMGU1Mjk1Nzk1ODBkZmRkMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0YzI1MTE4OWU3Y2E0MzE3YWRmZjdkYjVkNDdiMGM5MDYzYzU1ZDNmYjk2MGEyYmNmNzMzNTZmYzkyNWM1MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3ZjJiN2JiNmVmYjdlMzI0NzljZDY1YTI4NzcxNjNlM2E5NjAwZGI4MjJiOGU2NzQ3Nzk2ZWViZDJjOWVkZjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_646bd9165065479ebd1f861f8955d9e6",
+      "statement": "The plan uses a 1664-stud extent, an 8-stud routing grid, a 30-degree maximum traversable slope, at most 8 seed attempts, and generator version 2.0-alpha.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/BattlefieldService.luau#L20-L38",
+          "version": "repo-lines-v1:sha256:843c689c37379221f964b6fc8308b6782622036bc94f10ec2177ee74ace645b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZGE4ZGQyMWVhNzllMDA1ZGU4MDA0NjQ0OTlmZDlkY2Q1NDFhODI0NGQwNmQxMjg5MmFjMDE3MWIwMGNhNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiZWM4NjJhYmU2NmU2ZjViNzBhZTE4NmMzZWVhOTZhM2NmMDY2ZmY3ZThhOWE4NmFhMWEyNzk2NzYwZTZiMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwOGIwMTkwMTA2YzIyNDlhMzE1NmQzZDlmZTA0NWYzNWM0NzkwY2IzMjA1OTJiNjAzMTFhYmUyMDViYjIwMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4OTMxOGY5ZTkwNTAzN2M2ZTdjMmRmYzJlYjE2MDlkMTQ3YmY4YTA3MzA5ODNjYWUzMjgyM2FmY2YzY2JiNWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f18d28969964e359da4e060d4e9b016",
+      "statement": "SeedStream derives independent tagged streams per subsystem from a master seed using a splitmix32 finalizer and bit32 arithmetic, avoiding Random.new and giving bit-for-bit reproducibility across Roblox and the standalone Luau CLI.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/SeedStream.luau#L1-L26",
+          "version": "repo-lines-v1:sha256:cd4825f1e1d798db3276528f9762ad057e4eba095286300a67d500a94c09e05f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYjVkM2NhN2UxNjdjOTRjMDM0ZTVlY2RlMmM5NDY5MWMzNjAxMTEwNmE3Y2NkNzY5YmRkMWJlNTZhMjUyYzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxOGU4NjAxNzFkYmI4MjJmYWMzOTY1ZjE3ODFiZDFkNjRiNTAzMDhmOGQxZjEyMTcxM2E5MmJiNWUwODljY2EifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/SeedStream.luau#L28-L75",
+          "version": "repo-lines-v1:sha256:61d2c15c636124c2bce8e64368145d6456cc2d38751882d451cae94b6ffb6ef3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1YzI5NzllOGVlMzg0NWVmYmVlOTA4MjBlNGM2NzFkNDMwYTBlMmI1NjgxM2I3MDIyMDUxNTYxMjRiY2QwYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMzE2Mjg5ZGEyMGFhYzRjMDZiZjMzZDZjMTYzZTkwN2Q5YjA3YTg4Y2QwYjBmYmRhYzIwYmZhNzFkMzNiNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmMTI3ODNkNmMxNWYzY2FkYTQ0NWMxZjc1OTFmMjFmOTgzODY5YWQwNDE2NDcyZGU1ZDk2MWMxNTQxMjRhNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1NDczMDA0ODVlYTg5OGI4NjVjZThmOGIzZWFmNjFlMTMyMjRiNTg3ZTk5ZjAyN2U3YjMyYjFjNDk4NTAyMWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_43e8bd0d5fc94b2eaa10580e56c677f9",
+      "statement": "Battlefield archetypes are data definitions carrying relief, warp, roughness, terrace, ridge parameters, validation envelopes, per-template selection weights, and flora/rock/wreck composition densities.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/Archetypes.luau#L1-L46",
+          "version": "repo-lines-v1:sha256:a48fda7b238195236dc6c2f9648a38eb3b056eba5518c4985b71a8ab9d64ad2c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MjRiZDQxZWM1OTNlM2ViMWZmMjRlZDk0ZDAzZWFhN2JlNDIwM2NmNzRmYzJjMDRjYTQ3ZDgzMmQxYjQzNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4Y2U0NWZhMDRjNTRmNmRkZjYzNTdhYjhjZDczMGUwNzZmYmIwZDRkOWE2MGI0OTAyY2RjNjQ1ZTI5ZTgzY2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b9e3b0f9b4914250b9323a7baa20bc50",
+      "statement": "MacroGeography composes a pure height sampler and macro-structure hints from Tokyo-style layered terms (macro, detail, ridge, feature) with no Instances or raycasts.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/MacroGeography.luau#L1-L10",
+          "version": "repo-lines-v1:sha256:9643986c6e7622553fb870ea7aabc794e87074f673221c0f5dc0de9cdb295491:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3ZjcwOTgwYzE1MGJjOWYxOTgzOTMxNTZlNGIwZTljNzI2MWVmYTBiZmIxYmE3ODVjNzg4MjM2NDFkYWEwMzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f5e2d7d4993544dab5aa1f978a5c9315",
+      "statement": "Mission topology anchors the primary to a dominant feature where possible, keeps the LZ 620-950 studs away on the outer band, requires the primary on the opposing half when unanchored, and places extraction 220-480 studs from the primary at least 35 degrees off the LZ-primary axis.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/BattlefieldService.luau#L75-L190",
+          "version": "repo-lines-v1:sha256:249aff10a38bcf8396af695e2d411f2a882a3e96e39355137e7d946247a8e525:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlZWE0YzI4ZTFmMGY0NzM3MDBjNzVmMWUxZDMzYTBjODAxOWMyN2VlMjFmMmQ4OTE3ZTZhYzU5MWRhYmI4N2ZkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3ZjhhY2ZlMDE0MzdlNTlhMGQ1N2Y2MzZiYmY3ZWFlYjIzZWRhNWRjMzNmZGQ4MjgyYmVjYjZmNDc1NDc5YTBhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMDc1Mzg0NDZmZTc5MDY5MmNlMzM3OTkxNmNmMDc0YTU2NTMwM2QxM2JiNjRmMDBlMGZkNDVjZTlhZjA0M2RmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxNTdmNDdhOThiZDI5MTQ2NWJhY2VhNTljNTBlMmQwN2ZjNmZlOGJiODA4N2Y5MjA5YmIwYWMyNWQ5MTRiMTgyIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6e506fcf8644b1a8e805f69393c55a7",
+      "statement": "Routing is A* over the sampled grid and must discover a redundant alternate route; routes are found over generated geography rather than manufactured by flattening.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/Topology.luau#L1-L5",
+          "version": "repo-lines-v1:sha256:d1938509b9f4a89f211cd2fc586f0c70242649cb25bc9cfb6330d803b03418d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzdiZjM0ZDgyMjY2MDEzZDNkYzgzMWIzNzM2NzhiNmI2YzE3MjBiOTQ5OTk5ZWIwY2ViODlhOTRiMDE2MmUwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ViNzAyNTc1OTNkYTA2ZjY4MmEzZGRkYTU0YTlkMjYwZDRmYzUxNGY2NDUyMzdmNWNhNzRiMDhmOGRhNjFhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODcxZjA2NjU2ZmNiZDFmNGUyYTQxZTcyYjY2ODhmNmM1NzExMzliZjZkYTQ4NzVmMmU2ZTEwZTEwMzY3MGQ2NSJ9"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/Topology.luau#L178-L200",
+          "version": "repo-lines-v1:sha256:b301722bf82bf873d636e5fce684d7646c38bb59bbe8576e98d7dd18b718f260:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZDk4Mjg0NTA0YWZhYTVhZjU5ZmNiZGE4ZDcxNjcyMWQ5YjcyM2U3Y2IyN2Q0ZWZjMjIxZGU1Yjc0N2ExMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0YjFhYjc0ZmM1M2E3YTg4MWI4NTdmOTllYTYwMjMyOTQyZGZlMzAwN2I1MzUxMjZlNTg2ZDFiZGM1NmQ5YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5MGJhYmE5ODYyMDExNTUyZmM5YzBiYzQ5MDExNjM3NjJlNmU3ZDE3MDc0NjI3NjkwMzdlMGJiNjNlYWM1YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlOTU2OTM5YjE0ZDA2NjFlMmQ0ODFiOTkyOTA1NWRjM2I2OWM3NTZjY2Q0ZTAxMmQ3OTcxZGEyZDk4Y2Q4ZTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9fdf78b7bce54d3f92996d80b82f435f",
+      "statement": "The primary installation template is chosen by mission template and a primary placement score at or below -100 hard-fails the seed, while optional outpost counts scale by difficulty from 2 to 4.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/BattlefieldService.luau#L193-L215",
+          "version": "repo-lines-v1:sha256:90ec37a5a01a1bbee89f6c66cbf5f169afc9aa1494386fe3219640e5ef83ee7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjM2NlMjNkMmI2YTliN2JmZjJkYWUxMzU2NDk3MDFlYWQ3NDQ5MTY2ZTZmMjQwMGIwMjJlY2RkZWUyOWJhZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZWFiMGJhYjZmODRmYTdmNDMyMzE1NDFhZjlmZmU3YjE5NDEzY2M5ZTgxNjExZDVlYjMwODU2ZmU0ZTlmZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3OTAxNGQ5NTEzMDViZjY3MTRkNGJhNDNmOGNkNWE3Y2QzYWMxODY0NmUzN2YwYmQyZjdiYzg2MmQ4YmFjODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkNzNhMWRmYjMzNDMwYTkxMzZhMDk2ZmZlYTQzMWU0Y2NkODQ4Y2QzMjliMDNhNzQ1NWNiMTFkYWE2M2E5OWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ea98271140644f2bbbb1d0ea22c4a92d",
+      "statement": "Small defensive positions (3-6) anchor near route waypoints, and after installation placement the generator flattens footprints plus LZ and extraction pads, then re-runs routing and extraction routing on the shaped field.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/BattlefieldService.luau#L239-L275",
+          "version": "repo-lines-v1:sha256:779ab53400b1451a0b0c1e2c32755a90e081af330f04227f2d2471b951a80082:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMzhlMWVkOWY0NWE5OTkyZTEzMzM3MzlmOGJhNWQ2ZWJjMjIzY2U2NzY3ZDhiNTEzNjZjNDkwNTgyMzg3MWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzYTcyMjM0MzFiYzY1NjZhMDAwZTYwOTIzZDcxZDQ5OWExY2NiZTRhNjg4NjUwZTAwN2JhZjk3MTA2YTdiYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3NjI1Y2VkYzVkNGFhZmU5Y2M4MWM5MDA3OTJjOWZmYTJhMGZhOTJhYWEwOGYwOTRlYjM4YWYzYmY1ZTBlMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3NjI3Y2FkMmNjYTVjMmQxY2FlOGU3ZjYxMTNjMjM3NTg2YWIxNmNkYzY4OTI1ODVlNGRhNjgwZmQwMzY0MjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_48d606de9014415c9cbb5fc9e208d144",
+      "statement": "Cover distribution samples a context density field that clusters near routes and objectives, keeps installation interiors clear, and targets a seed-varied count.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/Cover.luau#L1-L80",
+          "version": "repo-lines-v1:sha256:e5d09604c4b688ebdec67907ddf2ef19e99688a07b6d8feab0ade5587697a4f2:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxN2VlODRmYjc2MWYzNWE0MmQ0ZTdmZjY1ODEwNmJmOGUxZGQ0OTM0NDZiYjJjMjZmMjJmMzA0MzI4Y2U2OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2MTkyYTE1ZTEyOWUwYzE1MThjNGYyOWFhNTAwMTY2NzlkZTQ0ZWM4MmQyYTJjYmQ2NDE4NmI2NjU0ZTVhOGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aaf4dc85306a45d8b6a1e3edd3f332cf",
+      "statement": "The battlefield generator exports encounter zones as data and never spawns actors, leaving EncounterDirector as the sole spawn authority.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/EncounterZones.luau#L1-L22",
+          "version": "repo-lines-v1:sha256:b91cd06b5d50c2b581cf8fab2952fb3e070ee499a78f056541cea0feaec6cad2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3N2JkYTJjOWM3NDNjMTk5ZWQ2MGQyYTNlNGI1ZGE3ZjU0ZWM4MTUyZjg5ZTUzYjk4ZDI5Njc5NzZjMmUyMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2MjRiNTc4NDVkNjQxZDJiZjgxMzcyYjEwMjAxYmY2ZDA5MjM5MzBkZDBiODAxNWIyNmU2MDg5ZGEzMmMzZDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b8e21d68efd470c996016361a1304d9",
+      "statement": "Validation computes elevation sigma, slope bands, route length 620-1150, alternate-route separation of at least 80, correlation length, and tactical positions analytically over the grid, emitting named rejection reasons.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/Metrics.luau#L241-L290",
+          "version": "repo-lines-v1:sha256:707631c85346b8c4f640951cb66993c52f634c7a1da2e8e0b92f30b2398643ba:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViYzRjZjdkMGZiZTZkNzM3ODhhOGZhZWM5YjU5MmEyZjJhMmUyNTI4NjE0OGJkZDI3YThlOThjMTAxODA5YzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDAwYjkxNjUxMzk2MjY2M2ZmMTFiYmYzOTU3YjA1ZDg0NGY1OGUyMWNhZTkyMDg3YmUwYjYzOTliMTdiMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5NzIwNDE4Mzg1ZGQxZWI4YjNmY2NiZGNlODhiODc2MTg2MWIzZGRhZWVmZDViOTZjMGZiYTMwNTNlN2RhOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExMTEwNzlkZGU4ZTQxNzM2N2I4OWVlY2MwNTdkZmFlYTRkYzlhMzA0NGI5NTJlNTkzYThmZWE3NDVmYzBkNDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d761d79190a14099978438d4aa476ca8",
+      "statement": "BattlefieldService.plan retries up to 8 derived seeds (baseSeed + attempt * 7919) and returns a rejection histogram, while batchValidate runs the same loop across N seeds and reports pass rate and metric distributions.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/BattlefieldService.luau#L337-L355",
+          "version": "repo-lines-v1:sha256:cf4fe9be9d297d81213317268b3abd777569a0150e5c1254a6ba569822128d6c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NjJkYTA5MjUxOTQ5ZTM4MDYwZjA4NmM2YWViNWViOGZjNjNlOTQyM2Y1NjcwZjQyOWQzNjE1ZDc4Y2MzZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkYWYyMWVhNTU0ODkzZDYzMGM4ZDNiZTZlNTMyODA3YTFhMTQxNzdiNWRlNjYyNGUyZTk0MWExYjMzNTA3ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3Y2ZmYTIwNDU2NWRjMzAzOWM1NzliZDhkMjg5ZmIwNjdhM2IwYTVmNDFlNDhhYmNkZGJjYTRiMGI2NzQ0YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0NDNmY2FiYzhiYWFhZjMzOGQwYWI2YTM3NWU3MTY2OTgwZDk3YzVkNjI1MmE5MGMwZGFjZGUwMjVjODFjZDgifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Battlefield/BattlefieldService.luau#L357-L380",
+          "version": "repo-lines-v1:sha256:3b43615ee671c2fbacb9cd9fb3b917174d0cd2addfb7f7cb4be213a2365f1bda:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3NzYxMzdhODJkOWUzNDU5NWQ3ZTNiNGEzY2ZjODlhYzE4NzQzOTBlYjA5NGMzMjgzYzZmMGMxZjAyYjVjMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmVkYmNhMDBhZTRiZGNiYmM0MDMzODE3M2I1N2VlMWJlMTQ1MjEwMzI2ZTZhYjBlYTBlNWRiNWRhMDJlNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhOTQ5YWY0YTcwOWM2M2U4NzA5NzkxNDA1ZGQ1OWIxZWU0MGNlMmQ3MmUwMmFlNjliYTAwODlmZDU0NjMxZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlM2Y0YzQ2YzRmNTUyMDA3OGE3NzcyMTE3MmQ0ODY3OGRhNDI5YmUwNzVmOTQ2MzYyYzAyNDc5OWI1ZmZkYTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9d7ac7bab6bc41b387598f4c430cf3a9",
+      "statement": "Under the GF_BattlefieldGen flag, TerrainService stores the plan on currentPlan, publishes BF seed and archetype attributes, drops legacy flats, writes terrain with the plan sampler, builds installations, publishes GF_ExtractionLZ, and builds cover and scatter from plan data.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/TerrainService.luau#L194-L271",
+          "version": "repo-lines-v1:sha256:a5bddba054a8a0bfa8f6a839f45092a3e0487c915e924dbcd57c8cbc851b79ad:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZDZjYThmNzg1ZTU1YjYxNDRhM2ZiYjAwODg3YmE1ZThhYmZkM2I3YWY0NzI3N2RiNWRmNjc2ZDY4ZmUyOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyNWRhMTk0MWY3NWRmN2YxMjQ2MDBiYjA0OTcwMDEyOWVhZDlhODk4NGUzMTYwNWNlNjZlMTBiNTQ5YWUzMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkMTQyZGY2YTJjM2U0MWFiODFiZDEzOGYxYzc1OTViMmNiMTE2MjViYWI0Yzc1NTg2YmI4OTJkZTFkNTBmNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmODQ2ZmE1NTUyYTkzNjg1MmZiNzcxZjhhMjU1OWYwMDE4MmYyMmQyZDRlYmE0ZWMwMDZkNjUxMTZlNWYyODEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_776f906afd524f8abef386efeec28059",
+      "statement": "Mission uses plan.nodes.lz and plan.nodes.primary as authoritative anchors when battlefield generation is enabled, overriding the legacy compact layout.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Mission.luau#L405-L416",
+          "version": "repo-lines-v1:sha256:ccb341fd8e4e9c671740145a918ab9001bc897cae83555f4a48bde3cf2a9d567:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDgzNDc2YWM5NjEyOWZjMGNhYmNmZTU5Yzg0MjdhZjc0MWMzMDg4NDcwYjg2MTJkNzUwMmM1YjQ3ZDk0ZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1ZDRiNzVhYjQ2OTRlZTBkM2JiZTVjMzU3ZDdkZDAzMzZhZmRhNzU4ZWFiYjIxYjgzYzQ3OGY4OWJjNGVhYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4MWNiZDU1OWJmZjkwYTMyZDU5MWJmMWExZDRhY2RjZWRjZDhhYTc2MGFlNWYwNGE1Mjg1YmI4ZDViZmQ3ZjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_50abf8a8586d4fa5b994fd15adf1556c",
+      "statement": "EncounterDirector consumes plan encounter zones and skips dormant garrisons within 280 studs of the LZ to prevent spawn-camping on arrival.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EncounterDirector.luau#L1348-L1365",
+          "version": "repo-lines-v1:sha256:b67e5c5710a72da2f13e503b03a9ed7a595a22cda27ad9b08fb528b30014249a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMDAyOWMyYTgzODZjZWE1ZTI3OWNlYTMyNmJkNTRmOWY5OWNjZjBiOTU3ZTE4MzI2OTQyOTIzZGZlYWNmODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2Y2Y4NGU3NWM4Y2MxOGY1MTE5NmU5MzA2MTAyODkyNzYxZTBjMzNhOTA4YzA5NjNhOTBhYjZiYTYxNGQ0YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0ZThkYjllMDA4ODY3YjY0ZTNhMTJkZGNmMDc1ZDE5ZDM2OWQxNzdmMTViZmIzNjgxMDQ2ZjU3ZTg0ODY4YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyYzJiMzRlMjk1MTY4MTZlOTFlMzFlM2RjMDg5ZmFhOTU4NjQyNWYwZTZhNzM1NjdjOGIyZmJmNGJmYjBmODcifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

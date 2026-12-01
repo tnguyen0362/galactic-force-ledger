@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:377c6b6e0ed48bf9bb92a1aea7a437cb8f37a839bbf72e3872da9e399d2371b8",
+  "claims": [
+    {
+      "id": "claim_783c2edbffbf4267a54066d3f71778c8",
+      "statement": "StationService.build is idempotent, rebuilding the Station and Concourse pair together, and the concourse provides the hangar deck at Y=760 plus its own spawn.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/StationConcourse.luau#L1-L35",
+          "version": "repo-lines-v1:sha256:afa90a47b93630a8b706cbc17f8e0125f2bfa8134aa671051654bce89003f29b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MTQ3YzQ2MDg0MWJhYzgyOWMwMWFmNjI1YjllN2RlZjk4ZWYzNzRlNTgyZmRkMWQ5ZWYyZWUzZDk0NWE5NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3MDFlY2VmZDg5OTIyOGUwN2MwMzgyZWY3NWY2MTE4ZGJiMTIwM2RlNjhhZTk5ZTA1ZTQ0MzhlMDFkZjBjMTMifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/StationService.luau#L132-L165",
+          "version": "repo-lines-v1:sha256:2ce0fbb1742490052d70c215d3deefe145232279c7ea8091ea307d8b6de7b233:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZTQ5NWU0MDBkZGExZjRkMjQ3MzQxM2E1ODE0MjhkZTAxMzFiZjU3Y2Y1M2ExYzc0MGZkMjk5Mzg4ZTkyMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNzQwOTI4N2YwMmFhNTQ4NDdjNjA4ZDRlZWZlM2RkNjRhMzk2MmZjYjc3OTFlYzRmNDZjZGQ4MTkxOGIwNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMzBkZmZjNmM0NDNjOGRiNjE1NWEyZmZkMjYyNTUzYmQxZTZjY2JkZDdiMDkwNDQ4YTJkMmJkM2JhNzY5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiY2VhZjBkYzE1YjdiMGJiMTJmMmE5OTU4NDI0NTk0ZjcwYjU1OTNmMGI5MTBiN2JhY2Q4MjQ0ZmQyYWI0ZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_737d6366a1ef488ca5d1956f7531197d",
+      "statement": "The station spawn contract removes foreign spawn locations and places the player on the concourse deck facing the hub, correcting a spawn behind the hull.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/StationService.luau#L181-L195",
+          "version": "repo-lines-v1:sha256:8643f0c5bf57471aa1d17737f112ed0b951b693effc6e1e2a2ad9e8a72f6aa09:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzZTE2MjQ4MTgzYjliNTZjOGExMzUzMTczMjM5NzM3OWNmNmRmZmU5NDMwMDkxNWYxMjRhMTg0ZTllOWU1Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZDA5YTFjN2FjNWQwZTU0YzRmNDlhMmJiNTJkY2U5YjQwMTQ1ZDQ2MGM2MzA4NGY2MDFmNDZhMThmNjcyOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzZTU3YjQ5NGM4MmE1MTU3NzJmMGYxZGJlNTNhOTYzMDY2MjE3ZGI0MzNjNjQ5ZmI5YzM0YjM0Zjg0Njc1YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyY2YwM2VlMmMzZjg0MzA3MThkZmY4MTA5MjlmN2Q4NDE4NjUzYjhiM2Q3MmM5NzNiZmQzY2YzZmYwYjJiNGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8ae8d10428a946f6a728256ad462e563",
+      "statement": "The central war table was removed permanently; only an invisible non-colliding anchor remains to position the pod row, while four deployment terminals provide theater-arc consoles with region attributes.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/StationService.luau#L632-L660",
+          "version": "repo-lines-v1:sha256:693b880321dc684bc4429ea1755b7da726f63d66b3dbe658ee53a9227f29a136:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlMDk3YjlhN2QzNjJkOGU4NTk5YjQwYWJjYmI5ZTdlNjg2ZDg1ZGZkMWM5ODExYjJhYmMyNDFjNzJiZjJhNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNmI3MjIxMmFkYWMzYWYwYTQ2MzI5YWI3ZDJiZmU0YmU4NzY1M2IyNDMxODUyNmMzZWFlODgxNzI5ZmI3Y2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2MTU2MzJkMjc2MWI4NmE0YjM0YjI0OGQxN2Q4ODE1N2RlYWNjYTAyNGRmNjJmMzE1MTAyNjdjM2I2ZmU5YzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjYTcxZDE4MDFlMjUzNTkxNTM4MDY1MDA5M2JjY2M0N2ViOTcwOWI4Y2RjZTM3NzRlYjM3NjQ4MGIxZTA3MDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4cef393774b54e78b64ce73fe2f8844d",
+      "statement": "Drop pods are the deploy front door: the server owns occupancy and replicates the seat as the GF_PodIndex player attribute, which the client watches to open the deploy surface.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/StationPods.luau#L1-L10",
+          "version": "repo-lines-v1:sha256:007e03edc978e742c31b3613761cdf13d1ecd6be189618f711dc02d2a03ef137:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYjM1OGI5MGQwODlmNDA1YWM3OWZhNzcwMDZjYmRiNWE2ZTIyODFiMzIyOTc5MGRiNDJiYzliZGQ0Y2YxNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhOTIxOWI3YTkzOTEzMzZkMmMzOTA1YWE3NDFkODU0OTVlZjE4Yzc2MGFiNDE4MTAxZDVhNTkzNWM4ZjllYTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkYmJmM2FkOGE5ZWI4YmE2ZDg1ZmMwMTEwZWZiNWY4M2RkNmYyNjdkMWNhMGQzYzZjOTU5ZTBiZDhkODNjN2EifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/StationPods.luau#L143-L180",
+          "version": "repo-lines-v1:sha256:58a94741153e7e613bd71dfdb09a1ee61611471104cec8133483e4ed037e477b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ODRkYTQ4ODJhOWNiYWMwZWE3NWM5ZjRjM2FmNzNlZjM3MmI2NmUzZWMzMGFkMTZkOTQ3ZDJmZmM0ODAzNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0OWU5NjNhZTk3MTA1MDAwNjk2YTY3ZmNkZjNkYjBjNjdmZWM0OTU2MjA4NTZiZjE3NWM3ZjFlOTkxZmJlZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmRiMTg4NWIxZTRjOWEwNmVkNTMxN2IxYjc2ZjBlYWVjMWQ1ODc2N2ZiNzliZWNiZjMwMGMwMDExMzk4NjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e76bb6536cad42b29b94c0c70cbf583b",
+      "statement": "StationService.deploy resolves operation templates server-side from the operation id, rejects unknown templates/difficulties, requires sufficient rank, and publishes GF_DeployRejected with a reason instead of faking progress.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/StationService.luau#L1309-L1345",
+          "version": "repo-lines-v1:sha256:32ae1cf8696e3e38a8f96cf518b3b5c016236fbf1683482d07f8b6845c70dc29:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmMDJlY2VkMzMwOGY0ODQ3MDM4ODQ5NGYzZmVmMGYxODE1ODM1MDRhZWZkOTUxNjBhM2M0OGU3NTE1ZjZmMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjODg2Yjg1ZmM5NDdmN2IzNDFiZThlMzdiNjc4ZTVmMTRkZGJkOGMyY2Y5MDkwMWRhZTg1MjEyNjkzZDcxNzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMzBkZmZjNmM0NDNjOGRiNjE1NWEyZmZkMjYyNTUzYmQxZTZjY2JkZDdiMDkwNDQ4YTJkMmJkM2JhNzY5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwMmMzMTk0NDAzYzU1M2Y3OTg4Njc3NGJjMWI0ZjAxMDcxYjBiMzVlMjRiYzU0YTc1YTNjMmIwM2FlZmJmNmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f4f416141ccf4076a8890476b20105b4",
+      "statement": "Deployment into an unresolved operation joins the same operation instead of regenerating, and crossing into a different region triggers world regeneration before deploy.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/StationService.luau#L1355-L1430",
+          "version": "repo-lines-v1:sha256:3bfaf09b193d4b1e21ecbbcdd86756a40a98aaae586f2c87ffbeaeae82c91f6a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YzIwYTQ0YzJiNzM4YTEwM2UzNmE3YTljZGJjZmFhMDc5NmI5OGEzODhiOWVjODU3MGVhODg4YjdlMjI3N2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiYmVhYWY0NzM3NzFjNGNjNGQ0YWJhMTlkZTE4NWNlMDVlNTFjNTQ5NTA0ZDBiMjg2ZWMwMjI0NmU4M2E3YTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1YjcxOTFkMDQzOWJmMWI1YmJkZTNhNDJjOTk3MTg0YjVhMjc4NGJmMTEyMTg2MmVjMDRkZmVhZjc2ZmMzODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhYWYxNDkzNTMyNDg1M2Y3YjRhNjU5YzkzZmM3Nzk2OTBmN2I0MDRhMjU3YjJlMDc5YzY5OTRhOWY4ZDg2MWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f44967c282d347a68f1231f0c3becf68",
+      "statement": "Squads cap at four real players and refuse joins during extraction, emergency state, or a boss lethal phase; NPC substitutes never fill seats.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/SquadService.luau#L24-L50",
+          "version": "repo-lines-v1:sha256:2f469c2ef5eb1ad00770bad69d4db95b7512d08e8c06a72f7c544ac9268b94d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhNzllYjcyOThlZmQ1M2MyYWJhODU5YTViNjgxZWNlOGM4MjMwOGEzMTlmM2FiMWFkNGQ0OTU3Zjk3Y2UwYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzNTNlZTMwOGFkMzI0MmRjNWFjNDg2NDFlN2U1M2M1ZjVjNDBiYTNjYmU2MTVlM2IxMjMwMWFjYzUwYjUzNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMzBkZmZjNmM0NDNjOGRiNjE1NWEyZmZkMjYyNTUzYmQxZTZjY2JkZDdiMDkwNDQ4YTJkMmJkM2JhNzY5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjNWEzZDlhMGQ2NDQ4ZmMxOTRjZGI1ZmYzMTgyYWJkNmI4MTRjZThhOWRkMWZkNjk2ZDcwMjQwYTU4MzMxOWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_00a3ea8171324265b0c368ceb20b6b41",
+      "statement": "Join/leave update GF_SquadCount and keep the hosted public listing's taken-seat count synchronized, unpublishing at zero members.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/SquadService.luau#L51-L90",
+          "version": "repo-lines-v1:sha256:259715a99afd493e3d5958cfcd85dd158838391672f364636e3fe1730acc6643:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNjg5ZDk3N2Y4MDliMzQ1YzUzNGZlMTVjNjE4Y2I4MzMwZmZjN2I5ZTcwNjNkZDQ1NGEzNmQxNTBhOTBiZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0Yzg2ZGEwOTMzMjgwNGM5MjFhYjRhYjhlY2RlMDAyZmIwODQxYzUyOTcyZDFmMDhhNjY1YjMxZjYzYTQzNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhYTQyZDQxN2I5YmRiYjM1NmNjM2JlNjNiYzZiNmVjYWIyMmM4YjM1OGIwY2Y0NmM2ZTkwMzA5MDhlYTQ4YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzZmQ2MmUwZDdjZDM4ZjRiOWEyZmE3ZmI0NDQ0MTA3ZTc0NTdiNjA1ZjFmM2UzMmI4NjM3ZjIwNTIyYTk4MTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7b902b34ffc942a186c30f894ade2e3c",
+      "statement": "Matchmaking uses a single MemoryStore SortedMap for listings and a SortedMap quick-deploy queue with a real drain, with atomic seat reservation through UpdateAsync on the same store.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/MatchmakingService.luau#L1-L40",
+          "version": "repo-lines-v1:sha256:84dccc96688d95db09a00be7626d1a025cd6250212d963e5401dd2cd8b1b5510:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZDU0MTJlYWZlOTA0ODBiODdkYzVmZDhiOGY0MTU5NGY0NTM1NGYzNzgyOGY3NDY2MWVjYTNhYmM4OWRiMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzMTRhNmQxYTg2NDNlNGI4YTk1MTNkMTg4YTQ3YjhmNzg4YWU3ZDA1YTUzZDA3NTUzNWVmY2I0MDNjMjg1ZWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f8a2e36fe70a40cd9852e3a31dc3488f",
+      "statement": "The interim constraint is one hosted squad per server until reserved-server missions land, with squadIds carried in the data model so multi-squad hosting is additive.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/MatchmakingService.luau#L63-L68",
+          "version": "repo-lines-v1:sha256:f45293e042cfd4a5087f407531b20338776b67789562e1d995433f5f652ecfb6:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNThmZDA0MjhlNDRhMWY2ZmRmNzNlYjE3ODQ2YThhNzNmNjU1YmJmODdiMjdmMDFmNTAzNWY5YzAzZmI5NmYwOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjdmMzdlYTQzNTYwNjJjNmExYWU0MjY3ZjQzNWUyMTA3NjhjYzI4ZDA0ZGNjODI2ZTRhODExYzI4YjAyNGYxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGNkMjQ2YWQ1OTMyZTQyYThkZjBiMTdiMzc2Yjg5Mjk2NWRiOGQxOWY5ZWI5NzI5NDdmN2JlOGYyYmVjM2Y4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQzMjUzOWU4ODVlYTllYzlmNjY0ZDE3NTg2N2E1MWZjOTRkNjZjZTc1OGZhZjY2OWM1NmFmOTVmNzQ5NTFhZiJ9"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/MatchmakingService.luau#L8-L10",
+          "version": "repo-lines-v1:sha256:d9b931ba9387786f2683ecc0ec51011c9572085a1fa64c0bec5c736e3a94184a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjEyYzU1NGJiYWY5NDYxNDFmYjY2MjkxNzEwZTMyMzA3NmVlYzRkY2NiNzVlMjU1Nzc5MTEzYWNjMjlhNzlkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGYzZjk4MmIxODYyNjI1YTczMWQzMTg2ZjdjMzZhOWQ5OTJkNGFlZmQxY2Q1MDdhNmVjNmM4M2VhZWI4MTc1ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWRiNTQ2YjNmMjQ2NmM5NDE4ZWRkOTFkNTNkMWVlMjVjMDZkMTNjZTY5ZjZmZTYzYzlkYThjODc4MDNiYjhlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTY1NjU0ZmJiYWY2Y2RiMzViZjg1NDA3NjgxMzQ4ZTk4ZGM1NDUxOGI4ZDVmN2RmMzYyODdiNmJkZDU2NGYzNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d57e73946c8e409f81c04a1af54f4ccd",
+      "statement": "Emergency dispatch publishes beacons to a MemoryStore SortedMap for any lobby to see, claims seats atomically through UpdateAsync, and carries the host place id so cross-place response is possible.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/DispatchService.luau#L1-L30",
+          "version": "repo-lines-v1:sha256:699f362298fb6814132f0504ad1f6dbecd77f74063e141202be32e46e34a9190:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3NDEwMzBkMTM2ZmNjNmNiYjU4MTg1OWZkNGFiZDJhM2ZjN2UzM2M1ZTQxODE0YTM0MDUxYmU0MzZjZGJjYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMDJkY2FjNWI1ZWZmMWYxYWNjMjljOTQwZjJhZDc0ZDlmYWFmY2I2ZTkwMzA5MmZmYjZiMGMzZWQyZjUyZmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_38c924d7c5f4444596ba9984285b9446",
+      "statement": "Beacon records include host job id, place id, difficulty, privacy, seats, region, operation id, and a claims map, and are keyed by zero-padded open time so oldest/most urgent beacons scan first.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/DispatchService.luau#L60-L95",
+          "version": "repo-lines-v1:sha256:1e1feddebdbbabac6b69afe8ccf670e6ebc33042b25d87d2011ba614eccf4e6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZjA4MzEzOGYyNzdiOTI2YTY4ZDc1ZTc1NjIwZjEzMWVlZDUwYjlmMTNjODRlYjU2MGUxMGE5Y2RkMGY0OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NDQ4NjdiMTA0YzVlNDI5M2NhZTRlMjE3MjFmZTUzMWNkYjk1NmYwMjliMzZkYzMwODJkYTk3MWRhZDc3ODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjMDc5ZjgzOWExYTM3ZGUxMzY3NDA0MzczNzM0OTFhMmE4ZGEwMjBiMDc2ZTliYTNmODdkZjNiYjkyNWEwMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlNmJjNzA5ZWUxYzkwMjQwNzVlNjZiNDhhNjM3YTA5YmU0ODM0NDRkOTcxZDdkMTVhZDQyZTFhMGE1MjE4NDUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

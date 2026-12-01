@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:57d0622126d30283f19916a65258621d6b4053764059a137e7e561ee55012183",
+  "claims": [
+    {
+      "id": "claim_d2fb24c83a914dc1816dd5e692456b36",
+      "statement": "Player locomotion animation is computed server-side per character from Motor6D base C0 values, so limb motion replicates without animation assets, with a HipHeight correction for the authored rig.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterCharacterScripts/GF_CharacterAnimator.luau#L1-L46",
+          "version": "repo-lines-v1:sha256:bca4202c0a5d4851af7f0667f9b61e567bac46ef257ea2f1748550d74435a166:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MGRiNWVkMTYxNDhhYTVlMTg4MTQ4Y2MyNDFiOWYxMjNiOGZlMDI1ZDc2NGIyYTcyMTVmY2E5Y2U0MGI5OGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMmUwOTg1ODdkOWIyYzlhMDJkN2NiYzAwMGJmMjk4OWQyYzNlOTRhMDU1NGUwODc4NGY0YTBiNGQ4MDZhYTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_492eafdc130e4571b670d65e529fca98",
+      "statement": "Enemy animation is computed on each client from replicated displacement, with gait frequency proportional to speed, phase integration, frame-rate-independent exponential blending, and separate upper/lower body layers.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/EnemyAnimClient.luau#L1-L20",
+          "version": "repo-lines-v1:sha256:9e4077c53cfbff3a9ac513a5a98bfd360438c05f19750a8d29d6a077cedd1532:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNDc5ZWM5MWE3YjIxY2Q2ZmI0ZjFjMzk2NzI3ODEwODMzNzY5MTJkZWFiMzMwNWYwMTYwZGI5MTcyMWFiNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4MjZlNDIzOWEzMmU1ZmJmODQwYWRiNjRiYzYxZjM0M2I2Zjg1NDFkMDIxMmU2NjM5NjM0ODIzZWEzMjJkMDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_45f9c2b0a65647cca554ca767c830a67",
+      "statement": "TroopVisuals welds archetype armor packages onto enemy rig limbs once per spawn server-side, using primitives because generated meshes did not replicate, and keeps armor non-queryable so hitboxes are unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/TroopVisuals.luau#L1-L16",
+          "version": "repo-lines-v1:sha256:1b9747eb0f1a8c40dd00226dfdbfec890249f6aad1d7564aa1b16390c6ad538d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNDE4MGU2NzlmMDNkMzU2OWNlODJlNTI0Yzk0MDEzM2VhODY1YmY3ZjAzN2I3MjJmMTIyNWNmNDkxNjEzZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4YWM1MTIyODM3OTE4MDcwYjk4MmFhZWM1YjFiYWJhYzFjMWNmZmI4Yzg1NGRiMTViNzNhNDNhNWJlZjQ3MDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1fe468695d2f46f29a5ef2c592e49fb5",
+      "statement": "Combat VFX is client-only and pooled with fixed pool sizes (10 hosts, 14 beams, 20 shells, 6 projectiles) to hold a 30 FPS Xbox One target, and never authoritative.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/VFX.luau#L1-L16",
+          "version": "repo-lines-v1:sha256:88bf1a9e4e31efff50d6745321b25860905da020ea61e51247389f2b73f400c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwN2RkYWY2ZTBhODJhZDIzNGMzYjBkY2I5YjAxYmY2MzUzMGEwMjk3Y2EzYWNmMDZkYWJmYTljOGFiM2Q0YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxZDhjNzNhZDdjMDlkOTBiNDU5YTYyZWZhZWExMzNmYTJkYjQwNDE2ZTRhYzMyZGJhMzJhYzg2NzFjYzQ3NjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d685d8ede0b46a1a48ac4a750cdf083",
+      "statement": "Audio is a zero-upload client-side layer using engine-bundled rbxasset sounds re-pitched per event, a 14-voice pool in a single folder, and engine placeholders for ambient beds rather than invented asset ids.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/GFAudio.luau#L1-L40",
+          "version": "repo-lines-v1:sha256:52390591ca82cddee626405ac7c137727b08e8ccfbf5d32dcefb4b61a6aa931b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiMjA3MTU5MDIzZWUwZWJkNjQ4MWQ0YjBlOWE5NjIyYTNmNzhkNTIwNTg5Yzg5MmM5NjE2NzdjZWUwNWU3YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3ODE4YjE0NGY1MWFmZjI5OTE0YTVkOGI2NWRmNzNiNDBkYTUwZjRhNTY1OTk4N2E5OTA1NDYzMWY4ZGVkOGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ec30ede50b54b10a845ae2c7a2d35aa",
+      "statement": "World dressing scatters authored art by rules (cliffs on steep ground, flora on gentle ground, props inside footprints) and grounds every placement by raycast, routing kit pieces through placeKit to preserve palette textures.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EnvironmentDressing.luau#L1-L30",
+          "version": "repo-lines-v1:sha256:3a5379365570e683fa20d5499d15114332859025cf7b60624cfd757bb3c47987:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MGFiYzRlNDBjYWMyNTZjY2I3YzJlYzBiN2E1ZGQzZDE5M2I0YWRhMTlhMTVjMDg0YTZmNDY1MTdlMmM4NTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0MjgwZTY1YmUwZmVlZTI5ZjMyZDc0OTUxZDQxYWJmNjk1OGVmZGRhNGFiM2JhZWE4YzhhNjIzYzBkZDgwYjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_640737f4d5244a789a38539f9eee0e4f",
+      "statement": "Graphics presets change cost only — bloom, shadows, atmosphere haze, and foliage tier — while gameplay visibility and hitbox readability stay identical across tiers, and foliage tier is stamped server-side as GF_VegTier.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/GraphicsPresets.luau#L1-L20",
+          "version": "repo-lines-v1:sha256:fc5947072a35c0b674369efdb109eb16e9ffb3e529fd314a8c95ed7c92b7729a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhYmUxNWM2ZDAxMWY5NTljMDliMDEwZmI2N2U1NjAxZjEyZTBjN2EzZjk0MGQxZWQ0N2QwNTFhZDc3M2Y1YWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwMmY5ODg3OGQ0ZTliNmE2ZDY3Y2VmZmUwZWZhODkxZmVlMjdkMjM0ODcxODVlMDJlMGE0MGQ3OWJkNGU0N2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_42c8dafacd6e4dbfa62bc743efd3d7df",
+      "statement": "SkyWar is cosmetic client-only sky warfare with a hard cap on live effect objects, no per-frame allocation, camera-anchored persistent columns, and full disable at Low graphics.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/StarterPlayer/StarterPlayerScripts/SkyWar.luau#L1-L14",
+          "version": "repo-lines-v1:sha256:7e836f274cc49761b6540523f0a593f28bd400bda1fe571e1fa55d78002d29f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTI0NTUxYzdlOTc2MjdlNzk2ZDVlNWQ5NmYzMGUxMWNhNzBmNTU5OTc3YjVhMmJjOGI5ZmFkZmJkNDAyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZmNhNjBmODBjOTU4NTI2Y2E1Mzc4NWEyYmY3Mjc5MTYxNTRkOGU4ODllNDZhYWVlNjJiM2Y1NmE3NzhlNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1MTY2MDY2ZmVmYTQ5MTZkNjFjMTRmOTc2NDQwMzc5MmUzOTdkNGZhMTQxODhjMGM4OTY1ZWY3MmIxNWVmMzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_50ba5b20573847d3976d2f2cee57a1a5",
+      "statement": "Environment owns lighting presets as data so the station and mission looks remain auditable and reversible, and publishes the active preset as attribute state.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/Environment.luau#L1-L10",
+          "version": "repo-lines-v1:sha256:bc2a3838ce5d846e1c72227ebd1214f3b71f2fe485352bb4a5ec116e2e53ecd8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZWE2YzcxY2NmZTM3YzBjOTNlNTY2MzMwYWU3Y2RkYWZhMzk0OGZlMzQ3YjU5Njg3N2M5OTQyYjNiNDRkOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NWRlOTg3ZWMxMWNiNDJhOWE2OTVmOThlYmNhYmExZWI1NjUwY2EzY2VhNDlhMGUyM2NiZDMyYzJjZjhhNDIifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}

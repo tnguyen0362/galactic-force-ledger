@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e94cfbd783ee27673698b5567eb15cb4f93f9407efb4a317ad2da4605d611fbe",
+  "claims": [
+    {
+      "id": "claim_04b34eba44c14976b83c46c31d0f27cd",
+      "statement": "Extraction declares five authority rules: strict-majority voting, non-blocking AFK/disconnect/empty slots, server-committed boarding, one boarder securing the full shared pool, and settlement durable before any return teleport.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ExtractionService.luau#L1-L9",
+          "version": "repo-lines-v1:sha256:05e104201dad8773eaa7087f80fc2912516d5db0f937974b1f07784a4f5a898c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NlMjQ1NTFjN2U5NzYyN2U3OTZkNWU1ZDk2ZjMwZTExY2E3MGY1NTk5NzdiNWEyYmM4YjlmYWRmYmQ0MDI0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTg1MjliOTQ2YzhhM2E1ZTliOTNkZmJmNjNkYTg4MjJmZWUxMWVjZmM4ZTY0NWY0YzRhMDQ0MGYxYTAzNGM0NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQxYzcwZDAzYmMyZjRkYmZhOWExMjAzZDk4MTg2NGMwYWE2OGY2NjRlZGNlYzcwMDdjYjczZWYyMGIyNGI2MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b8e09330cd0f4afd80efbf465c5402ad",
+      "statement": "Extraction uses a 20-second vote window, 30-second cooldown, 90-second AFK timeout, 150-second emergency grace, and a strict threshold of floor(pool/2)+1 yes votes.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ExtractionService.luau#L40-L45",
+          "version": "repo-lines-v1:sha256:c4fec9544859a6237dcc42af50f0e60061d150c4ee4cd02777b4493eb9a37cbd:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU4ZDFlODQ0OGVjODZkYmQ5ODMyNmViYjQ2ZGI2OTlhMDY3MTJhNDZkMTQ0MDUxMzJlMmFmOWIwMzMxZGIzNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTFmNWRkMmU1M2Q1ODJlMmYyY2M0ZTgxZmMxZDJiYmM5Zjc5NGRjYTFiMDRmNjkzZTVmZmVjNjBjNjE3YmJhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTliMTQ2ZDBjYzU1ODY3NzFmNzMyYWY3OWRkZDgwMGVjYWRmMWQ0YTQ5ZGM2NTVlMjM2OWMyMjJiMDhmZmRlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWIwNjdkMWY0MmM3M2NkOWY2M2M5ZDI4MjhkMDYxOGI4MjI1NTU5ODdmZDI4MGMxNDkyYjUwMTk3MDg5YTU0ZCJ9"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ExtractionService.luau#L792-L792",
+          "version": "repo-lines-v1:sha256:bdf19feabbc20c560f35a8ea67cab71a8d67281d1388d3f9f5509ecc5693fa8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRmMTlmZWFiYmMyMGM1NjBmMzVhOGVhNjdjYWI3MWE4ZDY3MjgxZDEzODhkM2Y5ZjU1MDllY2M1NjkzZmE4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRmMTlmZWFiYmMyMGM1NjBmMzVhOGVhNjdjYWI3MWE4ZDY3MjgxZDEzODhkM2Y5ZjU1MDllY2M1NjkzZmE4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM4YWU1NGZiNjBhZWQ4MzI0NmUyOTQ5NTFlZDk3NDg5YTMwY2MxYjM3ZDczMDQ5YTJhOWIyYzY0YTYzNGIxOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGYyZGEzMTkxNmE5M2JmZTJkNjc1MTc0Y2U0YjQxN2U1YWQzNWQ1NzE5YTk1MTFmNDU1NDkzYzIwMTY5NGE1YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e932da73209944a2960806a23f7a81e5",
+      "statement": "A no vote can end an extraction request early when it makes the required yes-majority mathematically impossible, covering the 1-1 duo deadlock.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ExtractionService.luau#L833-L850",
+          "version": "repo-lines-v1:sha256:ce240a768b9abe9b4a949f21ef9e5bde819e2d6ab323584c95c6d5f1e6a863a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NmEzNDI0MWRmZDdkZTIyMzg2NTY3ZDE1ZWUxN2RlZWIyZmY5NGY0YjExMzQwMWVhNzY1MzJkMmEwZDk1N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNDRjZDg2NjIyZDQyNDI0ZmVlMTFjZjEwYzY3ODI3ZTE3MWYxM2ViZmU1MTRmYTcxYmI3MjgxZGM4ZDgwZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNmJmZDAzNzZiZDBlOWVjOWYxY2QxZDJiZGY2NWI5NWM5OTQyMjM2NDlkZmY0MjljZGI4M2U0NTcxMjhkYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxMjYxMmY5YWZmYjc1YWVlZTBkYjM1MjIxM2FjMTg1Y2UyNzM3ZTMzYzM5NTRiOGRmN2U4ODc3N2EyYTNmYWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1fa550916d2b4a59b407497a9cf89baf",
+      "statement": "requestVote refuses unless the primary objective is complete, the caller is in the mission or mission place, the cooldown elapsed, and the caller is in the active eligible pool.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ExtractionService.luau#L862-L905",
+          "version": "repo-lines-v1:sha256:b22546a8daaf6310b391a0bb3fee69ff18aa7474ccd4508b33f5fb432d7ba94b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNTY4NTgzMDgzNTEzNzJiMDBiYmI3ODlkMWI3NTE0OTA0NjRmOWEwY2FiMTgwNDhiZWEyNjNiZTNkNjAyZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMmYyOTg0MTlmOWJhZThkMjU4MmEzNjU5MDYwYzQ2MjBlNjc2YjkyYmFmYWUxZGM3ZTFjYmI3NjQ3ZDllZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMzBkZmZjNmM0NDNjOGRiNjE1NWEyZmZkMjYyNTUzYmQxZTZjY2JkZDdiMDkwNDQ4YTJkMmJkM2JhNzY5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5NzNkZTNkNzIxMWUxNTAxNmJhZDNlNmRkYzY1MWE3YzZjOGFmM2YwMTExNDU3NzY1OTkxYTRlNWM4OTkwMDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_af6855c7daea42b7971d2fb11d4693fe",
+      "statement": "Landing zone validation raycasts voxel terrain first to reject canopy or roof hits, requires a surface normal of at least 0.55, and rejects candidates with non-terrain obstruction in a 42-stud clearance cylinder.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ExtractionService.luau#L285-L330",
+          "version": "repo-lines-v1:sha256:3704a3d825d8c1cfea0e8370a7602b274ef776674ca7867fed6f3f8e576cb4fd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NDQ4NjdiMTA0YzVlNDI5M2NhZTRlMjE3MjFmZTUzMWNkYjk1NmYwMjliMzZkYzMwODJkYTk3MWRhZDc3ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1NDQ4NjdiMTA0YzVlNDI5M2NhZTRlMjE3MjFmZTUzMWNkYjk1NmYwMjliMzZkYzMwODJkYTk3MWRhZDc3ODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZjViYzZjOTJjNDFjYTE5YTYzZTVlMTIxYmI0YjdmYTkzNzNjYmY5YTU5YjA1NmFkZjE0Mjk0NjY1YTQxNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwOWUxYmY1N2NlMjliMzg4NTAwZjZlNTkwNjE0ODJmYWU5ZDNjZWQ2NTZmYTk5ZDcxOTQzZDYzMTQwYzY5NTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a180ba08560840b39f5753c7fb06be9d",
+      "statement": "resolveLZ prefers a still-valid published GF_ExtractionLZ, otherwise scans authored extraction zones and publishes GF_ExtractionLZFallbackUnvalidated when falling back to a centroid.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ExtractionService.luau#L393-L430",
+          "version": "repo-lines-v1:sha256:5b3c7529a0d4e339886bf0058fee0e0c1d8e9d1389eddb4182bbe28577a53538:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhY2FkMzQzNmQyMjQwN2E1OTIxYjQ2YzY5NDZiNzM4YmM5ZmM3ODQxM2I0MTdkZjg0NTkyMWNjNjdlM2VjODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3NGJmYThiYzk1Yzc2NTRlNWIyMzQ1MzU3NWRhOWY4MDlkMTY1MGM0YzhlYTg4N2FkNjEwM2U1OTkzZmNkYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiZDViMmY0MGNlMzg3YmFkYzY4MDA0NGM1NzBlYWRhYjc5NzNiZGI5YTRkOWE2Yzg0YzZlY2Q1NTQ1M2YzYzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_78f3f9d5982642d6a7e56587d5932081",
+      "statement": "Boarding requires a landed dropship, eligibility, and presence in the cabin volume; success freezes the player in the ship, sets GF_Aboard, and records ledger participation and an extracted lock, making boarding a server-side commitment.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ExtractionService.luau#L1123-L1170",
+          "version": "repo-lines-v1:sha256:5aef733ce07dc4569314b611015a8caf0324d1da63a17d102487b9cd7a35ddbb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NjQ5NzczYTJjYTY5MWM2YjgzNWFkZmI1M2JhM2QzMTg4ZjQ2MzM5OWFlY2EyMTFlZmY3NTIxNTBjYTM4OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczMmZlYmY3MjA2NDdmNzczMGE3MWI4Y2ZjZjExNWM3NThjNDljZTE0ZjViOWNkZmI2YTdlOTAwNzQ5ZTVmNmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlMzBkZmZjNmM0NDNjOGRiNjE1NWEyZmZkMjYyNTUzYmQxZTZjY2JkZDdiMDkwNDQ4YTJkMmJkM2JhNzY5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzM2U2MTY4Mzg1OTdkZDMzNWVkNmFmNjcxOTA1ZDQ1Zjg0YmU3Yzg5MTY5YWQxOWM3NmYxZjllZjBmOWE0MzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ba397fc68c54d4288c6ddb459fbaf42",
+      "statement": "finish() derives extraction success from committed boarders rather than a caller boolean, reconstructs the roster from ledger evidence when live participation is empty, and settles payouts, cache, mastery, ledger locks, and debrief rows in order.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ExtractionService.luau#L1349-L1420",
+          "version": "repo-lines-v1:sha256:bf9125c7d45ce1af991f9a31b927866df67257b304955d0c3eb5fb4a1db19338:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhOWNjMWJiZmIxYjM1OGJmODY3M2U3YTU1YzNkOTY3MjgyOTdlZDJmZTI0YzFmMzYyM2I0ZTAxNTVkYmYyNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhY2E4NzlhOGNkMTY0YTFlYTliMTk5NWE5MTNhNzJkNGIxOWZlNzJmNjBiYzZjNGNjYWIyOWE1ZDFlYjViNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2ODFhZTc5ZGE2ODcxYmVhOTdlZDNmYzc4MzBjMDkzOTYyYjFlM2YwZDc5YjI1NzA2OGE5N2JjM2JiZDczNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxMGJmMjUxNTRjOGNkZjc3ODczMGU2Y2MxYTVhYzVlMTdhNjRjZmY3N2U0NDdlMGRiNmUwZGM1NDg5MzA0ODYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c41252bd01a241208f884c36fba9792d",
+      "statement": "Reward computation pays zero when the objective is incomplete, base only when extraction fails, and adds a 25% full-squad bonus plus a 25% no-alarm silence bonus when applicable.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/RewardsService.luau#L31-L74",
+          "version": "repo-lines-v1:sha256:e0c3ed8bf3be02551409992f8d357d99f9fc94a9e1fe867e38ec5ac270badbaa:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ODlhNWQ4YzY5NjE5Mjk3NDliMjRjZDUwMDk5NjlhZDk5YmFkMTFmMzdiNTY3ZWU1Y2MxNmQzMzlmYmE1OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxOWY1NDBkZGMxMDNjMzVkOTBiY2FmNWZjMmE1YmU4NDBmNzBhYTU0M2Y5YWNkYTkyOTFmMGI5MWIwYzg0YzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNjBlZTdhYzg0NjBjNzNjNjE4MzM2ZWE3MjQ5M2ZlYWY3YTQ5MGIzZjY5NDY5Zjg2ODYyYTk4NTNlNTUwOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5MjFhNmE1OGY5M2FiNTg5MzIwOTQ3YzE2NTNjZGMwZGZjYTMwMDUyYjU4MWI2M2E3MGEzY2UxY2RiOTJiNzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1afba33b4ab844dca38d1a7a385b0db6",
+      "statement": "The reward ledger appends immutable events with a monotonic per-mission sequence and claims each sourceId exactly once, so retries and double fires cannot pay twice; it records but does not yet drive payouts.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/RewardLedgerService.luau#L1-L20",
+          "version": "repo-lines-v1:sha256:9e83ba6f162efacc9df80998673f4da2d6d21ea81b1364a4ca2b49b493598ef4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkZTExODdlNmFiZjI0NzAzM2YyMjJhNTA0NTg2ZDZjMDQ5MmRhNjllNTI0ZDUwMjdmNDIxOWVmNjc2MjI4Y2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlNjk5NzhlN2U5N2FmYTQyMDlkNTBhNDM5Y2NmY2MwOGYyMWE3ZmE0OGU0ZDYxZmU4ZmQ3MmMyZTE4MjkyNjMifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/RewardLedgerService.luau#L94-L120",
+          "version": "repo-lines-v1:sha256:809362b8db83c37e15e2674782d057cfbe60de2ccf1099de8e09a56075d50f73:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlZWZmZTAzMTI3NzYyNzc4OGViMDhjNTFhNjZmMjc3NDcyMWJmZTZlOTRmMjYzY2NkYmI3NTNmM2U2ZjVjNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0YzkxMjY3MjExMzQ4ZjJhNDcyZjc5Zjk4YzlkN2IzZGY2MDg0NTlhNzY3YmU0MjBlZDA0NzNkYjYzNzg0NWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2ODQ3YWJhYWJiZjcyMmVjMzI1ZDFlMDUzNDQyNDRlNDI5NjE1MGM2ZTdhZjQzOGQwZmQ4NjA3MTA5YjRmYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNzgwODJmYTVhMzY0NGQ4OTE4ZjU0M2U4ZjVhM2NkNjllNDM1YTU5ZDQ0OTk1ZjExNDVkM2I5ZmIyODllM2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0888c429745546569823ba5b42bacab9",
+      "statement": "All persistent economic mutations route through EconomyTransactionService.apply, which validates schema, enforces idempotency, and journals each transaction; mission settlement uses the key settle:<missionId>.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EconomyTransactionService.luau#L1-L38",
+          "version": "repo-lines-v1:sha256:e1bb011e15f9a34ffcc48b06fa4f7a2f35fea57b6b78de48efe838f484db0f47:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiYTdjODVlZTU5YjhhMDkxNGM1OTM0ZGE0YjI5OWYxNzhhOGM4MzBmNzUyMGNhMDQ3MzE5YTZmOTA2Yzc5ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlYjdhZDQzOTI0MWY5N2Y3YzJkNjU4ZDg0ZDZiYTJhZWI5NjYxYmJhMWFjNzg5MGE2MmE0NmIzMDRkM2RmNDUifQ"
+        },
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/EconomyTransactionService.luau#L116-L130",
+          "version": "repo-lines-v1:sha256:83083943c302c7e2aab0e61d76a072f5052b3626feadaa433c0b75178d597e19:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjNTZlOTg5NzAwOWE4NjkyYTQyN2VlYTBjZjcxNTI5MjlhNjQyYmNkNzcyMzg0MWZiZjQ2MWIxOWNhZWY1ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZDdhMjg5Yjk5YzhmZDczNDc0OTExYmY4MTJkMmZmYTU5NmI4Yzk3OWM0ZGExODEzZjRjZTAwNzE4MjU3NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiY2IzNmNjOTY0OTJmMjVmYjQ0MTBiMmY5MWVjNjViZWRmMGU2MWY1OTRkOWY3NzZkZTI3YmIwMDU3ZjI0OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlMTg5NjEwYzk2NDRiOTI3MzE5NjU0NzRmMDdhY2U0ZDEwYTM3OWNiZjM3MmQ4NDk1NmEyNmY0NWRlMjE2ZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4355d6dee07741fd83ffe505cd4e8048",
+      "statement": "Return teleport is inert unless a different lobby place id is configured, and transport failure is explicitly non-fatal because settlement is already durable.",
+      "evidence": [
+        {
+          "resource": "repo://game-mirror/playtest1_current/ServerScriptService/GF/Services/ReturnTeleportService.luau#L1-L30",
+          "version": "repo-lines-v1:sha256:37927d3e18363d8726d7be5385c4e592db1420e5bbaf129defd8aef1dd418b5c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YmYzNGQ4MjI2NjAxM2QzZGM4MzFiMzczNjc4YjZiNmMxNzIwYjk0OTk5OWViMGNlYjg5YTk0YjAxNjJlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYmQ3NDYzZWYxMDJjMGFhMjE4NzM3YWJjNzFiMzFmY2Y1ZTlhNjE5ZmMyMGNiNGZmZjI1NTA3MzQxNDhiZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNDBkY2Q4N2E4MjU2ZGI4MGYyZTA3OTNkN2E1NDA5MjEwNmExYTRhNTgwZTUyNzllYzM4MDViZmIwYzJiMTMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-01T22:22:57.702Z"
+  }
+}
