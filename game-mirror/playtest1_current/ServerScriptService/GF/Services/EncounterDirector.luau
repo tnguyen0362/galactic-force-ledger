@@ -28,8 +28,8 @@ local GARRISON_CAP = 64
 -- token refill, phase scalar, off-screen validated spawn positions. The flat MAX_ACTIVE above stays as an
 -- absolute safety ceiling; the economy cap is usually tighter.
 local DIFFICULTY_PRESSURE = { Easy = 0.7, Normal = 1.0, Hard = 1.3, Extreme = 1.6 }
-local REFILL_RATE = 0.22 -- tokens/s base; wave cadence, not a continuous trickle. Scaled by P^0.7 * pressure * phase * alert.
-local TOKEN_BURST_CAP = 8
+local REFILL_RATE = 0.4 -- fodder pivot: bigger waves must also be affordable at cadence -- tokens/s base; wave cadence, not a continuous trickle. Scaled by P^0.7 * pressure * phase * alert.
+local TOKEN_BURST_CAP = 16 -- fodder pivot: a mass wave costs ~10 even at chaff prices
 local ALERT_DECAY_PER_S = 2.0
 local ALERT_DECAY_LOCKDOWN_PER_S = 0.8
 local SPAWN_MIN_PLAYER_DIST = 65
@@ -498,6 +498,11 @@ function EncounterDirector.spawnAround(center: Vector3, radius: number, count: n
 	-- squads too, not a uniform random pick where three Marksmen are as likely as three
 	-- Riflemen. The roster is built once per call, so a garrison of 3 is always the authored
 	-- Officer+Rifleman+Scout fireteam (on Normal+).
+	-- fodder pivot: site definitions still request fireteam-scale counts (3-6). Placements scale
+	-- up to infantry-mass reality here — one choke point instead of editing every site definition:
+	-- a 3-man fireteam request becomes a 7-man squad, a 5-man becomes 11. Composition stays
+	-- rifleman-dominant automatically (extrapolation stacks riflemen beyond the authored table).
+	count = math.max(count, math.round(count * 2.2))
 	local roster = NPCSquads.composeRoster(count, currentDifficulty())
 	if #roster == 0 then
 		return 0
