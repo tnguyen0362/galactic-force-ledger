@@ -35,8 +35,18 @@ local function applyFlats(x: number, z: number, h: number): number
 	for _, f in flats do
 		local dx, dz = x - f.pos.X, z - f.pos.Z
 		local d = math.sqrt(dx * dx + dz * dz)
-		if d < f.radius then
-			local t = smooth(math.clamp(1 - d / f.radius, 0, 1))
+		-- core+skirt pad shape (owner report 2026-12-01: "extraction site is its own plot of land").
+		-- The blend used to run 0..radius with full-flat only at the exact center, so in hilly
+		-- terrain the entire pad was a steep gradient disc — a visibly artificial plateau. Now a
+		-- genuinely flat core (55% of radius — walkable, buildable, ship can land) with the blend
+		-- skirt extending well past the pad (1.8x radius): the transition reads as natural
+		-- terracing instead of a cut-out plot.
+		local core = f.radius * 0.55
+		local outer = f.radius * 1.8
+		if d < core then
+			h = f.height
+		elseif d < outer then
+			local t = smooth(math.clamp((outer - d) / (outer - core), 0, 1))
 			h = h * (1 - t) + f.height * t
 		end
 	end

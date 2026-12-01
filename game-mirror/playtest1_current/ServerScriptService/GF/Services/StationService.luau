@@ -1368,7 +1368,10 @@ local function groundPoint(p: Vector3): Vector3
 end
 
 local function teleportTo(player: Player, position: Vector3)
-	workspace:SetAttribute("GF_Teleporting", true)
+	local cinematicCover = workspace:GetAttribute("GF_CinematicDeploy") == true
+	if not cinematicCover then
+		workspace:SetAttribute("GF_Teleporting", true)
+	end
 	local character = player.Character
 	if not character or not character:FindFirstChild("HumanoidRootPart") then
 		player:LoadCharacter()
@@ -1745,12 +1748,24 @@ function StationService.deploy(player: Player, missionDifficulty: string?, templ
 		end
 	end
 	if cineFired then
-		-- ramp-drop landing: the player materializes exactly when the cinematic's ramp opens.
-		-- Deploy grace keys off the LANDING moment, not the button press — the descent is long.
+		-- cinematic-masked teleport, ordering fixed (owner report 2026-12-01: "cutscene BACK TO
+		-- LOADING SCREEN then im on the thing"): the physical move used to happen at ramp-drop
+		-- T+10.4, but teleportTo then started its own multi-second stream-in with the loading
+		-- overlay up — AFTER the theatre ended. The point of the theatre is to BE the cover.
+		-- Now: the move happens early in the dive (T+2.5 — camera is high on the exterior, the
+		-- materialization is invisible), the T+0 pre-stream plus the remaining descent is the
+		-- replication window, and the teleporting overlay is suppressed for the whole transition
+		-- because the cinematic already covers it. Grace keys off the ramp-drop moment.
+		task.delay(2.5, function()
+			if player.Parent then
+				workspace:SetAttribute("GF_CinematicDeploy", true)
+				teleportTo(player, spawnPoint)
+				workspace:SetAttribute("GF_CinematicDeploy", false)
+			end
+		end)
 		task.delay(10.4, function()
 			if player.Parent then
 				workspace:SetAttribute("GF_DeployGraceUntil", os.clock() + 4)
-				teleportTo(player, spawnPoint)
 			end
 		end)
 	else
