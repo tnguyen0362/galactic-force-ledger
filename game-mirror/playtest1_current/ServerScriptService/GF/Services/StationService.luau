@@ -1886,6 +1886,21 @@ function StationService.start()
 		spawnBrick.CFrame = CFrame.new(STATION_SPAWN - Vector3.new(0, 6, 0))
 	end
 
+	-- boot-race sweep (station-first, 2026-12-01): characters present at server start spawn BEFORE
+	-- this build finishes — Roblox drops them at the legacy battlefield pad baked into the place,
+	-- and repositioning the brick afterward does not move them. At this instant the mission has
+	-- not activated and nobody legitimately stands on terrain, so anyone low is a race victim.
+	-- Deferred one beat so character assembly finishes, then swept up to the concourse.
+	task.defer(function()
+		for _, plr in ipairs(Players:GetPlayers()) do
+			local char = plr.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			if root and root.Position.Y < STATION_Y - 200 and zone[plr] ~= "Mission" then
+				teleportTo(plr, STATION_SPAWN)
+			end
+		end
+	end)
+
 	-- teleport failure reporting, connected ONCE per server (claude handoff note: wiring this
 	-- inside deploy leaked one listener per deploy). any failure surfaces in server logs AND on
 	-- the deploying player's console button via the standard refusal channel.
