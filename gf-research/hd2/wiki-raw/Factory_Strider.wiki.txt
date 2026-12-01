@@ -1,0 +1,509 @@
+{{Infobox Enemy
+| title = {{PAGENAME}}
+| image = Factory Strider Enemy Icon.png
+| image_caption = 
+| faction = Automatons
+| size = 3
+| health = 10,000
+| description = Massive Automaton quad-walker, armed with twin fusion gatling guns and a large burst-cannon. Capable of creating and deploying squads of [[Devastator|Devastators]].
+| damage = {{Damage|Ballistic|35 Fusion Gatling Guns|notext}} <hr> {{Damage|Ballistic|1500 Repeater Cannon Impact|notext}} <br> {{Damage|Explosion|100 Repeater Cannon Blast|notext}} <hr> {{Damage|Explosion|300 Death|notext}}
+| damage_type = {{Damage|Ballistic}} <br> {{Damage|Explosion}} 
+| min_difficulty = {{Difficulty|4}}
+| fire_mult = 1.5
+| rank = 11
+}}
+{{Quote|The Automatons have deployed a new heavy unit: the Factory Strider. Previously deployed in very limited quantities, likely prototypes, this massive abomination is a walking Automaton fabricator. It is heavily armed and armored, and should be engaged with coordinated firepower and unhesitating aggression.|Super Earth Dispatch}}
+
+The '''{{PAGENAME}}''' is a massive {{Automaton}}[[Automatons|Automaton]] vehicle that periodically deploys four [[Devastator]]s. Its armaments include a twin set of Fusion Gatling Guns and a Fusion Repeater Cannon that is capable of unloading a burst of three explosive projectiles.
+
+== Spawning ==
+{{PAGENAME}}s can be first found in the [[Eliminate Automaton Factory Strider]] [[Mission]] starting on {{Difficulty|4}}. 
+Starting on {{Difficulty|7}} (and on {{Difficulty|6}} when the {{Cyborg Legion}}[[Cyborg Legion]] is present), they begin spawning from Bot Drops or guarding Heavy [[Automaton Outpost]]s. 
+
+The secondary objective [[Intercept Convoy]] spawns five {{PAGENAME}}s, patrolling from one end of the map to the other. One of them uniquely carries a Stratagem Scrambler that resembles a miniature [[Stratagem Jammer]].  
+
+On planets invaded by the {{Cyborg Legion}}[[Cyborg Legion]], they are replaced by [[Vox Engine]]s starting on {{Difficulty|7}}, including on convoy secondary objectives. The objective icon, however, does not change.
+
+== Behavior ==
+Upon being alerted to a [[The Helldivers|Helldiver's]] presence, the {{PAGENAME}} will audibly roar, and the {{PAGENAME}}'s armaments will fire independently at the Helldiver as long as they are in the {{PAGENAME}}'s line of sight. As its cannon can rotate 360° and independently from the {{PAGENAME}}, it will often be the first to fire. It can fire up to three rounds as long as a Helldiver is in its line of sight and not too close to the {{PAGENAME}}. Its Fusion Gatling Guns have a limited rotation, mainly tied to the {{PAGENAME}}'s head, but fire at a deadly 1200 RPM. The Factory Strider can also knock down and damage Helldivers as it walks.
+
+The {{PAGENAME}}, pertaining to its name, will also spawn four Devastators every 50-55 seconds, and makes a sound akin to a mechanical door opening when it is doing so.
+
+Upon taking a lethal blow, it will let out a shriek before violently exploding. As it is dying, its body can crush Helldivers near it. 
+
+== Anatomy ==
+<tabber>
+|-|Intact=
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Main
+    | health = 10,000
+    | av = 4
+    | front_image = Factory Strider Main Health.png
+    | durability = 100%
+    | percent_to_main = -
+	| dmg_cap_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Stratagem<br>Scrambler
+    | health = 5,000
+    | av = 0
+	| front_image = Anatomy Placeholder.png
+    | durability = 0%
+    | percent_to_main = -
+	| dmg_cap_main = -
+    | bleed = None
+    | fatal = No
+    | exdr = 0%
+	| df = 40
+  }}
+  {{Anatomy Row
+    | part_name = Cannon<br>Turret
+    | health = 900
+    | av = 5
+    | front_image = Factory Strider Cannon Turret Front.png
+    | side_image = Factory Strider Cannon Turret Side.png
+    | durability = 100%
+    | percent_to_main = -
+	| dmg_cap_main = -
+    | bleed = None
+    | fatal = No
+    | exdr = 50%
+  }}
+  {{Anatomy Row
+    | part_name = Fusion Gatling<br>Guns (2)
+    | health = 300
+    | av = 3
+    | front_image = Factory Strider Gatling Guns Front.png
+    | side_image = Factory Strider Gatling Guns Side.png
+    | durability = 100%
+    | percent_to_main = -
+	| dmg_cap_main = -
+    | bleed = None
+    | fatal = No
+    | exdr = 100%
+  }}
+  {{Anatomy Row
+    | part_name = Head<br>Armor
+    | health = 1,500
+    | av = 5
+    | front_image = Factory Strider Head Armor Front.png
+    | side_image = Factory Strider Head Armor Side.png
+    | durability = 100%
+    | percent_to_main = 30%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = No
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Head<br>Body
+    | health = 2,500
+    | av = 4
+    | front_image = Factory Strider Head Body Front.png
+    | side_image = Factory Strider Head Body Side.png
+    | durability = 100%
+    | percent_to_main = 100%
+	| dmg_cap_main = No
+    | bleed = None
+    | fatal = Yes
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Neck<br>Armor
+    | health = 1,500
+    | av = 5
+    | front_image = Factory Strider Neck Armor Front.png
+    | side_image = Factory Strider Neck Armor Side.png
+    | durability = 100%
+    | percent_to_main = 30%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = No
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Neck
+    | health = 2,500
+    | av = 4
+    | side_image = Factory Strider Neck.png
+    | durability = 100%
+    | percent_to_main = 100%
+	| dmg_cap_main = No
+    | bleed = None
+    | fatal = Yes
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Front Top<br>Armor
+    | health = 2,200
+    | av = 5
+    | front_image = Factory Strider Front Top Armor Front.png
+    | side_image = Factory Strider Front Top Armor Side.png
+	| rear_image = Factory Strider Front Top Armor Rear.png
+    | durability = 100%
+    | percent_to_main = 30%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = No
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Front Engine<br>Weakspot
+    | health = 2,000
+    | av = 4
+    | front_image = Factory Strider Front Engine Weakspot Front.png
+	| rear_image = Factory Strider Front Engine Weakspot Rear.png
+    | durability = 100%
+    | percent_to_main = 100%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = No
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Front<br>Armor
+    | health = 2,200
+    | av = 5
+    | front_image = Factory Strider Front Armor Front.png
+    | side_image = Factory Strider Front Armor Side.png
+    | durability = 100%
+    | percent_to_main = 30%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = No
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Side<br>Armor (2)
+    | health = 2,200
+    | av = 5
+    | side_image = Factory Strider Side Armor.png
+    | durability = 100%
+    | percent_to_main = 30%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = No
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Rear Engine<br>Armor
+    | health = 2,200
+    | av = 5
+	| rear_image = Factory Strider Rear Engine Armor Rear.png
+    | side_image = Factory Strider Rear Engine Armor Side.png
+    | durability = 100%
+    | percent_to_main = 50%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = No
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Rear Engine<br>Weakspot
+    | health = 1,500
+    | av = 3
+	| rear_image = Factory Strider Rear Engine Weakspot Rear.png
+    | side_image = Factory Strider Rear Engine Weakspot Side.png
+    | durability = 75%
+    | percent_to_main = 100%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = No
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Rear<br>Armor
+    | health = 2,200
+    | av = 5
+    | rear_image = Factory Strider Rear Armor Rear.png
+    | side_image = Factory Strider Rear Armor Side.png
+    | durability = 100%
+    | percent_to_main = 30%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = No
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Leg<br>Armor (8)
+    | health = 1,500
+    | av = 5
+    | front_image = Factory Strider Leg Armor Front.png
+    | side_image = Factory Strider Leg Armor Side.png
+	| rear_image = Factory Strider Leg Armor Rear.png
+    | durability = 100%
+    | percent_to_main = 30%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = No
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Knee<br>Armor (4)
+    | health = 800
+    | av = 5
+    | rear_image = Factory Strider Knee Armor Rear.png
+    | side_image = Factory Strider Knee Armor Side.png
+    | durability = 100%
+    | percent_to_main = 20%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = No
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Leg<br>Assembly (4)
+    | health = 1,500
+    | av = 4
+    | front_image = Factory Strider Leg Assembly Front.png
+    | side_image = Factory Strider Leg Assembly Side.png
+	| rear_image = Factory Strider Leg Assembly Rear.png
+    | durability = 100%
+    | percent_to_main = 40%
+	| dmg_cap_main = Yes
+    | bleed = 2,000 [-0/s]
+    | fatal = Yes
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Belly<br>Panels (2)
+    | health = 1,200
+    | av = 3
+    | front_image = Factory Strider Belly Panels Front.png
+    | side_image = Factory Strider Belly Panels Side.png
+	| bottom_image = Factory Strider Belly Panels Bottom.png
+    | durability = 100%
+    | percent_to_main = 100%
+	| dmg_cap_main = No
+    | bleed = 1,200 [-0/s]
+    | fatal = Yes
+    | exdr = 40%
+  }}
+|df=yes}}
+
+|-|Armor Broken=
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Head Body<br>(Broken Head Armor)
+    | health = 2,500
+    | av = 4
+    | front_image = Factory Strider Head Body Exposed Front.png
+    | side_image = Factory Strider Head Body Exposed Side.png
+    | durability = 100%
+    | percent_to_main = 100%
+    | bleed = None
+    | fatal = Yes
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Neck 
+    | health = 2,500
+    | av = 4
+    | front_image = Factory Strider Neck Exposed Front.png
+    | side_image = Factory Strider Exposed Neck Side.png
+    | durability = 100%
+    | percent_to_main = 100%
+    | bleed = None
+    | fatal = Yes
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Circuits Front<br>(Broken Front Armor)
+    | health = 1,200
+    | av = 3
+    | front_image = Factory Strider Front Circuits Front.png
+    | side_image = Factory Strider Front Circuits Side.png
+    | durability = 100%
+    | percent_to_main = 50%
+	| dmg_cap_main = No
+    | bleed = 1,200 [-0/s]
+    | fatal = Yes
+    | exdr = 40%
+  }}
+{{Anatomy Row
+    | part_name = Side Circuits (2)<br>(Broken Side Armor)
+    | health = 1,200
+    | av = 3
+    | side_image = Factory Strider Circuits Side.png
+    | durability = 100%
+    | percent_to_main = 100%
+	| dmg_cap_main = No
+    | bleed = 1,200 [-0/s]
+    | fatal = Yes
+    | exdr = 40%
+  }}
+{{Anatomy Row
+    | part_name = Rear Circuits<br>(Broken Rear Armor)
+    | health = 1,200
+    | av = 3
+    | rear_image = Factory Strider Rear Circuits Rear.png
+    | side_image = Factory Strider Rear Circuits Side.png
+    | durability = 100%
+    | percent_to_main = 100%
+	| dmg_cap_main = No
+    | bleed = 1,200 [-0/s]
+    | fatal = Yes
+    | exdr = 40%
+  }}
+  {{Anatomy Row
+    | part_name = Leg Assembly (4)<br>(Broken Leg Armor)
+    | health = 1,500
+    | av = 4
+    | front_image = Factory Strider Exposed Leg Assembly Front.png
+    | side_image = Factory Strider Exposed Leg Assembly Side.png
+	| rear_image = Factory Strider Exposed Leg Assembly Rear.png
+    | durability = 100%
+    | percent_to_main = 40%
+	| dmg_cap_main = Yes
+    | bleed = 2,000 [-0/s]
+    | fatal = Yes
+    | exdr = 40%
+  }}
+}}
+</tabber>
+
+== Weapons Loadout ==
+<div class="Flexbox" style="display: flex;flex-wrap: wrap;>
+
+{{Enemy Loadout Box
+| title = Fusion Repeater Cannon
+| file = Spawner Heavy Fusion Cannon.png
+| alt = Drawing of an Automaton Fusion Repeater Cannon.
+| description = A heavily-modified Battle Cannon. The Fusion Repeater Cannon takes advantage of massive generators upon the Factory Strider to cycle up to three devastating shots in a single salvo. Only the hardiest of fortifications can hope to withstand such firepower.
+| damage = {{damage|1500 Ballistic Damage}}
+| damage durable = {{damage|1500 Durable Damage}}
+| aoe_damage = {{damage|explosion|100 Blast Damage|notext}}
+| aoe_inner = 1.2m
+| aoe_outer = 6m
+| aoe_shockwave = 8m
+| aoe_ap = 4/3/4
+| ap = 6/5/5/0
+| rof = 60RPM (3 Round Salvo) <br> 6s (Reload Cycle)
+| spread = ↔[20.00] ↕[20.00]
+| demo = 50 (Impact + Blast)
+| stagger = 60 (Impact), 50 (Blast) <br> ({{damage|stagger|Both Ragdoll|notext}})
+| push = 30 (Impact), 70 (Blast)
+}}
+{{Enemy Loadout Box
+| title = Fusion Gatling Guns
+| file = Spawner Fusion Gatling Guns.png
+| alt = Drawning of an Automaton Fusion Gatling Gun.
+| description = Whilst lacking the stopping power or accuracy of the larger Heavy Fusion Repeater, the Fusion Gatling Gun makes up for this through sheer volume of fire, proving especially effective against lightly armored infantry and providing suppressive fire.
+| damage = {{damage|35 Ballistic Damage}}
+| damage durable = {{damage|6 Durable Damage}}
+| ap = 2/2/1/0
+| rof = 1200RPM (2s Burst Sweep)<br> ~1s (Spool Time) <br> 3s (Heat Cooldown)
+| spread = ↔[150.00] ↕[100.00]
+| demo = 10
+| stagger = 10
+| push = 15
+}}
+{{Enemy Loadout Box
+| title = Cataclysmic Explosion
+| file = Spawner Death Explosion.png
+| alt = Drawing of a flaming Automaton Factory Strider with flaming holes and an explosion with a black skull inside it.
+| description = The fusion generators powering the Factory Strider dwarf even the Automaton Heavy Tanks, supplying the demands of its many systems. The meltdown of its reactor is nothing less than cataclysmic.
+| damage = N/A
+| damage durable =
+| aoe_damage = {{damage|explosion|100 Blast Damage|notext}}
+| aoe_inner = 5m
+| aoe_outer = 12m
+| aoe_shockwave = 18m
+| aoe_ap = 6/5/6
+| ap = 0/0/0/0
+| rof = {{damage|explosion|Death Explosion|notext}}
+| spread = {{damage|explosion|Death Explosion|notext}}
+| demo = 40
+| stagger = 50 ({{damage|stagger|Probably Ragdolls|notext}})
+| push = 40
+}}
+
+</div>
+
+== Tactical Information ==
+* The {{PAGENAME}}'s massive health pool allows it to take a significant amount of damage, even from offensive [[Stratagems]]. The [[Eagle 500kg Bomb]], [[Orbital Precision Strike]], [[Eagle Strafing Run]], and [[Orbital 380mm HE Barrage]] are examples of stratagems that can destroy or soften up the Factory Strider for {{Armor|5|AP}} armor penetrating [[Weapons#Support Weapons|Support Weapons]].
+* Two support weapons that can easily destroy a {{PAGENAME}} regardless of where it hits are the [[EAT-411 Leveller]] and [[MS-11 Solo Silo]].
+* The {{PAGENAME}}'s gatling guns are deadly at close range, especially if [[Helldiver]]s are in front of it. Helldivers can destroy its gatling guns using {{Armor|3|AP}} armor penetrating or higher Support Weapons such as the [[APW-1 Anti-Materiel Rifle]], [[AC-8 Autocannon]], or the [[LAS-98 Laser Cannon]].
+** Helldivers can stim themselves to survive its fusion gatling guns, unless it manages to hit their head.
+** Oddly, the {{PAGENAME}}'s fusion gatling guns do not fire at [[Exosuit]]s. However, its cannon will still fire at them.
+* The {{PAGENAME}}'s "eye" is a fatal zone, requiring {{Armor|4|AP}} armor penetrating weaponry. It is vital for Helldivers to take out their fusion gatling guns first, as the exposed part of the head is small and requires precise aim.
+** Helldivers can destroy their head armor with a single shot from an [[EAT-17 Expendable Anti-Tank]], [[GR-8 Recoilless Rifle]], [[LAS-99 Quasar Cannon]], or 2 shots from an [[E/AT-12 Anti-Tank Emplacement]] or [[MLS-4X Commando]]. The armor's destruction exposes the entirety of the head to {{Armor|4|AP}} armor-penetrating support weapons, making it much easier to destroy.  
+* The {{PAGENAME}}'s undercarriage is another weak spot. Destroying it only requires {{Armor|3|AP}} armor penetrating weaponry, and it has slightly lower health than its eye. Note the constitution has 0 decay, therefore it behaves as hp for a total of '''2,400''' effective health. However, this requires the Helldiver to be under or near the Factory Strider, and may leave the Helldiver open to its newly-deployed Devastators. Similar to its eye, it is also important for Helldivers to destroy its fusion gatling guns first before going for its undercarriage.
+** Helldivers should aim at an individual undercarriage door as they have separate health pools.
+** When using machine guns for this method, it is recommended to set their fire rate to its highest.
+** The Commando is able to deal 2,316 damage with two missiles, allowing any {{Armor|3|AP}} or higher armor-penetrating weapons to easily finish the panel off.
+* The {{PAGENAME}}'s feet are also a weak spot. Note the constitution has 0 decay, therefore it behaves as hp for a total of '''3,500''' effective health. It can be destroyed in 3 shots from the E/AT-12 Anti-Tank Emplacement, 2 shots from the [[Recoilless Rifle]], [[EAT-17 Expendable Anti-Tank]] or [[LAS-99 Quasar Cannon]], and only requires one shot from the [[Bastion]]'s main cannon. The [[MD-17 Anti-Tank Mines]] are also a viable strategy, especially so against Factory Striders in a [[Intercept Convoy|Convoy]], as they follow a predictable path, only taking 2-3 mines to bring them down.
+* The {{PAGENAME}}'s cannon requires {{Armor|5|AP}} weaponry to take out, such as the [[FAF-14 Spear]] and GR-8 Recoilless Rifle. As the [[Orbital Railcannon Strike]] or [[Eagle 110mm Rocket Pods]] automatically target the center of an enemy, it will sometimes end up destroying the cannon first. If the destroyer is not directly above the {{PAGENAME}}, the Railcannon Strike will usually successfully strike the main body instead. 
+* The {{PAGENAME}}'s cannon is powerful enough to destroy demo 50 threshold structures. Smart Helldivers may use this to their advantage to destroy [[Automaton Fabricator]]s, [[Bulk Fabricator]]s, [[Detector Tower]]s, Stratagem Jammers, and [[Destroy Rogue Research Station|Rogue Research Stations]].
+* Despite their size, {{PAGENAME}}s will die immediately if the [[Dropship]] carrying them is shot down by destroying the fuselage before the deployment window.
+** If a [[SEAF SAM Site]] is active, it will attempt to engage the Dropship carrying it. However, if the missile approaches at an improper angle (like from underneath), it may destroy the {{PAGENAME}} directly instead of the Dropship carrying it.
+* The E/AT-12 Anti-Tank Emplacement, EAT-17 Expendable Anti-Tank, and LAS-99 Quasar Cannon can quickly kill a Factory Strider in 2 shots to the exposed head or 1 shot from the GR-8 Recoilless Rifle.
+* Brave Helldivers can use the [[B-100 Portable Hellbomb]] to destroy {{PAGENAME}}s within range.
+
+== Trivia ==
+* {{PAGENAME}}s were quietly introduced to the game on [[1.000.200|April 1st, 2024]] in addition to the [[Gunship]] during {{MajorOrderLink|id=A1-4-2|text=Phase III of Operation Swift Disassembly}}.
+* The {{PAGENAME}} may be inspired by ''Star Wars'''s [https://www.starwars.com/databank/at-m6-walker AT-M6] or [https://www.starwars.com/databank/at-at-walker AT-AT Walkers].
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.006.300|changes=
+Undocumented Changes
+* Fusion Repeater Cannon projectile Large Angle armor penetration increased from {{Armor|4|AP}} to {{Armor|5|AP}}
+* Fusion Repeater Cannon explosion armor penetration increased from {{Armor|3|AP}} to {{Armor|4|AP}}
+}}
+{{Change History Update|1.006.202|changes=
+Fix
+* Factory Striders will no longer count as Fabricators in the [[Blitz Search And Destroy/Automaton|Destroy Automaton Fabricators]] mission
+Undocumented Change
+* Durable Damage for Fusion Gatling Guns increased from 4 to 6
+}}
+{{Change History Update|1.005.000|changes=
+Fixes
+* Factory Striders will no longer be launched to the sky erratically when dying
+*Hellpods that hit the Factory Strider will no longer remain in the air after the enemy dies
+}}
+{{Change History Update|1.004.100|changes=
+Changes
+* Slightly less vulnerable to fire
+** Fire damage multiplier reduced from 200% to 150%
+}}
+{{Change History Update|1.003.101|changes=
+Change
+* Increased leg constitution from 1,500 to 2,000.
+** Legs are 3,500 effective health.
+}}
+{{Change History Update|1.001.104|changes=
+Change
+* Normal small projectiles damage reduced from 40 to 35.
+}}
+{{Change History Update|1.001.100|changes=
+Undocumented Change
+* Main health increased from 5,000 to 10,000
+}}
+{{Change History Update|1.001.002|changes=
+Undocumented Change
+* The Factory Strider's cannon now fires in a three-round burst.
+}}
+{{Change History Update|1.000.400|changes=
+Fixes
+* Fixed issue where Helldivers could be launched into the air if close to a Factory Strider corpse.
+* Fix for Factory Strider sometimes spawning an extra model after being destroyed.
+}}
+{{Change History Update|1.000.202|changes=
+Undocumented Change
+* Added back into the game with increased spawn rate and alongside the mission: [[Eliminate Automaton Factory Strider]].
+}}
+{{Change History Update|1.000.200|changes=
+Undocumented Change
+* Added to the game; removed from the spawn pool after [[Operation Swift Disassembly]].
+}}
+
+{{Enemy2List}}
+[[Category:Automatons]]
+[[Category:Enemies]]
+[[zh:移动工厂]]
+__FORCETOC__

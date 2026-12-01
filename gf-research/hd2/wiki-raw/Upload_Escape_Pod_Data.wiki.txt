@@ -1,0 +1,60 @@
+{{Infobox Mission
+| title = {{PAGENAME}}
+| image_main =  {{PAGENAME}} Mission Icon.svg
+
+| time_limit_main =  40 Minutes
+
+| faction_main =  Any
+
+| min_difficulty_main =   1
+
+
+| max_difficulty_main =   2
+
+
+| image_optional = {{PAGENAME}} TO Icon.svg
+ | faction_optional = Any
+ | min_difficulty_optional = 3
+ | max_difficulty_optional = 10
+}}
+
+{{Quote|A crashed escape pod in the region contains valuable data.|Mission Briefing}}
+
+'''Upload Escape Pod Data''' is a generic [[Missions#Main Objectives|Main Objective]] on {{Difficulty|1}} and {{Difficulty|2}}, and an [[Missions#Tactical Objectives|Optional Objective]] on higher difficulties. It consists of a crashed escape pod. To complete the objective, Helldivers must upload its data while in close proximity to it.
+
+== Objective Steps ==
+
+* Use [[Upload Data]] stratagem to begin upload
+** The stratagem becomes available when within 30 meters of the crash site.
+** It has the following code: {{Stratagem code|left|right|up|up|up}}
+*Protect (Helldiver) during upload
+**(Helldiver) is the username of whoever began the upload.
+**The upload will take 40 seconds. If the uploader dies or leaves the 30 meter radius, the upload progress will drain.
+
+* Rewards: {{Currency|Requisition Slips|200}}, {{Currency|Experience|50}}
+
+== Tactical Information ==
+
+* Beginning the upload process will reset the enemy reinforcement cooldown.
+* Enemies will never spawn near the crashed escape pod.
+** This makes it a good candidate for an initial drop location if it is visible during mission briefing.
+
+== Maps ==
+<gallery>
+Upload Escape Pod Data Description Easy.png|Easy Difficulty
+Upload Escape Pod Data Description Medium.png|Medium Difficulty
+</gallery>
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.001.201|changes=
+Fixes
+* The Escape Pod objective will now appear on difficulties 1-2 instead of 2-3.
+}}
+
+{{Nav Objective}}
+
+[[Category:Main Objectives]]
+[[Category:Optional Objectives]]
+[[Category:Super Earth Humans]]
+__FORCETOC__

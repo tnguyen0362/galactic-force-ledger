@@ -1,0 +1,107 @@
+{{Stub|Anatomy Tables For Each Bug Hole Must be added.}}
+{{Last Updated|1.001.100}}
+{{Infobox Structure
+| image = Bug Hole Icon.png
+| faction = Terminids
+| class = 
+| health = 
+| min_difficulty = {{difficulty|1}}
+| max_difficulty = {{difficulty|10}}
+}}
+The '''{{PAGENAME}}''' is a {{Terminid|text}} exclusive structure found primarily in [[Bug Nest|Bug Nests]]. These holes will continuously deploy new [[Terminids|Terminid]] units until they are destroyed. They are usually indicated by yellow-orangish spores in-game.
+
+== Locations ==
+{{Incomplete section|the number of holes usually present in each location}}
+* [[Bug Nest]] (1-14)
+* [[Stalker Lair]] (1-2)
+* [[Shrieker Nest]] (2-3)
+* [[Spore Spewer]]s (2-3, [[Mega Cities]] only)
+* Terminid Hatcheries during the [[Purge Hatcheries]] mission. (6+)
+* Nursery Chambers in [[Nuke Nursery]] mission (2-3)
+* Certain [[Extraction Zone]] layout
+
+==Anatomy==
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Inner Hole
+    | health = -
+    | durability = N/A
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+	| df=20 if {{Damage|Explosion||notext}}
+  }}
+    {{Anatomy Row
+    | part_name = Outer
+    | health = -
+    | durability = N/A
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+	| df=40
+  }}
+|df=yes}}
+
+== Tactical Information ==
+* Bug holes can only be destroyed in two ways:
+** Damaging the inside of the bug hole:
+*** With a minimum demolition force of '''20''', which requires an explosive damage type.
+** Damaging the outside of the bug hole:
+*** With a demolition force of '''40''' or greater (which does NOT have to be explosive).
+* There are various weapons and stratagems that can be used by Helldivers to destroy Bug Holes:
+** Throwing an explosive type grenade inside the bug hole will destroy it. [[G-3 Smoke|Smoke Grenades]], [[G-23 Stun|Stun Grenades]], and [[K-2 Throwing Knife|Throwing Knives]] in particular '''do not''' have a high enough demolition force to close bug holes.
+** Shooting a grenade inside the bug hole with the [[GL-21 Grenade Launcher]] or [[GP-31 Grenade Pistol]] will destroy it. The [[GL-52 De-Escalator]] in particular does not do not have a high enough demolition force to close bug holes.
+** Shooting explosive weaponry into the bug hole will destroy it. The [[R-36 Eruptor]], [[AC-8 Autocannon]], [[CB-9 Exploding Crossbow]], and [[GR-8 Recoilless Rifle]] are among several weapons that can close bug holes.
+** Certain [[Stratagems]] or weapons with a demo force of 40 or greater to destroy the hole from the outside such as [[Eagle Airstrike|Eagle Airstrikes]], [[Eagle Napalm Airstrike|Eagle Napalm Airstrikes]], [[Eagle Smoke Strike|Eagle Smoke Strikes]], [[Eagle 500kg Bomb|Eagle 500kg Bombs]], [[Orbital Laser]], [[Orbital Gas Strike]], [[Orbital Precision Strike]], [[Orbital 120mm HE Barrage|120mm]], [[Orbital 380mm HE Barrage|380mm]],  and [[Orbital Walking Barrage|Walking Barrages]], [[FAF-14 Spear]], [[B-100 Portable Hellbomb]] or the [[GP-20 Ultimatum]].
+** Hellpod [[Stratagems]] like the [[Resupply]], or any Support Weapon Hellpod can be used to close the hole, given the Hellpod lands on the bug hole. Helldivers are advised that they may not have access to what the Hellpod would've supplied if they do this.
+** Helldivers are advised that deploying Eagle/Orbital/Defensive Stratagems while other Helldivers are present may result in accidents.
+
+=== Medium Bug Hole ===
+* Medium Bug Holes will typically spawn [[Brood Commander]]s, [[Caustic Spewer]]s and [[Nursing Spewer]]s. Starting on {{Difficulty|8}}, [[Brood Commander]]s are replaced by its variant, the [[Alpha Commander]].
+** If the Medium Bug is part of a [[Stalker Lair]], it will spawn [[Stalker]]s.
+
+=== Bile Titan Bug Hole ===
+* Bile Titan Bug Hole will typically spawn [[Bile Titan]]s.
+** If the [[Dragonroach]] is active on the planet, Bile Titan Bug Hole will spawn [[Charger]]s.
+
+== Artificial Bug Hole ==
+The Artificial Bug Hole variant can only be found in the [[Earn Your Helldiver Cape|tutorial]]. It is impossible to jump into one. It will close once it detects a grenade explosion inside itself.
+
+<gallery mode="packed" heights="200px" class="responsive-image">
+Artificial Bug Hole Closed.png|link=|The Artificial Bug Hole, closed
+Artificial Bug Hole Open.png|link=|The Artificial Bug Hole, opened
+</gallery>
+
+== Bile Titan Bug Hole ==
+The [[Bile Titan]] Bug Hole can be found on {{Difficulty|6}} [[missions]] and above, in specific heavy Nests and mega Nests. Instead of spawning small Terminids, it will spawn Bile Titans. It is much bigger than standard Bug Holes and requires at least [[Demolition]] Force '''40''' to destroy.
+
+* Worth noting is that [[Hellpod|Hellpods]] have a demolition force of 40. Therefore, calling down a Hellpod Stratagem onto the Bile Titan Hole will close it, though as mentioned earlier on this page, the called-down stratagem itself might become inaccessible.
+* It is also possible to have a Bile Titan carcass crash down onto the hole and close it. This can be achieved by taking down a guarding bile titan without alerting it first, or eliminating one as it emerges from the bug hole.
+<gallery mode="packed" heights="200" class="responsive-image">
+File:Bile Titan Bug hole.png|link=|Close up of a Bile Titan Hole on the edge of a Mega Nest.
+File:Bile Titan Hole.png|link=|Ditto
+</gallery>
+
+== Medium Bug Hole ==
+The Medium Bug Hole can be found on {{Difficulty|4}} or above as part of [[Stalker Lair|Stalker Lairs]], in Heavy Nests, or [[Bug Nest|Mega Nests]]
+
+The Medium Bug Hole shares the same stats as a small Bug Hole.
+
+<gallery mode="packed" heights="200" class="responsive-image">
+Megacity Stalker Lair.png|link=|Medium bug hole used for a Stalker Lair
+Medium bug nest.png|link=|Medium bug hole, Helldiver for scale
+</gallery>
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.006.300|changes=
+Undocumented Change
+* Heavy bug nest variation with the small hole adjacent to the Bile Titan hole has been moved so destruction of the former does not destroy the latter.
+}}
+
+[[Category:Terminids]]
+[[Category:Terminid Structures]]
+{{Nav Enemy}}
+__FORCETOC__

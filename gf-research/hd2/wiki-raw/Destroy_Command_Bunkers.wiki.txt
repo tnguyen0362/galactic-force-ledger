@@ -1,0 +1,164 @@
+{{Infobox Mission
+ | title = {{PAGENAME}}
+ | image_main = {{PAGENAME}} Mission Icon.svg
+ | caption-image_main = 
+ | time_limit_main =  40 Minutes
+ | faction_main = Automaton
+ | min_difficulty_main = 5
+ | max_difficulty_main = 10
+
+ }}{{Quote|We have identified a number of heavily-guarded bunkers in this region. We suspect they contain Command Nodes central to linking in to the Automaton Transmission Stream. <br>Destroy the bunkers, and cut the bots off from the flow of information.|Galactic War Terminal Description}}
+
+
+The '''{{PAGENAME}}''' is a Main Mission Objective in ''[[Helldivers 2]]''. Helldivers are tasked with destroying key [[Automatons|Automaton]] Command Bunkers within the map. Due to their heavy defenses, caution is advised when approaching them.
+
+== Objective Steps ==
+{{Quote|This heavily-guarded bunker is thought to contain a vital Command Node for the Automaton Transmission Stream|Objective Overview}}
+
+* Call down, arm and defend a [[NUX-223 Hellbomb|Hellbomb]] until it detonates and destroys the bunker.
+
+== Anatomy ==
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Main
+    | health = 2,500
+    | av = 6
+    | front_image = Command Bunker Main Health Front.png
+    | side_image = Command Bunker Main Health Top.png
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+  {{Anatomy Row
+    | part_name = Bunker<br>Wall (4)
+    | health = 1,500
+    | av = 6
+    | front_image = Command Bunker Walls Front.png
+    | side_image = Command Bunker Walls Top.png
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = No
+    | exdr = 0%
+  }}
+  {{Anatomy Row
+    | part_name = Fusion<br>Casemates (4)
+    | health = 250
+    | av = 4
+    | front_image = Command Bunker Fusion Casemates.png
+    | side_image = Command Bunker Fusion Casemates Top.png
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = No
+    | exdr = 0%
+  }}
+  {{Anatomy Row
+    | part_name = Fusion<br>Turret (4)
+    | health = 400
+    | av = 4
+    | front_image = Command Bunker Fusion Turrets Front.png
+    | side_image = Command Bunker Fusion Turrets Top.png 
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = No
+    | exdr = 0%
+  }}
+ {{Anatomy Row
+    | part_name = Turret <br>Vent (4)
+    | health = 400
+    | av = 3
+	| front_image = Command Bunker Fusion Turret Vents Front.png
+    | side_image = Command Bunker Fusion Turret Vents Top.png
+    | durability = 100%
+    | percent_to_main = 100%
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+}}
+
+== Weapons Loadout ==
+{{Enemy Loadout Box
+| many = true
+| title = Fusion Falconet
+| file = Command Bunker Turret Cannon.png
+| alt = Drawing of the Command Bunker Turret's cannon.
+| description = Often found in fortified positions. Fusion Falconets are a relatively uncommon anti-vehicle weapon, capable of penetrating medium armour or laying down explosive fire with ease. However, its slow fire rate makes it seldom seen outside of Fortresses.
+| damage = 80 Ballistic Damage
+| damage durable = 80 Durable Damage
+| aoe_damage = 65 Blast
+| aoe_inner = 1m
+| aoe_outer = 3m
+| aoe_shockwave = 5m
+| aoe_ap = 3/2/3
+| ap = 5/4/3/0
+| rof = 60RPM / 1s <br> (2-Round Burst) <BR> 5s (Burst Cooldown)
+| spread = ↔[50.00] ↕[50.00]
+| demo = 30 (Impact + Blast)
+| stagger = 40 (Impact), 15 (Blast) (Impact Ragdolls)
+| push = 20 (Impact), 15 (Blast)
+| extra = Write anything extra here
+}}
+
+== Tactical Information ==
+* The bunker is armed with fusion turrets and casemates protected by Automaton units, including small pockets further away from the main structure.
+* The fusion turrets and casemates can target [[Helldiver]]s from long-range unprovoked, so it is advised to be aware of the turrets at all times.
+** Since they can prove to be a nuisance it is advised to use {{Armor|4|AV}} armor penetrating support weapons such as the [[AC-8 Autocannon]] or [[PLAS-45 Epoch]] to destroy them from range.
+** They can also be completely disabled by completing the [[Compromise Automaton Defenses]] optional objective.
+* The main structure of the bunker is encased in {{Armor|6|AP}} armor so only Anti-Tank weapons with {{Armor|6|AP}} armor penetration such as the [[EAT-17 Expendable Anti-Tank]] and [[GR-8 Recoilless Rifle]] can damage it. Be sure to aim at the actual bunker itself and not the walls.
+* The [[EAT-411 Leveller]], [[FAF-14 Spear]], [[MS-11 Solo Silo]], and [[TD-220 Bastion MK XVI]] main gun can destroy the bunker in 1 shot.
+* The EAT-17 Expendable Anti-Tank, [[LAS-99 Quasar Cannon]], [[GP-20 Ultimatum]], and GR-8 Recoilless Rifle can destroy the bunker in 2 shots. The [[B/MD C4 Pack]] and [[G-123 Thermite]] need only 2 charges to destroy.
+* The [[E/AT-12 Anti-Tank Emplacement]] and [[EXO-51 Lumberer Exosuit]] cannon can destroy the bunker in 3-4 shots, depending on range.
+* The [[EXO-45 Patriot Exosuit]]'s rockets and the [[MLS-4X Commando]] can destroy the bunker in 4 shots.
+
+== Gallery ==
+<gallery>
+Destroy Command Bunkers Description Hard.png|{{Difficulty|5}} Difficulty
+Destroy Command Bunkers Description Extreme.png|{{Difficulty|6}} Difficulty
+Destroy Command Bunkers Description Suicide Mission.png|{{Difficulty|7}} Difficulty
+Destroy Command Bunkers Description Impossible.png|{{Difficulty|8}} Difficulty
+Destroy Command Bunkers Description Helldive.png|{{Difficulty|9}} Difficulty
+Destroy Command Bunkers Description Super Helldive.png|{{Difficulty|10}} Difficulty
+</gallery>
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.007.000|changes=
+Undocumented change
+* Decreased the amount of main objectives based on difficulty
+}}
+{{Change History Update|1.006.300|changes=
+Undocumented Changes
+* Bunker Turret Direct Angle armor penetration increased from {{Armor|4|AP}} to {{Armor|5|AP}}
+* Fusion Casemate Direct Angle armor penetration increased from {{Armor|3|AP}} to {{Armor|4|AP}}
+}}
+{{Change History Update|1.006.001|changes=
+Fix
+* Fixed an issue where players could land on Command Bunkers in city missions
+}}
+{{Change History Update|1.005.000|changes=
+Change
+* Added a {{Armor|3|AV}} armored weak spot to the vents on the backside of the Bunker Turret.
+}}
+{{Change History Update|1.004.100|changes=
+Change
+* Removed ragdolling from its projectiles explosion
+}}
+{{Change History Update|1.000.300|changes=
+Fixes
+*Fixed incorrect collision being left over after destroying Automaton bunkers with hellbombs.
+}}
+{{Change History Update|1.000.200|changes=
+Changes
+* Now has more objective locations, the mission was too easy before compared to other missions.
+* It can now appear in operations from {{Difficulty|5}}.
+}}
+
+
+[[Category:Automatons]]
+{{Nav Objective}}
+__FORCETOC__

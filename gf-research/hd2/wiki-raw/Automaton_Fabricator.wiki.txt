@@ -1,0 +1,72 @@
+{{Infobox Structure
+| image = Automaton_Fabricator.png
+| faction = Automatons
+| class = 
+| health = 1,500
+| min_difficulty = {{difficulty|1}}
+| max_difficulty = {{difficulty|10}}
+| demo_force= 20 Vents<br> 40 Elsewhere.
+| badr=Yes Vents<br> No Elsewhere.
+| 
+}}
+The '''{{PAGENAME}}''', or '''Light Fabricators''' in-game, is an [[Automaton]] exclusive [[Automatons#List_of_Automaton_Structures|structure]] found in [[Automaton Outpost]]s. These fabricators will continuously deploy new [[Trooper]]s and their variants until the structure runs out of troopers or is destroyed.
+
+== Anatomy ==
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Main
+    | health = 1,500
+    | av = 5
+    | front_image = Automaton Fabricator Main Front.png
+	| side_image = Automaton Fabricator Main Side.png
+	| rear_image = Automaton Fabricator Main Rear.png
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+    | df=40
+  }}
+  {{Anatomy Row
+    | part_name = Vents
+    | health = -
+    | front_image = Automaton Fabricator Vent.png
+	| durability = N/A
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+    | df=20 if {{Damage|Explosion||notext}}
+  }}
+|df=yes}}
+
+== Tactical Information ==
+*{{PAGENAME}}s can be destroyed via vent by using grenades or explosive primary/support weapons with a '''minimum demolition force''' of '''20 or higher''', from the outside by using attacks with a demolition force of '''40+''', or repeated strikes with an armor penetration of {{Armor|5|AP}} or higher(i.e. [[FAF-14 Spear]], [[Eagle Strafing Run]], etc.).
+** Helldivers are advised to target the upper parts or the roof of Fabricators when attempting to demolish through the outer shell; the amount of debris and miniature/foundation walls around Fabricators often blocks the explosions.
+** A [[GP-20 Ultimatum]]  direct hit, [[TED-63 Dynamite]] or a [[Hellpod]] will destroy a Fabricator on impact.
+** Notably, [[LAS-99 Quasar Cannon|LAS-99 Quasar]] and [[LAS-44 Nova]] can be used to destroy any Fabricator within line of sight from any angle, which can be done while travelling between objectives, with one or three shots respectively. This allows the player to destroy every Fabricator in a mission while having no negative impact on the team's supply economy.
+** A [[Helldiver]] getting out of a Hellpod will be protected from the Fabricator explosion during the deployment animation.
+** A Fabricator can also get destroyed by [[Cannon Turret]] shots, [[Reinforced Scout Strider]] rockets, as well as lucky hits during [[Meteor Storms]] and [[Volcanic Activity]] hazards.
+*Upon destruction, the fabricator will explode with a large amount of force, ragdolling, damaging, or killing any [[Enemies]] or Helldivers nearby.
+
+==Known Issues==
+*Helldivers may die after landing on top of {{PAGENAME}} when the player has high latency.
+
+== Bulk Fabricator ==
+The [[Bulk Fabricator]] can be found in Automaton Outposts in [[cities]]. Instead of deploying Troopers, it will deploy [[Devastator]]s, [[Berserker]]s, [[Scout Strider]]s, and even [[Hulk]], [[Tank]]s, and [[War Strider]]s. It is much bigger than standard Automaton Fabricators and has a much higher height. Its weakpoints remain the same: the upper part, where there are two massive vents.
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.002.001|changes=
+Undocumented Change
+* Fabricator Explosion demolition force reduced from 50 to 40.
+}}
+{{Change History Update|1.001.100|changes=
+Changes
+* Automaton Fabricators now have health and armor in addition to their existing destruction system. This means that while many high armor penetration weapons can still destroy them, it may take multiple hits to do so, depending on the weapon used.
+* Added effects to clearer showcase their health state.
+* Main health set to 1,500.
+* Armor set to {{Armor|5|AV}}
+}}
+[[Category:Automatons]]
+{{Nav Enemy}}

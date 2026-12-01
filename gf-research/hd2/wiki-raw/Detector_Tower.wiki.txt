@@ -1,0 +1,75 @@
+{{Infobox Mission| title = {{PAGENAME}}
+| image_optional =  {{PAGENAME}} TO Icon.svg
+
+| faction_optional =  Automaton
+
+| min_difficulty_optional = 4
+| max_difficulty_optional = 10
+}}
+{{Infobox Structure
+| image = Detector Tower Desert.png
+| faction = Automatons
+| min_difficulty = {{Difficulty|4}}
+| demo_force = 50
+}}
+'''Detector Tower''' is an [[Missions#Tactical Objectives|Optional Objective]] exclusive to the {{Automaton|text}}, consisting of a large, rotating surveillance tower that will summon reinforcements if it detects the presence of Helldivers. To complete the objective, Helldivers must destroy the tower.
+
+== Objective Steps ==
+* Destroy Automaton Detector Tower
+** The [[NUX-223 Hellbomb]] will be available to call down when near the tower.
+* Rewards: {{Currency|Requisition|200}}, {{Currency|Experience|50}}
+
+== Tactical Information<!-- Old version mentioned "active Hellpod-stratagems" as being valid Detector Tower targets as well, confused if this means sentries/emplacements -->==
+
+* The Detector Tower has a 150-meter range in which it can detect Helldivers, within its distinctive red vision cone.
+** The position of the vision cone means that Helldivers that are very close to the Detector Tower cannot be spotted.
+** Going prone will render Helldivers completely invisible to the Detector Tower.
+* If a Helldiver is spotted, the tower will sound an audible alarm and begin summoning constant waves of bot drops until it can no longer see any Helldivers.
+** [[Dropship|Dropships]] spawned in this manner will deploy their units on the last known position of the Helldiver.
+* The [[Demolition]] requirement of 50 means that a Hellbomb is unnecessary if alternate options are available.
+** Common examples include the [[Eagle 500kg Bomb]], [[Orbital Precision Strike]] and [[SEAF Artillery]] shells.
+** Clever positioning can trick [[Cannon Turret|Cannon Turrets]] into destroying the Detector Tower with their shots.
+* The Hellbomb's large AOE means that it can be called down far away from the Detector Tower (where one is at little risk of being spotted) and still complete the objective.
+* Detector Towers will occasionally spawn inside of [[Automaton Outpost|Fortresses]]. They function identically to standard Detector Towers, but the Hellbomb will '''not''' be available to call down to destroy them. They are also not mandatory to destroy to mark the Fortress as "cleared".
+
+== Trivia ==
+
+* Due to the Tower's distinctive appearance, it is often colloquially referred to as the [[wikipedia:en:Lord of the Rings|'Eye of Sauron']] by many Helldivers.
+* Detector Towers can be used to farm Automaton kills for [[Major Orders]], as their alarm state bypasses the global cooldown of bot flares, allowing a constant stream of incoming [[Dropship|Dropships]].
+
+== Gallery ==
+
+<gallery>
+File:Detector Tower In Scope from 150m.png|A distant Detector Tower as seen through a scope.
+File:Detector Tower Approaching By FRV.png|A Detector Tower facing away from an [[M-102 Fast Recon Vehicle|FRV]].
+File:HellDads-Detector Tower Gets Destroyed By Orbital Gas Strike.png|A Detector Tower being destroyed by an [[Orbital Gas Strike]].
+File:Detector Tower OO Far.PNG|An extremely distant Detector Tower, still clearly visible because of its bright red light.
+</gallery>
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.004.100|changes=
+Undocumented Change
+* The tower now has better detection and calls in reinforcements more frequently.
+}}
+{{Change History Update|1.000.400|changes=
+Fix
+* Reduced situations where blue stratagems would bounce when placed next to the detector tower.
+}}
+{{Change History Update|1.000.300|changes=
+Fix
+* Fixed incorrect collision being left over after destroying detector towers with hellbombs.
+}}
+
+==Known Issues==
+* Area around Automaton Detector Tower makes blue stratagems such as the Hellbomb bounce and be repelled when trying to call them down close to the tower.
+
+[[Category:Automatons]]
+[[Category:Missions]]
+[[Category:Optional Objectives]]
+
+[[zh:探测塔]]
+
+{{Nav Enemy}}
+{{Nav Objective}}
+__FORCETOC__

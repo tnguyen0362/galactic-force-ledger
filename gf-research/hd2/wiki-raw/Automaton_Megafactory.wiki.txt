@@ -1,0 +1,144 @@
+{{DisambigMsg|the Automaton Megafactories|the planet regions system|Regions}}
+{{Infobox Biome
+ | biome=Automaton Megafactory
+ | landscape= Megafactory Landscape Header.png
+ | caption_landscape=
+ | internal_name = no_name
+ | archetype = Megastructure
+ | subvariant = Urban Megastructures
+}}
+
+'''Megafactories''' are a type of megastructure, unique to [[Regions]] that are found on some planets. They are exclusively found on planets {{Automaton}} [[Automaton]] control, and produce the {{Cyborg Legion}} [[Cyborg Legion]].
+
+== Overview ==
+Megafactories, unlike Super Earth [[Metropolis]]es, do not cover the entire mission area. They leave a section (about 20-30% of the mission area) as the original planet's biome. These exterior portions usually contain the [[Extraction Zone]], and have a chance to spawn a handful of [[Automaton Outpost|Outposts]] and the occasional [[Optional Objectives|Optional Objective]], such as [[Upload Escape Pod Data|Upload Escape Pod Data.]] The terrain inside the Megafactories also remains relatively as it was, excluding mountains, large rock formations, and any kind of ravine.
+
+Inside the Megafactories stand tall, brutalist industrial buildings and machinery which occasionally have entry points, allowing both Helldivers and Automaton units to walk through them. Enemy [[Automaton Outpost|Outposts]] are constantly found here alongside enemy [[Optional Objectives]]. Monuments to the {{Cyborg Legion}} [[Cyborg Legion]] can also be found.
+
+The Automaton/Cyborg language is printed on most of the large factory buildings. Smaller prints, such as signs, display sentences ''(for translations see this page's gallery, or [[Automatons#Propaganda]])''. Larger prints, either on the sides of buildings or along pipes, display numbers.
+
+Between the Megafactory and the normal rural area stands a large, thick wall, separating them from each other with only a few access points, marked by icons on the map:
+* '''Culverts:''' Occasionally along the wall, the terrain will suddenly dip lower to reveal a large culvert with a broken grate.
+* '''Broken Walls:''' Some segments of the wall are destroyed, creating an opening into the Megafactory.
+* '''Gates:''' Massive gates are commonly found across the wall. Though they are closed from the start, they can be destroyed by dealing enough damage to them.
+** Automaton units can also open and close the gate itself when they get close.
+<gallery mode="nolines">
+File:MegafactoryGate.png|Map icon for a gate.
+File:MegafactoryExit.png|Map icon for a culvert or broken wall.
+</gallery>
+
+== Gates ==
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Gate
+    | health = 6,000
+    | av = 4
+    | front_image = Anatomy Placeholder.png
+    | side_image = 
+    | durability = 800%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+	| df = 40
+  }}
+|df= yes
+}}
+
+== Environmental Hazards ==
+
+Outside the Megafactory wall, a planet may retain its biome's environmental hazards; for those, see the planet's biome page. This section is about hazards found in every Megafactory regardless of biome.
+
+* Large concrete cutouts full of [[Lava]] can be found across the surface. Stepping on them will deal damage and set the Helldiver on {{Damage|Fire}}.
+* Occasional spills of {{Damage|Acid}} can be found on the ground. Stepping on them will deal damage over time.
+* Tar slicks occasionally cover the floor near structures, particularly around Lava pools. Stepping on them slows down Helldivers and enemies.
+* Ventilation systems that release steam can be found across most buildings. Staying near them upon steam release will deal minor damage and knock Helldiver down.
+
+== Tactical Information ==
+* Due to the limited entrances to the Megafactory, caution must be taken to ensure Helldivers are able to escape outside of them if the number of enemies starts overrunning their position.
+** These entrances are relatively small, making them excellent chokepoints to eliminate enemies. Be aware that heavier enemies ([[Factory Strider]]s, [[Vox Engine]]s, etc) are able to pass through them as well.
+* Due to the relatively open nature of the terrain, especially compared to Metropolises, Helldivers must be aware of their surroundings or risk being flanked by enemies.
+** These are even more dangerous with close combat enemies, such as Agitators, Berserkers, and Radicals.
+* The use of offensive stratagems is highly advised, though the increased presence of Anti-Air defenses means that Eagle Stratagems may be affected. Helldivers are advised to seek and destroy them whenever possible, even if they do not use Eagle Stratagems.
+* Gate entrances can either be destroyed or opened by Automatons. A slow, but simple way to open them is to fire into the air and bait them into opening it.
+** Gates can also be destroyed with force using [[Demolition]] '''40''' [[Throwable|Throwables]] like the [[G-48 Giga Grenade]] or [[Stratagems]] such as an [[Eagle Airstrike]].
+** Finding an alternative entrance/exit (through a culvert or a broken wall) is more advisable and efficient.
+
+
+==Trivia==
+* Megafactory gates and the friendly gates in [[Evacuate High-Value Assets]] missions are the only entities in the game to have a durability value higher than 100%.
+** Due to this, weapons with a durable damage ratio of '''87.50% or lower''' deal '''zero''' '''damage''' to the gate. Weapons with a durable damage ratio of '''100%''' do '''full damage''' and weapons with a durable damage ratio '''higher than 100%''' deal '''bonus damage'''.
+* The track: [[Rise of the Cyborgs]], the theme of the {{Cyborg Legion}} [[Cyborg Legion]], will always play in Megafactory regardless if the Cyborg Legion is present or not.
+
+== Gallery ==
+=== Exterior ===
+<gallery mode=packed heights=200 class="responsive-image">
+Cyberstan Megafactory Entrance Sewer.png|A culvert with a broken grate, one of the entry points into a Megafactory
+Cyberstan Megafactory Entrance Door.png| A closed gate, one of the entry points into a Megafactory
+Cyberstan Megafactory Entrance Broken Wall.png|A broken section of the outer wall, yet another entry point into a Megafactory
+Zzaniah Prime Megafactory Outside Wall Day.png|The outer wall of an [[Desert Dunes]] Megafactory during the day
+Zzaniah Prime  Megafactory Outside Wall Night.png|The outer wall of an Desert Dunes Megafactory at night
+Charbal-VII Megafactory Outside Wall Day.png|The outer wall of an [[Acidic Badlands]] Megafactory during the day
+Charbal-VII Megafactory Outside Wall Night.png|The outer wall of an Acidic Badlands Megafactory at night
+Marfark Megafactory Outside Wall Day.png|The outer wall of an [[Icy Glaciers]] Megafactory during the day
+Marfark Megafactory Outside Wall Night.png|The outer wall of an Icy Glaciers Megafactory at night
+Marfark_Megafactory.png|A Helldiver overlooking a Megafactory on a Icy Glaciers planet.
+Choepessa IV Megafactory Outside Wall Day.png|The outer wall of a [[Boneyard]] Megafactory during the day
+Cyberstan Megafactory Outside Wall.png|The outer wall of a Boneyard Megafactory at night
+</gallery>
+
+=== Interior ===
+<gallery mode=packed heights=200 class="responsive-image">
+Zzaniah Prime Megafactory Day.png|A [[Desert Dunes]] Megafactory during the day
+Zzaniah Prime Megafactory Night.png|A Desert Dunes Megafactory at night
+Zzaniah Prime Megafactory Sandstorm.png|A Desert Dunes Megafactory during a [[Sandstorms|Sandstorm]]
+Charbal-VII Megafactory Day.png|An [[Acidic Badlands]] Megafactory during the day
+Charbal-VII Megafactory Night.png|An Acidic Badlands Megafactory at night
+Marfark Megafactory Day.png|An [[Icy Glaciers]] Megafactory during the day
+Marfark Megafactory Night.png|An Icy Glaciers Megafactory at night
+Marfark Megafactory Blizzard.png|An Icy Glaciers Megafactory during a [[Blizzards|Blizzard]]
+Cyberstan Megafactory Day.png|A [[Boneyard]] Megafactory during the day
+Cyberstan Megafactory Night.png|A Boneyard Megafactory at night
+Cyberstan Megafactory Sunrise.png|A Boneyard Megafactory during sunrise
+Cyberstan Megafactory Day 1.png|Refinery
+Cyberstan Megafactory Day 2.png|Some infrastructure
+Cyberstan Megafactory Day 3.png|More infrastructure
+Cyberstan Megafactory Night 1.png|A Megafactory at night
+Cyberstan Megafactory Night 2.png|A Megafactory at night
+Cyberstan Megafactory Building Interior.png|Inside one of the large factory buildings
+Cyberstan Megafactory Building Interior 1.png|Inside one of the large factory buildings
+Cyberstan Megafactory Lava.png|Distant lava, used for industrialist purposes
+Cyberstan Megafactory Lava Close.png|More lava, even more industrialism
+Cyberstan Megafactory Acid.png|Acid puddles, likely formed by industrial runoff
+Cyberstan Megafactory Socialist Monument 1.png|A circular monument to mechanical unity. The cog wheel inscription is unclear, but reads "nited in □rength" (possibly erroneously "United in Strength" in English)
+Cyberstan Megafactory Socialist Monument 2.png|A socrealist-inspired automaton-cyborg statue depicting 4 automatons with arms linked about a cyborg holding their common symbol. Plinth inscription reads "Forntidahem" (Ancienthome) in Swedish
+Cyberstan Megafactory Socialist Monument 3.png|A statue of the Automatons and the Cyborgs as parent and child. The inscription reads "ni gav oss hopp /nnu[sic] är det vår tur" (You gave us hope //Now it is our turn) in Swedish. The banner behind them reads "teknologi utjåmnar" (technology equalises) in Swedish 
+Cyberstan Megafactory Hydrogen Pipeline.png|Pipes full of hydrogen, ready to be overloaded
+Cyberstan Megafactory Cooling Towers.png|Megafactory cooling towers utilising heat sinks. A carved inscription reads "Kylning" (Cooling) in Swedish
+Cyberstan Megafactory Cyborg Assembly Tower.png|A Cyborg Assembly Tower
+Cyberstan Megafactory Cyborg Assembly Pods.png|Inside an Assembly Tower, where Cyborgs are artificially grown
+Cyberstan Megafactory Pyramid Infrastructure 1.png|The text on the large banners reads "Maskineri Åt Alla // Alla Åt Maskineriet" (Machinery for all // All for machinery) in Swedish
+</gallery>
+
+==All Megafactory Planets==
+<div class=mw-collapsible><br>
+{{Regions Of Type|Megafactory}}
+{{Regions Of Type|Cyberstan Megafactory}}
+</div><br>
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.007.000|changes=
+Change
+* Helldivers now have a chance at finding Super Credits in Factory Worlds.
+}}
+{{Change History Update|1.006.100|changes=
+Fix
+* Fixed stratagems bouncing on fuel depots in factory cities
+}}
+{{Change History Update|1.006.003|changes=
+Addition
+* Added to the game.
+}}
+
+{{Nav Biomes}}

@@ -1,0 +1,121 @@
+{{Infobox Structure
+ | images = Automaton MG Emplacement Structure 1.png:Light Fusion Cycler,
+Heavy Fusion Repeater Emplacement.png:H.Fusion Repeater,
+| faction = Automatons
+| class = 
+| min_difficulty = {{difficulty|1}}
+| max_difficulty = {{difficulty|10}}
+}}
+
+'''Automaton MG Emplacements''' are weapons often found at [[Automatons|Automaton]] structures, such as [[Automaton Outpost]]s.
+
+== Overview ==
+They are broken up into 2 distinct variants, being the Light Fusion Cycler and Heavy Fusion Repeater. The single barreled Fusion Cycler has a high rate of fire, while the double barreled Heavy Fusion Repeater version has a lower rate of fire, but shoots through both barrels at the same time. 
+
+Both also have metal gunshields, protecting the user from incoming fire. Helldivers must have precise aim or use explosives if they wish to defeat the enemy behind it. When no enemies are using it, Helldivers can control either '''Automaton MG Emplacement''' similarly to the [[E/MG-101 HMG Emplacement|HMG Emplacement]].
+
+== Anatomy ==
+<tabber>
+|-|Light Fusion Cycler=
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Main
+    | health = 300
+    | av = 2
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+}}
+|-|Heavy Fusion Repeater=
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Main
+    | health = 500
+    | av = 3
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+}}
+</tabber>
+
+== Weapon Stats ==
+<div class=flextablediv>
+{{Enemy Loadout Box
+| title = Light Fusion Cycler
+| file = Fusion MG Emplacement.png
+| alt = 
+| description = Capable of unloading a hail of bolts at a significant rate, these Fusion MGs fire fast and eat up energy, limiting their use to either large vehicles or as emplacements. Nonetheless, they serve the role admirably.
+| damage = {{damage|35 Ballistic Damage}}
+| damage durable = {{damage|6 Durable Damage}}
+| ap = 2/2/1/0
+| rof = 1200RPM (2.2s Burst) <br> 1s (Burst Delay) <br> 5s (Cooldown Time)
+| spread = ↔[40.00] ↕[40.00]
+| demo = 10
+| stagger = 10
+| push = 15
+| extra = Write anything extra here
+}}
+{{Enemy Loadout Box
+| title = Heavy Fusion Repeater
+| file = Fusion HMG Repeater Emplacement.png
+| description = The mainstay heavy automatic weapon of the Automatons. The Heavy Fusion Repeater is capable of delivering accurate, devastating firepower at a reasonable rate of fire. Often augmented with gunshields to protect its user from return fire.
+| damage = {{damage|60 Ballistic Damage}}
+| damage durable = {{damage|15 Durable Damage}}
+| ap = 4/3/3/0
+| rof = 300RPM (8-Round Burst) <br> 1.8s (Heat Cooldown)
+| spread = ↔[4.00] ↕[4.00]
+| demo = 20
+| stagger = 20
+| push = 15
+| extra = Write anything extra here
+}}
+</div>
+
+== Tactical Information ==
+* Both the single-barreled and double-barreled variants of the Automaton MG Emplacement can very quickly kill an unaware Helldiver.
+** Because of this, it is recommended to note any manned MG Emplacements before assaulting the area.
+* If it is impossible to defeat the MG Emplacement itself, a headshot towards the Automaton manning it can render it useless.
+* Helldivers are only recommended to use the MG Emplacement when there is no other option, due to its low damage and lack of armor piercing rounds.
+** The Heavy MG Emplacement can be useful as an improvised heavy penetration weapon. Notably, the 8 round burst is just enough to kill a hulk provided every shot hits the eye. That being said, it’s damage per second is low, only a fifth of the [[MG-206 Heavy Machine Gun|Heavy Machine Gun]], so this should not be relied upon.
+* If the MG Emplacement is used for too long, it will overheat and be rendered useless for a few moments.
+
+== Known Issues ==
+* Due to a bug, the [[Trooper]] can have its personal gun stuck on its back after getting off the emplacement. Attempts to shoot Helldivers result in bullets hitting the ground. It will still try to melee any approaching Helldivers.
+
+== Trivia ==
+
+* The Light MG Emplacement shares the same projectile statistics as most automaton lasers, including the [[Commissar]], [[Jet Brigade Commissar]], [[Marauder]], [[Trooper]], [[Jet Brigade Trooper]], [[MG Raider]], [[Jet Brigade MG Raider]], [[Devastator]], [[Rocket Devastator]], [[Heavy Devastator]],  [[Jet Brigade Devastator]],  [[Factory Strider]], and [[Annihilator Tank]].
+* While the Heavy MG Emplacement originally shared the same projectile as the heavier automaton lasers of the [[Hulk Bruiser]], [[Annihilator Tank]], [[Gunship]], and [[Shredder Tank]], which dealt 60 damage and 15 durable damage, an undocumented change in update [[1.006.202]] increased the durable damage of all these lasers to 20, but did not do so for the Heavy MG Emplacement.
+
+== Media ==
+<gallery>
+Automaton MG Emplacement Structure 2.png|The light fusion cycler
+File:Automaton Double MG Emplacement.jpg|The heavy fusion repeater
+File:Helldiver Using Automaton MG Emplacement.jpg|The light fusion cycler being used by a Helldiver
+</gallery>
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.006.300|changes=
+Undocumented Change
+* Heavy Fusion Repeater Direct Angle armor penetration increased from {{Armor|3|AP}} to {{Armor|4|AP}}
+Undocumented Fix
+* Fixed the ability to duplicate stratagems using the Automaton MG Emplacement
+}}
+{{Change History Update|1.006.202|changes=
+Fix
+* Added missing haptics feedback when firing the Automaton MG Emplacement
+}}
+
+[[Category:Automatons]]
+[[Category:Enemies]]
+[[Category:Structures]]
+{{Nav Enemy}}
+
+[[zh:机器人机枪部署支架]]

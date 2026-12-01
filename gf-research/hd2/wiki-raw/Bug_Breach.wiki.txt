@@ -1,0 +1,17 @@
+[[File:Hunter Bug Breach.png|right]]
+
+A '''{{PAGENAME}}''' is the Terminid version of a reinforcement call-in. It occurs when a [[Terminids|Terminid]] spots a Helldiver and subsequently sends the signal.
+
+In order to call in a {{PAGENAME}}, one eligible Terminid changes to a specific stance, emits a unique sequence of calls and releases pheromones (visible orange mist). There is an internal cooldown which prevents the call in of reinforcements until it expires. This cooldown gets shorter with higher difficulties, resulting in more frequent reinforcement call-ins.
+
+== Reinforce ==
+List of Terminids able to call in a {{PAGENAME}}:
+* [[Scavenger]] (and [[Spore Burst Scavenger]])
+* [[Caustic Spitter]]
+* [[Pouncer]]
+* [[Hunter]] (and [[Spore Burst Hunter]], [[Predator Hunter]])
+* [[Warrior]] (and [[Caustic Warrior]], [[Spore Burst Warrior]], [[Alpha Warrior]])
+* [[Brood Commander]] (and [[Alpha Commander]])
+* [[Hive Guard]]
+
+[[Category:Terminids]]

@@ -1,0 +1,125 @@
+{{WIP|adding useful information & changes made since Patch 1.005.002}}
+{{Breadcrumb Auto|parent=Game Mechanics}}
+Utilizing stealth during missions in Helldivers 2 is a strategy seeking to minimize enemy engagements while completing objectives and extracting. Stealth can be considered an optimization strategy and is extremely effective on high difficulties or in solo missions. This guide is intended to provide an explanation as to why stealth is effective, how it is done effectively, and the relevant gameplay mechanics. As they are the enemies with the most fleshed out mechanics regarding to stealth gameplay, this article will focus largely on the {{Automatons|text}}.
+
+== Stealth as a Strategy ==
+Utilizing stealth during missions is a form of optimization developed from the following observations:
+
+# Combat slows down mission completion and risks deaths (and loss of equipment/samples) without contributing Experience, Requisition or mission progress (outside of Blitz/Eradication missions).
+# Certain enemies can spawn aggro'd onto a Helldiver, including [[Stalker|Stalkers]], [[Shrieker|Shriekers]], [[Dragonroach|Dragonroaches]], [[Stingray|Stingrays]], and [[Gunship|Gunships]].
+# Being seen by enemies can cause them to call in reinforcements, ([[Dropship|Dropships]], [[Warp Ship|Warp Ships]], and [[Bug Breach|Bug Breaches]]), which contain more and more difficult enemies to engage the Helldiver.
+
+The majority of this guide is therefore oriented towards minimizing enemy reinforcements, as these are most threatening to Helldivers and have the potential to snowball: Pressure from high-threat enemies spawned as reinforcements provides space and time for smaller enemies to call more reinforcements. The more enemies present in an area, the harder it is to de-aggro them through stuns or line of sight blocking because of their greater map coverage, which will likely cover objectives or samples.
+
+== Commando Missions ==
+{{Main|Commando Missions}}
+Commando Missions are Automaton Exclusive [[Missions]] appearing only in special Commando Operations on any Automaton planet currently undergoing a [[Liberation]] Campaign.
+
+== Enemy Behavior ==
+Enemies detect Helldivers by sound and then sight. Enemies typically become alert to a Helldiver’s presence by sight in their vision cone. This can vary wildly depending on distance, the height of the enemy, and the stance of the Helldiver. Helldivers that are sprinting are most visible, while Helldivers that are prone are the least visible.
+
+In some cases, prone Helldivers can reach extremely close distances to enemies without alerting them. 
+<div class="body">
+<div class="left">{{#ev:youtube|0zDpwYOpMB4|350|inline|||autoplay=false|alt="Sneaking Between Automaton Legs"}}
+</div>
+</div>
+Enemy aggro can be broken down into three levels:
+# Suspicion: If an enemies hears a noise but does not detect a Helldiver, they can search a small area around that noise for 15-20 seconds before returning their posts. Hearing range is determined by enemy type and the source of the noise. Hellpods (Hellbombs, resupplies, support weapons, Hellidvers) have quite a large radius, and non-explosive munitions are likely to draw enemies towards the Helldiver rather than the impact point of their shots. The Autocannon’s point of impact has an auditory range for Troopers and Commissars of about 30 meters.
+# Alert: Enemies have unique animations when they become alert to the presence of a Helldiver (usually by seeing them for a short period of time). This is particularly noticeable for Automatons, who have a unique binary-garble audio cue and shine a conical, bright red set of lasers in their vision cone. If previously alerted, enemies can be very quick to call for reinforcements if alerted again.
+# Engaged: Enemy is actively shooting at a Helldiver or their last known position, including the general direction that a stratagem or shot came from. Nearby enemies will join in, and will begin closing in on their target after a short delay. Offensive stratagems (Eagles and Orbitals) automatically escalate passive enemies to this level, although they will not automatically know the exact position of the Helldiver, only the general direction the stratagem came from.
+
+The varying stages of enemy aggro can be seen very well in this video:
+<div class="body">
+<div class="left">{{#ev:youtube|DNZJ8oTiz1Q|350|inline|||autoplay=false|alt="Sneaking Between Automaton Legs"}}
+</div>
+</div>
+
+'''Certain enemies break this rule, such as Factory Striders having exceptional hearing, Cannon Turrets having exceptional sight, and Stingrays being able to detect any Helldiver present in the mission area.'''
+
+During missions that take place at night, Automatons have a noticeably lower detection range, by roughly 10m at each posture. For example, A helldiver standing still in daytime will be detected by a Trooper from 50m away, while the same Trooper will detect Helldivers at night from only 40m away.
+
+Planets with [[Environmental Conditions]] that reduce detection range for enemy units is a choice for stealth or [[Commando Missions]]:
+
+# [[Blizzards]] and [[Sandstorms]] are greatly reduces vision for a short time, making them as a great opportunity to call a [[NUX-223 Hellbomb]] or [[SSSD Delivery]] on objectives such as [[Neutralize Ground-to-Orbit Defenses]] or [[Sabotage Air Base]].
+# [[Thick Fog]] is noticebly reduces vision during the entire mission, making this condition is a perfect choice for stealth approches overall.
+
+==== Patrols ====
+See [[Spawn Mechanics#Where do Patrols spawn?|Patrols]] for the specific of enemy spawnings, specifically areas of influence and heat mechanics. 
+
+It is  important to note that Patrols are player-biased, meaning they will spawn marching towards a Helldiver but not aggroed. As a strategy, '''patrols are best left unbothered''' as killing even one member of a patrol will alert the entire squad, likely leading to a reinforcement call. It is best to prone and crawl around a patrol's path to avoid detection.
+
+==== Enemy Reinforcements ====
+The goal of stealth is to minimize reinforcements, but they will inevitably still occur as the result of occasional mistakes. The reinforcement animation can, however, be interrupted. Automatons have a subtle but long animation of pulling out and preparing their flare which can be interrupted. Terminids have a distinct retching audio cue and animation and will start to produce a thin orange trail before a Bug Breach is opened. Illuminate require a [[Watcher]] to call a reinforcements, with a very long audio and animation cue that can be easily interrupted.
+
+Units will only call for reinforcements after visually detecting and engaging either a Helldiver or one of their proxies (Sentries, Exosuits, Tanks, etc.).
+
+Some objectives (notably the [[Conduct Geological Survey|Geological Survey]] and [[Spread Democracy|Flag Raising]]) will cause reinforcements to spawn when initiated.
+
+== Decision Making ==
+The key factor in determining whether to eliminate a given enemy in a stealth mission is the risk of them calling reinforcements if left alive. Helldivers will want to target the enemies that can call reinforcements first, such as [[Watcher]]s and light Automaton units ([[Commissar]]s, [[Trooper]]s, etc.). Enemies that are capable of quickly dispatching a Helldiver (Factory Striders, Tanks, Cannon Turrets, etc.) are best left alone and at a great distance, as they can sometimes aggro silently and from considerable distance, proceeding to kill Helldivers unaware. 
+
+This has some immediate implications. Groups of enemies with only one infantry member capable of calling reinforcements are relatively low risk to attack. If that enemy is eliminated first the remaining enemies can easily be contained and eliminated. By contrast, a large group of infantry is quite high risk to attack, given the likelihood of remaining members calling reinforcement after one or two targets are killed. Their weapons have very low direct threat, but they represent and project the greater threat of the enemies they can summon.
+
+====What to do when caught====
+When enemies are alerted and Helldivers are not in the immediate vicinity of an objective, the most prudent strategy is to '''retreat'''. The limited firepower and lower armor that typically comes with a stealth loadout is not suited to drawn-out engagements. Using diversionary tools such as [[Smoke]], [[Sentry|Sentries]], and [[Lure Mine]]s can be used to draw enemy fire away from Helldivers while making a tactical retreat to return to stealth.
+
+== Objectives ==
+All objectives can spawn with or without a garrison, which will be visible on the minimap and usually comprise approximately a patrol’s worth of enemies distributed across the location. Objectives can also have satellite locations, with groups of 3-5 enemies. These satellite groups are frequently surrounded by SEAF concrete barricades and fences, or located within small Automaton emplacements. These are always far enough away from the objective that these enemies will not necessarily engage the Helldiver. Killing garrison enemies near them or passing them to enter or leave an objective are the most common ways of drawing their attention.
+
+This guide will differentiate between Occupational Objectives (where Helldivers are required to occupy a specific location and engage terminals or other props) and Destruction Objectives (where Helldivers are required to destroy targets and can be done without entering the site). Note that the use of a Hellbomb constitutes an Occupational Objective, as the Hellbomb must be called down and activated. In contrast to Destruction Objectives completed by Eagle or Orbital Strikes, these require engaging the objective’s garrison and potentially patrols while awaiting the Hellbomb in a similar manner to activating terminals or other props.
+
+==== Destruction Objective ====
+Destruction Objectives are extremely straightforward in stealth missions. Helldivers should have a prepared plan for the stratagem or group of stratagems that will complete the objective, deploy them from a safe distance and leave the area before any remaining garrison members can call reinforcements or engage Helldivers. The [[:Category:Eagle_Stratagems|Eagle]] and [[:Category: Orbital_Stratagems|Orbital]] stratagems best tailored to specific objectives are covered in the [[Stealth#Equipment|Equipment]] section.
+
+==== Occupational Objectives ====
+Occupational Objectives will typically involve clearing of at least some of the objective’s garrison to minimize engagement, then the monitoring of nearby patrols while the objective is completed. 
+Most objectives will spawn patrols or reinforcements to interrupt Helldivers. These enemies do not automatically engage but have a patrol route towards the center of the objective. This means that larger objectives or objectives where Helldivers are positioned far from the center of the site (the ICBM launch site is a good example of both), the objective can frequently be completed without eliminating very many enemies at all. This frequently requires remaining prone and carefully tracking enemy movements using the mini-map.
+
+==== Extraction ====
+Stealth extractions are subject to extreme randomness. Activating the beacon is approached the same as an Optional Objective. Once waiting out the timer, Helldivers should remain prone near the edge of the 50 meter radius as patrols will search the point itself but move randomly in smaller groups around the edges. It is very likely Helldivers will need to shuffle in an approximately 15 meter radius to avoid random enemies. This will be required less if the Helldiver is elevated (such as on a rock face or building), and easier if they have two faces of a corner to hide behind.
+
+[[Spawn_Mechanics#Patrols|The Patrols page]] contains many technical details to predict Patrol spawns which are particularly helpful for extract. The Spawn Blocking section also details a more technical but consistent method of minimizing enemy contact. 
+
+Alternatively, Helldivers can run down the mission clock and use the emergency extraction. This has the benefit of not constraining Helldivers to the 50 meter beacon radius and reducing spawned enemies. However, the 20 second leave countdown will start immediately. This means the final approach to the Pelican needs to be swift. This is most effective on missions with shorter mission timers.
+
+== Equipment ==
+==== Armor ====
+{{main|Armor}}
+The [[Scout]] and [[Reduced Signature]] Armor Passives are extremely helpful for stealth in missions. The scout passive allows pings to reveal enemy positions, therefore allowing Helldivers to plan their route around the map or give forewarning of patrols approaching an objective. The reduced detection range present on both armors grant a greater margin of error (which is particularly important because detection range varies between enemy types and can generally be inconsistent) and frequently enables the Helldiver to approach objectives without needing to eliminate satellites or the entire garrison. It also speeds up missions by allowing Helldivers to sprint where they otherwise would walk and walk where they otherwise would crouch. The [[Feet First]] Armor passive can also be useful, especially when using hit-and-run tactics as it completely negates all leg injuries, allowing for continuous sprinting, alongisde its 30% noise reduction
+* The [[Scout]] passive does not make less noise while moving around, and therefore still needs to take care to move quietly.
+
+==== Weapons ====
+{{main|Weapons}}
+The most desirable weaponry are weapons equipped with '''suppressors''' or are otherwise more quiet compared to other weapons. Weapons such as the [[R-72 Censor]], [[AR-59 Suppressor]], [[M7S SMG]], [[M6C/SOCOM Pistol]], [[P-35 Re-Educator]], and [[K-2 Throwing Knife]] are all examples of quiet weapons. '''Suppressed weapons have an audible range of 13 meters.''' Outside of this range, enemies will not react to shots fired unless they are fired in their direction or hit them. Inside of this range, enemies will enter an alerted state, so it is best to dispatch them quickly.
+
+Explosive weapons capable of destroying nests and fabricators from range can also be valuable, as they can save stratagem usage and don’t require getting close to throw a grenade, minimizing enemy contact. Alternatively, smoke grenades can also disorient enemy view, allowing you to easily move past them or use them as a wall of cover to escape their vision and return to stealth more easily if they catch you.
+
+==== Stratagems ====
+{{main|Stratagems}}
+Stratagems are most effectively deployed for efficient objective clearing, rather than lethality. Guard Dogs and sentries are an active liability as they will engage enemies Helldivers are trying to avoid. That being said, sentries could also serve as an effective distraction for enemies, placing it in a location away from you to force enemies to target it and giving you a chance to slip away from them unnoticed.
+
+In general, stratagem choice should be tailored to the mission type. The [[Orbital Laser]] and [[Eagle Strafing Run]] are extremely effective due to their flexibility and the sheer number of objectives they can efficiently clear from safety. The [[Eagle 500kg Bomb]] and various Orbital Barrages are also  effective for destroying numerous objectives that otherwise require Hellbombs, such as [[Detector Tower]]s. 
+
+Typical support weapon/backpacks in stealth loadouts typically include but are not limited to: [[APW-1 Anti-Materiel Rifle]], [[RS-422 Railgun]], [[LAS-99 Quasar Cannon]], [[LIFT-860 Hover Pack]], [[B-100 Portable Hellbomb]], [[SH-32 Shield Generator Pack]], and [[LIFT-850 Jump Pack]]. All of these options provide either mobility, survivability, or the ability to destroy enemy structures and heavily armored enemies from a distance. The [[B/MD C4 Pack]] is uniquely suited for stealth gameplay, as Helldivers can rig several enemy structures to detonate at any desired time. 
+
+Note: While [[Warp Pack]] offers comparable and in certain situations superior mobility to a [[Jump Pack]], it produces an audible explosion on use which may attract unwanted attention.
+
+The [[EAT-17 Expendable Anti-Tank]], [[GR-8 Recoilless Rifle]], [[FAF-14 Spear]], and [[AC-8 Autocannon]] can destroy numerous side objectives from a greater range, including fabricators and bug breaches. This, however, is not always ammo efficient and can alert enemies to the Helldiver’s location. The [[LAS-99 Quasar Cannon]] is a more ammo-efficient alternative to these options, and also doesn't sacrifice a backpack slot or have limited use.
+
+Blue stratagems attract enemies when landing. The [[Reinforce]] Stratagem can be thrown infinitely to distract enemies when playing with other Helldivers, even when all squad members are alive.
+
+==== Boosters ====
+{{main|Boosters}}
+* [[Concealed Insertion]] and [[UAV Recon Booster]] are the most oriented towards stealth gameplay as they provide line-of-sight blockage as well as the ability to see enemies on the radar from a further distance.
+* [[Hellpod Space Optimization]] helps reduce resupplies in case of death, which can attract enemy attention. 
+* [[Vitality Enhancement]] can be paired with [[Dead Sprint]] in missions with multiple Helldivers, effectively increasing stamina at the cost of survivability. 
+* [[Stamina Enhancement]] and [[Muscle Enhancement]] help with map rotations and making distance to lose enemy attention. 
+* [[Expert Extraction Pilot]] helps on missions with [[Complex Stratagem Plotting]] modifier for quick extraction without been overhelmed by enemy patrols.
+
+== References ==
+<references/>
+[[Category:Game Mechanics]]
+[[Category:Combat Mechanics]]
+{{Nav Mechanic}}
+
+[[zh:潜行]]

@@ -1,0 +1,128 @@
+{{Infobox Structure
+| image = Cannon Turret Enemy Icon.png
+| faction = Automatons
+| health = 2,100
+| damage = {{Damage|Ballistic|1500 Fusion Battle Cannon Impact|notext}} <br>{{Damage|Explosion|100 Fusion Battle Cannon Blast|notext}}
+| damage_type = {{Damage|Ballistic}} {{Damage|Explosion}}
+| min_difficulty = {{difficulty|3}}
+| rank = 8
+}}
+
+The '''{{PAGENAME}}''' is an {{Automaton}} [[Automatons|Automaton]] weapon present at Automaton structures, taking the form of an Annihilator Turret with a Fusion Battle Cannon.
+== Spawning ==
+Cannon Turrets can be first found in [[Automaton Outpost]]s on {{Difficulty|3}}. They can also spawn in outposts in the [[Neutralize Orbital Defenses]] mission, guarding the {{Automaton}} [[Automatons]]' Orbital Cannons. 
+
+Starting on {{Difficulty|7}}, they can be found guarding [[Minor Places of Interest]]s. Automaton Fortresses on {{Difficulty|10}} can also be guarded by Cannon Turrets.
+
+Notably, certain Cannon Turrets will be built on shorter pillars, allowing it to fire at [[Helldiver]]s that are close to it.
+
+== Behavior ==
+Cannon Turrets will idly point towards the sky until a [[Helldiver]] walks in front of its barrel (its point of view), or if gunfire is shot near or at it. The Fusion Battle Cannon will flash a red light before firing a second later, before reloading for about eight seconds. 
+
+== Anatomy ==
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Main
+    | health = 2,100
+    | av = 5
+    | front_image = Cannon Turret Main Front.png
+    | side_image = Cannon Turret Main Side.png
+	| rear_image = Cannon Turret Main Rear.png
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+  {{Anatomy Row
+    | part_name = Turret<br>Front
+	| health = Main
+	| av = 5
+	| front_image =Cannon Turret Frontal Armor Front.png
+	| side_image = Cannon Turret Frontal Armor Side.png
+	| durability = 100%
+	| percent_to_main = 100%
+	| dmg_cap_main = Yes
+	| bleed = No
+	| fatal = Yes
+	| exdr = 100%
+  }}
+  {{Anatomy Row
+    | part_name = Heatsink
+    | health = 750
+    | av = 3
+    | rear_image = Cannon Turret Vent 1.png
+    | side_image = Cannon Turret Vent 2.png
+    | durability = 100%
+    | percent_to_main = 200%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+}}
+
+== Weapons Loadout ==
+{{Enemy Loadout Box
+| many = true
+| title = Fusion Battle Cannon (Mounted)
+| file = Tank Annihilator Fusion Heavy Cannon.png
+| alt = A drawing of the Cannon Turret
+| description = A former Annihilator Tank turret now mounted upon a concrete pillar. The "Cannon Turret" takes advantage of more specialised targeting systems to lay down accurate explosive against any attacking force, often prioritizing vehicles over infantry.
+| damage = {{Damage|1500 Ballistic Damage}}
+| damage durable = {{Damage|1500 Durable Damage}}
+| aoe_damage = {{Damage|Explosion|100 Blast Damage|notext}}
+| aoe_inner = 1.2m
+| aoe_outer = 6m
+| aoe_shockwave = 8m
+| aoe_ap = 4/3/4
+| ap = 6/5/5/0
+| rof = 10RPM / 6.0s (Practical) <br> 60RPM (Theoretical)
+| spread = ↔[20.00] ↕[20.00]
+| demo = 50 (Impact + Blast)
+| stagger = 60 (Impact), 50 (Blast) <br> ({{Damage|Stagger|Both Ragdoll|notext}})
+| push = 30 (Impact), 70 (Blast)
+| extra = Write anything extra here
+}}
+
+== Tactical information ==
+* The Cannon Turret may not always rotate towards a [[Helldiver]] who has engaged Automatons without shooting near the turret itself. However, it will try to retaliate when shot at.
+* Due to being mounted atop a large pillar, the Cannon Turret cannot fire at anything that gets too close, as its gun barrel cannot depress far enough down. This is not the case for Cannon Turrets atop short pillars.
+* Its weak spot is the glowing orange heatsink on the rear.
+* As this turret uses explosive damage, even a near-miss can launch Helldivers into the air or knock them prone.
+* Beware their long range and seemingly indecisive targeting behaviour; turrets may seem to ignore a Helldiver in one instance, only to aggressively lock on and open fire at extreme ranges in others. Fortunately, their projectile velocity is relatively low, so they can be avoided at long range by staying mobile. Most larger [[Automaton Outposts]] have at least one turret on higher difficulties, sometimes two.
+*Completing the [[Compromise Automaton Defenses]] optional objective disables the Cannon Turret's ability to target Helldivers, making it practically harmless.
+
+== See also ==
+A similar Turret can be found on {{Automaton}} [[Automatons|Automaton]] Vehicles:
+* [[Annihilator Tank]]
+* [[Factory Strider]]
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.001.104|changes=
+Undocumented Changes
+* Front armor reduced from {{Armor|6|AV}} to {{Armor|5|AV}}
+** Our previous tweak didn't have the intended effect on gameplay that we expected so we’ve reverted this back.
+* Vent is set as 200% to Main, 750hp, Fatal weak spot.
+}}
+{{Change History Update|1.001.100|changes=
+Undocumented Changes
+* Front armor increased from {{Armor|5|AV}} to {{Armor|6|AV}}
+* Main health increased from 750 to 2,100
+* Front armor explosion damage resistance increased from 0% to 100%
+}}
+{{Change History Update|1.000.400|changes=
+Undocumented Changes
+* The Tank armor value on the front has been lowered to be the same as the non-vent sections on the rear of the tank. The intent was initially that it was supposed to be more armored in the front, but the visual language did not show that.
+** Front Armor reduced from {{Armor|6|AV}} to {{Armor|5|AV}}
+* The vents on the back of the Tanks turret will now check for explosion directions correctly.
+}}
+
+[[Category:Structures]]
+[[Category:Automatons]]
+
+[[zh:加农炮台]]
+
+{{Nav Enemy}}
+__FORCETOC__

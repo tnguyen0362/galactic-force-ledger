@@ -1,0 +1,138 @@
+{{Infobox Mission
+| image_optional =  {{PAGENAME}} TO Icon.svg
+| faction_optional =  Automaton
+| min_difficulty_optional =   4
+| max_difficulty_optional =   10
+}}
+{{Infobox Structure
+|image = Bombard.png
+|faction = Automatons
+|min_difficulty = {{Difficulty|4}}
+|health = 400
+}}
+
+{{Quote||Galactic War Terminal Description}}
+
+The '''{{PAGENAME}}''' is an [[Optional Objectives|Optional Objective]] contained within an [[Automatons|Automaton]] outpost. It attempts to shoot at enemy targets within range. To complete the Objective, Helldivers must destroy the {{PAGENAME}}s. It can spawn with [[Automaton Fabricator|Automaton Fabricators]], ammo, and [[Samples]] around it. 
+
+== Objective Steps ==
+
+* Destroy Automaton Mortar Emplacement.
+** Helldivers are permitted to call down a [[NUX-223 Hellbomb]] to destroy the Mortar Emplacements.
+** Alternatively any [[Weapon]] with {{Armor|3|AP}} penetration or above are able to destroy the vents of the emplacements while any {{Armor|4|AP}} penetrative weaponry or [[Stratagems]] can destroy the {{PAGENAME}} to any part of the defense.
+* Reward: {{Currency|Requisition|200}} & {{Currency|Experience|50}}.
+
+== Anatomy ==
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Main
+    | health = 400
+    | av = 4
+    | front_image = Mortar Emplacement Front.png
+	| side_image = Mortar Emplacement Side.png
+	| rear_image = Mortar Emplacement Rear.png
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+ {{Anatomy Row
+    | part_name = Heatsink
+    | health = 400
+    | av = 3
+    | rear_image = Mortar Emplacement Vent Rear.png
+	| side_image = Mortar Emplacement Vent Side.png
+    | durability = 100%
+    | percent_to_main = 100%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+}}
+
+== Weapons Loadout ==
+
+{{Enemy Loadout Box
+| many = true
+| title = Heavy Bombard
+| file = Mortar Emplacement Bombard.png
+| description = Utilising an integrated automatic loader, the HE Shells loaded into the Heavy Bombard are amongst the largest ordinance used by the Automatons and are capable of creating a huge blast radius where they land, destroying anything caught within.
+| damage = {{Damage|20 Ballistic Damage}}
+| damage durable = {{Damage|2 Durable Damage}}
+| aoe_damage = {{Damage|Explosion|200 Blast Damage|notext}}
+| aoe_inner = 1.2m
+| aoe_outer = 6m
+| aoe_shockwave = 8m
+| aoe_ap = 4/3/4
+| ap = 0/0/0/0
+| rof = 8RPM / 7.5s (Sustained)
+| spread = ↔[250.00] ↕[220.00]
+| demo = 10 (Warhead), 30 (Blast)
+| stagger = 30 (Warhead), 50 (Blast) (Both Ragdoll)
+| push = 10 (Warhead), 40 (Blast)
+| extra = Write anything extra here
+}}
+</div>
+
+== Tactical Information ==
+*The {{PAGENAME}} will only fire at enemy targets if they have been spotted by other automatons 
+** Additionally a {{PAGENAME}} will only fire on those targets within 150m to 50m.
+* When a {{PAGENAME}} is firing at you, [[Mission Control]] will warn you with a voiceline: "Warning: you are in range of enemy artillery!"
+* The mortar shells comes with bright red trails when traveling in the air. Players can look to the sky to determine the direction and location of the {{PAGENAME}}.
+* The majority of the mortar emplacement is covered in {{Armor|4|AV}} armor, while having {{Armor|3|AV}} weakspots on the back, therefore any {{Armor|4|AP}} armor-penetrating weapon such as the [[AC-8 Autocannon]] and [[LAS-98 Laser Cannon]] can destroy them from range at any angle without having to call down a [[NUX-223 Hellbomb]].
+** Any anti-tank weapon can 1-shot the emplacements.
+** The [[RS-422 Railgun]] requires an 80% charge shot to destroy.
+** The [[PLAS-45 Epoch]] requires a fully-charged shot.
+* Weapons with {{Armor|3|AV}} penetration can still kill a {{PAGENAME}} from range. However, because this can only damage them from the back, the Helldiver will have to circle around to the correct position. This is most easily performed when the {{PAGENAME}} is shooting at a teammate, as every emplacement will be facing in the same direction without turning erratically. 
+** Weapons that only have {{Armor|4|AV}} penetration should also try to target the weakspots as they inflict their full damage on them leading to a far quicker kill with less ammo expended. This is especially true for weapons that have shrapnel, as shrapnel has {{Armor|3|AV}} penetration, often leading to a 1-shot. 
+*Damaging [[Grenade|Grenades]] that have {{Armor|4|AV}} or above can destroy {{PAGENAME}}.
+** [[Thermite]] can 1-shot {{PAGENAME}} if it sticks to it
+** Both [[G-12 High Explosive]] and [[TED-63 Dynamite]] can also 1-shot {{PAGENAME}} but requires them to detonate very close to the structure, typically by cooking the grenade and throwing it so it explodes in the air.
+* {{PAGENAME}}s can also be destroyed by any of the offensive [[Stratagems]], [[Emplacement Stratagems]], as well as the [[MD-17 Anti-Tank Mines]] if using handheld weapons aren't a viable option or to save ammo.
+
+==Trivia==
+*Completing the [[Compromise Automaton Defenses]] optional objective disables the {{PAGENAME}}, preventing them from firing. However, to truly complete this optional objective and get the rewards, Helldivers must destroy the {{PAGENAME}}s.
+*Following the release of [[1.007.100|Devoid of Liberty 7.1.0]], the {{PAGENAME}} was added to one of the layout of the [[Secondary Extraction Zone]].
+
+== Gallery ==
+<gallery>
+Mortar emplacement.PNG|The Objective in game
+</gallery>
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.006.300|changes=
+Undocumented Changes
+* Projectile standard damage increased from 0 to 20
+* Projectile durable damage increased from 0 to 2
+* Projectile armor penetration decreased
+** Direct Angle armor penetration decreased from {{Armor|4|AP}} to {{Armor|0|AP}}
+** Slight Angle armor penetration decreased from {{Armor|4|AP}} to {{Armor|0|AP}}
+** Large Angle armor penetration decreased from {{Armor|4|AP}} to {{Armor|0|AP}}
+** Extreme Angle armor penetration decreased from {{Armor|4|AP}} to {{Armor|0|AP}}
+* Explosion armor penetration increased from {{Armor|3|AP}} to {{Armor|4|AP}}
+}}
+{{Change History Update|1.006.001|changes=
+Undocumented Changes
+* Projectile standard damage reduced from 20 to 0
+* Projectile durable damage reduced from 2 to 0
+* Projectile armor penetration increased
+** Direct Angle armor penetration increased from {{Armor|0|AP}} to {{Armor|4|AP}}
+** Slight Angle armor penetration increased from {{Armor|0|AP}} to {{Armor|4|AP}}
+** Large Angle armor penetration increased from {{Armor|0|AP}} to {{Armor|4|AP}}
+** Extreme Angle armor penetration increasedfrom {{Armor|0|AP}} to {{Armor|4|AP}}
+}}
+{{Change History Update|1.005.000|changes=
+Change
+* Added a {{Armor|3|AV}} armored weakspot to the vents on the backside of the Mortar Emplacement.
+}}
+
+
+[[Category:Automatons]]
+[[Category:Missions]]
+[[Category:Optional Objectives]]
+{{Nav Enemy}}
+{{Nav Objective}}
+__FORCETOC__

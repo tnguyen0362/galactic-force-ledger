@@ -1,0 +1,76 @@
+{{stub|Missing images (Main Image and damage chart)}}
+{{Infobox Structure
+ | image          = Automaton Fortress.png
+ | description    = An Automaton camp hosting one or more Fabricators, intended on mass-producing themselves to overwhelm Super Earth's armies.
+ | faction        = Automatons
+ | min_difficulty = 2
+ | max_difficulty = 10
+}}{{Quote|The Automatons have gained ground in this region, constructing a vast network of Fabricators which allow them to replicate extremely rapidly.
+
+We have detected a narrow window of maintenance, giving us a chance to strike at their facilities. Destroy all that you can.|Mission Briefing - Blitz: Search and Destroy}}
+
+The '''{{PAGENAME}}''' is an Optional Objective contained within a group of Automaton structures. They contain a number of [[Automaton Fabricator|Automaton Fabricators]] and/or [[Bulk Fabricator|Bulk Fabricators]]. These may periodically create Automatons of various types depending on the difficulty of the mission. [[Minor Place of Interest|Minor Places of Interest]] cannot spawn near structures. It also contains [[Automaton MG Emplacement|Automaton MG Emplacements]], [[Environmental Hazards|Despotic Explosives, Barbed Wire and Proximity Mines]]. To complete this Optional Objective, Helldivers must destroy all Automaton Fabricators, after which Automatons cease spawning from them. It will always have [[Samples]] within it.
+
+== Optional Objective ==
+While in the area of operation, Helldivers may optionally destroy Automaton Fabricators. When a Helldiver enters the Automaton Outpost, they will call out that they have discovered it (if it wasn't marked on the map already), and the Side Objective of "Eradicate Automaton Fabricators" pops up on the right side of the HUD. The task of the Side Objective is "Destroy all Fabricators". Successful destruction of an Automaton Outpost is rewarded in form of {{Currency|Experience}} and {{Currency|Requisition}} at the end of the mission, scaled depending on how big the Outpost was.
+
+{| class="wikitable"
+|-
+! Outpost<br>Size !! Amount of<br>Fabricators !! Rewards
+|-
+! Small 
+| 1 ||
+* {{Currency|Experience|5}}
+* {{Currency|Requisition Slips|50}}
+|-
+! Medium 
+| 1 - 3 ||
+* {{Currency|Experience|10}}
+* {{Currency|Requisition Slips|100}}
+|-
+! Heavy 
+| 3-4 ||
+* {{Currency|Experience|20}}
+* {{Currency|Requisition Slips|150}}
+|-
+!Fortress 
+| 6 ||
+* {{Currency|Experience|40}} 
+* {{Currency|Requisition Slips|200}} 
+* [[Confidential Data]]
+|}
+
+== Tactical Information ==
+
+=== Locations ===
+* The approximate location of Automaton Outposts may be found on the minimap via red marked spots.
+* The Automaton Fortress will already be marked on the minimap with an Automaton emblem surrounded by a large red area.
+
+=== Destroying Outposts ===
+* There are various methods to destroying Fabricators. Helldivers are advised to stand clear, because the Fabricator will explode.
+** An explosive with a minimum [[Demolition]] force of '''20''' can be thrown into or shot inside of the vents of a regular and Bulk Fabricator.
+** Both Fabricator types are susceptible to exterior damage from {{Armor|5|AV}} stratagems such as [[Eagle Airstrike|Eagle Airstrikes]] and an [[Orbital Precision Strike]], or support weapons such as the [[GR-8 Recoilless Rifle]] and [[MLS-4X Commando]].
+** Automaton Outposts are particularly susceptible to orbital bombardment, making the [[Orbital Walking Barrage]], [[Orbital 380mm HE Barrage|380mm HE Barrage]], and [[Orbital 120mm HE Barrage|120mm HE Barrage]] exceptional at base clearing.
+* Automaton Fortresses are well-defended against infantry assault, with a multitude of [[Bunker Turret|Bunker Turrets]], [[Cannon Turret|Cannon Turrets]], and [[Automaton MG Emplacement|MG Emplacements]] positioned across the base.
+** A [[Detector Tower]] can also be placed in the middle of the Fortress, which can call in reinforcements to protect the base. Helldivers are advised to bring a stratagem capable of [[Demolition]] '''50''', as a Hellbomb will not be available to call in to destroy it.
+* The destruction of half of the Outposts in the entire area of operations will cause an increase of patrol spawns.
+** Helldivers are advised to weigh the potential pros and cons of clearing an Outpost in proximity of their location vs having more patrol spawns during their mission in higher difficulties.
+
+== Gallery ==
+<gallery>
+File:Automaton Fabricator.png|An Automaton Fabricator
+File:Bulk Fabricator.png|A Bulk Fabricator
+File:Automaton Fortress.png|Automaton Fortress with a [[Detector Tower]]
+File:Impaled SEAF Soldier.png|[[SEAF]] Soldier impaled on walls of a Automaton Outpost.
+File:Bunker Hell Fortress no path.png|A Fortress map of layout variant called "Bunker Hell"
+File:Sauron Fortress no path.png|A Fortress map of layout variant called "Sauron"
+File:Turret Trap Fortress no path.png|A Fortress map of layout variant called "Turret Trap"
+File:Crane Fortress no path.png|A Fortress map of layout variant called "Crane"
+</gallery>
+
+[[Category:Automatons]]
+[[Category:Missions]]
+[[Category:Optional Objectives]]
+{{Nav Enemy}}
+{{Nav Objective}}
+__FORCETOC__

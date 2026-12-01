@@ -1,0 +1,95 @@
+{{Infobox Structure
+ | image          = Terminid City Nest.png
+ | description    = A collection of Terminid Bug Holes allowing them to reach the surface and continuously terrorize the planet. 
+ | faction        = Terminids
+ | min_difficulty = 2
+ | max_difficulty = 10
+}}
+{{Quote|A vast network of underground hives has allowed the Terminids in this region to become entrenched, breeding and swelling in number. <br> Fortunately, this hive has just gone into a brief hibernation. Infiltrate, and destroy all you can before the Terminids return to full strength.|Mission Briefing - Blitz: Search and Destroy}}
+A '''{{PAGENAME}}''' is a [[Terminids|Terminid]] structure and [[Optional Objectives|Optional Objective]]. They contain a number of [[Bug Hole|Bug Holes]] which will periodically create Terminids of various types depending on the difficulty of the mission. To complete this Optional Objective Helldivers must destroy all Bug Holes, after which Terminids will cease to spawn from them.
+== Contents ==
+Inside a {{PAGENAME}}, Helldivers will find Bug Holes, [[Samples]], and sometimes even a Malfunctioning [[Hellpod]], containing either a backpack or a support weapon. Additionally, Mutated Eggs may sometimes appear in Terminid Mega Nests, found only on {{Difficulty|10}}. Extracting with a Mutated Egg rewards 2 Super Samples and 4 Rare Samples.
+== Optional Objective ==
+While in the proximity of a {{PAGENAME}}, Helldivers may optionally destroy Bug Holes. When a Helldiver enters a {{PAGENAME}}, they will call out that they have discovered a Nest, marking it on all Helldivers' maps (if it was not marked already). Successfully destroying {{PAGENAME}}s rewards Helldivers with {{Currency|Experience}} and {{Currency|Requisition}} at the end of a mission, depending on the size of the nest.
+{| class="wikitable"
+|+ List of Rewards
+|-
+! Nest Size !! Rewards
+|-
+| Light ||{{Currency|Experience|5}}<br>{{Currency|Requisition|50}}
+|-
+| Medium ||{{Currency|Experience|10}}<br>{{Currency|Requisition|100}}
+|-
+| Heavy ||{{Currency|Experience|20}}<br>{{Currency|Requisition|150}}
+|-
+| Mega ||{{Currency|Experience|40}}<br>{{Currency|Requisition|200}}<br>[[Mutated Egg]]
+|}
+
+== Tactical Information ==
+=== Locations ===
+* The approximate location of {{PAGENAME}}s may also be found on the minimap via red marked spots.
+** The area surrounding the {{PAGENAME}} will be denoted by a green and orange fog.
+* When approaching a nest, there will be a large number of undisturbed Terminids roaming within it.
+**Upon noticing a Helldiver, these Terminids will immediately attempt to call a [[Bug Breach]] and the [[Bug Hole|Bug Holes]] will begin producing additional reinforcements.
+=== Destroying Nests ===
+* Nests are considered destroyed when all [[Bug Hole|Bug Holes]] within them are destroyed. These holes can be destroyed by getting an explosive, such as a [[Grenade]], into the hole. 
+** Fast-firing explosive weaponry such as the [[GL-21 Grenade Launcher]], [[AC-8 Autocannon]], and [[CB-9 Exploding Crossbow]] are extremely effective at destroying Bug Holes from a safe distance.
+**[[Stratagems]] with a [[Demolition]] Force of 40 or higher can destroy Bug Holes from the outside, removing the need for an explosive to enter the inner section. 
+***The [[Eagle 500kg Bomb]] and [[Orbital Laser]] are particularly effective at achieving this due to their high Demolition force and large radius, with the latter able to move between Bug Holes and clear even Heavy Nests with a single use.
+*It is recommended that Helldivers focus on destroying Bug Holes first, while dodging enemy Terminids, as to prevent further reinforcements spawning.
+* The destruction of half of the {{PAGENAME}}s in the entire Mission Area will cause an increase of patrol spawns.
+** Helldivers are advised to weigh the potential pros and cons of clearing a nest in proximity of their location vs having more patrol spawns during their mission in higher difficulties.
+*Heavy {{PAGENAME}}s are often bowl-shaped and can be hard to escape from quickly. It is recommended that Helldivers remember an easy exit if they become overwhelmed.
+== Variants ==
+{| class="wikitable"
+|-
+! Nest Size !! Amounts of Nests 
+|-
+| Light || 1 - 3 
+|-
+| Medium || 4 - 5
+|-
+| Heavy || 3 - 10
+|-
+| Mega || 11 - 14
+|}
+*On {{Difficulty|8}} and above, some Heavy and Mega Nests will contain a much larger Bug Hole that exclusively spawns [[Bile Titan|Bile Titans]]. In order to close these [[Bug Hole#Bile Titan Bug Hole|Bile Titan Holes]], a Demolition Force of 40 is required. Some Stratagems that can destroy them are as follows:
+** [[Eagle 500kg Bomb]]
+** [[Eagle Airstrike]]
+** [[Eagle Napalm Airstrike]]
+** [[Orbital 120mm HE Barrage|Orbital 120mm]] and [[Orbital 380mm HE Barrage|380mm HE Barrages]]
+** [[Orbital Walking Barrage]] 
+** [[Orbital Laser]]
+** [[Orbital Precision Strike]]
+** [[Orbital Gas Strike]]
+** [[B-100 Portable Hellbomb]]
+Alternatively, a [[Hellpod]] and [[GP-20 Ultimatum]] can be also used to close these Bile Titan Holes.
+* Heavy Nests that only contain 3 Bug Holes will typically have a Heavy Enemy (i.e. [[Charger]]) already spawned in when a Helldiver approaches the Nest.
+
+== Media ==
+<gallery heights="130" widths="250">
+File:Terminid City Nest.png|Nest generated within a [[City]].
+File:Terminid Nest Medium 4 Hole.png|Medium Nest 4 Holes
+File:Terminid Nest Medium 5 Holes.png|Medium Nest 5 Holes
+File:Terminid Nest Light 1 Hole.png|Light Nest 1 Hole
+File:Terminid Nest Light 3 Holes Variant 2.png|Light Nest 3 Holes
+File:Terminid Nest Light 3 Holes.png|Light Nest 3 Holes
+File:Malfunctioning Hellpod.png|A malfunctioning Hellpod found within a nest, containing either a backpack or a support weapon
+File:Bile Titan Bug hole.png|A Bile Titan Bug Hole found in Heavy or Mega Nests
+File:Edward's Grave Nest.png|A Bug Nest in a [[Mega City]]
+File:Bug City Mega Nest Map.png|A Mega Nest map of layout variant called "Bug City"
+File:Boneyard Mega Nest Map.png|A Mega Nest map of layout variant called "Boneyard"
+File:Spire Mega Nest Map.png|A Mega Nest map of layout variant called "Spire"
+File:Crater Mega Nest Map.png|A Mega Nest map of layout variant called "Crater"
+</gallery>
+
+== See Also ==
+* [[Stalker Lair]]
+* [[Shrieker Nest]]
+
+[[Category:Terminids]]
+[[Category:Terminid Structures]]
+[[Category:Optional Objectives]]
+{{Nav Enemy}}
+{{Nav Objective}}
+__FORCETOC__

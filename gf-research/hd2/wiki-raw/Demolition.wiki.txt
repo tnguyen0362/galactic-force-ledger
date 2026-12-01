@@ -1,0 +1,804 @@
+{{Breadcrumb Auto|parent=Damage}}
+Separate from Damage, the '''Demolition Force''' of an attack determines if said attack can destroy a structure.
+
+== Demolition Force & Structures ==
+All destructible structures in- game have a Demolition Threshold between 10 and 60.
+
+In order to destroy a structure, the user needs to be using a weapon/stratagem that has enough Demolition Force. Explosions have demolition force fall-off in the outer radius. Armor penetration is irrelevant to this check, as is damage, and whether or not the attack is explosive. When the threshold is met, the structure will be destroyed. 
+
+The exceptions to this are enemy spawners; [[Bug Hole|Bug Holes]], [[Automaton Fabricator|Automaton Fabricators]], [[Bulk Fabricator|Bulk Fabricators]] and [[Grounded Warp Ship|Grounded Warp Ships]], which require a '''minimum''' demo force of '''20''' and the ''explosive'' property to destroy via their open hole, vent and door; as they have '''B'''allistic '''D'''emolition '''R'''esistance, or BaDR. Ballistic Demolition Resistance means that the structure(s) resists demo force from non-explosive projectiles such as bullets or electric arcs. For example, an [[E/MG-101 HMG Emplacement]] which has a demo force of 20, but is not explosive. Therefore, it will not destroy the structure.
+
+Note: Certain structures such as [[Spore Spewer|Spore Spewers]] and [[Shrieker Nest|Shrieker Nests]], are not labeled as structures that require demo force to destroy. These entities are considered non-moving enemy units with low Armor Value, high HP, and Durability. The only exceptions to this are Automaton Fabricators, Bulk Fabricators and Grounded Warp Ships, which use both health, armor, and demolition force systems.
+
+=== Demolition Force Sources ===
+A variety of weapons and other gear used by Helldivers are capable of destroying structures. The following tables list all sources of at least '''20''' Demolition Force available to players, along with their Demolition Force values and whether they are considered explosive.
+
+{| class="wikitable sortable mw-collapsible mw-collapsed"
+|+Primary and Secondary Weapons
+|'''Weapon'''
+|'''Attack'''
+|'''Demo Force'''
+|'''Explosive?'''
+|-
+| rowspan="2" |[[AR/GL-21 One-Two]] || Projectile (40mm) || 30 || No
+|-
+| Explosion (40mm) || 30 || Yes
+|-
+| rowspan="2" |[[CB-9 Exploding Crossbow]] || Projectile || 30 || No
+|-
+| Explosion || 20 || Yes
+|-
+|[[GL-15 Evictor]]
+|Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[GP-20 Ultimatum]] || Projectile || 40 || No
+|-
+| Explosion || 40 || Yes
+|-
+| rowspan="2" |[[GP-31 Grenade Pistol]] || Projectile || 30 || No
+|-
+| Explosion || 30 || Yes
+|-
+| rowspan="2" |[[P-33 Missile Pistol]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+|[[P-34 Breacher]]
+|Explosion
+|30
+|Yes
+|-
+|[[P/40-K Bolt Pistol]]
+|Projectile
+|20
+|No
+|-
+| rowspan="2" |[[R-36 Eruptor]] || Projectile || 30 || No
+|-
+| Explosion || 20 || Yes
+|}
+
+{| class="wikitable sortable mw-collapsible mw-collapsed"
+|+Throwables
+|'''Weapon'''
+|'''Attack'''
+|'''Demo Force'''
+|'''Explosive?'''
+|-
+|[[G-4 Gas]] || Explosion ||30 || Yes
+|-
+|[[G-6 Frag]] || Explosion || 20 || Yes
+|-
+| rowspan="3" | [[G-7 Pineapple]]  || Explosion || 30 || Yes
+|-
+| Cluster Impact || 30 || No
+|-
+| Cluster Explosion || 20 || Yes
+|-
+| [[G-10 Incendiary]] || Explosion || 30 || Yes
+|-
+| [[G-12 High Explosive]] || Explosion || 30 || Yes
+|-
+| [[G-13 Incendiary Impact]] || Explosion || 30 || Yes
+|-
+| [[G-16 Impact]] || Explosion || 30 || Yes
+|-
+| [[G-31 Arc]] || Arc || 20 || No
+|-
+|[[G/40-K Melta Mine]]
+|Explosion
+|40
+|Yes
+|-
+|[[G-48 Giga Grenade]]
+|Explosion
+|40
+|Yes
+|-
+| [[G-50 Seeker]] || Explosion || 30 || Yes
+|-
+|[[G-60 Anti-Tank Seeker]]
+|Explosion
+|40
+|Yes
+|-
+| [[G-123 Thermite]] || Explosion || 30 || Yes
+|-
+| [[G-142 Pyrotech]] || Explosion || 30 || Yes
+|-
+| [[TED-63 Dynamite]] || Explosion || 40 || Yes
+|-
+|[[TM-1 Lure Mine]]
+|Explosion
+|30
+|Yes
+|}
+
+{| class="wikitable sortable mw-collapsible mw-collapsed"
+|+Support Weapons
+|'''Weapon'''
+|'''Attack'''
+|'''Demo Force'''
+|'''Explosive?'''
+|-
+|[[40-K Meltagun]]
+|Beam
+|30
+|No
+|-
+| rowspan="4" |[[AC-8 Autocannon]]
+|APHET Impact
+|30
+|No
+|-
+|APHET Explosion
+|30
+|Yes
+|-
+|Flak Impact
+|20
+|No
+|-
+|Flak Explosion
+|20
+|Yes
+|-
+|[[AMW-20 Apex]]
+|Projectile
+|30
+|No
+|-
+| [[APW-1 Anti-Materiel Rifle]] || Projectile || 20 || No
+|-
+|[[ARC-3 Arc Thrower]]
+|Arc
+|20
+|No
+|-
+|[[B/MD C4 Pack]]
+|Explosion
+|40
+|Yes
+|-
+| rowspan="2" |[[CQC-9 Defoliation Tool]]
+|1s Contact
+|20
+|No
+|-
+|2s Contact
+|30
+|No
+|-
+| rowspan="2" |[[CQC-20 Breaching Hammer]] || Impact || 30 || No
+|-
+| Explosion || 30 || Yes
+|-
+| rowspan="2" |[[EAT-17 Expendable Anti-Tank]] || Projectile || 30 || No
+|-
+| Explosion || 30 || Yes
+|-
+| rowspan="2" |[[EAT-411 Leveller]] || Projectile || 40 || No
+|-
+| Explosion || 40 || Yes
+|-
+| rowspan="4" |[[EAT-700 Expendable Napalm]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+|Cluster Impact
+|30
+|No
+|-
+|Cluster Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[FAF-14 Spear]]
+|Projectile
+|40
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+|[[GL-21 Grenade Launcher]]
+| Explosion || 30 || Yes
+|-
+|[[GL-28 Belt-Fed Grenade Launcher]]
+| Explosion || 30 || Yes
+|-
+|[[GL-52 De-Escalator]] || Arc || 20 || No
+|-
+| rowspan="4" |[[GR-8 Recoilless Rifle]]
+|HEAT Impact
+|30
+|No
+|-
+|HEAT Explosion
+|30
+|Yes
+|-
+|HE Impact
+|30
+|No
+|-
+|HE Explosion
+|30
+|Yes
+|-
+|[[LAS-98 Laser Cannon]]
+|Beam
+|20
+|No
+|-
+| rowspan="2" |[[LAS-99 Quasar Cannon]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[MLS-4X Commando]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[MS-11 Solo Silo]]
+|Explosion 1
+|40
+|Yes
+|-
+|Explosion 2
+|40 
+|Yes
+|-
+| rowspan="2" |[[PLAS-45 Epoch]]
+|Charged Explosion
+|30
+|Yes
+|-
+|Destruct Explosion
+|30
+|Yes
+|-
+| rowspan="4" |[[RL-77 Airburst Rocket Launcher]]
+|Rocket Impact
+|30
+|No
+|-
+|Rocket Explosion
+|25
+|Yes
+|-
+|Cluster Impact
+|25
+|No
+|-
+|Cluster Explosion
+|20
+|Yes
+|-
+|[[RS-422 Railgun]]
+|Destruct Explosion
+|20
+|Yes
+|-
+| rowspan="2" |[[S-11 Speargun]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+| rowspan="3" |[[StA-X3 W.A.S.P. Launcher]]
+|Rocket Impact
+|30
+|No
+|-
+|Rocket Explosion
+|30
+|Yes
+|-
+|Artillery Explosion
+|30
+|Yes
+|}
+
+{| class="wikitable sortable mw-collapsible mw-collapsed"
+|+Orbital and Eagle Strikes
+|'''Weapon'''
+|'''Attack'''
+|'''Demo Force'''
+|'''Explosive?'''
+|-
+| rowspan="2" |[[Orbital Gatling Barrage]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+| rowspan="3" |[[Orbital Airburst Strike]]
+|Projectile
+|50
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+|Heavy Shrapnel Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[Orbital 120mm HE Barrage]]
+|Projectile
+|50
+|No
+|-
+|Explosion
+|50
+|Yes
+|-
+| rowspan="2" |[[Orbital 380mm HE Barrage]]
+|Projectile
+|50
+|No
+|-
+|Explosion
+|50
+|Yes
+|-
+| rowspan="2" |[[Orbital Walking Barrage]]
+|Projectile
+|50
+|No
+|-
+|Explosion
+|50
+|Yes
+|-
+|[[Orbital Laser]]
+|Beam
+|50
+|No
+|-
+| rowspan="2" |[[Orbital Napalm Barrage]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[Orbital Railcannon Strike]]
+|Projectile
+|50
+|No
+|-
+|Explosion
+|50
+|Yes
+|-
+| rowspan="2" |[[Orbital Precision Strike]]
+|Projectile
+|50
+|No
+|-
+|Explosion
+|50
+|Yes
+|-
+| rowspan="2" |[[Orbital Gas Strike]]
+|Projectile
+|50
+|No
+|-
+|Explosion
+|50
+|Yes
+|-
+| rowspan="2" |[[Orbital EMS Strike]]
+|Projectile
+|50
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+|[[Orbital Smoke Strike]]
+|Projectile
+|50
+|No
+|-
+| rowspan="2" |[[Eagle Strafing Run]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[Eagle Airstrike]]
+|Projectile
+|40
+|No
+|-
+|Explosion
+|40
+|Yes
+|-
+| rowspan="3" |[[Eagle Cluster Bomb]]
+|Projectile
+|40
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+|Cluster Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[Eagle Napalm Airstrike]]
+|Projectile
+|40
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+|[[Eagle Smoke Strike]]
+|Projectile
+|40
+|No
+|-
+| rowspan="2" |[[Eagle 110mm Rocket Pods]]
+|Projectile
+|40
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[Eagle 500kg Bomb]]
+|Projectile
+|40
+|No
+|-
+|Explosion
+|50
+|Yes
+|}
+{| class="wikitable sortable mw-collapsible mw-collapsed"
+|+Other Stratagems
+|'''Weapon'''
+|'''Attack'''
+|'''Demo Force'''
+|'''Explosive?'''
+|-
+|[[E/MG-101 HMG Emplacement]]
+|Projectile
+|20
+|No
+|-
+| rowspan="2" |[[E/AT-12 Anti-Tank Emplacement]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+|[[A/ARC-3 Tesla Tower]]
+|Arc
+|20
+|No
+|-
+|[[E/GL-21 Grenadier Battlement]]
+|Explosion
+|30
+|Yes
+|-
+|[[MD-6 Anti-Personnel Minefield]]
+|Explosion
+|30
+|Yes
+|-
+|[[MD-I4 Incendiary Mines|MD-14 Incendiary Mines]]
+|Explosion
+|30
+|Yes
+|-
+|[[MD-17 Anti-Tank Mines]]
+|Explosion
+|40
+|Yes
+|-
+|[[MD-8 Gas Mines]]
+|Explosion
+|30
+|Yes
+|-
+|[[A/M-12 Mortar Sentry]]
+|Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[A/AC-8 Autocannon Sentry]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[A/MLS-4X Rocket Sentry]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|-
+|[[A/M-23 EMS Mortar Sentry]]
+|Explosion
+|30
+|Yes
+|-
+|[[A/FLAM-40 Flame Sentry]]
+|Destruction Explosion
+|20
+|Yes
+|-
+| rowspan="2" |All [[Exosuit (disambiguation)|Exosuits]]
+|Stomp
+|30
+|No
+|-
+|Destruction Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[EXO-45 Patriot Exosuit]]
+|Rocket Projectile
+|30
+|No
+|-
+|Rocket Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[EXO-49 Emancipator Exosuit]]
+|APHE Projectile
+|30
+|No
+|-
+|APHE Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[EXO-51 Lumberer Exosuit]]
+|Cannon Projectile
+|30
+|No
+|-
+|Cannon Explosion
+|30
+|Yes
+|-
+| rowspan="2" |[[EXO-55 Breakthrough Exosuit]]
+|Shield Bash
+|30
+|No
+|-
+|Scattergun Projectile
+|20
+|No
+|-
+|[[TD-110 Maelstrom]]
+|Missile Explosion
+|40
+|Yes
+|-
+| rowspan="2" |[[TD-220 Bastion MK XVI]]
+|Cannon Projectile
+|40
+|No
+|-
+|Cannon Explosion
+|40
+|Yes
+|-
+|[[B-100 Portable Hellbomb]]
+|Explosion
+|60
+|Yes
+|}
+{| class="wikitable sortable mw-collapsible mw-collapsed"
+|+Other
+|'''Weapon'''
+|'''Attack'''
+|'''Demo Force'''
+|'''Explosive?'''
+|-
+|[[NUX-223 Hellbomb]]
+|Explosion
+|60
+|Yes
+|-
+|[[Hellpod]]
+|Impact
+|40
+|Yes
+|-
+| rowspan="6" |[[SEAF Artillery]]
+|Projectile
+|50
+|No
+|-
+|Explosion (Explosive)
+|50
+|Yes
+|-
+|Explosion (High-Yield Explosive)
+|50
+|Yes
+|-
+|Explosion (Mini-Nuke)
+|60
+|Yes
+|-
+|Explosion (Static Field)
+|30
+|Yes
+|-
+|Explosion (Napalm)
+|30
+|Yes
+|-
+| rowspan="2" |[[SEAF SAM Site]]
+|Projectile
+|40
+|No
+|-
+|Explosion
+|60
+|Yes
+|-
+| rowspan="2" |[[Take Down Overship|Planetary Defense Cannon]]
+|Projectile
+|60
+|No
+|-
+|Explosion
+|50
+|Yes
+|-
+| rowspan="2" |[[Ground All-Terrain Extraction Rig (GATER)]]
+|Projectile
+|30
+|No
+|-
+|Explosion
+|30
+|Yes
+|}
+
+=== Demolition Force vs. Structures ===
+{| class="wikitable sortable"
+! Faction !! Structure !! BaDR !! Demo Force
+|-
+! rowspan="3" | Neutral
+| [[Minor Places of Interest#Cargo Containers|Cargo Container]] || No || 20
+|-
+| [[Missions#Terminate Illegal Broadcast Tower|Illegal Broadcast Tower]] || No || 30
+|-
+| [[Destroy Rogue Research Station|Rogue Research Station]] || No || 50
+|-
+! rowspan="4" | {{Super Earth Federation|text}}
+| [[Colonies|Colony]] Wall || No || 40
+|-
+| [[Evacuate High-Value Assets#Defense Gate|Defense Gate]] || No || 40
+|-
+| [[Evacuate High-Value Assets#Generator|Defense Generator]] || No || 40
+|-
+|[[Mega City|Megacity]] Structures
+|No
+|40
+|-
+! rowspan="6" | {{Terminids|text}}
+| [[Bug Hole#Bile Titan Bug Hole|Bile Titan Bug Hole]] || No || 40
+|-
+| [[Bug Hole]] (Inner) || Yes || 20
+|-
+| [[Bug Hole]] (Outer) || No || 40
+|-
+|[[Cleanse Infested District|Infested Tower]]
+|No
+|50
+|-
+| [[Shrieker Nest|Shrieker Nest Tower]] || No || 60
+|-
+| [[Spore Spewer]] || No || 50
+|-
+! rowspan="11" | {{Automatons|text}}
+| [[Enemy Bio-Processors|Bio-Processor]]|| No || 40
+|-
+| [[Bulk Fabricator]] (Outer) ||No || 50
+|-
+| [[Bulk Fabricator]] (Vent) || Yes || 20
+|-
+| [[Detector Tower]] || No || 50
+|-
+| [[Automaton Fabricator|Fabricator]] (Outer) || No || 40
+|-
+| [[Automaton Fabricator|Fabricator]] (Vent) || Yes || 20
+|-
+| [[Sabotage Supply Bases#Destroy Fuel Reserves|Fuel Reserve]] || No || 60
+|-
+| [[Gunship Facility]] || No || 60
+|-
+|[[Automaton Megafactory#Gates|Megafactory Gates]] || No || 40
+|-
+| [[Neutralize Ground-to-Orbit Defenses|Orbital Cannon]]|| No || 60
+|-
+| [[Stratagem Jammer]] || No || 50
+|-
+! rowspan="8" | {{Illuminate|text}}
+| [[Cognitive Disruptor#Cognitive Disruptor PSU|Cognitive Disruptor PSU]] || No || 30
+|-
+| [[Gazer]] || No || 20
+|-
+| [[Gazer Spire]] || No || 60
+|-
+| [[Grounded Warp Ship]] (Door) || Yes || 20
+|-
+| [[Grounded Warp Ship]] (Outer) || No || 50
+|-
+| [[Grounded Warp Ship]] (Shield) || Yes || 50
+|-
+| [[Lightning Spire]]|| No || 20
+|-
+| [[Monolith|Monolith]] || No || 60
+|}
+Note: '''BaDR''' means '''Ba'''llistic '''D'''emolition '''R'''esistance. Projectile weapons that meet demo threshold but are not explosive cannot destroy said structure with BaDR.
+
+For example: LAS-98 Laser Cannon has demo force 20 but cannot destroy bug holes, fabricators or warp ships since it is not explosive.
+
+==References==
+<references/>
+[[Category:Game_Mechanics]]
+__FORCETOC__

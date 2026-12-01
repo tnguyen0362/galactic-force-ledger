@@ -1,0 +1,132 @@
+{{Infobox Mission
+ | title = {{PAGENAME}}
+ | image_main =  Launch ICBM Mission Icon.svg
+ | time_limit_main =  40 Minutes
+ | faction_main =  Any
+ | min_difficulty_main =   3
+ | max_difficulty_main =   10
+ | image_optional = {{PAGENAME}} TO Icon.svg
+ | faction_optional = Any
+ | min_difficulty_optional = 3
+ | max_difficulty_optional = 10
+}}
+<tabber>
+|-|Automatons=
+{{Quote|Massive Automaton factories in this region are fueling their advance. They must be destroyed. <br><br> This dormant ICBM silo is beyond their range of detection; launch a devastating strike before they can mount a defense.|Mission Briefing}}
+
+|-|Terminids=
+{{Quote|To limit Terminid population growth, we must strike at their mature hives. <br><br> Activate a dormant ICBM silo on the planet to wipe out massive concentrations of bugs at once.|Mission Briefing}}
+
+|-|Illuminates=
+{{Quote|Illuminate forces are converging on the xenophobic ruins of their former empire. They must not be allowed to restore the relics of their tyrannical order. <br><br> Activate the dormant ICBM silo in this region and reduce these makeshift lairs to ashes.|Mission Briefing}}
+</tabber>
+
+The '''{{PAGENAME}}''' is a mission which tasks Helldivers to activate/retrieve various items/structures to launch an ICBM. At {{Difficulty|3}} it gains the "Retrieve Launch Codes" sub-objective, and at {{Difficulty|5}} it gains the "reactivate power" sub-objective. All sub-objectives must be done in order to start the Main Objective.
+
+It also exist as an [[Missions#Optional Objectives|Optional Objective]] in special missions on planets located in [[The Gloom]], though only the [[Launch ICBM#Launch ICBM|Launch ICBM]] step is available regardless of difficulty.
+
+== Objective Steps ==
+=== Retrieve Launch Codes ===
+{{Quote|The missile launch code disk was left at a base in this region.|Objective Overview}}
+* Find the hard disk containing the '''Launch Codes.'''
+** Helldivers must go to the Human Structure (3 variations; Excavation, Junkyard, ) and find the Launch Codes. It is a blue-ish, big rectangle. It emits a constant sound of static and morse code, getting louder the closer the Helldiver is to the Disk containing the Codes.
+
+<gallery>
+ICBM Launch Codes Disk.PNG|The Disk containing the Launch Codes
+ICBM MO LCSite1.png|One of the Launch Codes site variations
+ICBM MO LCSite1 LCLoc.png|Launch Codes are located at the top of that variation
+</gallery>
+
+=== Reactivate Power Generator ===
+{{Quote|Activating this generator will supply critically-needed power to SEAF devices in the region.|Objective Overview}}
+'''This Sub-Objective only occurs on {{Difficulty|5}} or higher'''
+* Activate terminal
+** Helldivers must interact with the terminal to activate it.
+* Log in to terminal
+** Helldivers must interact with the terminal, then type in the 6 direction-long password
+* Wait for generator diagnostics sequence to complete
+** It takes 15 seconds for the sequence to complete
+* Use terminal to reset fuses
+** Helldivers must reset all 5 fuses by checking 5 boxes in a similar manner to the [[SEAF SAM Site]]
+* Use terminal to calibrate generator voltage
+** Helldivers must align the signal to reach 100% strength, similar to a [[SEAF Artillery]] or [[Terminate Illegal Broadcast]] objective
+* Wait for generator to calibrate
+** It takes 30 seconds for the generator to calibrate
+* Pull transformer unit lever
+** Helldivers must move to the transformer and interact with the large lever
+** There are large, yellow cables along the ground leading to the transformer, along with a bright red light indicating the location of the lever.
+<gallery>
+File:ICBM&RVD Generator Sub-OBJ.png|A generator sub-objective
+File:ICMB&RVD Generator Sub-OBJ Transformer.png|A generator's transformer
+</gallery>
+
+=== Start Fuel Pumps ===
+{{Quote|This fueling station is offline. It must be reactivated before to initiate fuel distribution.|Objective Overview}}'''This Sub-Objective only occurs on {{Difficulty|8}} or higher''', occasionally replacing the Reactivate Power Generator sub-objective. However, on '''{{Difficulty|9}}''' and above, all 3 sub-objectives will have to be completed.
+
+* Activate terminal
+** Helldivers must interact with the terminal to activate it.
+* Log in to terminal
+** Helldivers must interact with the terminal, then type in the 7 direction-long password
+* Redirect fuel to target
+** Helldivers must then adjust the three valves located around the fueling station to the right until they glow; the terminal will also make a loud beep sound to confirm a valve has been adjusted correctly.
+* Turn all valves indicated by the terminal
+** Helldivers must then adjust the three valves located around the fueling station; the valves will turn from a red to yellow light and the terminal will make a loud beep sound to confirm a valve has been adjusted correctly.
+** After correctly turning all valves, Helldivers must check a box on the terminal to confirm
+<gallery>
+File:Pump Fuel To ICBM MO S3.png|alt=A terminal depicting the pipe puzzle for the "Redirect fueld to target" step|Redirect fuel to target step
+</gallery>
+
+=== Launch ICBM ===
+{{Quote|This Nuclear Missile travels over long distances at high speeds, to strike before the enemy has time to retreat or retaliate.|Objective Overview}}
+
+* Activate terminal
+** Helldivers must interact with the terminal to activate it.
+* Log in to Missile Control System
+** Helldivers must interact with the terminal, then type in the 7 direction-long password
+* Input launch code: (launch code)
+** Helldivers must interact with the terminal if not already, then use the directional keys to flip the 5 digit containers to the correct number displayed in the objective step.
+* Manually disengage all silo hatch locks
+** Helldivers must go down to the hatch and manually release all 4 hatch locks by interacting with each one.
+* Use terminal to open silo hatch
+** Helldivers must interact with the terminal if not already, then using the up direction command the terminal to open the hatch.
+* ICBM raising into launch position
+** It takes 60 seconds for the ICBM to be fully raised into launch position. 
+* Use terminal to lock the target coordinates
+** Helldivers must interact with the terminal to select designated coordinates in the grid using directional inputs. After the cursor moves over the target coordinate, Helldivers must not move the cursor away from the target coordinate until it has finished calculating.
+* Missile fueling in progress
+** It takes 30 seconds for the missile to be fully fueled.
+* Use terminal to initiate launch
+** Helldivers must finally interact with the terminal, then use the up direction to trigger the 10 second countdown until launch.
+* ICBM launching
+** Helldivers are advised to clear the launch area lest they take damage, be set on fire or be ragdolled from the ICBM launch.
+* Mission Completed: Launch ICBM
+** Helldivers are rewarded with 500 {{Currency|Requisition}} and 100 {{Currency|Experience}}, to be awarded after the end of the mission.
+** Helldivers are advised to look into the direction of the missile's target, and enjoy the following scenery for approximately 2.4 seconds before continuing to Extraction.
+
+<gallery>
+ICBM MO Rocket.png|Raised ICBM
+ICBM MO Boom.png|A loyal Helldiver enjoying their mandatory 2.4 seconds of the fruits of their work
+</gallery>
+
+== Maps At Each Difficulty ==
+<gallery>
+Launch ICBM Description Medium.png|Medium Difficulty
+Launch ICBM Description Challenging.png|Challenging Difficulty
+Launch ICBM Description Hard.png|Hard Difficulty
+Launch ICBM Description Extreme.png|Extreme Difficulty
+Launch ICBM Description Suicide Mission.png|Suicide Mission Difficulty
+Launch ICBM Description Impossible.png|Impossible Difficulty
+Launch ICBM Description Helldive.png|Helldive Difficulty
+Launch ICBM Description Super Helldive.png|Super Helldive Difficulty
+</gallery>
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.007.200|changes=
+Change
+* When unlocked, ICBM lights now deactivate in order to increase the visibility of remaining locks.
+}}
+{{Nav Objective}}
+[[Category:Optional Objectives]]
+[[Category:Super Earth Humans]]
+__FORCETOC__

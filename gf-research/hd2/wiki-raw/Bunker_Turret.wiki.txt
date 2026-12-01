@@ -1,0 +1,123 @@
+{{Infobox Structure
+| image = Bunker Turret Enemy Icon.png
+| faction = Automatons
+| class = Special
+| health = 400
+| damage = {{Damage|Ballistic|80 Fusion Falconet Impact|notext}} <br> {{Damage|Explosion|50 Fusion Falconet Blast|notext}}
+| damage_type = {{Damage|Ballistic}} <br> {{Damage|Explosion}}
+| min_difficulty = {{Difficulty|5}}
+}}
+
+The '''{{PAGENAME}}''' is an [[Automatons|Automaton]] weapon system present at Automaton structures.
+
+== Spawning ==
+It is most commonly seen atop [[Destroy Command Bunkers|Command Bunkers]], but have a chance to spawn at Automaton occupied [[Minor Place of Interest|Minor Place of Interests]], which start appearing at {{Difficulty|7}} difficulty. 
+
+On {{Difficulty|10}} difficulty, it can be seen defending Automaton Fortresses.
+
+== Behavior ==
+The Bunker Turret slowly fires two times before cooling down for roughly five seconds, and has very little warning of when it is going to fire at Helldivers, besides it aiming at them.
+
+== Anatomy ==
+{{Anatomy Table|
+ {{Anatomy Row
+    | part_name = Main
+    | health = 400
+    | av = 4
+    | front_image = Bunker Turret Front.png
+    | side_image = Bunker Turret Side.png
+	| rear_image = Bunker Turret Rear.png
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+ {{Anatomy Row
+    | part_name = Heatsink
+    | health = 400
+    | av = 3
+    | rear_image = Bunker Turret Vent Rear.png
+	| side_image = Bunker Turret Vent Side.png
+    | durability = 100%
+    | percent_to_main = 100%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+}}
+
+== Weapons Loadout ==
+<div class="Flexbox" style="display: flex;flex-wrap: wrap;>
+{{Enemy Loadout Box
+| title = Fusion Falconet
+| file = Command Bunker Turret Cannon.png
+| alt = Drawing of the Command Bunker Turret's cannon.
+| description = Often found in fortified positions. Fusion Falconets are a relatively uncommon anti-vehicle weapon, capable of penetrating medium armour or laying down explosive fire with ease. Albeit its slow refire rate makes it seldom seen outside of Fortresses
+| damage = {{Damage|80 Ballistic Damage}}
+| damage durable = {{Damage|80 Durable Damage}}
+| aoe_damage = {{Damage|Explosion|65 Blast Damage|notext}}
+| aoe_inner = 1m
+| aoe_outer = 3m
+| aoe_shockwave = 5m
+| aoe_ap = 3/2/3
+| ap = 5/4/3/0
+| rof = 60RPM / 1s <br> (2-Round Burst) <BR> 5s (Burst Cooldown)
+| spread = ↔[50.00] ↕[50.00]
+| demo = 30 (Impact + Blast)
+| stagger = 40 (Impact), 15 (Blast) <br> ({{Damage|Stagger|Impact Ragdolls|notext}})
+| push = 20 (Impact + Blast)
+}}
+</div>
+
+== Tactical Information ==
+* The front of the {{PAGENAME}} is covered in {{Armor|4|AV}} armor, while having a {{Armor|3|AV}} weakspot on its back. Any {{Armor|4|AP}} armor-penetrating weapon, such as the [[AC-8 Autocannon]] and [[LAS-98 Laser Cannon]], can destroy them effectively. 
+** Any anti-tank weapon can 1-shot the turret.
+*** Notably, the [[FAF-14 Spear]] is incapable of locking onto a Bunker Turret, as they are considered a small enemy.
+** The [[RS-422 Railgun]] requires an 80% charge shot to destroy.
+** The [[PLAS-45 Epoch]] requires a fully-charged shot.
+* Damaging [[Grenade|Grenades]] that have {{Armor|4|AV}} or above can destroy a {{PAGENAME}}.
+** [[Thermite]] can 1-shot {{PAGENAME}} if it sticks to it.
+** Both [[G-12 High Explosive]] and [[TED-63 Dynamite]] can also 1-shot {{PAGENAME}}, but requires careful cooking of the grenade.
+*Completing the [[Compromise Automaton Defenses]] optional objective disables the {{PAGENAME}}'s ability to target Helldivers, making it practically harmless.
+* {{PAGENAME}}s can also be destroyed by any of the offensive [[Stratagems]] or [[Emplacement Stratagems]]. 
+* {{PAGENAME}}s have a limited range of around 150m. Using long-ranged weapons such as the [[APW-1 Anti-Materiel Rifle]] can destroy them from afar.
+* The Turret's laser can severely damage or outright kill a Helldiver depending on their [[Armor|Armor Rating]], and can damage the [[M-102 Fast Reconnaissance Vehicle]], making this turret a high-priority threat.
+* The Turret's barrel depression can unintentionally clip through its base, causing it to sometimes fire even lower than expected.
+*Bunker Turrets can be difficult to spot at night or during weather events, especially within Automaton Fortresses.
+** As they are considered a small enemy, they appear as a small dot on the radar, making them difficult to locate during an attack on an Automaton Fortress.
+
+== Trivia ==
+* Before the [[1.001.002|Escalation of Freedom]] update, Bunker Turrets at [[Minor Places of Interest|Minor Place of Interests]] did not function, but could still be destroyed.
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.006.300|changes=
+Undocumented Change
+* Direct armor penetration increased from {{Armor|4|AP}} to {{Armor|5|AP}}.
+}}
+{{Change History Update|1.005.000|changes=
+Change
+* Added a {{Armor|3|AV}} armored weak spot to the vents on the backside of the Bunker Turret.
+}}
+{{Change History Update|1.004.100|changes=
+Undocumented Change
+* Removed ragdoll from projectile explosions.
+}}
+{{Change History Update|1.003.000|changes=
+Change
+* Spread increased from 25 to 50
+}}
+{{Change History Update|1.001.002|changes=
+Undocumented Fix
+* The Bunker Turret located at Minor Place of Interest now properly function and fire at Helldivers.
+}}
+
+{{Enemy2List}}
+[[Category:Automatons]]
+[[Category:Enemies]]
+
+[[zh:碉堡炮台]]
+
+__FORCETOC__

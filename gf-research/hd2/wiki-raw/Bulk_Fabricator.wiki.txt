@@ -1,0 +1,72 @@
+{{Infobox Structure
+| image = Bulk Fabricator.png
+| faction = Automatons
+| class = 
+| health = 4,000
+| min_difficulty = {{difficulty|1}}
+| max_difficulty = {{difficulty|10}}
+| demo_forcce = 20 Vents<br> 50 elsewhere
+| badr = Yes Vents <br> No Elsewhere
+}}
+The '''Bulk Fabricator''' is an [[Automaton]] megastructure found exclusively at [[Automaton Outpost|Automaton Outposts]] in [[cities]]. They periodically deploy heavy enemies such as [[Hulk|Hulks]] until they are destroyed.
+
+== Anatomy ==
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Main
+    | health = 4,000
+    | av = 5
+    | front_image = Bulk_Fabricator_Main_Front_View.png
+    | side_image = Bulk_Fabricator_Main_Side_View.png
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+	|df = 50
+  }}
+  {{Anatomy Row
+    | part_name = Vents
+    | health = -
+    | front_image = Bulk_Fabricator_Vent_Front_View.png
+    | durability = N/A
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+	| df=20 if {{Damage|Explosion||notext}}
+  }}
+|df=yes}}
+
+== Tactical Information ==
+* Bulk Fabricators can be taken down with several methods:
+** Demolished via the vents using explosives with a minimum [[Demolition|demolition force]] of '''20.''' E.G. a [[G-4 Gas]] Grenade.
+*** A single shot of the [[R-36 Eruptor]] to the vents will destroy it.
+*** A [[G-123 Thermite]] Grenade can destroy a Bulk Fabricator if it manages to enter through one of the vents, although this can be difficult to accomplish as the Grenade can stick to the sides of a vent. 
+** Applying minimum demolition force of '''50''' for the outer shell. E.G. Direct hit of an [[Orbital Gas Strike]].
+** Causing enough armor penetration of {{Armor|5|AP}} - damage until the main health has been depleted.
+*** The [[FAF-14 Spear]] can destroy a Bulk Fabricator in 1 shot; the [[GR-8 Recoilless Rifle]], [[EAT-17 Expendable Anti-Tank]], and [[LAS-99 Quasar Cannon]]  in 2 shots; the [[E/AT-12 Anti-Tank Emplacement]], [[EXO-45 Patriot Exosuit]], and [[MLS-4X Commando]] rockets require 4 shots. The [[LAS-44 Nova]] requires 7 shots.
+*** Due to their large surface area, an [[Eagle Strafing Run]] can easily destroy a Bulk Fabricator, provided most of the shells connect.
+* It is possible to use a [[Cannon Turret]], [[Annihilator Tank]], or [[Factory Strider]] to destroy Bulk Fabricator.
+* Upon destruction the fabricator will explode with a large amount of force, ragdolling, damaging, or killing any [[Enemies]] or Helldivers nearby.
+** A [[Helldiver]] getting out of a [[Hellpod]] will be protected from the Fabricator explosion during the deployment animation.
+*** Alternatively calling down a Hellpod-stratagem will also destroy a Bulk Fabricator with the content surviving the following explosion.
+
+== Gallery ==
+{{stub|add pictures of bulk fabricators in colonies and megafactories}}
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.003.000|changes=
+Change
+* Health increased from 1,500 to 5,000
+** Official patch notes incorrectly state Health increased from 400 to 5,000. Health was actually increased to 4,000.
+}}
+{{Change History Update|1.002.200|changes=
+Addition
+* Added to the game.
+}}
+
+[[Category:Automatons]]
+{{Nav Enemy}}
+__FORCETOC__

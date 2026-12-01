@@ -1,0 +1,216 @@
+{{Infobox Enemy
+| title = {{PAGENAME}}
+| image = Trooper Enemy Icon.png
+| image_caption = 
+| faction = Automatons
+| size = 0
+| health = 125
+| description = Light Automaton unit armed with a fusion SMG and explosive grenades.
+| damage = {{Damage|Ballistic|35 Fusion SMG|notext}} <hr> {{Damage|Explosion|200 Grenade|notext}} <hr> {{Damage|Melee|35 Steel Fist Punch|notext}}
+| damage_type = {{Damage|Ballistic}} <br> {{Damage|Explosion}} <br> {{Damage|Melee}}
+| min_difficulty = {{Difficulty|1}}
+| fire_mult = 0.5
+| stagger_req = 10
+| EnemyID = 
+| rank = 1
+}}
+
+{{Quote|Troopers are little more than guns with legs, base caricatures of consciousness fused to machine guns and rocket launchers. Unlike Super Earth, the bots seem to believe that strapping heavy weaponry to expendable cannon fodder is the solution to every problem.|Helldivers 2 PlayStation Store Page}}
+
+The '''{{PAGENAME}}''' is a light {{Automaton}} [[Automatons|Automaton]] Infantry unit equipped with a Fusion SMG and Grenades. They have a variant known as the '''Raider''', which behaves in the same manner.
+
+== Spawning ==
+{{PAGENAME}}s can be found on all difficulties. They can spawn from [[Dropship|Bot Drops]] or from [[Automaton Fabricator]]s. They can often be found guarding [[Automaton Outpost]]s and [[Objectives]], or from patrols with other Automaton units. They are more likely to be replaced by more dangerous light Automatons, such as the [[Rocket Raider]] and [[MG Raider]], on higher difficulties.
+
+If a planet is invaded by the {{Jet Brigade}} [[Jet Brigade]], Troopers will begin being replaced by their [[Jet Brigade Trooper|Jet Brigade variant]] on {{Difficulty|3}}.
+
+If a planet is invaded by the {{Incineration Corps}} [[Incineration Corps]], Troopers will begin being replaced by their [[Pyro Trooper|Incineration Corps variant]] on {{Difficulty|4}}.
+
+Starting on {{Difficulty|4}}, they can be found guarding [[Minor Places of Interest]].
+
+== Behavior ==
+Troopers and Raiders will fire their Fusion SMG in five-round bursts if a [[The Helldivers|Helldiver]] is in their line of sight. They take four seconds to cool their Fusion SMG before firing again, remaining stationary as they do. Troopers and Raiders will keep some distance from Helldivers, backing up if they approach, and punching them if they are too close. If a Helldiver is behind cover, Troopers and Raiders will toss a High Explosive Grenade. If it is [[Trooper#Gameplay|being suppressed]] by gunfire, it will erratically move its SMG, significantly reducing its accuracy.
+
+When alerted to a Helldiver's presence, Troopers can fire a flare to call in a [[Dropship|Bot Drop]]. This behavior is shared by all Trooper-type Automatons, including [[Commissar]]s.
+
+[[Cyborg Legion|Cyborg]] [[Agitator]]s can command squads of Troopers, making them move faster and group together. When under the orders of Agitators, their eyes glow bright orange. 
+
+== Anatomy ==
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Main
+    | health = 125
+    | av = 0
+    | front_image = Trooper Main Health.png
+    | durability = 0%
+    | percent_to_main = -
+	| dmg_cap_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+  {{Anatomy Row
+    | part_name = Head
+    | health = 40
+    | av = 0
+    | front_image = Trooper Head Front.png
+    | side_image = Trooper Head Side.png
+    | durability = 0%
+    | percent_to_main = 100%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = Yes
+    | exdr = 100%
+  }}
+  {{Anatomy Row
+    | part_name = Torso
+    | health = 100
+    | av = 0
+    | front_image = Trooper Torso Front.png
+    | side_image = Trooper Torso Side.png
+    | durability = 0%
+    | percent_to_main = 100%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = Yes
+    | exdr = 100%
+  }}
+  {{Anatomy Row
+    | part_name = Arms (2)
+    | health = 65
+    | av = 0
+    | front_image = Trooper Arms Front.png
+    | side_image = Trooper Arms Side.png
+    | durability = 0%
+    | percent_to_main = 50%
+	| dmg_cap_main = No
+    | bleed = None
+    | fatal = No
+    | exdr = 100%
+  }}
+  {{Anatomy Row
+    | part_name = Legs (2)
+    | health = 90
+    | av = 0
+    | front_image = Trooper Legs Front.png
+    | side_image = Trooper Legs Side.png
+    | durability = 0%
+    | percent_to_main = 65%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = Yes
+    | exdr = 100%
+  }}
+}}
+
+== Weapons Loadout ==
+<div class="Flexbox" style="display: flex;flex-wrap: wrap;>
+{{Enemy Loadout Box
+| title = Fusion SMG
+| file = Conscript SMG.png
+| alt = Drawing of an Automaton Fusion SMG.
+| description = An unergonomic and somewhat inaccurate firearm. The standard-issue small arm of most Troopers, Raiders and Marauders alike. Heat dissipation elements result in frequent overheating.
+| damage = {{damage|35 Ballistic Damage}}
+| damage durable = {{damage|6 Durable Damage}}
+| ap = 2/2/1/0
+| rof = 450RPM (5-Round Burst) <br> 3.2s (Burst Delay) <br> 4s (Reload after 30 Shots)
+| spread = ↔[150.00] ↕[150.00]
+| demo = 10
+| stagger = 10
+| push = 15
+}}{{Enemy Loadout Box
+| title = Steel Fist
+| file = Conscript Steel Fist.png
+| alt = Drawing of an Automaton Trooper fist.
+| description = Often reserved for the foe who strays too close for comfort. A solid blow from a Trooper's steel-plated fist is more than capable of cracking plate, rupturing organs, and completely shattering bone with ease.
+| damage = {{damage|melee|35 Melee Damage|notext}}
+| damage durable = {{damage|melee|15 Durable Damage|notext}}
+| ap = 2/0/0/0
+| rof = {{damage|melee}}
+| spread = {{damage|melee}}
+| demo = 10
+| stagger = 10
+| push = 10
+}}{{Enemy Loadout Box
+| title = HE Grenade
+| file = Conscript HE Grenade.png
+| alt = Drawing of an Automaton HE Grenade and a sign of a explosion.
+| description = A throwable explosive similar to, but larger than, the [[G-12 High Explosive]] Grenade. Has a notably long fuse time that allows it to be quickly thrown back.
+| damage = N/A
+| damage durable = 
+| ap = N/A
+| rof = Throwable <br> 5s (Fuse Time) <br> ~25s (Equipment Refresh)
+| spread = Throwable (0)
+| aoe_damage = {{damage|explosion|200 Blast Damage|notext}}
+| aoe_inner = 1.2m
+| aoe_outer = 6m
+| aoe_shockwave = 8m
+| aoe_ap = 4/3/4
+| demo = 30
+| stagger = 50 ({{damage|stagger|Ragdolls|notext}})
+| push = 40
+}}
+</div>
+
+== Tactical Information ==
+=== Light Automatons ===
+* All light {{Automaton}}[[Automatons]] are equipped with a flare gun, which can be used to call in [[Dropship|Bot Drops]].
+** Destroying them before it can finish launching the flare will prevent a Bot Drop from being called in.
+* Grenades and headshots will reliably one-shot all light Automatons.
+* Blowing off their gun arms will prevent them from firing back, forcing them to resort to melee.
+
+== Trivia ==
+* According to early concept art, the Trooper was originally named the "Conscript". Its first iteration had a much blockier appearance and a dark green color scheme. The second iteration has a more human-like appearance and is armed with a rifle that resembles the [[wikipedia:FG_42|FG 42]].
+** The [[Game Version|patch notes]], such as [[1.001.104]], occasionally reference all light [[Automatons]] as Conscripts.
+
+== Variants ==
+<gallery widths="150" heights="150">
+Jet Brigade Trooper Enemy Icon.png|[[Jet Brigade Trooper]]
+Pyro Trooper Enemy Icon.png|[[Pyro Trooper]]
+</gallery>
+
+== Gallery ==
+=== Trooper Concept Art ===
+<gallery>
+Conscript Render By Oskar Selin.jpg|The "Conscript", the Trooper's predecessor. By Tore Wesolowski and Lucas Örström.
+Conscript Render By Oskar Selin 2.jpg|Turnaround model of the Conscript.
+Conscript Render By Oskar Selin 3.jpg|Ditto, without armor.
+</gallery>
+
+===Official===
+<gallery>
+Trooper Raider Enemy Icon.png|PlayStation Store Icon.
+</gallery>
+
+=== Gameplay ===
+<gallery mode="packed" heights="150px" class="responsive-image">
+Trooper Suppression Mechanic.mp4|Suppressing a Trooper
+</gallery>
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.006.300|changes=
+Undocumented Change
+* HE Grenade explosion armor penetration increased from {{Armor|3|AP}} to {{Armor|4|AP}}
+}}
+{{Change History Update|1.006.202|changes=
+Changes
+* Increased durable damage of the melee attacks
+** Durable Damage of Steel Fist increased from 10 to 15
+* Small arms fire from raiders, turrets, devastators, slight increase in durable damage 
+** Durable Damage of Fusion SMG increased from 4 to 6
+}}
+{{Change History Update|1.003.000|changes=
+Fix
+* There was a bug where some Trooper variants reloaded after every shot, it’s now been fixed so they only reload when they’re actually out of ammo
+}}
+{{Change History Update|1.001.104|changes=
+Changes
+* Normal small projectiles damage reduced from 40 to 35.
+}}
+
+{{Enemy2List}}
+[[Category:Automatons]]
+[[Category:Enemies]]
+[[zh:装甲兵]]
+__FORCETOC__

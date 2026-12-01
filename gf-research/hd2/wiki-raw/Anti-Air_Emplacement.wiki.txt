@@ -1,0 +1,119 @@
+{{Infobox Mission
+| image_optional =  {{PAGENAME}} TO Icon.svg
+| faction_optional =  Automaton
+| min_difficulty_optional =   4
+| max_difficulty_optional =   10
+}}
+
+{{Infobox Structure
+|image = AA Battery.png
+|faction = Automatons
+|health = 400
+|min_difficulty = {{Difficulty|4}}
+}}
+The '''{{PAGENAME}}''' is an Optional Objective contained within an Automaton Outpost. For as long as it is standing, it disables the use of any [[Eagle|Eagle Stratagems]] for Helldivers within 150m. To complete the Objective, Helldivers must destroy the Anti-Air Emplacements. It will always have [[Samples]] around it.
+
+== Objective Steps ==
+* Destroy Automaton Anti-Air Emplacements.
+** Helldivers are permitted to call down a [[NUX-223 Hellbomb]] to destroy the AA-emplacements.
+** Alternatively any [[Weapon]] with {{Armor|3|AP}} penetration or above are able to destroy the vents of the emplacements while any {{Armor|4|AP}} penetrative weaponry or [[Stratagems]] can destroy the {{PAGENAME}} to any part of the defense.
+* Reward: {{Currency|Requisition|200}} & {{Currency|Experience|50}}.
+
+== Anatomy ==
+{{Anatomy Table|
+  {{Anatomy Row
+    | part_name = Main
+    | health = 400
+    | av = 4
+    | front_image = Anti-Air Emplacement Front.png
+	| side_image = Anti-Air Emplacement Side.png
+	| rear_image = Anti-AIr Emplacement Rear.png
+    | durability = 100%
+    | percent_to_main = -
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+ {{Anatomy Row
+    | part_name = Heatsink
+    | health = 400
+    | av = 3
+    | rear_image = Anti-AIr Emplacement Vent Rear.png
+	| side_image = Anti-Air Emplacement Vent Side.png
+    | durability = 100%
+    | percent_to_main = 100%
+	| dmg_cap_main = Yes
+    | bleed = None
+    | fatal = Yes
+    | exdr = 0%
+  }}
+}}
+
+== Weapons Loadout ==
+
+{{Enemy Loadout Box
+| many = true
+| title = Quad Heavy Fusion Cyclers (AA)
+| file = AA Emplacement Fusion Autocannons.png
+| alt = A drawing of the Anti-Air Emplacement
+| description = With highly sophisticated aircraft tracking and targeting equipment mounted within, these turrets are mainstay Automaton weapons for AA Duties. Few airborne enemies survive long once they are locked in by an Emplacement Battery.
+| damage = {{Damage|80 Ballistic Damage}}
+| damage durable = {{Damage|80 Durable Damage}}
+| ap = 5/4/3/0
+| rof = 800RPM (Sustained)
+| spread = ↔[50.00] ↕[50.00]
+| demo = 30
+| stagger = 40 ({{Damage|Stagger|Ragdolls|notext}})
+| push = 20
+| extra = Write anything extra here
+}}
+
+== Tactical Information ==
+* When a Helldiver is within 150m of an {{PAGENAME}}, all [[Eagle|Eagles]] become unusable. Their call-in sequences will be replaced by a message reading "Obstructed by Anti-Air".
+* {{PAGENAME}}s will shoot upwards periodically, hinting towards their location.
+* The majority of the {{PAGENAME}} is covered in {{Armor|4|AV}} armor, while having a {{Armor|3|AV}} weakspot on the back, so any {{Armor|4|AP}} armor-penetrating weapon such as the [[AC-8 Autocannon]] and [[LAS-98 Laser Cannon]] can destroy them from range at any angle without having to call down a [[NUX-223 Hellbomb]].
+** Any anti-tank weapon can 1-shot the emplacements.
+** The [[RS-422 Railgun]] requires an 80% charge shot to destroy.
+** The [[PLAS-45 Epoch]] is a 1 shot with an uncharged shot.
+* Weapons with {{Armor|3|AV}} penetration can still kill a {{PAGENAME}} from range. However, because they can only damage them from the back, a Helldiver will have to circle around to the correct position or wait for them to turn in a favorable direction.
+** Oddly enough, AA Emplacements will rotate and "target" all Guard Dogs so stowing your Guard Dog by pressing the "Use Backpack Function" button ('''PC''' default press '''5''', '''PlayStation''' default press '''D-Pad Down''') is recommended to prevent aggro and make flanking the Emplacement easier. 
+** Weapons that only have {{Armor|4|AV}} penetration should still try to target the heatsinks because of the damage reduction incurred against equal armor. This is especially true for weapons that also inflict shrapnel damage, as shrapnel is only {{Armor|3|AP}} penetrating.
+* {{PAGENAME}}s can also be destroyed by any of the offensive [[Stratagems]] (excluding [[Eagle|Eagles]]), [[Emplacement Stratagems]], and the [[MD-17 Anti-Tank Mines]] if using handheld weapons aren't a viable option or simply to save ammunition.
+*Damaging [[Grenade|Grenades]] that have {{Armor|4|AV}} penetration or above can destroy {{PAGENAME}}s.
+** [[Thermite|G-123 Thermite]] can 1-shot an {{PAGENAME}} if it sticks.
+** The [[G-12 High Explosive]] can also 1-shot {{PAGENAME}} but it needs to detonate close to the structure, usually by cooking the grenade to airburst it near the emplacement. The [[TED-63 Dynamite]] is more flexible due to higher explosion damage and larger blast radius, making it even capable of destroying two emplacements at once.
+*Helldivers should be careful calling in an [[Eagle]] near the edge of the {{PAGENAME}}. If [[Eagle 1]] enters the AA's coverage she will be shot at and '''ALL''' Eagle stratagems will be put on cooldown, as if the [[Eagle Rearm]] stratagem was used, while repairs to the craft are made.
+** The crafts called in from the [[Democracy Space Station#Tactical Actions|DSS Eagle Strike]] are unaffected and will perform Strafing Runs through the AA-Emplacements. If hit, the affected Eagle will immediately swerve up to safety to do more runs instead of having to leave.
+
+== Trivia ==
+* Completing the [[Compromise Automaton Defenses]] optional objective disables the effect of the {{PAGENAME}}. However, to truly complete this optional objective and get the rewards, Helldivers must destroy the {{PAGENAME}}s.
+
+== Gallery ==
+<gallery>
+Anti-Air Emplacement OO Structure front.png|One of the {{PAGENAME}}s located at the Outpost.
+Anti Air Emplacement OO Weakpoint.png|Anti-Air Emplacement side-view, with back vents visible. 
+Anti Air Emplacement OO Outpost.png|An outpost containing 3 {{PAGENAME}}s. One of them is currently shooting.
+</gallery>
+
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.007.100|changes=
+Fix
+* Fixed an issue causing eagle rearm being blocked by anti-air emplacements.
+}}
+{{Change History Update|1.006.300|changes=
+Undocumented Change
+* Quad Heavy Fusion Cyclers Direct Angle armor penetration increased from {{Armor|4|AP}} to {{Armor|5|AP}}
+}}
+{{Change History Update|1.005.000|changes=
+Change
+* Added a {{Armor|3|AV}} armored weakspot to the vents on the backside of the Anti-Air Emplacement.
+}}
+
+
+[[Category:Automatons]]
+[[Category:Missions]]
+[[Category:Optional Objectives]]
+{{Nav Enemy}}
+{{Nav Objective}}
+__FORCETOC__

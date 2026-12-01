@@ -1,0 +1,48 @@
+{{Infobox Booster
+| title= {{PAGENAME}}
+| image= Localization Confusion Booster Icon.svg
+| description= Increases the time between enemy encounters.
+| source= [[Cutting Edge Premium Warbond#Page_1|Cutting Edge]] <small>{{Tooltip|P1|Page 1}}</small>
+| cost= {{Currency|Medals|18}}
+| order=8
+}}
+
+== Description ==
+Localization Confusion is a Booster in Helldivers 2. When equipped, the time between the call for spawned enemy encounters/reinforcements (in the form of [[Bug Breach|Bug Breaches]], or Incoming Dropships) will be increased. This increased time gives Helldivers more breathing room, allowing them to react more to the incoming [[enemies]].
+
+== Procurement ==
+The {{PAGENAME}} Booster is unlocked on the 1st page of the [[Cutting Edge Premium Warbond]] for {{Currency|Medals|18}}.
+
+== Tactical Information ==
+<nowiki>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</nowiki>
+
+<big>'''**It should be noted that Localization Confusion <u>DOES NOT</u> affect the [[Spawn Mechanics|spawn mechanics]] or rate of [[enemy]] patrol spawning!!**'''</big>
+
+Localization Confusion '''<u>DOES NOT</u>''' delay the time for the reinforcements to arrive once an encounter event occurs nor does it reduce the amount of reinforcements that respond to the call.
+
+<nowiki>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</nowiki>
+
+* An ''encounter'' (reinforcement call) is another name for a ''bot drop'', ''bug breach'', or ''incoming Illuminate ships''.
+** There is an internal timer that starts when an encounter is triggered, ranging anywhere from around 2-5 minutes depending on difficulty. This timer acts as a cooldown period and must be completed before another encounter can be triggered. The length of this timer is '''fixed''' and '''does not change''' during the length of the mission. 
+*** <big>Localization Confusion increases the internal reinforcement/encounter timer's threshold by ~15% <ref name=":0">https://www.youtube.com/watch?v=I0jvtJKo4VE</ref><ref name=":1">https://www.youtube.com/watch?v=XtBduAfUwug&t=48s</ref></big>
+
+* ''For example:''
+** <u>''Without''</u> Localization Confusion equipped, the threshold for the reinforcement/encounter cooldown timer on [[Difficulty]] 9 as a solo diver is <u>2 minutes</u> and <u>~30 seconds</u>. <ref name=":0" /><ref name=":1" />
+** ''<u>With</u>'' Localization Confusion equipped, the threshold for the reinforcement/encounter cooldown timer on [[Difficulty]] 9 as a solo diver is <u>~2 minutes and 52.5 seconds</u>. <ref name=":0" /><ref name=":1" />
+*** <big>I.E. Localization Confusion has been demonstrated to increase the encounter cooldown timer by ~22.5 seconds as a solo diver on [[Difficulty]] 9.</big>
+== Change History ==
+{{Change History Head}}
+{{Change History Update|1.000.102|date=2024-03-14|changes=
+Addition
+* Added to the game.
+}}
+{{Change History Update|1.000.100|date=2024-03-07|changes=
+Announced
+}}
+
+== References ==
+<references />
+
+{{Nav Booster}}
+
+[[Category:Boosters]]
