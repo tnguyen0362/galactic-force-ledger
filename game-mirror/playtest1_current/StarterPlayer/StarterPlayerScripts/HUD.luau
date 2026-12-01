@@ -558,6 +558,7 @@ function HUD.init()
 	dodgeRail.ZIndex = 2
 
 	promptLabel = newLabel(gui, "", UDim2.fromOffset(640, 28), UDim2.new(0.5, -320, 1, -164), 14)
+	promptLabel.Visible = false
 	promptLabel.TextXAlignment = Enum.TextXAlignment.Center
 	promptLabel.TextColor3 = Tokens.Color.textSecondary
 	promptLabel.BackgroundColor3 = PANEL
@@ -570,7 +571,7 @@ function HUD.init()
 	-- unless GF_InMission is set. the minimap remains — navigation is useful everywhere.
 	-- (lobby interactions are native ProximityPrompts now, so the prompt label has no lobby role.)
 	do
-		local combatChrome = { abilityBar, dodgeLabel, ammoBox, crosshair, promptLabel, vitals }
+		local combatChrome = { abilityBar, dodgeLabel, ammoBox, crosshair, vitals }
 		local function applyMissionVisibility()
 			local inMission = workspace:GetAttribute("GF_InMission") == true
 			for _, element in ipairs(combatChrome) do

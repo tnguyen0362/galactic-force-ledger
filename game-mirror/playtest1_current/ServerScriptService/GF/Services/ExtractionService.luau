@@ -43,7 +43,7 @@ local SQUAD_WARNING = 2
 local VOTE_WINDOW = 20
 local VOTE_COOLDOWN = 30
 local AFK_TIMEOUT = 90
-local RETURN_DELAY_SUCCESS = 4.0
+local RETURN_DELAY_SUCCESS = 7.0 -- covers the 6s departure theatre + a beat (was 4.0 — the return teleport cut the cinematic off mid-flight)
 local RETURN_DELAY_FAILURE = 1.25
 
 local called = false
@@ -1692,7 +1692,22 @@ function ExtractionService.finish(requestedSuccess: boolean, requestedSquadBonus
 				DebriefService.publishLocal(player, row)
 			end
 		end
-		returnSharedPlacePlayers()
+		-- Theatre-aware return timing (owner report 2026-12-01): commitDeparture fires
+		-- playDeparture and finish back-to-back, and an immediate return yanked players out of
+		-- the 6s departure cinematic within one second — they never saw the ship leave WITH
+		-- them, and the ship visibly climbed on crewless (the "floating dropship"). The return
+		-- now fires in the theatre's last half-second: the loading overlay covers the ship's
+		-- despawn frame, and the ride home is something the player actually watches.
+		task.spawn(function()
+			local departAt = Workspace:GetAttribute("GF_DepartureAt")
+			if type(departAt) == "number" and (os.clock() - departAt) < 2 then
+				local target = departAt + DEPART_TIME - 0.5
+				while os.clock() < target do
+					task.wait(0.2)
+				end
+			end
+			returnSharedPlacePlayers()
+		end)
 	end
 	return true
 end
