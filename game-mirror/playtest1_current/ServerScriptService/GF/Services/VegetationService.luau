@@ -49,8 +49,8 @@ local ECO: { [string]: Eco } = {
 	Forest = {
 		forestScale = 420, forestK = 6, forestBase = 0.18, treeline = 430,
 		roles = {
-			Canopy = role(1500, 30, 46), Mid = role(900, 12, 20), Scrub = role(1400, 3, 6),
-			Ground = role(1200, 1, 2.5), Rock = role(500, 3, 10),
+			Canopy = role(3000, 30, 46), Mid = role(1600, 12, 20), Scrub = role(1400, 3, 6),
+			Ground = role(1200, 1, 2.5), Rock = role(875, 3, 10),
 		},
 		tint = { stone = Color3.fromRGB(96, 94, 86), shrub = Color3.fromRGB(58, 96, 62) },
 	},
@@ -58,8 +58,8 @@ local ECO: { [string]: Eco } = {
 	Tundra = {
 		forestScale = 300, forestK = 4, forestBase = 0.10, treeline = 300,
 		roles = {
-			Canopy = role(520, 24, 38), Mid = role(260, 8, 14), Scrub = role(500, 2, 4),
-			Ground = role(500, 0.8, 1.8), Rock = role(800, 4, 14),
+			Canopy = role(1040, 24, 38), Mid = role(450, 8, 14), Scrub = role(500, 2, 4),
+			Ground = role(500, 0.8, 1.8), Rock = role(1400, 4, 14),
 		},
 		tint = { stone = Color3.fromRGB(120, 126, 134), shrub = Color3.fromRGB(110, 128, 120) },
 	},
@@ -67,8 +67,8 @@ local ECO: { [string]: Eco } = {
 	Arid = {
 		forestScale = 260, forestK = 3, forestBase = 0.12, treeline = 520,
 		roles = {
-			Canopy = role(180, 12, 22), Mid = role(260, 5, 10), Scrub = role(900, 2, 5),
-			Ground = role(700, 0.8, 2), Rock = role(900, 4, 16),
+			Canopy = role(450, 12, 22), Mid = role(450, 5, 10), Scrub = role(900, 2, 5),
+			Ground = role(700, 0.8, 2), Rock = role(1575, 4, 16),
 		},
 		tint = { stone = Color3.fromRGB(150, 116, 88), shrub = Color3.fromRGB(142, 130, 84) },
 	},
@@ -77,8 +77,8 @@ local ECO: { [string]: Eco } = {
 		forestScale = 200, forestK = 3, forestBase = 0.08,
 		treeline = 600,
 		roles = {
-			Canopy = role(120, 10, 18), Mid = role(100, 4, 8), Scrub = role(240, 1.5, 3),
-			Ground = role(600, 0.8, 2), Rock = role(700, 3, 9),
+			Canopy = role(240, 10, 18), Mid = role(180, 4, 8), Scrub = role(240, 1.5, 3),
+			Ground = role(600, 0.8, 2), Rock = role(1225, 3, 9),
 		},
 		tint = { stone = Color3.fromRGB(104, 98, 92), shrub = Color3.fromRGB(100, 96, 80) },
 	},
@@ -114,8 +114,8 @@ local ECO: { [string]: Eco } = {
 		forestScale = 340, forestK = 5, forestBase = 0.22, treeline = 120,
 		understory = 1.2,
 		roles = {
-			Canopy = role(700, 22, 34), Mid = role(500, 7, 13), Scrub = role(2000, 2, 5),
-			Ground = role(1600, 0.6, 1.8), Rock = role(400, 2, 8),
+			Canopy = role(1400, 22, 34), Mid = role(900, 7, 13), Scrub = role(2000, 2, 5),
+			Ground = role(1600, 0.6, 1.8), Rock = role(700, 2, 8),
 		},
 		tint = { stone = Color3.fromRGB(110, 108, 100), shrub = Color3.fromRGB(96, 116, 78) },
 	},
@@ -125,8 +125,8 @@ local ECO: { [string]: Eco } = {
 	AridDune = {
 		forestScale = 300, forestK = 2, forestBase = 0.06, treeline = 800,
 		roles = {
-			Canopy = role(30, 10, 18), Mid = role(70, 4, 9), Scrub = role(380, 1.5, 3.5),
-			Ground = role(420, 0.5, 1.4), Rock = role(240, 2, 7),
+			Canopy = role(75, 10, 18), Mid = role(130, 4, 9), Scrub = role(380, 1.5, 3.5),
+			Ground = role(420, 0.5, 1.4), Rock = role(420, 2, 7),
 		},
 		tint = { stone = Color3.fromRGB(172, 148, 116), shrub = Color3.fromRGB(148, 138, 96) },
 	},
@@ -523,8 +523,14 @@ function VegetationService.plant(opts: VegOpts?): Folder
 		end
 	end
 	local ground: (number, number) -> (number?, number?)
+	-- structure-following density (owner direction 2026-12-01): canopy belts follow valley floors,
+	-- rock outcrops crown ridges and breaks, open plains stay open. The analytic heightfield is pure
+	-- math (no raycast), so probing 4 neighbours per candidate is cheap. nil in the baked fallback —
+	-- relief reads neutral there and probabilities are unchanged.
+	local structField: ((number, number) -> (number, number?))? = nil
 	if type(sampler) == "function" then
 		local field = heightfieldGround(sampler)
+		structField = field
 		-- the 4-stud writer lattice leaves the real voxel surface ~2 studs ABOVE the analytic field (measured:
 		-- every role sat -2.2 studs under the surface, burying understory and logs). Keep the analytic slope
 		-- (density tuning depends on it) but take the height from a short ray seeded just above the field.
@@ -728,13 +734,34 @@ local rng = Random.new(seed + 977)
 			local slopeShrub = math.exp(-((slope / 0.55) ^ 2))
 			local slopeRock = math.exp(-((slope / 0.8) ^ 2))
 
+			-- local relief: height relative to the 70-stud neighbourhood. Negative = valley floor /
+			-- drainage line, positive = knoll / ridge crest / break edge. Magnitudes beyond ~15-20
+			-- studs saturate — past that the structure is unambiguous.
+			local rel = 0
+			if structField then
+				local RR = 70
+				local h1 = (structField(x + RR, z))
+				local h2 = (structField(x - RR, z))
+				local h3 = (structField(x, z + RR))
+				local h4 = (structField(x, z - RR))
+				if h1 and h2 and h3 and h4 then
+					rel = elev - (h1 + h2 + h3 + h4) * 0.25
+				end
+			end
+			local valleyT = math.clamp(-rel / 18, 0, 1) -- 18st below surroundings: full valley floor
+			local ridgeT = math.clamp(rel / 14, 0, 1)   -- 14st above: full crest/break edge
+
 			local r = hash01(x, z, 53)
-			local treeP = forest * slopeTree * highT * (0.35 + 0.65 * moist)
-			local midP = forest * slopeTree * highT * 0.55
+			-- canopy concentrates in valley belts (up to ~3.6x at full valley floor); mid follows at
+			-- half strength. Scrub thickens modestly in valleys too (drainage lines carry brush), but
+			-- stays present everywhere — it is the texture layer, not the structure layer.
+			local treeP = forest * slopeTree * highT * (0.35 + 0.65 * moist) * (1 + valleyT * 2.6)
+			local midP = forest * slopeTree * highT * 0.55 * (1 + valleyT * 1.4)
 			local under = eco.understory or 1
-			local scrubP = slopeShrub * (0.25 + 0.45 * moist) * (1 - forest * 0.3) * under
+			local scrubP = slopeShrub * (0.25 + 0.45 * moist) * (1 - forest * 0.3) * under * (1 + valleyT * 0.8)
 			local groundP = slopeShrub * (0.2 + forest * 0.5) * under
-			local rockP = (slopeRock * (1 - moist * 0.5) * 0.24 + (elev > tl and 0.3 or 0)) * (eco.rockBoost or 1)
+			-- rocks crown the structure: up to ~2x on crests and break edges, unchanged in flats
+			local rockP = (slopeRock * (1 - moist * 0.5) * 0.24 + (elev > tl and 0.3 or 0)) * (eco.rockBoost or 1) * (1 + ridgeT * 1.1)
 			-- logs only on near-level ground (long bodies float or bury on slopes)
 			local logP = if #sp.Log > 0 and slope < 0.12 then forest * math.exp(-((slope / 0.07) ^ 2)) * 0.12 else 0
 			local total = treeP + midP + scrubP + groundP + rockP + logP
