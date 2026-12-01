@@ -6,7 +6,7 @@ Enemies.List = {
 		id = "Rifleman", displayName = "Ascendancy Rifleman", telegraph = 0.55,
 		armorFactor = 1.0,
 		tier = "Standard",
-		health = 240, shield = 80, damage = 8, attackRange = 70, attackCooldown = 1.6,
+		health = 110, shield = 0, damage = 8, attackRange = 70, attackCooldown = 1.6,
 		speed = 13, sightRange = 110, lootScrap = 2, lootEnergyChance = 0.10, lootTechChance = 0.0,
 		behavior = "GuardCover", weakPointMultiplier = 1.0, hitProb = 0.42,
 	 damage = 8,

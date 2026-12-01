@@ -17,7 +17,7 @@ local EncounterHierarchy = require(ReplicatedStorage.GF.Shared.Configs.Encounter
 local NPCSquads = {}
 
 local SQUAD_JOIN_RADIUS = 55 -- spawn-time clustering: members within this distance join one squad
-local SQUAD_MAX_SIZE = 6
+local SQUAD_MAX_SIZE = 14 -- fodder pivot: squads are infantry masses, not fireteams
 local RESERVATION_EXPIRY = 12 -- seconds; a stale reservation releases itself
 local ROLE_REEVAL_COOLDOWN = 4 -- seconds between assignment passes for one squad
 local COMMANDER_RADIUS = 60 -- R_command: leadership influence scale (studs)

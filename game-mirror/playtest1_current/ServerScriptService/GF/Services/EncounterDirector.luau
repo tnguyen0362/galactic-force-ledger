@@ -10,14 +10,15 @@ local NPCOperations = require(script.Parent.NPCOperations)
 local Enemies = require(ReplicatedStorage.GF.Shared.Configs.Enemies)
 local EncounterHierarchy = require(ReplicatedStorage.GF.Shared.Configs.EncounterHierarchy)
 local EncounterDirector = {}
-local MAX_ACTIVE = 8
+-- fodder pivot (owner directive 2026-12-01, "overwhelming" pick): volume is the threat.
+local MAX_ACTIVE = 20
 local PATROL_COUNT = 4
 local spawnedThisMission = 0
 -- S06-035: the spec requires authored waves with a patrol BUDGET, "not infinite spawning". Measured at place
 -- 551: MAX_ACTIVE capped concurrency at 8 but nothing capped the total, so killing enemies freed capacity and
 -- the count climbed 5 -> 13 -> 17 -> 21 without limit. This budget bounds a whole mission. The value is a
 -- tunable multiple of the concurrency cap, not a balance figure invented here.
-local MISSION_SPAWN_BUDGET = MAX_ACTIVE * 4
+local MISSION_SPAWN_BUDGET = MAX_ACTIVE * 5
 -- Garrisons (site defenders, opening patrols, roaming patrol squads) are PLACEMENTS, not reinforcements: they stand
 -- in the world from the start, so they live under their own cap and are excluded from the wave economy's
 -- concurrency count. Before this every placement competed with waves for a solo cap of 4, which is why the map was empty.
@@ -99,7 +100,8 @@ end
 
 function EncounterDirector.activeCap(difficulty: string?): number
 	local p = connectedPlayers()
-	local base = math.round(4 + 2 * (p - 1))
+	-- solo Normal 16, +4 per extra player: constant contact pressure
+	local base = math.round(16 + 4 * (p - 1))
 	local pressure = DIFFICULTY_PRESSURE[difficulty or "Normal"] or 1
 	return math.min(MAX_ACTIVE * 2, math.max(1, math.round(base * pressure)))
 end
@@ -877,7 +879,7 @@ local function planWave(now: number, difficulty: string)
 		return
 	end
 
-	local phaseCostCap = phaseForWave == "extraction" and 7.2 or (phaseForWave == "assault" and 5.8 or 4.2)
+	local phaseCostCap = phaseForWave == "extraction" and 14 or (phaseForWave == "assault" and 12 or 9)
 	phaseCostCap += escalationTier * 0.45
 	-- regional command memory: a repeatedly contested area receives a more deliberate response,
 	-- while quiet regions do not magically overcommit the entire planetary force.
@@ -896,7 +898,7 @@ local function planWave(now: number, difficulty: string)
 		nextWaveAt = now + 4
 		return
 	end
-	local requestedMembers = eventRequest and math.min(5, eventRequest.sizeHint + 1) or (regionalPressure >= 2 and 6 or 5)
+	local requestedMembers = eventRequest and math.min(13, eventRequest.sizeHint + 1) or (regionalPressure >= 2 and 12 or 10)
 	requestedMembers = math.max(2, requestedMembers + (tonumber(reinforcementPolicy.memberBonus) or 0))
 	local members, cost = NPCSquads.composeWave({
 		phase = phaseForWave,

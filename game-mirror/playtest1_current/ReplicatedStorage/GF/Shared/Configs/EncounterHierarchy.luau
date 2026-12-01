@@ -205,7 +205,7 @@ EncounterHierarchy.WarMachines = {
 -- operation event, while each spawned operator still occupies infantry seats in the live budget.
 -- Ordinary infantry remains the 1-cost baseline (spec section 11/66).
 EncounterHierarchy.EnemyPressure = {
-	Rifleman = 1,
+	Rifleman = 0.5, -- fodder pivot: chaff is nearly free; specialists carry the cost
 	Scout = 1,
 	Marksman = 1.5,
 	Heavy = 2.5,
@@ -230,20 +230,20 @@ EncounterHierarchy.EnemyPressure = {
 -- Difficulty scales squad size and cadence, never hit points.
 EncounterHierarchy.WaveDoctrine = {
 	recon = {
-		size = { 2, 3 }, -- small leaderless-ish patrols; quiet by design
-		maxMembers = 3,
+		size = { 4, 6 }, -- still the quietest phase, but a patrol is now a squad not a pair
+		maxMembers = 6,
 	},
 	contact = {
-		size = { 3, 4 },
-		maxMembers = 4,
+		size = { 8, 11 }, -- fodder pivot: contact means a rifle mass with specialists inside
+		maxMembers = 11,
 	},
 	assault = {
-		size = { 4, 5 },
-		maxMembers = 5,
+		size = { 10, 13 },
+		maxMembers = 13,
 	},
 	extraction = {
-		size = { 4, 5 },
-		maxMembers = 5,
+		size = { 10, 14 }, -- extraction pressure is the overwhelming moment
+		maxMembers = 14,
 	},
 }
 
