@@ -28,7 +28,7 @@ _SP = {
 }
 SP = _SP[ARCH]
 TORSO_DEPTH = SP["td"]
-PAULDRON_K = globals().get('PAULDRON_K', 0.88)   # v7: pauldrons ~12% smaller
+PAULDRON_K = globals().get('PAULDRON_K', 0.70)   # v7: pauldrons ~12% smaller
 HEAD_K = globals().get('HEAD_K', 1.10)           # v7: helmet ~10% larger so the face reads
 TABARD_W = globals().get('TABARD_W', 0.80)       # v7: narrower front drape
 DIM = {"Archon": dict(h=1.2, w=1.28, d=1.2), "Rifleman": dict(h=1.10, w=1.18, d=1.15), "Vanguard": dict(h=1.10, w=1.12, d=1.10),
@@ -261,13 +261,14 @@ def part_torso():
               [(1.13, .225, .150, 0.0), (1.28, .270, .185, 0.01), (1.43, .305, .205, 0.01), (1.56, .255, .170, 0.0), (1.64, .130, .120, 0.0)]],
          segs=8, mat=MI["suit"])
     # V chest plate (obsidian) with raised keel
-    hull(bm, sym([(.31, .125, 1.585), (.275, .205, 1.565), (.335, .165, 1.45), (.19, .185, 1.255), (0, .225, 1.26), (0, .285, 1.47), (0, .25, 1.585)]), "plate")
+    loft(bm, [dict(c=V((0, .012, z)), rx=rx, ry=ry, n=2.3) for (z, rx, ry) in
+              [(1.265, .250, .190), (1.36, .292, .212), (1.45, .322, .226), (1.54, .292, .196), (1.605, .195, .150)]], segs=14, mat=MI["plate"])
     # lower sternum plate
     hull(bm, sym([(.17, .180, 1.265), (.13, .205, 1.215), (0, .215, 1.20), (0, .225, 1.28)]), "strap")
     # bronze keel strip + ivory ceramic collar-bone plaques
     hull(bm, [(-.012, .282, 1.30), (.012, .282, 1.30), (-.012, .292, 1.47), (.012, .292, 1.47), (0, .256, 1.24), (0, .30, 1.49)], "trim")
     for s in (1, -1):
-        hull(bm, [(s * .075, .223, 1.545), (s * .205, .190, 1.545), (s * .215, .208, 1.50), (s * .095, .245, 1.48), (s * .08, .235, 1.51)], "skin")
+        pass  # (v11: ivory collar plaques removed, they floated on the chest shell)
         # shoulder-line plate bridging into pauldron
         hull(bm, [(s * .16, .08, 1.62), (s * .34, .06, 1.585), (s * .35, -.07, 1.575), (s * .16, -.09, 1.62), (s * .14, .10, 1.585)], "plate")
     # back plate + spine ridge
@@ -337,9 +338,9 @@ def part_torso():
 def part_head():
     bm = new_bm()
     # skull shell
-    loft(bm, [dict(c=V((0, oy, z)), rx=rx, ry=ry, n=2.5) for (z, rx, ry, oy) in
+    loft(bm, [dict(c=V((0, oy, z)), rx=rx, ry=ry, n=2.2) for (z, rx, ry, oy) in
               [(1.585, .085, .095, .02), (1.625, .118, .135, .025), (1.70, .138, .168, .015), (1.79, .130, .162, 0.0),
-               (1.855, .098, .125, -.015), (1.885, .045, .060, -.03)]], segs=10, mat=MI["plate"])
+               (1.855, .098, .125, -.015), (1.885, .045, .060, -.03)]], segs=16, mat=MI["plate"])
     # faceplate: angular beak wedge (violet-gray), forward of the skull
     hull(bm, sym([(.108, .120, 1.800), (.088, .205, 1.762), (.040, .235, 1.735), (.075, .185, 1.652), (.032, .22, 1.628), (.10, .12, 1.64)]), "plate")
     # brow
@@ -390,16 +391,10 @@ def part_arm(side, el, wr, hnd_dir):
     def cap(cz, rx, ry, drop, apex, mat, inset=0.0):
         """half-ellipsoid dome over the shoulder joint: 2 rim rings x 8 angles + apex, torso side shortened"""
         c0 = sh + V((s * inset, 0, cz))
-        pts = [c0 + V((0, 0, apex))]
-        for rho, zf in ((1.0, -1.0), (0.62, -0.30)):
-            for k in range(8):
-                a_ = k * math.pi / 4
-                ca, sa = math.cos(a_), math.sin(a_)
-                inner = ca < 0
-                x = ca * rx * rho * (0.35 if inner else 1.0)
-                z = zf * drop * (0.45 if inner else 1.0) * (1.0 if rho == 1.0 else 1.0) + (apex * 0.4 if rho < 1 else 0)
-                pts.append(c0 + V((s * x, sa * ry * rho, z)))
-        hull(bm, pts, mat, bev=0.005)
+        rings = []
+        for t, f in ((0.0, 1.0), (.30, .98), (.58, .88), (.80, .66), (1.0, .28)):
+            rings.append(dict(c=c0 + V((0, 0, -drop + (drop + apex) * t)), rx=rx * f, ry=ry * f, ox=s * rx * .16 * (1 - f * .5), n=2.15))
+        loft(bm, rings, segs=14, mat=MI[mat], cap0=True, cap1=True)
     cap(0.105 * big ** 0.3, .150 * big, .150 * big, .120 * big, .032 * big, "plate")
     cap(0.050, .185 * big, .160 * big, .200 * big, .040, "strap", 0.008)
     cap(-0.005, .215 * big, .155 * big, .290 * big, .020, "plate", 0.016)
