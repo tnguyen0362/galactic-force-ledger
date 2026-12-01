@@ -683,6 +683,10 @@ function ExtractionService.playDeparture(outcome: string?): boolean
 		if ship.Parent then
 			ship:Destroy()
 		end
+		-- the externals drive the client camera override; if they persist after the ship is gone
+		-- the camera stays locked on empty sky (in-place paths never get a teleport to reset it).
+		Workspace:SetAttribute("GF_CamPos", nil)
+		Workspace:SetAttribute("GF_CamLook", nil)
 		departing = false
 	end)
 	return true
@@ -1070,10 +1074,38 @@ local function securePlayerInShip(player: Player)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root and dropship then
-		aboardOffsets[player] = dropship:GetPivot():ToObjectSpace(root.CFrame)
+		-- boarding fix (2026-12-01): players used to freeze exactly where they grazed the zone —
+		-- mid-stride at the ramp mouth, half-clipped in the door frame, riding the departure
+		-- visibly hanging outside the hull. the design comment below already promised "the secure
+		-- interior"; implement it: snap to a standing slot inside the cabin before anchoring.
+		-- slots pull toward the ship center from the boarding-zone mouth and spread laterally by
+		-- user id so a squad doesn't stack in one spot.
+		local pivot = dropship:GetPivot()
+		local zone = dropship:FindFirstChild("BoardingZone") :: BasePart?
+		local targetWorld: Vector3
+		if zone then
+			local zoneCenter = zone.Position
+			local shipCenter = pivot.Position
+			local inward = Vector3.new(shipCenter.X - zoneCenter.X, 0, shipCenter.Z - zoneCenter.Z)
+			if inward.Magnitude > 0.01 then
+				inward = inward.Unit
+			else
+				inward = Vector3.zero
+			end
+			local lateral = Vector3.new(-inward.Z, 0, inward.X)
+			local slotIndex = (player.UserId % 5) - 2 -- -2..2 deterministic spread
+			targetWorld = zoneCenter
+				+ inward * 4
+				+ lateral * (slotIndex * 2.2)
+				+ Vector3.new(0, (zone.Size.Y / 2) + 3.5, 0)
+		else
+			targetWorld = (pivot * CFrame.new(0, 4, 0)).Position
+		end
+		root.CFrame = CFrame.new(targetWorld) * (root.CFrame - root.CFrame.Position)
 		root.Anchored = true
 		root.AssemblyLinearVelocity = Vector3.zero
 		root.AssemblyAngularVelocity = Vector3.zero
+		aboardOffsets[player] = dropship:GetPivot():ToObjectSpace(root.CFrame)
 	end
 end
 
