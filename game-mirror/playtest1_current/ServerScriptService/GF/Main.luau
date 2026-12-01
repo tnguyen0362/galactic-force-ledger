@@ -29,6 +29,8 @@ local VitalsService = require(ServerScriptService.GF.Services.VitalsService)
 local CombatService = require(ServerScriptService.GF.Services.CombatService)
 local MovementService = require(ServerScriptService.GF.Services.MovementService)
 local EnemyService = require(ServerScriptService.GF.Services.EnemyService)
+local ReinforcementService = require(ServerScriptService.GF.Services.ReinforcementService)
+-- ReinforcementService self-starts its scan loop at module load; the require alone is the bootstrap.
 local AbilityService = require(ServerScriptService.GF.Services.AbilityService)
 local PlayerService = require(ServerScriptService.GF.Services.PlayerService)
 local ArmoryService = require(ServerScriptService.GF.Services.ArmoryService)
