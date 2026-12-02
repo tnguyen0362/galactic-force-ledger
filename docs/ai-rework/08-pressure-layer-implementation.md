@@ -126,6 +126,36 @@ implements the whole channel/flare/gunship loop. Do not rebuild.
   GF_PatrolTargetOverride (concurrent cap), GF_ReinforcementCapOverride/Multiplier.
   Try cap multiplier 1.5-2x solo and watch client frame feel — THE mass measurement.
 
+## LIVE VERIFICATION RESULTS (2026-12-01 — Missions v307, Playtest1 v995)
+
+VERIFIED LIVE:
+- Patrols spawn on force + natural cadence; patrolforce verb => spawned_5
+- Patrols WALK: positions tracked over 55s, members moved 19-48 studs per 20s window,
+  converging on fuzzed player ground exactly as designed (T0/T1/T2 position series)
+- COMBAT VERIFIED VISUALLY: patrol engaged and DOWNED the test player — capture shows
+  Ascendancy rifleman point-blank + DOWNED/AWAITING-REVIVE screen + live HUD
+- Post-objective surge: GF_ObjectiveComplete=true => GF_PressureSurge=true in 1.0s
+- Boot chain completes clean in BOTH places: services online, zero degraded, pods online
+
+CRITICAL FINDING fixed during verification (bigger than the pressure layer itself):
+Main.luau died at line 37 requiring StationPods EVERY boot in the Missions place —
+Vitals/Combat/Movement/EnemyService.start() NEVER ran there. Enemy brain Heartbeat loops
+connect inside start(); every enemy in every mission boot was an inert shell. First patrol
+verification exposed it (zero reaction to a player 25 studs away in the open). Fixed by
+boot-require isolation in Main.luau + StationPods restoration. See commit bad13e8.
+
+Place divergences discovered + repaired: Playtest1 lacked NPCOperations entirely (required
+by EncounterDirector AND EnemyService — injecting current code without it broke the station
+build until NPCOperations was added); ReinforcementService absent in Playtest1;
+StationPods present in Playtest1 but absent in Missions. Both places now carry the mirror
+closure. LESSON: before injecting into a drifted tree, diff the module list.
+
+OPEN OBSERVATIONS for production playtest:
+- RESPAWNS showed 0 in one direct-run boot HUD capture (was 4 in a prior boot) — watch it
+- Heat-zone statistical cadence effect: not directly measured (indirect design, acceptable)
+- Patrol despawn beyond 175 studs: not observed in-session (needs longer observation)
+- Band-distance at spawn: closest observed 106 studs post-movement, plausible but not exact
+
 ## Verification environment cheatsheet
 
 - Studio instances (re-list before trusting): Missions be06ca0a-9bc9-4ad1-ae2f-ab97c0540522
