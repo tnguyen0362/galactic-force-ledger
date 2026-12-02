@@ -105,7 +105,15 @@ function EncounterDirector.activeCap(difficulty: string?): number
 	-- solo Normal 16, +4 per extra player: constant contact pressure
 	local base = math.round(16 + 4 * (p - 1))
 	local pressure = DIFFICULTY_PRESSURE[difficulty or "Normal"] or 1
-	return math.min(MAX_ACTIVE * 2, math.max(1, math.round(base * pressure)))
+	-- mass-combat tuning dial (2026-12-01): HD2 fields 30+ bodies; whether our perf budget allows
+	-- it is a playtest measurement, not a guess. override is absolute, multiplier scales the
+	-- computed cap — both live-tunable mid-mission without a redeploy.
+	local override = tonumber(workspace:GetAttribute("GF_ReinforcementCapOverride"))
+	if override then
+		return math.max(1, math.floor(override))
+	end
+	local mult = tonumber(workspace:GetAttribute("GF_ReinforcementCapMultiplier")) or 1
+	return math.min(MAX_ACTIVE * 2, math.max(1, math.round(base * pressure * mult)))
 end
 -- S06-037: boss arena seat reservation — while a boss is active its threat cost plus a retinue of adds
 -- is carved out of the spawn cap before regular waves draw from it, so the arena never starves the boss.

@@ -24,7 +24,7 @@ def bay_centers(w, bays, post_w=1.15, posts=True):
 
 def wall_chassis(r, p, w=W, h=H, t=T, bays=3, bay_z0=1.42, bay_z1=None, omit=(),
                  recess_depth=0.11, post_w=1.15, cap_h=0.72, hazard=True, glow=True,
-                 back_detail=True, footing=True, cap=True, posts=True, collars=True):
+                 back_detail=True, footing=True, cap=True, posts=True, collars=True, hole=None):
     """Quality baseline shared by every wall piece."""
     t2 = t / 2
     if bay_z1 is None:
@@ -36,7 +36,17 @@ def wall_chassis(r, p, w=W, h=H, t=T, bays=3, bay_z0=1.42, bay_z1=None, omit=(),
             box(r, p + "_foot%d" % s, "BK_Soil", s * (w / 2 - 0.86) - 0.73, s * (w / 2 - 0.86) + 0.73,
                 -(t + 0.50) / 2, (t + 0.50) / 2, 0, 1.58)
     zc = 1.30 if footing else 0.0
-    box(r, p + "_core", "BK_Frame", -w / 2 + 0.22, w / 2 - 0.22, -t2 + 0.15, t2 - 0.15, zc, h - cap_h)
+    cx0, cx1 = -w / 2 + 0.22, w / 2 - 0.22
+    if hole:
+        hx0, hx1, hz0, hz1 = hole[0] - hole[1] / 2, hole[0] + hole[1] / 2, hole[2], hole[3]
+        box(r, p + "_corel", "BK_Frame", cx0, hx0, -t2 + 0.15, t2 - 0.15, zc, h - cap_h)
+        box(r, p + "_corer", "BK_Frame", hx1, cx1, -t2 + 0.15, t2 - 0.15, zc, h - cap_h)
+        if hz0 - zc > 0.05:
+            box(r, p + "_coreb", "BK_Frame", hx0, hx1, -t2 + 0.15, t2 - 0.15, zc, hz0)
+        if h - cap_h - hz1 > 0.05:
+            box(r, p + "_corea", "BK_Frame", hx0, hx1, -t2 + 0.15, t2 - 0.15, hz1, h - cap_h)
+    else:
+        box(r, p + "_core", "BK_Frame", cx0, cx1, -t2 + 0.15, t2 - 0.15, zc, h - cap_h)
     if posts:
         for s, tag in ((-1, "l"), (1, "r")):
             xo, xi = s * w / 2, s * (w / 2 - post_w)
@@ -124,7 +134,7 @@ def _(r):
 
 @piece("walls", "Wall_Window", "armour wall with recessed observation window", (300, 620))
 def _(r):
-    zc, centers, seg = wall_chassis(r, "ww", bays=3, omit=(1,))
+    zc, centers, seg = wall_chassis(r, "ww", bays=3, omit=(1,), hole=(0.0, 3.6, 4.90, 7.50))
     housing(r, "ww_win", "BK_Frame", "BK_Glass", centers[1], 6.2, seg - 0.30, 2.5, -T / 2 - 0.06, depth=0.40)
     infill(r, "ww_low", centers[1], seg - 0.16, 1.42, 4.95)
     infill(r, "ww_high", centers[1], seg - 0.16, 7.45, 8.94)
@@ -134,7 +144,7 @@ def _(r):
 
 @piece("walls", "Wall_Window_Wide", "wide horizontal window band", (400, 900))
 def _(r):
-    zc, centers, seg = wall_chassis(r, "wwg", bays=3, omit=(0, 1, 2), bay_z1=8.0)
+    zc, centers, seg = wall_chassis(r, "wwg", bays=3, omit=(0, 1, 2), bay_z1=8.0, hole=(0.0, W - 2.8, 4.90, 7.55))
     housing(r, "wwg_win", "BK_Frame", "BK_Glass", 0.0, 6.4, W - 2.9, 2.9, -T / 2 - 0.06, depth=0.42)
     for i, hx in enumerate([-4.2, 0.0, 4.2]):
         cbox(r, "wwg_mull%d" % i, "BK_Frame", hx - 0.11, hx + 0.11, -T / 2 - 0.30, -T / 2 - 0.08,
@@ -145,14 +155,14 @@ def _(r):
 
 @piece("walls", "Wall_Window_Slit", "firing slit, deep reveal", (250, 550))
 def _(r):
-    zc, centers, seg = wall_chassis(r, "wsl", bays=3, omit=(1,))
+    zc, centers, seg = wall_chassis(r, "wsl", bays=3, omit=(1,), hole=(0.0, 3.9, 5.45, 6.60))
     hw = 3.6
     xa, xb, za, zb = -hw / 2, hw / 2, 5.55, 6.45
     yf = -T / 2 - 0.06
     V = [(xa, yf, za), (xb, yf, za), (xb, yf, zb), (xa, yf, zb),
          (xa + 0.1, yf + 0.52, za + 0.1), (xb - 0.1, yf + 0.52, za + 0.1),
          (xb - 0.1, yf + 0.52, zb - 0.1), (xa + 0.1, yf + 0.52, zb - 0.1)]
-    F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    F = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     _obj_va(r, "wsl_reveal", "BK_Frame", V, F)
     for tag, (bx0, bx1, bz0, bz1) in {
         "sill": (xa - 0.18, xb + 0.18, za - 0.24, za + 0.02),
@@ -179,7 +189,7 @@ def _(r):
 
 @piece("walls", "Wall_Door_Small", "armoured man-door with light", (350, 750))
 def _(r):
-    zc, centers, seg = wall_chassis(r, "wds", bays=3, omit=(1,))
+    zc, centers, seg = wall_chassis(r, "wds", bays=3, omit=(1,), hole=(0.0, 4.0, 1.25, 6.45))
     door_opening(r, "wds_door", centers[1], 3.5, 1.30, 6.4)
     box(r, "wds_light", "BK_Glow", centers[1] - 0.9, centers[1] + 0.9, -T / 2 - 0.20, -T / 2 - 0.13, 7.04, 7.20)
     infill(r, "wds_left", centers[1] - seg / 2 + 0.45, seg / 2 - 0.65, 1.42, 8.94)

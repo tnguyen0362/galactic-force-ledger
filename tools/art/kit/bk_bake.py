@@ -200,9 +200,15 @@ def build_piece(root_name, collection="KITOUT"):
         bmesh.ops.recalc_face_normals(bmx, faces=bmx.faces)
         me = bpy.data.meshes.new(nm)
         bmx.to_mesh(me); bmx.free()
-        me.materials.append(mat)
+        if mat is not None:
+            me.materials.append(mat)
         ob = bpy.data.objects.new(nm, me)
         col.objects.link(ob)
+        # guard: a bake must never emit an unassigned mesh (default-grey in engine)
+        if not ob.data.materials:
+            fallback = bpy.data.materials.get("GF_Kit_Glow" if nm.startswith("Glow_") else "GF_Kit_PBR")
+            if fallback is not None:
+                ob.data.materials.append(fallback)
         out.append(ob)
     print("built", root_name, {o.name: (len(o.data.polygons), sum(len(p.vertices) - 2 for p in o.data.polygons)) for o in out}, stats)
     return out

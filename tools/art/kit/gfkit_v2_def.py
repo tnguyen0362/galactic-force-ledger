@@ -249,7 +249,7 @@ def _(r):
         V = [(xa, yf, za), (xb, yf, za), (xb, yf, zb), (xa, yf, zb),
              (xa + 0.1, yb, za + 0.1), (xb - 0.1, yb, za + 0.1),
              (xb - 0.1, yb, zb - 0.1), (xa + 0.1, yb, zb - 0.1)]
-        F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        F = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
         if s < 0:
             F = [tuple(reversed(f)) for f in F]
         _obj_va(r, "bm_slit%d" % s, "BK_Frame", V, F)

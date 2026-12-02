@@ -82,10 +82,36 @@ local function playerCountInterval(n: number): number
 	return PLAYER_COUNT_INTERVAL[math.clamp(n, 1, 4)]
 end
 
+-- the objective's pressure aura dies with its defenders (HD2's subtle genius detail: clearing a
+-- base removes its spawn-pressure aura). any live hostile near the anchor keeps it contested —
+-- reinforcements re-occupying the ground correctly re-ignite the heat. scanned live; the folder
+-- is small and this runs once per interval roll.
+local function objectiveContested(anchor: Vector3): boolean
+	local folder = Workspace:FindFirstChild("ActiveActors")
+	if not folder then
+		return false
+	end
+	local contested = 0
+	for _, model in ipairs(folder:GetChildren()) do
+		if model:IsA("Model") and model:GetAttribute("Dead") ~= true then
+			local pp = model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
+			if pp then
+				local d = (Vector3.new(pp.Position.X, 0, pp.Position.Z) - Vector3.new(anchor.X, 0, anchor.Z)).Magnitude
+				if d <= 120 then
+					contested += 1
+					if contested >= 2 then
+						return true
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
 -- Heat: the strongest overlapping source applies (HD2 non-stacking rule). Objective anchor
--- radiates until the primary completes (static-gated in spirit — v1 gates on completion only);
--- the extraction anchor ALWAYS radiates. Garrison-dead gating wants a defender census the sites
--- layer doesn't publish yet — noted for v2.
+-- radiates until the primary completes OR its defenders are cleared; the extraction anchor
+-- ALWAYS radiates.
 local function heatAt(position: Vector3): number
 	local best = 0
 	local function contribute(anchor: any)
@@ -99,7 +125,10 @@ local function heatAt(position: Vector3): number
 		end
 	end
 	if Workspace:GetAttribute("GF_ObjectiveComplete") ~= true then
-		contribute(Workspace:GetAttribute("GF_AnchorObjective"))
+		local objAnchor = Workspace:GetAttribute("GF_AnchorObjective")
+		if typeof(objAnchor) == "Vector3" and objectiveContested(objAnchor) then
+			contribute(objAnchor)
+		end
 	end
 	contribute(Workspace:GetAttribute("GF_AnchorExtraction"))
 	-- once extraction is called the live LZ is the hottest ground on the map: the enemy can see
