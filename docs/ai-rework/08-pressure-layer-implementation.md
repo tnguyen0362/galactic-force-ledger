@@ -91,12 +91,40 @@ implements the whole channel/flare/gunship loop. Do not rebuild.
 
 - Wave spawn-bubble calibration (65→85) — SKIPPED: GF waves already use strict LOS validation,
   strictly stronger than HD2's band-only rule. Bubble size matters less.
-- Garrison-dead heat gating — heat from objective currently gates on objective completion only;
-  HD2 also gates on defender death. Needs a defender census the sites layer doesn't publish. v2.
+- ~~Garrison-dead heat gating~~ — IMPLEMENTED (933a290): objectiveContested() census, any live
+  hostile within 120 studs of the objective anchor keeps it contested; cleared base = dead aura;
+  re-occupied ground re-ignites.
 - Fabricator/nest producers — separate large item depending on stronghold layer, NOT in scope
   of the approved three items.
 - Patrol long-leg pathfinding over 300+ studs may degrade to straight-line if waypointsFor
   fails — mitigated by 180s stale-leg re-issue. Observe in verification.
+
+## Reconnaissance findings (2026-12-01 offline pass)
+
+- STRATAGEM LAYER EXISTS — my verbal HD2 comparison undersold it. AbilityService implements:
+  Tactical Airstrike (full aircraft silhouette + flyover + 3-impact bomb line + per-target
+  damage cap), Orbital Precision Strike, Orbital Lance, Automated Sentry, Dome Shield,
+  Reflective Barrier — rank/cost gated in Configs/Abilities.luau. The HD2 gap is feel/ritual
+  (combo input, throw physicality, shared loadout texture), NOT existence. Deprioritize.
+- MASS: reinforcement cap is base 16+4/player scaled by difficulty, garrisons sit OUTSIDE it —
+  real concurrent counts are higher than the "~16" the comparison claimed. Tuning dials added:
+  GF_ReinforcementCapOverride (absolute), GF_ReinforcementCapMultiplier (scaling). Playtest
+  measurement decides the real cap, not a guess.
+- StationPods mystery: mirror HAS Services/StationPods.luau but BOTH live places error
+  "StationPods is not a valid member" at Main.luau:37 every boot. Mirror/live divergence —
+  the mirror export is stale for this module or it was deleted live without re-export.
+  HARMLESS (pods work — built elsewhere, "station pods online" prints) but needs
+  live investigation when Studio reopens: does the module exist in either live place?
+  If yes: re-export mirror. If no: decide whether Main.luau's chain matters at all
+  (evidence: everything starts anyway via Mission.luau — Main may be vestigial).
+- MinigameOverlay infinite yield + Died-parent-NULL warnings: pre-existing console noise,
+  uninvestigated, low priority.
+
+## Verification protocol additions
+
+- Tuning dials live-testable mid-mission: GF_PatrolIntervalOverride (seconds),
+  GF_PatrolTargetOverride (concurrent cap), GF_ReinforcementCapOverride/Multiplier.
+  Try cap multiplier 1.5-2x solo and watch client frame feel — THE mass measurement.
 
 ## Verification environment cheatsheet
 
