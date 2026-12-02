@@ -239,16 +239,23 @@ def _(r):
 
 @piece("utility", "Crates", "stacked supply crates", (250, 800))
 def _(r):
-    def crate(name, cx, cy, cz, s, h, ry=0.0):
-        cbox(r, name, "BK_Navy", cx - s / 2, cx + s / 2, cy - s / 2, cy + s / 2, cz, cz + h, ch=0.08)
-        box(r, name + "_lid", "BK_Frame", cx - s / 2, cx + s / 2, cy - s / 2, cy + s / 2,
-            cz + h, cz + h + 0.12)
-        for k in (-1, 1):
-            box(r, name + "_st%d" % k, "BK_Frame", cx - s / 2, cx + s / 2,
-                cy + k * (s / 2) - 0.05, cy + k * (s / 2) + 0.05, cz + 0.1, cz + h - 0.1)
-    crate("cr_a", -2.2, -0.8, 0, 3.4, 2.6)
-    crate("cr_b", 2.0, -1.0, 0, 3.0, 2.3)
-    crate("cr_c", -1.2, 2.0, 0, 2.8, 2.2)
-    crate("cr_d", -2.0, -0.7, 2.72, 3.0, 2.3)
-    crate("cr_e", 2.1, -0.9, 2.42, 2.6, 2.0)
-    box(r, "cr_hz", "BK_Hazard", -3.7, -0.7, -2.52, -2.46, 1.0, 1.35)
+    def crate(nm, cx, cy, cz, s, h):
+        cbox(r, nm, "BK_Navy", cx - s / 2, cx + s / 2, cy - s / 2, cy + s / 2, cz, cz + h, ch=0.08)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                box(r, nm + "_p%d%d" % (sx, sy), "BK_Frame", cx + sx * s / 2 - sx * s * 0.09,
+                    cx + sx * s / 2, cy + sy * s / 2 - sy * s * 0.09, cy + sy * s / 2,
+                    cz, cz + h)
+        box(r, nm + "_lid", "BK_Frame", cx - s / 2, cx + s / 2, cy - s / 2, cy + s / 2, cz + h, cz + h + 0.12)
+        recess(r, nm + "_face", "BK_Panel", cx, cz + h * 0.55, s * 0.66, h * 0.42,
+               cy - s / 2 - 0.01, cy - s / 2 + 0.12, depth=0.05, rim=0.09, side=-1)
+        slit(r, nm + "_hz", "BK_Hazard", cx - s * 0.34, cx + s * 0.34, cy - s / 2 - 0.02,
+             cz + 0.24, cz + 0.44, depth=0.03)
+    crate("cr_a", -2.2, -0.8, 0, 3.4, 2.4)
+    crate("cr_b", 2.0, -1.0, 0, 3.0, 2.2)
+    crate("cr_c", -1.2, 2.0, 0, 2.8, 2.1)
+    crate("cr_d", -2.0, -0.7, 2.52, 3.0, 2.1)
+    crate("cr_e", 2.1, -0.9, 2.32, 2.6, 1.9)
+    box(r, "cr_pal", "BK_Soil", -4.0, 4.0, -2.8, 2.8, 0, 0.20)
+
+

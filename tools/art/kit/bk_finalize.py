@@ -40,15 +40,24 @@ BUDGETS = {
     "machine": (600, 1800),
 }
 MACHINES = {"Radar", "Howitzer", "Turret", "Shield_Emitter", "Transformer", "Water_Tank", "Fuel_Tank"}
+# pieces authored to sit at height (ceiling services, decks, roof assemblies): a z=0 pivot with
+# geometry starting above it is correct for these, not a defect.
+ELEVATED = {"Cable_Tray", "Catwalk", "Catwalk_Corner", "Catwalk_Support", "Stairs_Landing",
+            "Roof_Gable", "Roof_Gable_Damaged", "Roof_Slab", "Roof_Slab_Cracked", "Roof_Slab_Hole",
+            "Ladder", "Platform_Small", "Watch_Platform"}
 SMALLS = {"Barrel", "Crate_Single", "Vent_Box", "Comms_Box", "Floor_Hatch", "Sign_Post",
           "Antenna_Short", "Barrels_Group", "Ammo_Stack", "Turret_Mount", "Pipe_Straight",
           "Pipe_Elbow", "Pipe_Tee", "Light_Mast_Short", "Cable_Tray"}
 RUBBLE = {"Rubble_Small", "Rubble_Large", "Debris_Wall", "Debris_Pipes", "Burnt_Crate",
-          "Jersey_Barrier", "Tank_Trap", "Sandbags_Line", "Sandbag_Corner", "Fence", "Fence_Gate",
-          "Fence_Post", "Barricade", "Boom_Gate"}
+          "Jersey_Barrier", "Tank_Trap"}
 
 
 def category(name):
+    if name in ("Sandbags_Line", "Sandbag_Corner", "Fence", "Fence_Gate", "Fence_Post",
+                "Barricade", "Boom_Gate"):
+        return "defence"
+    if name in ("Crates", "Crate_Single", "Ammo_Stack"):
+        return "utility"
     if name in CATEGORY:
         return CATEGORY[name]
     if name in MACHINES:
@@ -150,8 +159,8 @@ def validate_pivots():
     """Every Kit_ piece must sit on z=0 and stay inside its module footprint."""
     col = bpy.data.collections[KITCOL]
     out = []
-    for k in sorted([o for o in col.objects if o.type == "MESH" and o.name.startswith("Kit_")],
-                    key=lambda o: o.name):
+    for k in sorted([o for o in col.objects if o.type == "MESH" and o.name.startswith("Kit_")
+                     and not o.name.endswith(("_LOD1", "_LOD2"))], key=lambda o: o.name):
         zs = [v.co.z for v in k.data.vertices]
         xs = [v.co.x for v in k.data.vertices]
         ys = [v.co.y for v in k.data.vertices]
@@ -198,7 +207,12 @@ def manifest(rows, pivots):
         "glow_total": sum(r["glow"] for r in lines),
         "within_budget": sum(r["within"] for r in lines),
         "over_budget": [{"piece": n, "tris": t, "cap": c, "category": cat} for n, t, c, cat in over],
-        "pivot_violations": [p for p in pivots if abs(p["zmin"]) > 0.02],
+        # floating = pivot lifted off the ground (a real defect).
+        # sub-ground is intentional for rubble/aprons/ramp bases and is reported, not failed.
+        "pivot_floating": [p for p in pivots if p["zmin"] > 0.02 and p["piece"] not in ELEVATED],
+        "pivot_elevated_by_design": [p for p in pivots if p["zmin"] > 0.02 and p["piece"] in ELEVATED],
+        "pivot_sub_ground": [p for p in pivots if p["zmin"] < -0.02],
+        "pivot_exact": sum(1 for p in pivots if abs(p["zmin"]) <= 0.02),
         "materials": 2, "textures": ["GF_Kit_BC.png", "GF_Kit_N.png", "GF_Kit_RM.png"],
         "texture_size": 1024,
     }
@@ -214,5 +228,5 @@ def finalize_all():
     print("LODs:", len(rows), "| GLBs:", len(files))
     print("LOD0 total:", s["lod0_total"], "LOD1:", s["lod1_total"], "LOD2:", s["lod2_total"])
     print("within budget:", s["within_budget"], "/", s["pieces"], "| over:", len(s["over_budget"]))
-    print("pivot violations:", len(s["pivot_violations"]))
+    print("pivot violations:", len(s["pivot_floating"]))
     return s

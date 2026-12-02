@@ -144,8 +144,12 @@ def build_piece(root_name, collection="KITOUT"):
             tgt, uvl = gl, uvg
         else:
             tgt, uvl = body, uvb
-        if mat0 == "BK_Hazard":
-            # collapse the stripe cuboid pile to one box over its bbox; the texture draws the stripes
+        # v2 authors hazard as deliberate inset segments on a groove; collapsing them into one
+        # box over their bounding box would turn a narrow integrated marking into a big flat band.
+        _haz_parts = sum(1 for x in _meshes(root) if (x.data.materials and x.data.materials[0]
+                                                     and x.data.materials[0].name == "BK_Hazard"))
+        if mat0 == "BK_Hazard" and _haz_parts <= 1:
+            # legacy path: collapse a stripe cuboid pile to one box; the texture draws the stripes
             xs = [v.co.x for v in bm.verts]; ys = [v.co.y for v in bm.verts]; zs = [v.co.z for v in bm.verts]
             bm.free()
             bm = bmesh.new()

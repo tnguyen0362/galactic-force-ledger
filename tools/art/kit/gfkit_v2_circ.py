@@ -166,216 +166,42 @@ def _(r):
 # ---------------------------------------------------------------- rubble
 @piece("rubble", "Rubble_Small", "small debris pile", (100, 500))
 def _(r):
-    rubble(r, "rs", 0, 0, n=9, spread=4.6, base=0, seed=211, big=1.0)
-    for i in range(3):
+    rubble(r, "rs", 0, 0, n=7, spread=4.2, base=0, seed=211, big=0.9)
+    for i in range(4):
         rr = _rng(213 + i)
-        rbox(r, "rs_slab%d" % i, "BK_Panel", (rr() - 0.5) * 3.0, (rr() - 0.5) * 3.0, 0.28 + i * 0.1,
-             1.4, 0.9, 0.22, rz=rr() * 90, rx=rr() * 22)
-    rebar(r, "rs", 0, 0, 0.3, n=3, span=2.6, length=1.1, seed=217)
+        # dark structural chunks mix with pale concrete so the pile reads as debris, not gravel
+        cbox(r, "rs_slab%d" % i, "BK_Frame" if i % 2 else "BK_Panel",
+             (rr() - 0.5) * 3.2 - 0.7, (rr() - 0.5) * 3.2 + 0.7,
+             (rr() - 0.5) * 3.0 - 0.5, (rr() - 0.5) * 3.0 + 0.5,
+             0.10 + i * 0.12, 0.42 + i * 0.14, ch=0.05)
+    rebar(r, "rs", 0, 0, 0.30, n=3, span=2.6, length=1.2, seed=217)
 
 
 @piece("rubble", "Rubble_Large", "collapse pile with rebar", (200, 900))
 def _(r):
-    rubble(r, "rl", 0, 0, n=16, spread=10.0, base=0, seed=223, big=1.7)
-    for i in range(5):
+    rubble(r, "rl", 0, 0, n=13, spread=9.0, base=0, seed=223, big=1.5)
+    for i in range(6):
         rr = _rng(227 + i)
-        rbox(r, "rl_slab%d" % i, "BK_Panel", (rr() - 0.5) * 7.0, (rr() - 0.5) * 6.0,
-             0.4 + rr() * 1.0, 2.6, 1.7, 0.30, rz=rr() * 120, rx=rr() * 26)
-    rebar(r, "rl", 0, 0, 0.5, n=7, span=7.0, length=2.2, seed=229)
+        cbox(r, "rl_slab%d" % i, "BK_Frame" if i % 2 else "BK_Panel",
+             (rr() - 0.5) * 7.0 - 1.2, (rr() - 0.5) * 7.0 + 1.2,
+             (rr() - 0.5) * 6.0 - 0.9, (rr() - 0.5) * 6.0 + 0.9,
+             0.30 + rr() * 0.9, 0.95 + rr() * 1.3, ch=0.06)
+    rebar(r, "rl", 0, 0, 0.5, n=7, span=7.0, length=2.0, seed=229)
     box(r, "rl_glow", "BK_Glow", -0.4, 0.4, -5.0, -4.8, 0.2, 0.5)
 
 
-@piece("rubble", "Debris_Wall", "toppled wall slab on rubble", (200, 900))
+@piece("rubble", "Debris_Wall", "toppled wall section on rubble", (250, 900))
 def _(r):
-    rbox(r, "dw_slab", "BK_Panel", 0, 0, 1.05, W - 1.2, 0.55, 4.4, rx=76, rz=6)
+    # a wall section lying on its face: thick slab, ribs on the upper face, broken end
+    cbox(r, "dw_slab", "BK_Panel", -5.6, 5.0, -0.55, 0.55, 0.65, 4.55, ch=0.10)
+    rbox(r, "dw_slab2", "BK_Frame", 0, 0, 0, 0, 0, 0) if False else None
     for i in range(4):
+        box(r, "dw_rib%d" % i, "BK_Frame", -5.2 + i * 2.6, -4.85 + i * 2.6, -0.60, 0.60, 0.30, 0.68)
+    for i in range(3):
         rr = _rng(233 + i)
-        box(r, "dw_rib%d" % i, "BK_Frame", -W / 2 + 1.0 + i * 3.2, -W / 2 + 1.3 + i * 3.2,
-            -0.9, 0.9, 0.05, 1.9)
-    rubble(r, "dw", 0, 0, n=8, spread=9.0, base=0, seed=239, big=1.2)
-    rebar(r, "dw", 1.5, 0, 0.4, n=5, span=5.0, length=1.8, seed=241)
+        cbox(r, "dw_chunk%d" % i, "BK_Frame", (rr() - 0.5) * 7.0 - 0.9, (rr() - 0.5) * 7.0 + 0.9,
+             (rr() - 0.5) * 3.2 - 0.6, (rr() - 0.5) * 3.2 + 0.6, 0.05, 0.60, ch=0.05)
+    jag(r, "dw_end", "BK_Panel", 4.7, 5.4, -0.55, 0.55, 0.65, 4.55, teeth=3, seed=243, drop=1.6)
+    rubble(r, "dw", 0, 0, n=9, spread=9.0, base=0, seed=239, big=1.1)
+    rebar(r, "dw", 3.2, 0, 0.6, n=5, span=4.0, length=1.6, seed=241)
 
-
-@piece("rubble", "Debris_Pipes", "fallen pipes and tangled rebar", (150, 600))
-def _(r):
-    for i in range(5):
-        rr = _rng(251 + i)
-        c = (rr() - 0.5) * 6.0
-        o = cyl(r, "dp_pipe%d" % i, "BK_Frame", 0, 0, -3.6 + rr(), 3.6 - rr(), 0.24,
-                axis="x", seg=6)
-        o.location = (0, c, 0.28 + rr() * 1.1)
-        o.rotation_euler = (rr() * 0.22, rr() * 0.3, rr() * 0.5)
-    rebar(r, "dp", 0, 0, 0.2, n=6, span=6.0, length=1.6, seed=257)
-    rubble(r, "dp", 0, 0, n=6, spread=6.0, base=0, seed=263, big=0.9)
-
-
-@piece("rubble", "Burnt_Crate", "charred crate with scattered boards", (100, 400))
-def _(r):
-    cbox(r, "bc_body", "BK_Soil", -1.6, 1.6, -1.6, 1.6, 0, 2.6, ch=0.10, taper=0.06)
-    for i in range(3):
-        rr = _rng(269 + i)
-        rbox(r, "bc_board%d" % i, "BK_Soil", (rr() - 0.5) * 3.4, (rr() - 0.5) * 3.4, 0.10,
-             2.2, 0.7, 0.14, rz=rr() * 80)
-    jag(r, "bc_top", "BK_Soil", -1.6, 1.6, -1.6, 1.6, 2.2, 2.9, teeth=3, seed=271, drop=0.7)
-    rubble(r, "bc", 0, 0, n=4, spread=4.0, base=0, seed=277, big=0.6)
-
-
-# ---------------------------------------------------------------- misc
-@piece("misc", "Floor_Panel", "14.28 sq floor plate", (200, 600))
-def _(r):
-    S2 = 14.28
-    cbox(r, "fp_slab", "BK_Soil", -S2 / 2, S2 / 2, -S2 / 2, S2 / 2, 0, 1.10, ch=0.12)
-    box(r, "fp_top", "BK_Navy", -S2 / 2 + 0.16, S2 / 2 - 0.16, -S2 / 2 + 0.16, S2 / 2 - 0.16, 1.10, 1.21)
-    for i in (-1, 0, 1):
-        for j in (-1, 0, 1):
-            cx, cy = i * S2 / 3.6, j * S2 / 3.6
-            box(r, "fp_seam%d%d" % (i, j), "BK_Frame", cx - 0.05, cx + 0.05, -S2 / 2 + 0.2, S2 / 2 - 0.2, 1.21, 1.24)
-    for i in (-1, 1):
-        slit(r, "fp_hz%d" % i, "BK_Hazard", -S2 / 2 + 1.4, S2 / 2 - 1.4, i * (S2 / 2 - 0.01), 0.30, 0.60, depth=0.05)
-
-
-@piece("misc", "Floor_Grate", "floor panel as steel grating", (150, 500))
-def _(r):
-    S2 = 14.28
-    box(r, "fg_frame", "BK_Frame", -S2 / 2, S2 / 2, -S2 / 2, -S2 / 2 + 0.4, 0, 1.0)
-    box(r, "fg_frame2", "BK_Frame", -S2 / 2, S2 / 2, S2 / 2 - 0.4, S2 / 2, 0, 1.0)
-    for s in (-1, 1):
-        box(r, "fg_side%d" % s, "BK_Frame", s * S2 / 2 - 0.2, s * S2 / 2 + (0.2 if s > 0 else 0) - (0 if s > 0 else 0.4), -S2 / 2, S2 / 2, 0, 1.0)
-    n = 7
-    for i in range(n):
-        x = -S2 / 2 + S2 * (i + 0.5) / n
-        box(r, "fg_bar%d" % i, "BK_Frame", x - 0.11, x + 0.11, -S2 / 2 + 0.4, S2 / 2 - 0.4, 0.72, 1.0)
-    for j in range(3):
-        y = -S2 / 2 + S2 * (j + 1) / 4.0
-        box(r, "fg_cross%d" % j, "BK_Frame", -S2 / 2 + 0.4, S2 / 2 - 0.4, y - 0.08, y + 0.08, 0.52, 0.74)
-
-
-@piece("misc", "Floor_Panel_Damaged", "floor plate missing a section, exposed rebar", (250, 800))
-def _(r):
-    S2 = 14.28
-    cbox(r, "fpd_slab", "BK_Soil", -S2 / 2, S2 / 2, -S2 / 2, S2 / 2, 0, 1.10, ch=0.12)
-    for i in range(3):
-        for j in range(3):
-            if i == 2 and j == 1:
-                continue
-            x0 = -S2 / 2 + 0.3 + i * (S2 - 0.6) / 3
-            y0 = -S2 / 2 + 0.3 + j * (S2 - 0.6) / 3
-            box(r, "fpd_p%d_%d" % (i, j), "BK_Navy", x0, x0 + (S2 - 0.6) / 3 - 0.3, y0,
-                y0 + (S2 - 0.6) / 3 - 0.3, 1.10, 1.21)
-    rebar(r, "fpd", S2 / 2 - 3.2, 0, 0.5, n=5, span=3.2, length=0.9, seed=281)
-    rubble(r, "fpd", S2 / 2 - 3.2, 0, n=4, spread=3.4, base=0.6, seed=283, big=0.7)
-
-
-@piece("misc", "Stairs_Damaged", "stairs with missing upper steps", (250, 800))
-def _(r):
-    PIECES["Stairs"][1](r)
-    for i in (6, 7):
-        for o in list(r.children):
-            if o.name.startswith("st_tread%d" % i):
-                bpy.data.objects.remove(o, do_unlink=True)
-    rubble(r, "sd", 0, 3.0, n=5, spread=5.0, base=0, seed=287, big=0.9)
-    rebar(r, "sd", 0, 3.4, 3.2, n=4, span=4.0, length=1.6, seed=293)
-
-
-
-@piece("misc", "Railing_Broken", "railing with two posts snapped", (100, 350))
-def _(r):
-    for i in (0, 3):
-        x = -W / 2 + 0.35 + i * (W - 0.7) / 3
-        cbox(r, "rb_post%d" % i, "BK_Frame", x - 0.10, x + 0.10, -0.14, 0.14, 0, 4.05, ch=0.03)
-    for i in (1, 2):
-        x = -W / 2 + 0.35 + i * (W - 0.7) / 3
-        cbox(r, "rb_stub%d" % i, "BK_Frame", x - 0.10, x + 0.10, -0.14, 0.14, 0, 2.1 + 0.3 * i, ch=0.03)
-    box(r, "rb_top_a", "BK_Frame", -W / 2, -2.0, -0.17, 0.17, 3.85, 4.10)
-    rbox(r, "rb_top_b", "BK_Frame", 2.4, 0.20, 3.20, 5.2, 0.30, 0.24, rz=-9, rx=8)
-    box(r, "rb_kick", "BK_Frame", -W / 2, 2.0, -0.05, 0.05, 0.10, 0.42)
-    rubble(r, "rb", 2.6, 0, n=3, spread=3.0, base=0, seed=307, big=0.5)
-
-
-@piece("misc", "Light_Mast_Short", "short floodlight mast", (150, 500))
-def _(r):
-    cbox(r, "lms_base", "BK_Soil", -1.2, 1.2, -1.2, 1.2, 0, 0.85, ch=0.12)
-    cbox(r, "lms_pole", "BK_Frame", -0.24, 0.24, -0.24, 0.24, 0.85, 9.1, ch=0.06, taper=0.03)
-    for i in range(3):
-        z = 2.2 + i * 2.6
-        band(r, "lms_collar%d" % i, "BK_Panel", -0.32, 0.32, -0.32, 0.32, z, z + 0.22, ch=0.04)
-    cbox(r, "lms_head", "BK_Frame", -1.7, 1.7, -0.55, 0.55, 9.1, 9.75, ch=0.08, taper=0.10)
-    for x in (-1.1, 0, 1.1):
-        box(r, "lms_lamp%d" % int(x * 10), "BK_Glow", x - 0.34, x + 0.34, -0.60, -0.54, 9.20, 9.56)
-    rib(r, "lms_brace", "BK_Frame", -0.9, 0.9, -0.10, 0.10, 0.85, 4.2, lean=0.5)
-
-
-@piece("misc", "Antenna_Short", "short comms whip on a pad", (120, 450))
-def _(r):
-    cbox(r, "ans_base", "BK_Soil", -1.2, 1.2, -1.2, 1.2, 0, 0.85, ch=0.12)
-    cbox(r, "ans_box", "BK_Frame", -0.62, 0.62, -0.62, 0.62, 0.85, 2.1, ch=0.08)
-    cyl(r, "ans_mast", "BK_Frame", 0, 0, 2.1, 9.0, 0.16, axis="z", seg=6)
-    for z in (4.6, 6.8):
-        box(r, "ans_dip%d" % int(z), "BK_Frame", -1.75, 1.75, -0.07, 0.07, z, z + 0.16)
-    box(r, "ans_beacon", "BK_Glow", -0.16, 0.16, -0.16, 0.16, 9.0, 9.4)
-    for s in (-1, 1):
-        rib(r, "ans_guy%d" % s, "BK_Frame", s * 0.9 - 0.05, s * 0.9 + 0.05, -0.05, 0.05, 0.9, 5.4, lean=0.6)
-
-
-@piece("misc", "Roof_Gable_Damaged", "gable roof with collapsed corner", (300, 900))
-def _(r):
-    span, run = 47.44, 34.5
-    for i in range(6):
-        x0 = -span / 2 + i * span / 6
-        if i >= 4:
-            jag(r, "rgd_truss%d" % i, "BK_Frame", x0, x0 + span / 6 - 0.3, -run / 2, run / 2,
-                4.2, 6.1, teeth=2, seed=311 + i, drop=0.9)
-            continue
-        cbox(r, "rgd_truss%d" % i, "BK_Frame", x0, x0 + span / 6 - 0.3, -run / 2, run / 2,
-             4.2, 6.1, ch=0.08, taper=0.14)
-    for s in (-1, 1):
-        rbox(r, "rgd_deck%d" % s, "BK_Panel", 0, s * run / 4, 5.1, span, run / 2.1, 0.4, rx=s * 26)
-    rebar(r, "rgd", span / 2 - 5.0, 0, 4.0, n=5, span=4.0, length=1.8, seed=317)
-    rubble(r, "rgd", span / 2 - 6.0, 0, n=5, spread=6.0, base=0, seed=319, big=1.1)
-
-
-@piece("misc", "Roof_Gable", "33 x 34 gable roof assembly", (400, 1000))
-def _(r):
-    span, run = 47.44, 34.5
-    for i in range(6):
-        x0 = -span / 2 + i * span / 6
-        cbox(r, "rgf_truss%d" % i, "BK_Frame", x0, x0 + span / 6 - 0.3, -run / 2, run / 2,
-             4.2, 6.1, ch=0.08, taper=0.14)
-    for s in (-1, 1):
-        rbox(r, "rgf_deck%d" % s, "BK_Panel", 0, s * run / 4, 5.1, span, run / 2.1, 0.4, rx=s * 26)
-        box(r, "rgf_eave%d" % s, "BK_Frame", -span / 2, span / 2, s * run / 2 - 0.2, s * run / 2 + 0.2, 4.05, 4.45)
-
-
-@piece("misc", "Roof_Slab", "33.56 sq roof slab assembly", (400, 1000))
-def _(r):
-    sz = 33.56
-    cbox(r, "rsl_frame", "BK_Frame", -sz / 2, sz / 2, -sz / 2, sz / 2, 0, 0.42, ch=0.10)
-    for i in range(3):
-        for j in range(3):
-            x0 = -sz / 2 + 0.4 + i * (sz - 0.8) / 3
-            y0 = -sz / 2 + 0.4 + j * (sz - 0.8) / 3
-            cbox(r, "rsl_p%d_%d" % (i, j), "BK_Panel", x0, x0 + (sz - 0.8) / 3 - 0.22, y0,
-                 y0 + (sz - 0.8) / 3 - 0.22, 0.42, 1.42, ch=0.07, taper=0.05)
-            recess(r, "rsl_r%d_%d" % (i, j), "BK_Panel",
-                   x0 + ((sz - 0.8) / 3 - 0.22) / 2, y0 + ((sz - 0.8) / 3 - 0.22) / 2,
-                   1.0, 1.0, 1.44, 1.30, depth=0.06, rim=0.10, side=-1)
-            for k in range(2):
-                box(r, "rsl_s%d_%d_%d" % (i, j, k), "BK_Frame", x0, x0 + (sz - 0.8) / 3 - 0.22,
-                    y0 + ((sz - 0.8) / 3) * (k + 1) / 2 - 0.05 - 0.2,
-                    y0 + ((sz - 0.8) / 3) * (k + 1) / 2 + 0.05 - 0.2, 1.42, 1.48)
-
-
-@piece("misc", "Turret_Mount", "empty hardpoint ring", (200, 600))
-def _(r):
-    cyl(r, "tm_ring", "BK_Frame", 0, 0, 0, 1.0, 2.6, axis="z", seg=14)
-    cyl(r, "tm_top", "BK_Navy", 0, 0, 1.0, 1.24, 2.15, axis="z", seg=14)
-    cyl(r, "tm_inner", "BK_Soil", 0, 0, 1.24, 1.30, 1.55, axis="z", seg=12)
-    for i in range(6):
-        a = 2 * math.pi * i / 6
-        box(r, "tm_lug%d" % i, "BK_Frame", math.cos(a) * 2.25 - 0.22, math.cos(a) * 2.25 + 0.22,
-            math.sin(a) * 2.25 - 0.22, math.sin(a) * 2.25 + 0.22, 1.0, 1.55)
-    for i in range(4):
-        a = 2 * math.pi * i / 4 + 0.4
-        box(r, "tm_bolt%d" % i, "BK_Frame", math.cos(a) * 2.75 - 0.14, math.cos(a) * 2.75 + 0.14,
-            math.sin(a) * 2.75 - 0.14, math.sin(a) * 2.75 + 0.14, 0.10, 0.55)
-    box(r, "tm_glow", "BK_Glow", -0.42, 0.42, -2.62, -2.54, 0.35, 0.75)
