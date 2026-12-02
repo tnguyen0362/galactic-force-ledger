@@ -496,10 +496,12 @@ function PatrolService.start()
 					samplePos = hrp and hrp.Position or nil
 				end
 				nextSpawnAt = now + currentInterval(difficulty, pcount, samplePos)
-				Workspace:SetAttribute("GF_PatrolLive", live)
-				Workspace:SetAttribute("GF_PatrolTarget", target)
-				Workspace:SetAttribute("GF_PatrolLastResult", lastSpawnResult)
 			end
+			-- telemetry refreshes every scan, not just on spawn checks: written only inside the
+			-- spawn branch, the attributes read stale for the length of an entire interval.
+			Workspace:SetAttribute("GF_PatrolLive", livePatrolCount())
+			Workspace:SetAttribute("GF_PatrolTarget", patrolTarget(pcount))
+			Workspace:SetAttribute("GF_PatrolLastResult", lastSpawnResult)
 		end
 	end)
 end

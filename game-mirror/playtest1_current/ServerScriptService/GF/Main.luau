@@ -24,50 +24,88 @@ else
 	for _, e in result.errors do warn("  - " .. e) end
 end
 
-local ProfileService = require(ServerScriptService.GF.Services.ProfileService)
-local VitalsService = require(ServerScriptService.GF.Services.VitalsService)
-local CombatService = require(ServerScriptService.GF.Services.CombatService)
-local MovementService = require(ServerScriptService.GF.Services.MovementService)
-local EnemyService = require(ServerScriptService.GF.Services.EnemyService)
-local ReinforcementService = require(ServerScriptService.GF.Services.ReinforcementService)
-local AbilityService = require(ServerScriptService.GF.Services.AbilityService)
-local PlayerService = require(ServerScriptService.GF.Services.PlayerService)
-local ArmoryService = require(ServerScriptService.GF.Services.ArmoryService)
-local StationWarTable = require(ServerScriptService.GF.Services.StationWarTable)
-local StationPods = require(ServerScriptService.GF.Services.StationPods)
-local TacticalMapService = require(ServerScriptService.GF.Services.TacticalMapService)
-local DispatchService = require(ServerScriptService.GF.Services.DispatchService)
-local TutorialService = require(ServerScriptService.GF.Services.TutorialService)
-local SettingsService = require(ServerScriptService.GF.Services.SettingsService)
-local GalacticWarService = require(ServerScriptService.GF.Services.GalacticWarService)
-local MonetizationService = require(ServerScriptService.GF.Services.MonetizationService)
+-- 2026-12-01 boot-resilience rewrite: the Missions place lacks StationPods (lobby furniture),
+-- so the rigid require below died at line 37 EVERY boot and the entire combat chain —
+-- Vitals/Combat/Movement/EnemyService — never started there. Enemy AI was inert in missions:
+-- spawn registration ran but the brain Heartbeat loops (connected in EnemyService.start) did
+-- not. One missing module must never again silence the whole chain: requires are isolated,
+-- starts are guarded, and every failure is logged loudly instead of killing the boot.
+local bootFailures: { string } = {}
+local function bootrequire(name: string): any
+	local services = ServerScriptService.GF:FindFirstChild("Services")
+	local mod = services and services:FindFirstChild(name)
+	if not mod then
+		table.insert(bootFailures, name .. " (missing)")
+		warn("[GF] boot: module absent — " .. name .. " (service unavailable, boot continues)")
+		return nil
+	end
+	local ok, result = pcall(require, mod)
+	if not ok then
+		table.insert(bootFailures, name .. " (require error)")
+		warn("[GF] boot: require failed — " .. name .. ": " .. tostring(result))
+		return nil
+	end
+	return result
+end
+local function bootstart(service: any, name: string)
+	if service == nil then
+		return
+	end
+	local ok, err = pcall(service.start)
+	if not ok then
+		table.insert(bootFailures, name .. " (start error)")
+		warn("[GF] boot: start failed — " .. name .. ": " .. tostring(err))
+	end
+end
 
-ProfileService.start()
-MonetizationService.start()
-VitalsService.start()
-CombatService.start()
-MovementService.start()
-EnemyService.start()
-require(script.Parent.Services.GFTelemetry).start()
-require(script.Parent.Services.HackingService).start()
+local ProfileService = bootrequire("ProfileService")
+local VitalsService = bootrequire("VitalsService")
+local CombatService = bootrequire("CombatService")
+local MovementService = bootrequire("MovementService")
+local EnemyService = bootrequire("EnemyService")
+local ReinforcementService = bootrequire("ReinforcementService")
+local AbilityService = bootrequire("AbilityService")
+local PlayerService = bootrequire("PlayerService")
+local ArmoryService = bootrequire("ArmoryService")
+local StationWarTable = bootrequire("StationWarTable")
+local StationPods = bootrequire("StationPods")
+local TacticalMapService = bootrequire("TacticalMapService")
+local DispatchService = bootrequire("DispatchService")
+local TutorialService = bootrequire("TutorialService")
+local SettingsService = bootrequire("SettingsService")
+local GalacticWarService = bootrequire("GalacticWarService")
+local MonetizationService = bootrequire("MonetizationService")
+
+bootstart(ProfileService, "ProfileService")
+bootstart(MonetizationService, "MonetizationService")
+bootstart(VitalsService, "VitalsService")
+bootstart(CombatService, "CombatService")
+bootstart(MovementService, "MovementService")
+bootstart(EnemyService, "EnemyService")
+bootstart(bootrequire("GFTelemetry"), "GFTelemetry")
+bootstart(bootrequire("HackingService"), "HackingService")
 -- OptionalService retired 2026-12-01 (owner): informal interaction sites read as optional-objective clutter
-require(script.Parent.Services.CacheService).start()
-require(script.Parent.Services.BastionTank).start()
-require(script.Parent.Services.LeviathanWalker).start()
-require(script.Parent.Services.EliteOperations).start()
-require(script.Parent.Services.EncounterTestHarness).start()
-require(script.Parent.Services.TroopVisuals).start()
-AbilityService.start()
-PlayerService.start()
-task.defer(function()
-	local ok, err = pcall(TacticalMapService.start)
-	if not ok then warn("[GF] tactical map failed: " .. tostring(err)) end
-end)
-ArmoryService.start()
-task.defer(function()
-	local ok, err = pcall(StationPods.start)
-	if not ok then warn("[GF] station pods failed: " .. tostring(err)) end
-end)
+bootstart(bootrequire("CacheService"), "CacheService")
+bootstart(bootrequire("BastionTank"), "BastionTank")
+bootstart(bootrequire("LeviathanWalker"), "LeviathanWalker")
+bootstart(bootrequire("EliteOperations"), "EliteOperations")
+bootstart(bootrequire("EncounterTestHarness"), "EncounterTestHarness")
+bootstart(bootrequire("TroopVisuals"), "TroopVisuals")
+bootstart(AbilityService, "AbilityService")
+bootstart(PlayerService, "PlayerService")
+if TacticalMapService then
+	task.defer(function()
+		local ok, err = pcall(TacticalMapService.start)
+		if not ok then warn("[GF] tactical map failed: " .. tostring(err)) end
+	end)
+end
+bootstart(ArmoryService, "ArmoryService")
+if StationPods then
+	task.defer(function()
+		local ok, err = pcall(StationPods.start)
+		if not ok then warn("[GF] station pods failed: " .. tostring(err)) end
+	end)
+end
 	-- Safety net: one boot produced no Station at all because Mission errored before its build call.
 	-- If the shell is still missing after boot settles, build it here rather than shipping an empty
 	-- galaxy to the player.
@@ -100,13 +138,13 @@ end)
 		local ok, err = pcall(CrewService.build)
 		if not ok then warn("[GF] crew build failed: " .. tostring(err)) end
 	end)
-DispatchService.start()
+bootstart(DispatchService, "DispatchService")
 -- hybrid matchmaking (Counteroffensive Stage 4): heartbeat keeps listings alive, the
 -- quick-deploy drain forms cross-server matches on a 5s cadence
 pcall(function()
 	require(ServerScriptService.GF.Services.MatchmakingService).start()
 end)
-GalacticWarService.start()
+bootstart(GalacticWarService, "GalacticWarService")
 -- Theater of War authoritative layer: coexists with the legacy scalar campaign during
 -- cutover, building multidimensional regional state in parallel (mandate Stage 3)
 task.defer(function()
@@ -115,13 +153,14 @@ task.defer(function()
 	end)
 	if not ok then warn("[GF] war state service failed: " .. tostring(err)) end
 end)
-	SettingsService.start()
-TutorialService.start()
-require(ServerScriptService.GF.Services.SupplyService).start()
-require(ServerScriptService.GF.Services.OperationService).start()
+bootstart(SettingsService, "SettingsService")
+bootstart(TutorialService, "TutorialService")
+bootstart(bootrequire("SupplyService"), "SupplyService")
+bootstart(bootrequire("OperationService"), "OperationService")
 task.defer(function()
 	-- war table is lobby dressing — the mandate moved deployment to the four terminals, and
 	-- in a mission server neither exists. skip when provably in the mission place.
+	if not StationWarTable then return end
 	local amMission = false
 	local lobbyId = workspace:GetAttribute("GF_LobbyPlaceId")
 	local missionId = workspace:GetAttribute("GF_MissionPlaceId")
@@ -133,7 +172,12 @@ task.defer(function()
 	if not ok then warn("[GF] war table dressing failed: " .. tostring(err)) end
 end)
 
-print("[GF] boot: services online (persistence=" .. ProfileService.getPersistenceMode() .. ")")
+local persistence = ProfileService and ProfileService.getPersistenceMode() or "unavailable"
+if #bootFailures > 0 then
+	warn("[GF] boot: services online WITH " .. #bootFailures .. " degraded: " .. table.concat(bootFailures, ", ") .. " (persistence=" .. persistence .. ")")
+else
+	print("[GF] boot: services online (persistence=" .. persistence .. ")")
+end
 
 _G.GF = {
 	EnemyService = EnemyService,
