@@ -105,16 +105,26 @@ local function addCornerBrackets(parent: Instance, color: Color3?, inset: number
 end
 
 local function finishPanel(frame: Frame, accent: Color3?): UIStroke
-	local stroke = addStroke(frame, EDGE, 0.28, 1)
-	addCornerBrackets(frame, accent or ACCENT, 3, 14, 2)
-	local rail = newFrame(frame, {
+	-- flat plate: faint hairline frame plus a short accent tick on the top edge and a
+	-- bottom-right chamfer tick. no brackets, no rail: the compass reads clean for the same reason.
+	local stroke = addStroke(frame, EDGE, 0.6, 1)
+	frame.BackgroundTransparency = math.max(frame.BackgroundTransparency, 0.4)
+	local tick = newFrame(frame, {
 		Name = "AccentRail",
-		Size = UDim2.new(0, 3, 1, -16),
-		Position = UDim2.fromOffset(0, 8),
+		Size = UDim2.fromOffset(28, 2),
+		Position = UDim2.fromOffset(0, 0),
 		BackgroundColor3 = accent or ACCENT,
-		BackgroundTransparency = 0.08,
 	})
-	rail.ZIndex = 3
+	tick.ZIndex = 3
+	local chamfer = newFrame(frame, {
+		Name = "Chamfer",
+		Size = UDim2.fromOffset(10, 2),
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Tokens.Color.steel,
+		BackgroundTransparency = 0.3,
+	})
+	chamfer.ZIndex = 3
 	return stroke
 end
 

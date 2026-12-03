@@ -92,14 +92,9 @@ local function cornerBracket(parent: Instance, corner: string, color: Color3, le
 	local vertical = makeFrame(parent, corner .. "_V", UDim2.new(0, 2, 0, length), UDim2.new(ax, x, ay, y), color, 0.18, zindex or 8)
 	vertical.AnchorPoint = Vector2.new(ax, ay)
 
-	local notch = makeFrame(parent, corner .. "_N", UDim2.new(0, math.max(12, length * 0.34), 0, 2), UDim2.new(ax, left and x + 14 or x - 14, ay, topSide and y + 14 or y - 14), color, 0.1, zindex or 8)
-	notch.AnchorPoint = Vector2.new(0.5, 0.5)
-	notch.Rotation = (left == topSide) and 45 or -45
-
 	if pulsing == true then
 		table.insert(pulsePieces, horizontal)
 		table.insert(pulsePieces, vertical)
-		table.insert(pulsePieces, notch)
 	end
 end
 
@@ -184,10 +179,6 @@ headerGradient.Parent = headerBand
 
 local spine = makeFrame(panel, "CommandSpine", UDim2.new(0, 4, 1, 0), UDim2.new(0, 0, 0, 0), COLOR.techCyan, 0.08, 8)
 makeFrame(panel, "SpineAmber", UDim2.new(0, 4, 0, 30), UDim2.new(0, 0, 0, 44), COLOR.warning, 0.05, 9)
-cornerBracket(panel, "TL", COLOR.techCyan, 54, 10, 9, true)
-cornerBracket(panel, "TR", COLOR.techCyan, 54, 10, 9, true)
-cornerBracket(panel, "BL", COLOR.techCyan, 54, 10, 9, true)
-cornerBracket(panel, "BR", COLOR.techCyan, 54, 10, 9, true)
 
 local eyebrow = makeLabel(panel, "Eyebrow", "EXPEDITIONARY TRANSITION  //  ORBITAL INSERTION WINDOW", UDim2.new(1, -56, 0, 16), UDim2.new(0, 28, 0, 18), COLOR.textAccent, TYPE.sizeSmall, true)
 eyebrow.Font = MONO_BOLD
