@@ -194,18 +194,75 @@ warRow.Parent = debrief
 -- tap; controller binding routes through the semantic input layer like every other action.
 local dispatchButton = Instance.new("TextButton")
 dispatchButton.Name = "PriorityDispatch"
-dispatchButton.Size = UDim2.fromOffset(190, 52)
-dispatchButton.Position = UDim2.new(1, -214, 0.5, -26)
-dispatchButton.BackgroundColor3 = Tokens.Color.panelRaised
-dispatchButton.BackgroundTransparency = 0.12
+dispatchButton.Size = UDim2.fromOffset(224, 56)
+dispatchButton.Position = UDim2.new(1, -248, 0.5, -28)
+dispatchButton.BackgroundColor3 = Tokens.Color.panel
+dispatchButton.BackgroundTransparency = 0.22
 dispatchButton.BorderSizePixel = 0
 dispatchButton.AutoButtonColor = false
-dispatchButton.TextColor3 = Tokens.Color.textAccent
-dispatchButton.Font = Tokens.Type.fontBold
-dispatchButton.TextSize = 14
-dispatchButton.Text = "PRIORITY DISPATCH"
+dispatchButton.Text = ""
 dispatchButton.Parent = gui
-addAngularChrome(dispatchButton, Tokens.Color.warning)
+do
+	-- flat command plate: hairline stroke, amber rail, steel chamfer tick, two-line read, no corner brackets
+	local amber = Tokens.Color.accentSelect or Tokens.Color.warning
+	local stroke = Instance.new("UIStroke")
+	stroke.Name = "PanelStroke"
+	stroke.Color = Tokens.Color.steel
+	stroke.Transparency = 0.55
+	stroke.Thickness = 1
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = dispatchButton
+	local rail = Instance.new("Frame")
+	rail.Name = "AccentRail"
+	rail.Size = UDim2.new(0, 2, 1, 0)
+	rail.BackgroundColor3 = amber
+	rail.BorderSizePixel = 0
+	rail.ZIndex = 3
+	rail.Parent = dispatchButton
+	local tick = Instance.new("Frame")
+	tick.Name = "Chamfer"
+	tick.Size = UDim2.fromOffset(10, 2)
+	tick.Position = UDim2.new(1, -10, 1, -2)
+	tick.BackgroundColor3 = Tokens.Color.steel
+	tick.BorderSizePixel = 0
+	tick.ZIndex = 3
+	tick.Parent = dispatchButton
+	local function line(name, text, y, h, size, font, color)
+		local l = Instance.new("TextLabel")
+		l.Name = name
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.new(1, -52, 0, h)
+		l.Position = UDim2.fromOffset(16, y)
+		l.Font = font
+		l.TextSize = size
+		l.TextColor3 = color
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.Text = text
+		l.ZIndex = 3
+		l.Parent = dispatchButton
+		return l
+	end
+	line("Caption", "SUPPORT  //  CALL-IN", 9, 14, 12, Tokens.Type.fontMonoBold, Tokens.Color.textMuted or Tokens.Color.steel)
+	line("Title", "PRIORITY DISPATCH", 25, 22, 17, Tokens.Type.fontBold, Tokens.Color.textPrimary)
+	local chev = Instance.new("Frame")
+	chev.Name = "Chevron"
+	chev.AnchorPoint = Vector2.new(0.5, 0.5)
+	chev.Size = UDim2.fromOffset(9, 9)
+	chev.Position = UDim2.new(1, -22, 0.5, 0)
+	chev.Rotation = 45
+	chev.BackgroundColor3 = amber
+	chev.BorderSizePixel = 0
+	chev.ZIndex = 3
+	chev.Parent = dispatchButton
+	dispatchButton.MouseEnter:Connect(function()
+		TweenService:Create(stroke, TweenInfo.new(0.12), { Color = amber, Transparency = 0.2 }):Play()
+		TweenService:Create(dispatchButton, TweenInfo.new(0.12), { BackgroundTransparency = 0.1 }):Play()
+	end)
+	dispatchButton.MouseLeave:Connect(function()
+		TweenService:Create(stroke, TweenInfo.new(0.18), { Color = Tokens.Color.steel, Transparency = 0.55 }):Play()
+		TweenService:Create(dispatchButton, TweenInfo.new(0.18), { BackgroundTransparency = 0.22 }):Play()
+	end)
+end
 dispatchButton.Activated:Connect(function()
 	workspace:SetAttribute("GF_PriorityDispatchRequest", os.clock())
 end)
