@@ -9,6 +9,7 @@ local COLOR_BLIND_SAFE = true
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Debris = game:GetService("Debris")
+local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 
 local Input = require(script.Parent:WaitForChild("Input"))
@@ -22,6 +23,7 @@ local Tokens = require(ReplicatedStorage.GF.Shared.UI.Tokens)
 local gui: ScreenGui
 local shieldFill: Frame
 local healthFill: Frame
+local healthTrail: Frame
 local shieldLabel: TextLabel
 local healthLabel: TextLabel
 local ammoLabel: TextLabel
@@ -293,78 +295,98 @@ function HUD.init()
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = playerGui
 
-	-- vitals, top-left: a graphite armor plate with segmented cyan shield over amber health.
-	-- Position logic is unchanged (below the Roblox topbar); the panel is larger so the numbers
-	-- survive a 1080p television at console distance.
+	-- vitals, top-left: no box. a big numeric health readout over a thin machined bar with a
+	-- lagging damage-trail ghost, and a hairline segmented cyan shield beneath. health is
+	-- ceramic-white (amber stays reserved for selection/warning), red only when critical.
 	local vitals = newFrame(gui, {
 		Name = "Vitals",
-		Size = UDim2.fromOffset(276, 82),
+		Size = UDim2.fromOffset(300, 78),
 		Position = UDim2.fromOffset(28, 70),
-		BackgroundColor3 = PANEL,
-		BackgroundTransparency = 0.16,
+		BackgroundTransparency = 1,
 	})
-	local vitalsStroke = finishPanel(vitals, ACCENT)
-	local lowHealthIndicator = newLabel(vitals, "VITALS CRITICAL", UDim2.fromOffset(130, 16), UDim2.new(1, -146, 0, 7), 13)
+	local vitalsStroke = Instance.new("UIStroke") -- kept so the critical-state recolour has a target
+	vitalsStroke.Transparency = 1
+	vitalsStroke.Parent = vitals
+	local lowHealthIndicator = newLabel(vitals, "CRITICAL", UDim2.fromOffset(110, 16), UDim2.fromOffset(190, 4), 13)
+	lowHealthIndicator.Font = Tokens.Type.fontMonoBold
 	lowHealthIndicator.TextXAlignment = Enum.TextXAlignment.Right
 	lowHealthIndicator.TextColor3 = WARN
 	lowHealthIndicator.Visible = false
 
-	local shieldIcon = newFrame(vitals, {
-		Name = "ShieldIcon",
-		Size = UDim2.fromOffset(9, 9),
-		Position = UDim2.fromOffset(17, 11),
-		BackgroundColor3 = ACCENT,
-		BackgroundTransparency = 0.05,
-	})
-	shieldIcon.Rotation = 45
-	shieldLabel = newLabel(vitals, "SHIELD 100", UDim2.fromOffset(126, 17), UDim2.fromOffset(32, 7), 14)
+	local hpCaption = newLabel(vitals, "HP", UDim2.fromOffset(24, 14), UDim2.fromOffset(0, 4), 13)
+	hpCaption.Font = Tokens.Type.fontMonoBold
+	hpCaption.TextColor3 = MUTED
+	healthLabel = newLabel(vitals, "100", UDim2.fromOffset(120, 34), UDim2.fromOffset(24, 0), 34)
+	healthLabel.Font = Tokens.Type.fontMonoBold
+	healthLabel.TextColor3 = INK
+	healthLabel.TextStrokeTransparency = 1
+	shieldLabel = newLabel(vitals, "SH 100", UDim2.fromOffset(110, 18), UDim2.fromOffset(190, 18), 16)
+	shieldLabel.Font = Tokens.Type.fontMonoBold
 	shieldLabel.TextColor3 = ACCENT
+	shieldLabel.TextXAlignment = Enum.TextXAlignment.Right
+	shieldLabel.TextStrokeTransparency = 1
+
+	local healthBack = newFrame(vitals, {
+		Name = "HealthBack",
+		Size = UDim2.fromOffset(300, 9),
+		Position = UDim2.fromOffset(0, 40),
+		BackgroundColor3 = PANEL,
+		BackgroundTransparency = 0.25,
+	})
+	addStroke(healthBack, Tokens.Color.steel, 0.55, 1)
+	healthTrail = newFrame(healthBack, {
+		Name = "Trail",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BackgroundTransparency = 0.55,
+	})
+	healthFill = newFrame(healthBack, {
+		Name = "Fill",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = INK,
+		BackgroundTransparency = 0,
+	})
+	healthFill.ZIndex = 2
+	for index = 1, 3 do
+		local tick = newFrame(healthBack, {
+			Name = "Tick" .. index,
+			Size = UDim2.new(0, 1, 1, 0),
+			Position = UDim2.fromScale(index / 4, 0),
+			BackgroundColor3 = PANEL,
+		})
+		tick.ZIndex = 4
+	end
+	-- chamfered end cap: a rotated square tucked on the right edge cuts the bar's corner
+	local cap = newFrame(vitals, {
+		Name = "HealthCap",
+		Size = UDim2.fromOffset(8, 8),
+		Position = UDim2.fromOffset(296, 40),
+		BackgroundColor3 = Tokens.Color.steel,
+	})
+	cap.Rotation = 45
+	cap.ZIndex = 5
+
 	local shieldBack = newFrame(vitals, {
 		Name = "ShieldBack",
-		Size = UDim2.fromOffset(244, 12),
-		Position = UDim2.fromOffset(16, 27),
-		BackgroundColor3 = Tokens.Color.navy,
-		BackgroundTransparency = 0.2,
+		Size = UDim2.fromOffset(300, 4),
+		Position = UDim2.fromOffset(0, 54),
+		BackgroundColor3 = PANEL,
+		BackgroundTransparency = 0.25,
 	})
-	addStroke(shieldBack, EDGE, 0.58, 1)
 	shieldFill = newFrame(shieldBack, {
 		Name = "Fill",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = ACCENT,
-		BackgroundTransparency = 0.03,
 	})
-	addSegments(shieldBack, 7)
-
-	local healthIconV = newFrame(vitals, {
-		Name = "HealthIconV",
-		Size = UDim2.fromOffset(3, 11),
-		Position = UDim2.fromOffset(20, 46),
-		BackgroundColor3 = AMBER,
+	addSegments(shieldBack, 10)
+	local baseline = newFrame(vitals, {
+		Name = "Baseline",
+		Size = UDim2.fromOffset(300, 1),
+		Position = UDim2.fromOffset(0, 66),
+		BackgroundColor3 = Tokens.Color.steel,
+		BackgroundTransparency = 0.7,
 	})
-	local healthIconH = newFrame(vitals, {
-		Name = "HealthIconH",
-		Size = UDim2.fromOffset(11, 3),
-		Position = UDim2.fromOffset(16, 50),
-		BackgroundColor3 = AMBER,
-	})
-	healthIconV.ZIndex = 2
-	healthIconH.ZIndex = 2
-	healthLabel = newLabel(vitals, "HEALTH 100", UDim2.fromOffset(150, 16), UDim2.fromOffset(32, 43), 14)
-	healthLabel.TextColor3 = INK
-	local healthBack = newFrame(vitals, {
-		Name = "HealthBack",
-		Size = UDim2.fromOffset(244, 11),
-		Position = UDim2.fromOffset(16, 62),
-		BackgroundColor3 = PANEL_RAISED,
-		BackgroundTransparency = 0.12,
-	})
-	addStroke(healthBack, EDGE, 0.58, 1)
-	healthFill = newFrame(healthBack, {
-		Name = "Fill",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = AMBER,
-		BackgroundTransparency = 0.02,
-	})
+	baseline.ZIndex = 2
 
 	-- ammo, bottom-right: weapon name small, current magazine dominant, reserve subordinate.
 	local ammoBox = newFrame(gui, {
@@ -661,12 +683,25 @@ function HUD.init()
 		local healthFraction = math.clamp(health / math.max(1, healthMax), 0, 1)
 		shieldFill.Size = UDim2.fromScale(math.clamp(shield / math.max(1, shieldMax), 0, 1), 1)
 		healthFill.Size = UDim2.fromScale(healthFraction, 1)
-		shieldLabel.Text = string.format("SHIELD %d", math.floor(shield + 0.5))
-		healthLabel.Text = string.format("HEALTH %d", math.floor(health + 0.5))
+		shieldLabel.Text = string.format("SH %d", math.floor(shield + 0.5))
+		healthLabel.Text = string.format("%d", math.floor(health + 0.5))
 		local critical = healthFraction <= 0.3 and v.downed ~= true
 		lowHealthIndicator.Visible = critical
-		healthFill.BackgroundColor3 = critical and WARN or AMBER
+		healthFill.BackgroundColor3 = critical and WARN or INK
 		healthLabel.TextColor3 = critical and WARN or INK
+		-- damage trail: ghost holds the old value briefly, then drains to the new one
+		local trailWidth = healthTrail.Size.X.Scale
+		if healthFraction >= trailWidth then
+			healthTrail.Size = UDim2.fromScale(healthFraction, 1)
+		else
+			TweenService:Create(healthTrail, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0.35), {
+				Size = UDim2.fromScale(healthFraction, 1),
+			}):Play()
+		end
+		if healthFraction < trailWidth - 0.01 then
+			healthFill.BackgroundColor3 = Color3.new(1, 1, 1)
+			TweenService:Create(healthFill, TweenInfo.new(0.18), { BackgroundColor3 = critical and WARN or INK }):Play()
+		end
 		vitalsStroke.Color = critical and WARN or EDGE
 	end)
 	-- S04-058 directional damage: a brief red arc on the reticle edge showing the hit direction.
