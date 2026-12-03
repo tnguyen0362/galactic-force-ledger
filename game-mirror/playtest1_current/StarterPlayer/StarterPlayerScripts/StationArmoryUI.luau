@@ -223,7 +223,7 @@ local function statusTag(parent, kind, text, position, width)
 	if kind == "locked" then
 		addLockIcon(tag, UDim2.fromOffset(7, 4), color)
 	elseif kind == "owned" or kind == "equipped" or kind == "success" then
-		addCheckIcon(tag, UDim2.fromOffset(7, 13), color)
+		addCheckIcon(tag, UDim2.fromOffset(5, 4), color)
 	end
 	local inset = (kind == "locked" or kind == "owned" or kind == "equipped" or kind == "success") and 26 or 8
 	makeText(tag, string.upper(text), "caption", UDim2.new(1, -inset - 4, 1, 0), UDim2.fromOffset(inset, 0), color, true)
@@ -525,6 +525,7 @@ local function buildGui()
 	ui.closeButton = makeButton(panel, "CLOSE [E]", "ghost", UDim2.fromOffset(116, 36), UDim2.new(1, -130, 0, 12), nil)
 	ui.closeButton.Name = "Close"
 
+	ui.panel = panel
 	local rail = panelFrame(panel, "SectionRail", UDim2.new(0, 76, 1, -94), UDim2.fromOffset(12, 82), PANEL_INSET)
 	local railLayout = Instance.new("UIListLayout")
 	railLayout.FillDirection = Enum.FillDirection.Vertical
@@ -561,6 +562,125 @@ local function buildGui()
 
 	buildCacheReveal()
 	setSection("LOADOUT")
+
+	-- ---- phone / narrow layout -------------------------------------------------
+	-- Wide: three side-by-side panes. Narrow (or GF_ForceMobile): one pane at a time behind a 52px tab strip,
+	-- the section rail turns into a horizontal strip, and the header drops the secondary readouts.
+	local wide = {}
+	local function remember(inst)
+		wide[inst] = { Size = inst.Size, Position = inst.Position }
+	end
+	remember(rail); remember(content); remember(ui.closeButton)
+	local paneTabs = {}
+	for pageName, page in pairs(ui.pages) do
+		local panes = {}
+		for _, child in ipairs(page:GetChildren()) do
+			if child:IsA("Frame") and string.sub(child.Name, -4) == "Pane" then
+				remember(child)
+				panes[#panes + 1] = child
+			end
+		end
+		table.sort(panes, function(a, b) return a.Position.X.Scale < b.Position.X.Scale end)
+		local strip = plainFrame(page, "PaneTabs", UDim2.new(1, 0, 0, 52), UDim2.fromOffset(0, 0), PANEL, 1)
+		strip.Visible = false
+		local layout = Instance.new("UIListLayout")
+		layout.FillDirection = Enum.FillDirection.Horizontal
+		layout.Padding = UDim.new(0, 6)
+		layout.Parent = strip
+		local buttons = {}
+		local function showPane(index)
+			for i, pane in ipairs(panes) do
+				pane.Visible = (not ui.compact) or i == index
+			end
+			for i, b in ipairs(buttons) do
+				b.BackgroundColor3 = i == index and Color3.fromRGB(48, 39, 27) or PANEL_INSET
+				b.TextColor3 = i == index and AMBER or MUTED
+			end
+		end
+		for i, pane in ipairs(panes) do
+			local label = pane:FindFirstChildWhichIsA("TextLabel")
+			local b = Instance.new("TextButton")
+			b.Size = UDim2.new(1 / #panes, -6, 0, 48)
+			b.BackgroundColor3 = PANEL_INSET
+			b.BorderSizePixel = 0
+			b.AutoButtonColor = false
+			b.Font = Tokens.Type.fontBold
+			b.TextSize = Tokens.Type.sizeLabel
+			b.TextScaled = false
+			b.TextColor3 = MUTED
+			b.Text = label and label.Text or ("PANE " .. i)
+			b.LayoutOrder = i
+			b.Parent = strip
+			addStroke(b, BORDER, 0.4, 1)
+			b.Activated:Connect(function() showPane(i) end)
+			buttons[i] = b
+		end
+		paneTabs[pageName] = { strip = strip, panes = panes, show = showPane }
+	end
+	ui.paneTabs = paneTabs
+	function ui.showPane(pageName, index)
+		local t = paneTabs[pageName]
+		if t and ui.compact then t.show(index) end
+	end
+
+	local function applyLayout()
+		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1920, 1080)
+		local compact = vp.X < 1000 or workspace:GetAttribute("GF_ForceMobile") == true
+		ui.compact = compact
+		panel.Size = compact and UDim2.new(1, -8, 1, -8) or UDim2.new(1, -48, 1, -48)
+		if compact then
+			rail.Size = UDim2.new(1, -16, 0, 56)
+			rail.Position = UDim2.fromOffset(8, 62)
+			railLayout.FillDirection = Enum.FillDirection.Horizontal
+			railLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+			for _, item in pairs(ui.nav) do
+				item.Size = UDim2.new(0.25, -6, 1, -8)
+			end
+			content.Size = UDim2.new(1, -16, 1, -128)
+			content.Position = UDim2.fromOffset(8, 124)
+			ui.closeButton.Size = UDim2.fromOffset(84, 44)
+			ui.closeButton.Position = UDim2.new(1, -92, 0, 6)
+		else
+			rail.Size = wide[rail].Size; rail.Position = wide[rail].Position
+			railLayout.FillDirection = Enum.FillDirection.Vertical
+			railLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+			for _, item in pairs(ui.nav) do
+				item.Size = UDim2.new(1, -10, 0, 66)
+			end
+			content.Size = wide[content].Size; content.Position = wide[content].Position
+			ui.closeButton.Size = wide[ui.closeButton].Size; ui.closeButton.Position = wide[ui.closeButton].Position
+		end
+		ui.walletLabel.Visible = not compact
+		ui.xpLabel.Visible = not compact
+		xpTrack.Visible = not compact
+		for _, t in pairs(paneTabs) do
+			t.strip.Visible = compact
+			for _, pane in ipairs(t.panes) do
+				local w = wide[pane]
+				if compact then
+					pane.Size = UDim2.new(1, 0, 1, -58)
+					pane.Position = UDim2.fromOffset(0, 56)
+				else
+					pane.Size = w.Size
+					pane.Position = w.Position
+				end
+			end
+			t.show(1)
+		end
+		for _, page in pairs(ui.pages) do
+			local rule = page:FindFirstChild("HeaderRule")
+			if rule then rule.Visible = not compact end
+			for _, child in ipairs(page:GetChildren()) do
+				if child:IsA("TextLabel") then child.Visible = not compact end
+			end
+		end
+	end
+	applyLayout()
+	workspace:GetAttributeChangedSignal("GF_ForceMobile"):Connect(applyLayout)
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(applyLayout)
+	end
+
 	return panel, ui.creditsLabel, ui.walletLabel
 end
 
@@ -763,40 +883,70 @@ end
 -- ---------------------------------------------------------------------------
 renderWeaponList = function()
 	clearScroll(ui.weaponList)
-	for index, weapon in ipairs(state.weapons or {}) do
-		local selected = weapon.id == selectedWeaponId
-		local row = Instance.new("TextButton")
-		row.Name = "WeaponRow_" .. tostring(weapon.id)
-		row.Size = UDim2.new(1, 0, 0, 78)
-		row.BackgroundColor3 = selected and Color3.fromRGB(48, 39, 27) or (weapon.equipped and Color3.fromRGB(20, 37, 45) or PANEL_INSET)
-		row.BorderSizePixel = 0
-		row.AutoButtonColor = false
-		row.Text = ""
-		row.LayoutOrder = index
-		row.Parent = ui.weaponList
-		addStroke(row, selected and AMBER or (weapon.equipped and CYAN or BORDER), selected and 0 or 0.52, 1)
-		if selected then
-			plainFrame(row, "SelectionBar", UDim2.fromOffset(4, 62), UDim2.fromOffset(0, 8), AMBER, 0)
+	local order = 0
+	local byCategory = {}
+	for _, weapon in ipairs(state.weapons or {}) do
+		local list = byCategory[weapon.category]
+		if not list then
+			list = {}
+			byCategory[weapon.category] = list
 		end
-		buildWeaponPreview(row, weapon.id, UDim2.fromOffset(82, 52), UDim2.fromOffset(10, 13))
-		makeText(row, string.upper(tostring(weapon.name)), "body", UDim2.new(1, -218, 0, 20), UDim2.fromOffset(102, 7), WHITE, true)
-		makeText(row, string.format("%s · %d DMG · %d MAG · %s", tostring(weapon.category), tonumber(weapon.damage) or 0, tonumber(weapon.magazine) or 0, tostring(weapon.mode)), "caption", UDim2.new(1, -218, 0, 16), UDim2.fromOffset(102, 29), MUTED, false)
-		local masteryLevel = state.masteryLevel and state.masteryLevel[weapon.id] or 0
-		masteryPips(row, masteryLevel, UDim2.fromOffset(102, 56), 96, 10)
-		local locks = lockReasons(weapon, state.rank or 1)
-		local statusKind = weapon.equipped and "equipped" or weapon.owned and "owned" or (#locks > 0 and "locked" or "warning")
-		local statusText = weapon.equipped and "EQUIPPED" or weapon.owned and "OWNED" or (#locks > 0 and "LOCKED" or string.format("%d CR", tonumber(weapon.cost) or 0))
-		statusTag(row, statusKind, statusText, UDim2.new(1, -110, 0, 8), 100)
-		if #locks > 0 then
-			local lockText = makeText(row, table.concat(locks, " · "), "caption", UDim2.fromOffset(118, 13), UDim2.new(1, -128, 0, 36), MUTED, false)
-			lockText.TextXAlignment = Enum.TextXAlignment.Right
+		list[#list + 1] = weapon
+	end
+	local groups = {}
+	local seen = {}
+	for _, group in ipairs(WeaponsConfig.CategoryOrder or {}) do
+		groups[#groups + 1] = { key = group.key, label = group.label }
+		seen[group.key] = true
+	end
+	for key in pairs(byCategory) do
+		if not seen[key] then
+			groups[#groups + 1] = { key = key, label = string.upper(tostring(key)) }
 		end
-		row.Activated:Connect(function()
-			selectedWeaponId = weapon.id
-			renderWeaponList()
-			renderWeaponDetail()
-			renderAugmentSockets()
-		end)
+	end
+	for _, group in ipairs(groups) do
+		local list = byCategory[group.key]
+		if list and #list > 0 then
+			table.sort(list, function(a, b)
+				if (a.rank or 1) ~= (b.rank or 1) then return (a.rank or 1) < (b.rank or 1) end
+				return tostring(a.id) < tostring(b.id)
+			end)
+			order += 1
+			sectionHeader(ui.weaponList, string.format("%s  [%d]", group.label, #list), order)
+			for _, weapon in ipairs(list) do
+				order += 1
+				local selected = weapon.id == selectedWeaponId
+				local row = Instance.new("TextButton")
+				row.Name = "WeaponRow_" .. tostring(weapon.id)
+				row.Size = UDim2.new(1, 0, 0, 72)
+				row.BackgroundColor3 = selected and Color3.fromRGB(48, 39, 27) or (weapon.equipped and Color3.fromRGB(20, 37, 45) or PANEL_INSET)
+				row.BorderSizePixel = 0
+				row.AutoButtonColor = false
+				row.Text = ""
+				row.LayoutOrder = order
+				row.Parent = ui.weaponList
+				addStroke(row, selected and AMBER or (weapon.equipped and CYAN or BORDER), selected and 0 or 0.52, 1)
+				if selected then
+					plainFrame(row, "SelectionBar", UDim2.new(0, 4, 1, -16), UDim2.fromOffset(0, 8), AMBER, 0)
+				end
+				buildWeaponPreview(row, weapon.id, UDim2.fromOffset(72, 48), UDim2.fromOffset(10, 12))
+				makeText(row, string.upper(tostring(weapon.name)), "body", UDim2.new(1, -206, 0, 20), UDim2.fromOffset(90, 6), WHITE, true)
+				makeText(row, string.format("%d DMG · %d MAG · %s", tonumber(weapon.damage) or 0, tonumber(weapon.magazine) or 0, string.upper(tostring(weapon.mode))), "caption", UDim2.new(1, -100, 0, 16), UDim2.fromOffset(90, 27), MUTED, false)
+				local masteryLevel = state.masteryLevel and state.masteryLevel[weapon.id] or 0
+				masteryPips(row, masteryLevel, UDim2.fromOffset(90, 54), 80, 8)
+				local locks = lockReasons(weapon, state.rank or 1)
+				local statusKind = weapon.equipped and "equipped" or weapon.owned and "owned" or (#locks > 0 and "locked" or "warning")
+				local statusText = weapon.equipped and "EQUIPPED" or weapon.owned and "OWNED" or (#locks > 0 and "LOCKED" or string.format("%d CR", tonumber(weapon.cost) or 0))
+				statusTag(row, statusKind, statusText, UDim2.new(1, -110, 0, 6), 102)
+				row.Activated:Connect(function()
+					selectedWeaponId = weapon.id
+					renderWeaponList()
+					renderWeaponDetail()
+					renderAugmentSockets()
+					ui.showPane("LOADOUT", 2)
+				end)
+			end
+		end
 	end
 end
 

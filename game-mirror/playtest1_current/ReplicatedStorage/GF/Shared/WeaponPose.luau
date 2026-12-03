@@ -40,6 +40,19 @@ local PROFILES: { [string]: GripProfile } = {
 	GL22 = { primaryGrip = Vector3.new(0, -0.16, 0.15), supportGrip = Vector3.new(0, -0.1, -0.45), magazineGrip = Vector3.new(0, -0.04, -0.25), length = 1.0, twoHanded = true },
 	RL09 = { primaryGrip = Vector3.new(0, -0.18, 0.12), supportGrip = Vector3.new(0, -0.08, -0.5), magazineGrip = Vector3.new(0, -0.1, 0.05), length = 1.9, twoHanded = true },
 	P01 = { primaryGrip = Vector3.new(0, -0.14, 0.08), supportGrip = Vector3.new(0, 0, 0), magazineGrip = Vector3.new(0, -0.18, 0.08), length = 0.5, twoHanded = false },
+	AR11 = { primaryGrip = Vector3.new(0, -0.28, 0.08), supportGrip = Vector3.new(0, -0.05, -0.65), magazineGrip = Vector3.new(0, -0.34, -0.22), length = 1.4, twoHanded = true },
+	AR19 = { primaryGrip = Vector3.new(0, -0.20, 0.09), supportGrip = Vector3.new(0, -0.02, -0.65), magazineGrip = Vector3.new(0, -0.26, -0.18), length = 2.0, twoHanded = true },
+	GL27 = { primaryGrip = Vector3.new(0, -0.30, 0.15), supportGrip = Vector3.new(0, -0.08, -0.44), magazineGrip = Vector3.new(0, -0.08, -0.20), length = 1.3, twoHanded = true },
+	LMG18 = { primaryGrip = Vector3.new(0, -0.29, 0.11), supportGrip = Vector3.new(0, -0.06, -0.60), magazineGrip = Vector3.new(0, -0.40, -0.19), length = 2.1, twoHanded = true },
+	MR14 = { primaryGrip = Vector3.new(0, -0.22, 0.10), supportGrip = Vector3.new(0, -0.02, -0.65), magazineGrip = Vector3.new(0, -0.24, -0.18), length = 2.2, twoHanded = true },
+	MR21 = { primaryGrip = Vector3.new(0, -0.28, 0.12), supportGrip = Vector3.new(0, -0.06, -0.65), magazineGrip = Vector3.new(0, -0.32, -0.19), length = 2.0, twoHanded = true },
+	P05 = { primaryGrip = Vector3.new(0, -0.13, 0.09), supportGrip = Vector3.new(0, 0, 0), magazineGrip = Vector3.new(0, -0.21, 0.12), length = 0.5, twoHanded = false },
+	P09 = { primaryGrip = Vector3.new(0, -0.14, 0.09), supportGrip = Vector3.new(0, 0, 0), magazineGrip = Vector3.new(0, -0.23, 0.12), length = 0.5, twoHanded = false },
+	RL17 = { primaryGrip = Vector3.new(0, -0.33, 0.20), supportGrip = Vector3.new(0, -0.30, -0.44), magazineGrip = Vector3.new(0, -0.16, 0.05), length = 1.6, twoHanded = true },
+	SG09 = { primaryGrip = Vector3.new(0, -0.26, 0.13), supportGrip = Vector3.new(0, -0.05, -0.55), magazineGrip = Vector3.new(0, -0.24, -0.19), length = 1.5, twoHanded = true },
+	SG15 = { primaryGrip = Vector3.new(0, -0.34, 0.14), supportGrip = Vector3.new(0, -0.10, -0.55), magazineGrip = Vector3.new(0, -0.16, -0.05), length = 1.4, twoHanded = true },
+	SMG08 = { primaryGrip = Vector3.new(0, -0.24, 0.07), supportGrip = Vector3.new(0, -0.27, -0.41), magazineGrip = Vector3.new(0, -0.34, -0.18), length = 0.9, twoHanded = true },
+	SMG17 = { primaryGrip = Vector3.new(0, -0.22, 0.07), supportGrip = Vector3.new(0, -0.06, -0.40), magazineGrip = Vector3.new(0, -0.28, -0.17), length = 0.7, twoHanded = true },
 }
 
 -- Posture offsets in ROOT space (character-local, -Z forward). Refined from the legacy
