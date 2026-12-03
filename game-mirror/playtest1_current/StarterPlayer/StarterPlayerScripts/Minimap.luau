@@ -27,6 +27,19 @@ gui.IgnoreGuiInset = true
 gui.DisplayOrder = 4
 gui.Parent = player:WaitForChild("PlayerGui")
 
+-- the lobby is a hub, not a battlefield: no tactical minimap there (owner 2026-12-03).
+-- same role detection as Mission.luau; re-evaluated on attribute change because the server stamps
+-- the split attributes at boot and the client can load first.
+local function refreshLobbyVisibility()
+	local missionPlaceId = workspace:GetAttribute("GF_MissionPlaceId")
+	local lobby = workspace:GetAttribute("GF_PlaceSplitLive") == true
+		and type(missionPlaceId) == "number" and missionPlaceId ~= game.PlaceId
+	gui.Enabled = not lobby
+end
+refreshLobbyVisibility()
+workspace:GetAttributeChangedSignal("GF_PlaceSplitLive"):Connect(refreshLobbyVisibility)
+workspace:GetAttributeChangedSignal("GF_MissionPlaceId"):Connect(refreshLobbyVisibility)
+
 local function hudLine(parent, name, width, height, x, y, color, transparency, zindex, rotation)
 	local line = Instance.new("Frame")
 	line.Name = name

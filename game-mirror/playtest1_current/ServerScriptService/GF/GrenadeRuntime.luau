@@ -284,8 +284,15 @@ local function toss(plr, payload)
 		local pos = bomb.Position bomb:Destroy() detonate(id, def, pos, plr)
 	end)
 end
+local function inLobbyPlace(): boolean
+	-- same role detection as Mission.luau: split is live and this place is not the mission place
+	local missionPlaceId = workspace:GetAttribute("GF_MissionPlaceId")
+	return workspace:GetAttribute("GF_PlaceSplitLive") == true
+		and type(missionPlaceId) == "number" and missionPlaceId ~= game.PlaceId
+end
 throwRemote.OnServerEvent:Connect(function(plr, payload)
 	if plr:GetAttribute("GF_Aboard") == true then return end
+	if inLobbyPlace() then return end -- no grenades in the lobby (owner 2026-12-03)
 	local NetGuard = require(game:GetService("ServerScriptService").GF.Services.NetGuard)
 	if not NetGuard.allowPayload(plr, "throw", payload) then return end
 	local ok, err = pcall(toss, plr, payload)

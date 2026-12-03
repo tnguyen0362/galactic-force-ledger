@@ -141,7 +141,13 @@ local function updatePreview(kind: string)
 	c.marker.Transparency = 0.68 + 0.1 * math.sin(os.clock() * 6)
 	c.marker.CFrame = CFrame.new(target + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.rad(90))
 end
+local function inLobbyPlace(): boolean
+	local missionPlaceId = workspace:GetAttribute("GF_MissionPlaceId")
+	return workspace:GetAttribute("GF_PlaceSplitLive") == true
+		and type(missionPlaceId) == "number" and missionPlaceId ~= game.PlaceId
+end
 local function startCharge(kind: string)
+	if inLobbyPlace() then return end -- no grenades in the lobby (owner 2026-12-03)
 	clearPreview(kind)
 	local style = styleOf(kind)
 	local dots = {}
