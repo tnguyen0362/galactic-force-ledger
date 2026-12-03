@@ -878,25 +878,26 @@ function Components.setNavActive(item: TextButton, active: boolean)
 
 	if bar then
 		bar.Visible = active
-		bar.BackgroundColor3 = active and Tokens.Color.techCyan or Tokens.Color.techCyan
+		bar.BackgroundColor3 = Tokens.Color.accentSelect
 	end
 	if cut then
 		cut.Visible = active
-		cut.BackgroundColor3 = active and Tokens.Color.textOnAccent or Tokens.Color.borderStrong
-		cut.BackgroundTransparency = active and 0.08 or 0.55
+		cut.BackgroundColor3 = active and Tokens.Color.accentSelect or Tokens.Color.borderStrong
+		cut.BackgroundTransparency = active and 0.2 or 0.55
 	end
 	if g and g:IsA("TextLabel") and n and n:IsA("TextLabel") then
-		g.TextColor3 = active and Tokens.Color.textOnAccent or Tokens.Color.textSecondary
-		n.TextColor3 = active and Tokens.Color.textOnAccent or Tokens.Color.textSecondary
+		g.TextColor3 = active and Tokens.Color.accentSelect or Tokens.Color.textSecondary
+		n.TextColor3 = active and Tokens.Color.textPrimary or Tokens.Color.textSecondary
 	end
 	if strokeObject then
 		local stroke = strokeObject :: UIStroke
-		stroke.Color = active and Tokens.Color.techCyan or Tokens.Color.border
-		stroke.Transparency = active and 0 or 0.88
+		stroke.Color = active and Tokens.Color.accentSelect or Tokens.Color.border
+		stroke.Transparency = active and 0.5 or 0.88
 	end
 
-	item.BackgroundTransparency = active and 0 or 1
-	item.BackgroundColor3 = active and Tokens.Color.accentSelect or Tokens.Color.panelRaised
+	-- selected = dark amber tint + amber bar/glyph (restrained, like the compass), not a solid amber slab
+	item.BackgroundTransparency = active and 0.1 or 1
+	item.BackgroundColor3 = active and Color3.fromRGB(44, 36, 25) or Tokens.Color.panelRaised
 end
 
 return Components

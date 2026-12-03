@@ -634,7 +634,13 @@ local function buildGui()
 			railLayout.FillDirection = Enum.FillDirection.Horizontal
 			railLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
 			for _, item in pairs(ui.nav) do
-				item.Size = UDim2.new(0.25, -6, 1, -8)
+				item.Size = UDim2.new(0.25, -14, 1, -8)
+				local g, n = item:FindFirstChild("Glyph"), item:FindFirstChild("Label")
+				if g and n then
+					g.Size = UDim2.new(0, 30, 1, 0); g.Position = UDim2.fromOffset(6, 0); g.TextSize = 17
+					n.Size = UDim2.new(1, -40, 1, 0); n.Position = UDim2.fromOffset(38, 0)
+					n.TextSize = 13; n.TextXAlignment = Enum.TextXAlignment.Left
+				end
 			end
 			content.Size = UDim2.new(1, -16, 1, -128)
 			content.Position = UDim2.fromOffset(8, 124)
@@ -646,6 +652,12 @@ local function buildGui()
 			railLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 			for _, item in pairs(ui.nav) do
 				item.Size = UDim2.new(1, -10, 0, 66)
+				local g, n = item:FindFirstChild("Glyph"), item:FindFirstChild("Label")
+				if g and n then
+					g.Size = UDim2.new(1, 0, 0, 27); g.Position = UDim2.new(0, 0, 0, Tokens.Space.sm); g.TextSize = 21
+					n.Size = UDim2.new(1, -Tokens.Space.xs, 0, 15); n.Position = UDim2.new(0, Tokens.Space.xs, 0, 39)
+					n.TextSize = Tokens.Type.sizeMicro; n.TextXAlignment = Enum.TextXAlignment.Center
+				end
 			end
 			content.Size = wide[content].Size; content.Position = wide[content].Position
 			ui.closeButton.Size = wide[ui.closeButton].Size; ui.closeButton.Position = wide[ui.closeButton].Position
