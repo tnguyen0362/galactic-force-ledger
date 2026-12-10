@@ -139,3 +139,13 @@ GPU 2.2 s (first and second run identical, kernels already cached), CPU 8.1 s ->
 Earlier 10+ minute hang was NOT reproduced on a plain render; it happened inside the droid bake script run through MCP
 (cause unconfirmed - likely bake-specific, or kernel build on first use). Run benches/bakes from a bpy.app.timer so the
 MCP call returns, log to a file, and never run them in a scene holding unsaved work.
+
+### 10.5 Keeping the GPU busy (the "sawtooth" utilisation problem) - measured on ASC3 bakes, 2026-12
+Symptom: GPU usage graph spikes and drops to ~0 between passes (sawtooth); compute only 11-40% during a bake. Cause: the bake is CPU-side-bound - fixed per-pass and per-object overhead (scene sync, BVH build, per-object bake setup, image save), not ray work.
+What actually helped (numbers from `blender/asc3/PHASE6_AUDIT.md` Updates 3-4):
+1. **Isolate the bake**: render-hide every other object/collection during the bake. 318-585 s (rising as bake copies accumulated) -> 161-172 s flat. Also fixes AO being occluded by unrelated meshes.
+2. **Join meshes for the bake**: bake ONE joined throwaway copy per pass instead of N objects (~1.4 s/mesh overhead). Synth full unit 180 s -> ~54 s. Output differs <1/255 from per-mesh bakes. Real meshes untouched (`JOIN=True` in `asc3_bake.py`).
+3. **Spend samples only where they pay**: ~22 s/pass is fixed overhead; slope is ~0.2 s/sample. Only AO benefits from more samples (AO_SAMPLES=64); albedo/roughness/normal are flat at 12 spp.
+4. **Do not bother with** (measured no effect at 12 spp): Persistent Data (166 s vs 161), adaptive sampling off (163 s). HIP-RT is already on in 5.3.
+5. **Remaining cost is CPU/IO**: composite + PNG save ~18 s and AO ~15 s per unit. Do not chase GPU settings further; batch units and keep the scene small (delete bake copies between units, keep triangle counts low).
+Rules of thumb: fewer, bigger bake jobs beat many small ones; keep the scene lean; set `cycles.device='GPU'` + HIP only (CPU unticked) before each bake; run long jobs from a `bpy.app.timers` timer and log to a file (MCP calls time out ~120 s).
