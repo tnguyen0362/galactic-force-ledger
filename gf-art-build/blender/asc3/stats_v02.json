@@ -1,0 +1,284 @@
+{
+ "Synth": {
+  "LOD0": {
+   "tris": 9192,
+   "verts": 5066,
+   "parts": 21
+  },
+  "LOD1": {
+   "tris": 4118,
+   "verts": 2529,
+   "parts": 21
+  },
+  "LOD2": {
+   "tris": 1640,
+   "verts": 1288,
+   "parts": 21
+  },
+  "bones": 20,
+  "actions": [
+   "Synth_Death",
+   "Synth_Death.002",
+   "Synth_Death.003",
+   "Synth_HitReact",
+   "Synth_HitReact.002",
+   "Synth_HitReact.003",
+   "Synth_Idle",
+   "Synth_Idle.002",
+   "Synth_Idle.003",
+   "Synth_Walk",
+   "Synth_Walk.002",
+   "Synth_Walk.003"
+  ],
+  "glb_bytes": 761736
+ },
+ "Assault": {
+  "LOD0": {
+   "tris": 9284,
+   "verts": 5118,
+   "parts": 21
+  },
+  "LOD1": {
+   "tris": 4160,
+   "verts": 2556,
+   "parts": 21
+  },
+  "LOD2": {
+   "tris": 1658,
+   "verts": 1303,
+   "parts": 21
+  },
+  "bones": 20,
+  "actions": [
+   "Assault_Death",
+   "Assault_HitReact",
+   "Assault_Idle",
+   "Assault_Walk"
+  ],
+  "glb_bytes": 770460
+ },
+ "Infiltrator": {
+  "LOD0": {
+   "tris": 9276,
+   "verts": 5112,
+   "parts": 22
+  },
+  "LOD1": {
+   "tris": 4154,
+   "verts": 2551,
+   "parts": 22
+  },
+  "LOD2": {
+   "tris": 1656,
+   "verts": 1299,
+   "parts": 22
+  },
+  "bones": 20,
+  "actions": [
+   "Infiltrator_Death",
+   "Infiltrator_HitReact",
+   "Infiltrator_Idle",
+   "Infiltrator_Walk"
+  ],
+  "glb_bytes": 775400
+ },
+ "Support": {
+  "LOD0": {
+   "tris": 10128,
+   "verts": 5588,
+   "parts": 21
+  },
+  "LOD1": {
+   "tris": 4535,
+   "verts": 2786,
+   "parts": 21
+  },
+  "LOD2": {
+   "tris": 1804,
+   "verts": 1418,
+   "parts": 21
+  },
+  "bones": 20,
+  "actions": [
+   "Support_Death",
+   "Support_HitReact",
+   "Support_Idle",
+   "Support_Walk"
+  ],
+  "glb_bytes": 826920
+ },
+ "Shield": {
+  "LOD0": {
+   "tris": 9628,
+   "verts": 5304,
+   "parts": 21
+  },
+  "LOD1": {
+   "tris": 4310,
+   "verts": 2645,
+   "parts": 21
+  },
+  "LOD2": {
+   "tris": 1716,
+   "verts": 1346,
+   "parts": 21
+  },
+  "bones": 21,
+  "actions": [
+   "Shield_Death",
+   "Shield_HitReact",
+   "Shield_Idle",
+   "Shield_Walk"
+  ],
+  "glb_bytes": 776832
+ },
+ "Exo": {
+  "LOD0": {
+   "tris": 10276,
+   "verts": 5662,
+   "parts": 21
+  },
+  "LOD1": {
+   "tris": 4602,
+   "verts": 2825,
+   "parts": 21
+  },
+  "LOD2": {
+   "tris": 1832,
+   "verts": 1438,
+   "parts": 21
+  },
+  "bones": 20,
+  "actions": [
+   "Exo_Death",
+   "Exo_HitReact",
+   "Exo_Idle",
+   "Exo_Walk"
+  ],
+  "glb_bytes": 832860
+ },
+ "Officer": {
+  "LOD0": {
+   "tris": 10476,
+   "verts": 5766,
+   "parts": 22
+  },
+  "LOD1": {
+   "tris": 4694,
+   "verts": 2875,
+   "parts": 22
+  },
+  "LOD2": {
+   "tris": 1864,
+   "verts": 1458,
+   "parts": 22
+  },
+  "bones": 20,
+  "actions": [
+   "Officer_Death",
+   "Officer_HitReact",
+   "Officer_Idle",
+   "Officer_Walk"
+  ],
+  "glb_bytes": 859800
+ },
+ "Prime": {
+  "LOD0": {
+   "tris": 10706,
+   "verts": 5915,
+   "parts": 22
+  },
+  "LOD1": {
+   "tris": 4794,
+   "verts": 2953,
+   "parts": 22
+  },
+  "LOD2": {
+   "tris": 1910,
+   "verts": 1509,
+   "parts": 22
+  },
+  "bones": 20,
+  "actions": [
+   "Prime_Death",
+   "Prime_HitReact",
+   "Prime_Idle",
+   "Prime_Walk"
+  ],
+  "glb_bytes": 872660
+ },
+ "Hound": {
+  "LOD0": {
+   "tris": 2444,
+   "verts": 1340,
+   "parts": 15
+  },
+  "LOD1": {
+   "tris": 1088,
+   "verts": 653,
+   "parts": 15
+  },
+  "LOD2": {
+   "tris": 426,
+   "verts": 322,
+   "parts": 15
+  },
+  "bones": 0,
+  "actions": [],
+  "glb_bytes": 134652
+ },
+ "Drone": {
+  "LOD0": {
+   "tris": 1004,
+   "verts": 618,
+   "parts": 3
+  },
+  "LOD1": {
+   "tris": 450,
+   "verts": 336,
+   "parts": 3
+  },
+  "LOD2": {
+   "tris": 180,
+   "verts": 165,
+   "parts": 3
+  },
+  "bones": 0,
+  "actions": [],
+  "glb_bytes": 56628
+ },
+ "Walker": {
+  "LOD0": {
+   "tris": 3088,
+   "verts": 1694,
+   "parts": 16
+  },
+  "LOD1": {
+   "tris": 1378,
+   "verts": 829,
+   "parts": 16
+  },
+  "LOD2": {
+   "tris": 540,
+   "verts": 402,
+   "parts": 16
+  },
+  "bones": 0,
+  "actions": [],
+  "glb_bytes": 172120
+ },
+ "_meta": {
+  "shared_materials": [
+   "ASC3_dark",
+   "ASC3_glow",
+   "ASC3_plate",
+   "ASC3_skin",
+   "ASC3_strap",
+   "ASC3_suit",
+   "ASC3_trim"
+  ],
+  "attachment_count": 82,
+  "collision_count": 20,
+  "note": "LOD counts measured on decimated hidden copies; GLB = LOD0 export_apply (edge-split baked), no animations exported."
+ }
+}
