@@ -130,3 +130,16 @@ def leg_and_pauldron_v12():
                 kill += c
         bmesh.ops.delete(bm, geom=kill, context="VERTS")
         bm.to_mesh(o.data); bm.free(); o.data.update()
+
+
+def pauldron_ceramic():
+    """v13: large suit/strap/dark faces on pauldron region (z>1.2) of *UpperArm -> plate (ceramic) so pauldrons read off-white with red inserts."""
+    import bpy
+    H = ("Synth", "Assault", "Infiltrator", "Support", "Shield", "Exo", "Officer", "Prime")
+    for o in bpy.data.objects:
+        if o.type != "MESH" or "|" not in o.name or o.name.split("|")[0] not in H or not o.name.endswith("UpperArm"):
+            continue
+        for p in o.data.polygons:
+            if p.center.z > 1.2 and p.material_index in (0, 3, 5) and p.area > 0.004:
+                p.material_index = 1
+        o.data.update()
