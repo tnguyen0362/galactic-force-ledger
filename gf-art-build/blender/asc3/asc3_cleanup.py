@@ -143,3 +143,61 @@ def pauldron_ceramic():
             if p.center.z > 1.2 and p.material_index in (0, 3, 5) and p.area > 0.004:
                 p.material_index = 1
         o.data.update()
+
+
+def chamfer_v14():
+    """v14 (after pauldron_ceramic): drop thigh inner strap + dark ankle wedges, flatten jagged shin-plate bottom
+    (verts y>.06,z<.30 -> z=.30), then 12 mm chamfer on hard ceramic/trim edges (>35 deg, >4 cm) for the sheet's chunky chamfered plates."""
+    import bpy, bmesh, math
+    H = ("Synth", "Assault", "Infiltrator", "Support", "Shield", "Exo", "Officer", "Prime")
+    for o in bpy.data.objects:
+        if o.type != "MESH" or "|" not in o.name or o.name.split("|")[0] not in H:
+            continue
+        nm = o.name.split("|")[1]
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        kill = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            if nm.endswith("LowerLeg") and f.material_index == 5 and c.z < 0.3 and c.y > 0.05:
+                kill.append(f)
+            if nm.endswith("UpperLeg") and f.material_index == 3 and abs(c.x) < 0.06 and c.z > 0.6:
+                kill.append(f)
+        bmesh.ops.delete(bm, geom=kill, context="FACES_ONLY")
+        if nm.endswith("LowerLeg"):
+            for v in bm.verts:
+                if v.co.y > 0.06 and v.co.z < 0.30 and v.co.z > 0.12:
+                    v.co.z = 0.30
+        if any(nm.endswith(k) for k in ("UpperTorso", "UpperArm", "LowerArm", "UpperLeg", "LowerLeg", "Head")):
+            edges = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(35)
+                     and all(f.material_index in (0, 1, 2) for f in e.link_faces) and e.calc_length() > 0.04]
+            if edges:
+                bmesh.ops.bevel(bm, geom=edges, offset=0.012, segments=1, affect='EDGES', profile=0.5, clamp_overlap=True)
+        bm.to_mesh(o.data); bm.free(); o.data.update()
+
+
+def foot_fins_v14():
+    """v14: remove remaining ankle fin islands on every humanoid foot (18-face thin plate islands, x-extent<0.06, z 0.08-0.23)."""
+    import bpy, bmesh
+    H = ("Synth", "Assault", "Infiltrator", "Support", "Shield", "Exo", "Officer", "Prime")
+    n = 0
+    for o in bpy.data.objects:
+        if o.type != "MESH" or "|" not in o.name or o.name.split("|")[0] not in H or not o.name.endswith("Foot"):
+            continue
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); seen = set(); kill = []
+        for v in bm.verts:
+            if v.index in seen:
+                continue
+            st = [v]; seen.add(v.index); c = []
+            while st:
+                x = st.pop(); c.append(x)
+                for e in x.link_edges:
+                    w = e.other_vert(x)
+                    if w.index not in seen:
+                        seen.add(w.index); st.append(w)
+            nf = len({f.index for q in c for f in q.link_faces})
+            xs = [q.co.x for q in c]; zs = [q.co.z for q in c]
+            if nf <= 20 and max(xs) - min(xs) < 0.06 and min(zs) > 0.07 and max(zs) < 0.30:
+                kill += c; n += 1
+        bmesh.ops.delete(bm, geom=kill, context="VERTS")
+        bm.to_mesh(o.data); bm.free(); o.data.update()
+    return n
