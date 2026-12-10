@@ -124,7 +124,7 @@ computeVisible()
 -- ---------------------------------------------------------------------------
 local rankPlate = plate(root, "RankPlate", UDim2.fromOffset(210, 64), UDim2.fromOffset(28, 70))
 caption(rankPlate, "RANK", UDim2.fromOffset(60, 14), UDim2.fromOffset(14, 8), TEXT_DIM, 10)
-local rankNumber = caption(rankPlate, "--", UDim2.fromOffset(70, 34), UDim2.fromOffset(14, 20), TEXT, 28)
+local rankNumber = caption(rankPlate, "--", UDim2.fromOffset(70, 26), UDim2.fromOffset(14, 16), TEXT, 24)
 rankNumber.Font = FONT_B
 
 -- chevron mark — three stacked amber ticks, the rank-insignia read
@@ -197,8 +197,8 @@ local function currencyPlate(name: string, xOffset: number, label: string, icon:
 	val.Font = FONT_B
 	return val
 end
-local creditsVal = currencyPlate("CreditsPlate", -150, "CREDITS", "$")
-local scrapVal = currencyPlate("ScrapPlate", -310, "SCRAP", "S")
+local creditsVal = currencyPlate("CreditsPlate", -16, "CREDITS", "$")
+local scrapVal = currencyPlate("ScrapPlate", -176, "SCRAP", "S")
 
 local function refreshCurrencies()
 	creditsVal.Text = tostring(math.floor(player:GetAttribute("GF_Credits") or 0))
@@ -291,7 +291,9 @@ end
 -- liberation tug bar. reads the same workspace attributes the galaxy map reads.
 -- percentages are clamped — the pre-fix theater math once printed 9111%.
 -- ---------------------------------------------------------------------------
-local opsPanel = plate(root, "TheaterPanel", UDim2.fromOffset(240, 322), UDim2.new(1, -16, 0.5, -161), Vector2.new(1, 0.5))
+local opsPanel = plate(root, "TheaterPanel", UDim2.new(0, 240, 1, -80), UDim2.new(1, -16, 0, 64), Vector2.new(1, 0))
+opsPanel.ClipsDescendants = true
+do local cap = Instance.new("UISizeConstraint") cap.MaxSize = Vector2.new(240, 322) cap.Parent = opsPanel end
 caption(opsPanel, "VEYRA-7 THEATER", UDim2.fromOffset(200, 16), UDim2.fromOffset(16, 8), TEXT, 12).Font = FONT_B
 local theaterState = caption(opsPanel, "", UDim2.fromOffset(200, 12), UDim2.fromOffset(16, 24), TEXT_DIM, 9)
 
