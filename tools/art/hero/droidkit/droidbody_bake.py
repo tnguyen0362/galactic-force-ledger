@@ -25,6 +25,18 @@ def _ramp(nt, src, stops):
     nt.links.new(src, r.inputs[0])
     return r.outputs[0]
 
+DEVICE = 'GPU'   # set to 'CPU' to force CPU
+def _pick_device():
+    if DEVICE != 'GPU': return 'CPU'
+    try:
+        prefs = bpy.context.preferences.addons['cycles'].preferences
+        prefs.compute_device_type = 'HIP'
+        prefs.refresh_devices() if hasattr(prefs, 'refresh_devices') else prefs.get_devices()
+        for d in prefs.devices: d.use = (d.type == 'HIP')
+        return 'GPU'
+    except Exception as e:
+        print("GPU unavailable, CPU fallback:", e); return 'CPU'
+
 def _weathered_mat(key, img, base, rough0, metal0, seed):
     name = "BK_" + key
     if name in bpy.data.materials: bpy.data.materials.remove(bpy.data.materials[name])
@@ -134,7 +146,7 @@ def bake_arch(arch, res=2048, samples=8):
     bpy.ops.uv.pack_islands(margin=0.002)
     bpy.ops.object.mode_set(mode='OBJECT')
     # ---- bake passes
-    scn.render.engine = 'CYCLES'; scn.cycles.samples = samples; scn.cycles.device = 'CPU'
+    scn.render.engine = 'CYCLES'; scn.cycles.samples = samples; scn.cycles.device = _pick_device()
     try: scn.cycles.use_denoising = False
     except Exception: pass
     def do_bake(imgkey, btype, **kw):

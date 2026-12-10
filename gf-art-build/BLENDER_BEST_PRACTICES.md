@@ -131,3 +131,11 @@ Everything in 10.1 was verified in the live Blender session. Everything in 10.2 
 ### 10.3 Roblox texture limits that affect bakes
 - UNVERIFIED: Roblox may downscale uploaded textures above 1024 px; our 2048 Rifleman atlas looked soft in Studio. Test with a 1024 vs 2048 comparison before assuming.
 - Plain-colour GLB materials import as grey plastic; recolour in Studio or use SurfaceAppearance maps (see section 3 and 8).
+
+
+### 10.4 Measured GPU vs CPU (2026-12-09, RX 7700 HIP vs Ryzen 7 8700F)
+Cycles, ico-sphere (subdiv 6) + plane + area light, 960x540, 128 samples, separate throwaway scene:
+GPU 2.2 s (first and second run identical, kernels already cached), CPU 8.1 s -> **3.7x faster on GPU**.
+Earlier 10+ minute hang was NOT reproduced on a plain render; it happened inside the droid bake script run through MCP
+(cause unconfirmed - likely bake-specific, or kernel build on first use). Run benches/bakes from a bpy.app.timer so the
+MCP call returns, log to a file, and never run them in a scene holding unsaved work.

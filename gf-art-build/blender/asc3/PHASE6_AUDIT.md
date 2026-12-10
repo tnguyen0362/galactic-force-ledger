@@ -37,3 +37,13 @@ on z=0 on every frame of every Walk action (verified over all frames, not just k
 - Known residuals carried over: Prime rifle same scale as trooper rifle, Walker feet small/black, Hound head/neck simple,
   LOD3 decimation spikes, per-unit 2048 atlases (99 MiB textured GLBs; shared atlas is an owner decision, no savings claimed).
 - No before/after render pairs were produced; the verified improvement is numeric (foot clearance).
+
+## Update (same day, follow-up pass)
+- Walk/Idle loops: dense-baked every frame and the duplicate end frame removed (Walk 0-23, Idle 0-71, Walker 0-71/0-95);
+  re-verified foot z = 0.000 on every frame of all 20 Walk/Idle actions (Walker_Idle included).
+- Meshes (205) now parented to their rigs; 80/82 attachment empties bone-bound (ATT_Drone_Optic, ATT_Hound_Optic left free).
+- Animations exported: `out_asc3/anim/ASC3_<Unit>_anim.glb` x11 (all actions, skins 20/21/14/15/2 joints verified from GLB JSON).
+  Exported without applying modifiers (edge-split not baked), so shading differs slightly from static GLBs.
+- Foot skating: NOT solved. Foot-bone stance speed (~0.3 m/s humanoid) disagrees with lowest-vertex speed (~1.3 m/s), so
+  the cycle's travel speed is ambiguous; tune runtime WalkSpeed in-engine.
+- Still open: palette/red coverage/geometry rebuild (needs generator edits + per-unit live rebake).
