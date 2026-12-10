@@ -129,5 +129,5 @@ Everything in 10.1 was verified in the live Blender session. Everything in 10.2 
 - Caveat: no source I found documents HIP-specific baking speedups. The only dated baking item was a Blender 4.4 speedup for Selected-to-Active. Measure our own bake times before and after switching (CPU baseline: 14 s at 1024/4 samples, ~60 s at 2048/6 samples for the Rifleman body).
 
 ### 10.3 Roblox texture limits that affect bakes
-- Roblox uploads are effectively capped near 1024 px per side for in-engine use; a 2048 atlas is downscaled. Plan 1024 atlases per body region.
+- UNVERIFIED: Roblox may downscale uploaded textures above 1024 px; our 2048 Rifleman atlas looked soft in Studio. Test with a 1024 vs 2048 comparison before assuming.
 - Plain-colour GLB materials import as grey plastic; recolour in Studio or use SurfaceAppearance maps (see section 3 and 8).
