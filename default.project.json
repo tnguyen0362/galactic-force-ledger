@@ -1,0 +1,15 @@
+{
+  "name": "galactic-force",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": { "$path": "src/server" },
+    "ReplicatedStorage": { "$path": "src/shared" },
+    "ServerStorage": { "$path": "src/server_storage" },
+    "StarterGui": { "$path": "src/startergui" },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "$path": "src/client/StarterPlayerScripts" },
+      "StarterCharacterScripts": { "$path": "src/client/StarterCharacterScripts" },
+      "StarterCharacter": { "$path": "src/client/StarterCharacter" }
+    }
+  }
+}
