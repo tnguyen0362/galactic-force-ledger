@@ -60,8 +60,8 @@ bar.Parent = playerGui
 
 local strip = Instance.new("Frame")
 strip.Name = "Strip"
-strip.AnchorPoint = Vector2.new(0.5, 1)
-strip.Position = UDim2.new(0.5, 0, 1, -12)
+strip.AnchorPoint = Vector2.new(1, 1)
+strip.Position = UDim2.new(1, -16, 1, -12)
 strip.Size = UDim2.new(0, 0, 0, 30)
 strip.AutomaticSize = Enum.AutomaticSize.X
 strip.BackgroundColor3 = Tokens.Color.panelInset
