@@ -48,7 +48,7 @@ def sub_bake(src, arch):
                .replace('OUT = r"C:\\Users\\tnguy\\gf-art-build\\blender\\out_hero\\tex"', 'OUT = r"%s"' % TEXDIR.replace("\\", "\\\\"))
                .replace("GF_Hero_Asc_", "GF_Asc3_%s_" % arch)
                .replace('bump.inputs["Strength"].default_value = 0.9', 'bump.inputs["Strength"].default_value = 0.35')
-               .replace('not o.name.startswith("Glow_")', '"|Glow_" not in o.name')
+               .replace('not o.name.startswith("Glow_")', '"Glow_" not in o.name')
                .replace("bc_lin = alb * (0.42 + 0.58 * ao)", "bc_lin = alb * 1.18 * (0.78 + 0.22 * ao)")
                .replace('sc.cycles.device = "CPU"', 'sc.cycles.device = _gpu_device()'))
 
@@ -94,7 +94,7 @@ def make_copy_collection(arch):
 def uv_stage(arch):
     coll = bpy.data.collections["ASC3B_" + arch]
     objs = [o for o in coll.objects if o.type == 'MESH']
-    tex_objs = [o for o in objs if "|Glow_" not in o.name]
+    tex_objs = [o for o in objs if "Glow_" not in o.name]
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
     bpy.ops.object.select_all(action="DESELECT")
@@ -361,7 +361,7 @@ def apply_runtime_materials(arch):
     nt.links.new(nrm.outputs["Normal"], bsdf.inputs["Normal"])
     coll = bpy.data.collections["ASC3B_" + arch]
     for o in coll.objects:
-        if o.type != 'MESH' or "|Glow_" in o.name:
+        if o.type != 'MESH' or "Glow_" in o.name:
             continue
         o.data.materials.clear()
         o.data.materials.append(m)
