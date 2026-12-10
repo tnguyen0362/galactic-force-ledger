@@ -85,3 +85,48 @@ def flatten_pauldron_apex():
                 n += 1
         o.data.update()
     return n
+
+
+def leg_and_pauldron_v12():
+    """v12: thigh dark slivers->plate; pauldron islands x1.3 (+outward); delete small leg detail islands
+    (ladder bars <=10 faces, thigh front slit <=14 faces, ankle strap <=24 faces low on shin) -> clean ceramic legs like the sheet."""
+    import bpy, bmesh
+    from mathutils import Vector
+    H = ("Synth", "Assault", "Infiltrator", "Support", "Shield", "Exo", "Officer", "Prime")
+
+    def islands(bm):
+        seen = set()
+        for v in bm.verts:
+            if v.index in seen:
+                continue
+            st = [v]; seen.add(v.index); c = []
+            while st:
+                x = st.pop(); c.append(x)
+                for e in x.link_edges:
+                    w = e.other_vert(x)
+                    if w.index not in seen:
+                        seen.add(w.index); st.append(w)
+            yield c
+    for o in bpy.data.objects:
+        if o.type != "MESH" or "|" not in o.name or o.name.split("|")[0] not in H:
+            continue
+        nm = o.name.split("|")[1]
+        if nm.endswith("UpperLeg"):
+            for p in o.data.polygons:
+                if p.material_index == 5 and p.area < 0.004:
+                    p.material_index = 1
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); kill = []
+        for c in islands(bm):
+            nf = len({f.index for q in c for f in q.link_faces})
+            cen = sum((q.co for q in c), Vector()) / len(c)
+            if nm.endswith("UpperArm") and cen.z > 1.25 and len(c) > 20:
+                for q in c:
+                    q.co = cen + (q.co - cen) * 1.3 + Vector((0.04 * (1 if cen.x > 0 else -1), 0, 0.03))
+            if nm.endswith("Leg") and nf <= 10:
+                kill += c
+            elif nm.endswith("UpperLeg") and nf <= 14 and cen.y > 0.1:
+                kill += c
+            elif nm.endswith("LowerLeg") and nf <= 24 and cen.z < 0.35 and cen.y > 0.1:
+                kill += c
+        bmesh.ops.delete(bm, geom=kill, context="VERTS")
+        bm.to_mesh(o.data); bm.free(); o.data.update()
