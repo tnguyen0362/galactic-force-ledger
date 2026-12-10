@@ -204,6 +204,8 @@ def arch_of_bake(o):
             return c.name[6:]
     return None
 
+NORMAL_SOFT = 0.4  # normal xy scale toward flat after bake
+JOIN = True      # bake one joined throwaway mesh per pass (see _bake_unit)
 AO_SAMPLES = 64   # only AO is ray-sampled; the other passes are deterministic so extra samples are wasted on them
 TIMES = []
 OPTS = {}   # optional experiments: persistent (bool), adaptive (bool)
@@ -223,8 +225,28 @@ def _bake_unit(arch, samples=12):
         _cy = bpy.context.scene.cycles
         if "persistent" in OPTS: bpy.context.scene.render.use_persistent_data = OPTS["persistent"]
         if "adaptive" in OPTS: _cy.use_adaptive_sampling = OPTS["adaptive"]
-        for p in ("albedo", "ao", "rough", "height", "mask", "metal"):
-            _t1 = _t.time(); st["run_pass"](p, AO_SAMPLES if p == "ao" else samples); TIMES.append((p, round(_t.time() - _t1, 1)))
+        _full = list(st["tex_objs"]); _J = None
+        if JOIN:
+            # Blender's bake loops per object (scene sync + readback each, ~1.4 s/object/pass); one joined mesh = one cycle per pass.
+            # Measured Synth albedo pass: 18 meshes 25.2 s -> joined 4.3 s. Joined copy is throwaway; the real meshes are untouched.
+            _dg = bpy.context.evaluated_depsgraph_get(); _parts = []
+            for o in _full:
+                d = bpy.data.objects.new("J_" + o.name, bpy.data.meshes.new_from_object(o.evaluated_get(_dg)))
+                d.matrix_world = o.matrix_world; bpy.context.scene.collection.objects.link(d); _parts.append(d)
+            bpy.ops.object.select_all(action="DESELECT")
+            for d in _parts: d.select_set(True)
+            bpy.context.view_layer.objects.active = _parts[0]; bpy.ops.object.join()
+            _J = bpy.context.view_layer.objects.active
+            for o in _full: o.hide_render = True
+            st["tex_objs"][:] = [_J]
+        try:
+            for p in ("albedo", "ao", "rough", "height", "mask", "metal"):
+                _t1 = _t.time(); st["run_pass"](p, AO_SAMPLES if p == "ao" else samples); TIMES.append((p, round(_t.time() - _t1, 1)))
+        finally:
+            if _J is not None:
+                me = _J.data; bpy.data.objects.remove(_J, do_unlink=True); bpy.data.meshes.remove(me)
+                for o in _full: o.hide_render = False
+                st["tex_objs"][:] = _full
         _t1 = _t.time(); st["composite"](0.35); TIMES.append(("composite+save", round(_t.time() - _t1, 1)))
         for _pn in ("albedo", "ao", "rough"):
             _im = st["IM"].get(_pn)
@@ -233,6 +255,7 @@ def _bake_unit(arch, samples=12):
                 _im.file_format = "PNG"; _im.save()
     keep = [l for l in log.getvalue().splitlines() if l.startswith(("albedo", "ao", "rough", "height", "mask", "metal", "materials rebuilt", "saved textures"))]
     print("\n".join(keep))
+    post_process(arch)
     # runtime textured material on bake copies + proof GLB
     apply_runtime_materials(arch)
     path = os.path.join(TEXDIR, "ASC3_%s_textured.glb" % arch)
@@ -246,11 +269,83 @@ def _bake_unit(arch, samples=12):
     print("TEXTURED GLB", path, os.path.getsize(path), "uvcov", round(cov, 3))
     return path
 
+
+def _seg_d(px, py, ax, ay, bx, by):
+    import numpy as np
+    dx, dy = bx - ax, by - ay
+    t = np.clip(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+    return np.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+def glyph_mask(s, t):
+    """Ascendancy 'A' mark in glyph space s,t in [-1,1] (apex up): two legs + crossbar + apex dot. True where painted."""
+    w = 0.16
+    d = np_min(_seg_d(s, t, 0, 0.95, -0.80, -0.95), _seg_d(s, t, 0, 0.95, 0.80, -0.95), _seg_d(s, t, -0.42, -0.35, 0.42, -0.35))
+    return d < w
+
+def np_min(*a):
+    import numpy as np
+    r = a[0]
+    for x in a[1:]: r = np.minimum(r, x)
+    return r
+
+def post_process(arch, mark=True):
+    """Texture fixes after composite: (1) clamp metal<=0.55 & rough>=0.40 (blotchy chrome look from procedural metal noise);
+    (2) paint the Ascendancy 'A' insignia on the chest front plate by rasterising UV triangles and testing the glyph in 3D (x,z)."""
+    import numpy as np
+    rmp = os.path.join(TEXDIR, "GF_Asc3_%s_RM.png" % arch)
+    bcp = os.path.join(TEXDIR, "GF_Asc3_%s_BC.png" % arch)
+    def load(pth):
+        im = bpy.data.images.load(pth, check_existing=False); im.colorspace_settings.name = "Non-Color"
+        W, H = im.size; return im, np.array(im.pixels[:], dtype=np.float32).reshape(H, W, 4)
+    def save(im, a):
+        im.pixels.foreach_set(a.reshape(-1)); im.file_format = "PNG"; im.filepath_raw = im.filepath; im.save(); bpy.data.images.remove(im)
+    im, a = load(rmp)
+    a[..., 2] = np.minimum(a[..., 2], 0.55); a[..., 1] = np.maximum(a[..., 1], 0.40)
+    save(im, a)
+    # soften the baked normal map: full-strength bake of the plate detail reads as dark grid seams/glints on flat plates (Roblox can't scale normal strength)
+    im, a = load(os.path.join(TEXDIR, "GF_Asc3_%s_N.png" % arch))
+    a[..., 0:2] = 0.5 + (a[..., 0:2] - 0.5) * NORMAL_SOFT
+    save(im, a)
+    if not mark: return
+    o = bpy.data.objects.get("%s|UpperTorso_BK" % arch)
+    if not o: return
+    me = o.data; uv = me.uv_layers[0].data
+    plate = [i for i, m in enumerate(me.materials) if m and m.name.endswith("_plate")]
+    # the chest centre has a vertical fin, so put the mark on one pectoral plate (the +x half), not on the centreline
+    front = [p for p in me.polygons if p.normal.y > 0.6 and p.material_index in plate and p.center.x > 0.04]
+    if not front: return
+    zs = [me.vertices[v].co.z for p in front for v in p.vertices]; xs = [me.vertices[v].co.x for p in front for v in p.vertices]
+    z0, z1, x0, x1 = min(zs), max(zs), min(xs), max(xs)
+    cx = (x0 + x1) / 2; cz = z0 + 0.62 * (z1 - z0); half = min(0.075, 0.18 * (x1 - x0))   # glyph half-height (m)
+    im, b = load(bcp); H, W = b.shape[:2]; red = np.array([0.55, 0.16, 0.15], dtype=np.float32)
+    painted = 0
+    for p in front:
+        loops = list(p.loop_indices); vs = [me.vertices[me.loops[l].vertex_index].co for l in loops]; uvs = [np.array(uv[l].uv) for l in loops]
+        for k in range(1, len(loops) - 1):
+            tri = (0, k, k + 1)
+            P = np.array([[vs[i].x, vs[i].z] for i in tri]); U = np.array([uvs[i] for i in tri]) * [W, H]
+            minx, maxx = int(max(0, U[:, 0].min() - 1)), int(min(W - 1, U[:, 0].max() + 1)); miny, maxy = int(max(0, U[:, 1].min() - 1)), int(min(H - 1, U[:, 1].max() + 1))
+            if maxx < minx or maxy < miny: continue
+            gx, gy = np.meshgrid(np.arange(minx, maxx + 1) + 0.5, np.arange(miny, maxy + 1) + 0.5)
+            d = (U[1] - U[0], U[2] - U[0]); den = d[0][0] * d[1][1] - d[1][0] * d[0][1]
+            if abs(den) < 1e-9: continue
+            l1 = ((gx - U[0][0]) * d[1][1] - (gy - U[0][1]) * d[1][0]) / den; l2 = ((gy - U[0][1]) * d[0][0] - (gx - U[0][0]) * d[0][1]) / den
+            ins = (l1 >= 0) & (l2 >= 0) & (l1 + l2 <= 1)
+            if not ins.any(): continue
+            X = P[0][0] + l1 * (P[1][0] - P[0][0]) + l2 * (P[2][0] - P[0][0]); Z = P[0][1] + l1 * (P[1][1] - P[0][1]) + l2 * (P[2][1] - P[0][1])
+            g = glyph_mask((X - cx) / half * 1.0, (Z - cz) / half) & ins
+            if g.any():
+                ys, xs_ = np.nonzero(g); b[miny + ys, minx + xs_, :3] = red   # Blender image rows run bottom-up, same as UV v
+                painted += int(g.sum())
+    save(im, b)
+    print("insignia texels", painted)
+
 def apply_runtime_materials(arch):
     """One shared runtime Principled material (all slots) using BC/RM/N atlas; glow slots keep emissive."""
     bc = bpy.data.images.load(os.path.join(TEXDIR, "GF_Asc3_%s_BC.png" % arch))
     rm = bpy.data.images.load(os.path.join(TEXDIR, "GF_Asc3_%s_RM.png" % arch))
     n = bpy.data.images.load(os.path.join(TEXDIR, "GF_Asc3_%s_N.png" % arch))
+    rm.colorspace_settings.name = "Non-Color"; n.colorspace_settings.name = "Non-Color"  # data maps: sRGB here skewed proof renders (fake seams/glints)
     m = bpy.data.materials.new("ASC3_RT_" + arch); m.use_nodes = True
     nt = m.node_tree; bsdf = next(x for x in nt.nodes if x.type == "BSDF_PRINCIPLED")
     def tex(img, x):

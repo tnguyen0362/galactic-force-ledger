@@ -1,4 +1,6 @@
-"""asc3_redpass (Phase 6, v07): raise Ascendancy red-paint coverage on the 8 humanoids by reassigning plate faces to the
+"""asc3_redpass (v09 rules below; red share now Synth 3.1, Assault 3.7, Infil 7.2, Support 2.4, Shield 6.7, Exo 2.5, Officer 11.9, Prime 2.7)
+
+asc3_redpass (Phase 6, v07): raise Ascendancy red-paint coverage on the 8 humanoids by reassigning plate faces to the
 `ASC3_trim` slot, in place on the source meshes (generator-independent; re-run after any regeneration).
 Rules per mesh (by vertex-group bone name, z = normalised height of face centre within the mesh):
   *UpperArm 0.35<z<0.75 -> red pauldron band;  TabardF all plate -> red tabard;
@@ -21,10 +23,9 @@ def redpass():
             for p in o.data.polygons:
                 if p.material_index != ip: continue
                 zc = (p.center.z - z0) / max(z1 - z0, 1e-6)
-                if g.endswith("UpperArm") and 0.35 < zc < 0.75: p.material_index = it
-                elif g == "TabardF": p.material_index = it
+                # v09: owner wants "dirty white with red accents" -> no pauldron band, no chest lower field (kept: tabard, greaves)
+                if g == "TabardF": p.material_index = it
                 elif g.endswith("LowerLeg") and zc < 0.30: p.material_index = it
-                elif g == "UpperTorso" and abs(p.normal.x) < 0.25 and p.normal.y > 0.6 and 0.15 < zc < 0.45: p.material_index = it
             o.data.update()
 if __name__ == "__main__":
     redpass()
