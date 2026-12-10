@@ -42,3 +42,46 @@ def cleanup():
     return removed
 if __name__ == "__main__":
     print(cleanup())
+
+
+# ---- v10 red-accent restraint (reference sheet: red only on pauldrons, visor, insignia, glow) ----
+# slot indices follow the ASC3 material order: suit0 plate1 trim2 strap3 skin4 dark5
+RED_RECLASS = {"UpperLeg": 5, "LowerLeg": 5, "LowerTorso": 5, "UpperTorso": 5, "TabardF": 1}
+
+
+def redtone():
+    import bpy
+    moved = {}
+    for o in bpy.data.objects:
+        if o.type != "MESH" or "|" not in o.name:
+            continue
+        key = o.name.split("|", 1)[1]
+        key = key.replace("Left", "").replace("Right", "")
+        if key not in RED_RECLASS:
+            continue
+        ti = [i for i, s in enumerate(o.material_slots) if s.material and "trim" in s.material.name]
+        if not ti:
+            continue
+        n = 0
+        for p in o.data.polygons:
+            if p.material_index in ti:
+                p.material_index = RED_RECLASS[key]
+                n += 1
+        o.data.update()
+        moved[o.name] = n
+    return moved
+
+
+def flatten_pauldron_apex():
+    """Pauldron lames converge on a thin apex (x~0.47, |y|<.06, z>1.55) that reads as a shoulder fin; push it down."""
+    import bpy
+    n = 0
+    for o in bpy.data.objects:
+        if o.type != "MESH" or not o.name.endswith("UpperArm") or "|" not in o.name:
+            continue
+        for v in o.data.vertices:
+            if abs(v.co.x) > 0.44 and abs(v.co.x) < 0.52 and abs(v.co.y) < 0.065 and v.co.z > 1.55:
+                v.co.z = 1.53
+                n += 1
+        o.data.update()
+    return n
