@@ -665,8 +665,17 @@ deploy.Activated:Connect(function()
 	end)
 end)
 
-label(table_, "WASD MOVE  //  LMB FIRE  //  RMB AIM  //  CTRL DODGE  //  R RELOAD  //  Q/F ABILITIES",
-	UDim2.new(1, -40, 0, 18), UDim2.new(0, 24, 1, -26), MUTED, 10)
+do
+	-- control legend follows the active device instead of always printing keyboard bindings
+	local okP, PlatformMod = pcall(function()
+		return require(game:GetService("ReplicatedStorage"):WaitForChild("GF"):WaitForChild("Shared"):WaitForChild("UI"):WaitForChild("Platform"))
+	end)
+	local kind = okP and PlatformMod.kind() or "Desktop"
+	local legend = if kind == "Gamepad" then "LS MOVE  //  RT FIRE  //  LT AIM  //  B DODGE  //  X RELOAD  //  Y/LB ABILITIES"
+		elseif kind == "Touch" then "DRAG MOVE  //  FIRE / AIM / DODGE / RELOAD ON THE RIGHT THUMB CLUSTER"
+		else "WASD MOVE  //  LMB FIRE  //  RMB AIM  //  CTRL DODGE  //  R RELOAD  //  Q/F ABILITIES"
+	label(table_, legend, UDim2.new(1, -40, 0, 18), UDim2.new(0, 24, 1, -26), MUTED, 10)
+end
 
 -- Final ordering pass, after every widget exists: display order is declared once, here, instead of being
 -- smeared through the construction code where each new row collided with the previous one.
@@ -771,7 +780,7 @@ local function showDebrief(payload: any)
 		table.insert(lines, "")
 		table.insert(lines, "Extraction failed — unsecured salvage was lost.")
 	end
-	debriefTitle.Text = if payload.lateJoin then "EXTRACTED — REINFORCEMENT" elseif payload.objectiveComplete then "OPERATION COMPLETE" elseif payload.success then "EXTRACTED — OBJECTIVE OPEN" elseif payload.endReason == "squad_eliminated" then "SQUAD ELIMINATED" else "OPERATION FAILED"
+	debriefTitle.Text = if payload.lateJoin then "EXTRACTED — REINFORCEMENT" elseif payload.objectiveComplete and not payload.success then "OBJECTIVE COMPLETE — NOT EXTRACTED" elseif payload.objectiveComplete then "OPERATION COMPLETE" elseif payload.success then "EXTRACTED — OBJECTIVE OPEN" elseif payload.endReason == "squad_eliminated" then "SQUAD ELIMINATED" else "OPERATION FAILED"
 	debriefTitle.TextColor3 = if payload.objectiveComplete then CYAN else AMBER
 	debriefBody.Text = table.concat(lines, "\n")
 	table_.Visible = false
