@@ -1,54 +1,79 @@
-# Ascendancy reference sheet - crop-by-crop study (2026-12-10)
-Source: Desktop/Ascendancy Automaton Enemy Forces.png (1536x1024). Crops (4-7x upscale) in gf-art-build/study/ (ortho_front/side/back/upper, hero, roster_b, elite).
-Priority: ORTHO trooper (production spec) > roster > hero close-up (perspective-exaggerated).
+# Ascendancy reference sheet - art-dev case study (v2, 2026-12-10)
+Source: `Desktop/Ascendancy Automaton Enemy Forces.png` (1536x1024). Working crops (3-12x upscale) in `gf-art-build/study/`:
+ortho_front/side/back/upper, back_upper/lower, front_head/lower, hero, roster_b, assault_infil, exo, hound, drone_walker, elite, dl_panels.
+Authority order: ORTHO trooper panel (production spec) > roster silhouettes > design-language close-ups > hero close-up (perspective-exaggerated).
 
-## Whole body (ortho front)
-- Proportions ~7.5 heads, slim-athletic, NOT bulky. Silhouette is lean: shoulders only slightly wider than chest plate; thighs/shins are the widest parts of the legs; waist narrow.
-- Mostly OFF-WHITE ceramic plates over a DARK matte undersuit. Dark shows at: neck, under-chest/abdomen (ribbed, textured), inner elbow, hands, inner thigh/groin, knees, ankles.
-- Red is nearly absent on the ortho trooper: only the small "A" insignia on the chest plate, tiny red spots/lights on chest (2 small round red dots left/right of A, small red lights on pecs), orange-red visor slit. NO red slabs.
+## 1. Measured proportions (ortho front, pixel-measured; figure = 243 px tall incl. antenna tips, y 737-980)
+| feature | sheet | ours (Synth, 1.9 m) | verdict |
+|---|---|---|---|
+| total height in heads | ~8.0 (head ~30 px tall) | 5.3 (head 0.34 w x 0.36 h = 19% of height) | OUR HEAD IS ~55% TOO BIG |
+| head width / height | 0.09-0.10 | 0.18 | head ~1.8x too wide |
+| shoulder span (incl. guards) | 0.35 H | torso alone 0.40 H (0.76/1.9), arms add much more | too wide |
+| thigh plate width | ~0.10 H | 0.137 H (0.26 m) | ~35% too fat |
+| lower leg width | ~0.09 H, tapers | block | too boxy |
+| crotch height | ~0.49 H | ~0.5 H | OK |
+| chest-to-belt length | 0.24 H | 0.27 H | OK |
+Conclusion: the sheet figure is a SLIM, TALL soldier (8 heads, small head, narrow limbs). Ours is a stocky 5.3-head toy. Re-proportioning (head down ~45%, limbs slimmer, shoulders narrower) is the single highest-impact change.
 
-## Head
-- Rounded dome helmet (smooth, slightly flattened top with 1-2 panel seams), off-white. Fully closed.
-- Face: dark smoked visor, single horizontal orange-red glowing slit across eye line (thin, ~1/4 head width on each side of centre). Dark lower face / chin guard in white with a notch (hero shot).
-- Side: round ear/comm pod (dark, circular disc) each side; thin whip ANTENNA on each side, rising above helmet (ortho shows two thin vertical antennas). Dark neck ring with ribbed cable collar.
+## 2. Part-by-part (front/side/back ortho + roster)
+### Head (front_head, dl_panels top-left)
+- Closed rounded dome, off-white, 2-3 panel seams across the crown + small rivet dots; slightly squared brow ridge that overhangs the visor.
+- Visor: dark smoked glass, single THIN horizontal orange-red slit (~25% of head width each side of centre is dark, slit spans the full visor width, height ~1/10 head). Glow is orange-red (hero: pure red).
+- Below visor: dark lower face with an angular white cheek/chin guard (notched in hero) and a small chin vent.
+- Side: round ear/comm pod each side (hero: large ring-shaped dark headset disc), plus a thin whip antenna per side rising ~0.6 head above the dome (ortho shows two; hero shows one big bar antenna on the right).
+- Neck: black ribbed collar, visible as a dark gap between helmet and chest plate.
+### Torso front (front_head, ortho_upper, back_upper)
+- Chest plate: ONE broad trapezoid plate, top edge ~ shoulder width, tapering to ~60% width at the bottom (V). Flat front with chamfered corners. Small red "A" arrow insignia in the upper-middle. Two dark round lights/ports at the plate's upper corners (near clavicles). Side "pec" plates fold back and are grey-white with damage.
+- Trapezius guards: small white angular plates on each side of the neck, on top of the shoulder line.
+- Under plate: dark ribbed/segmented abdomen (many small rectangular dark-grey panels), with a small orange-red panel near the sternum on some views.
+- Belt: dark webbing belt, centre buckle/box plate (grey), two side pouches/holster plates (brown-grey), vertical.
+- Pelvis: white rounded-trapezoid codpiece/tabard hanging in front; black crotch gusset and inner-thigh dark undersuit either side.
+### Torso back (back_upper)
+- Big white back plate/pack, rectangular with chamfered top; inset darker panel containing a red "A" insignia and a column of red chevron/rib lights below it (glowing). Dark ribbed lower back, belt with centre box, round dark hip-pad plates on the rear hips.
+### Shoulders (all views)
+- Ortho shows a SMALL, SEPARATE angular shoulder guard on each shoulder: a flat white plate (wedge/parallelogram) roughly head-height tall and ~1.3 head widths wide, standing slightly proud of the arm; dark undersuit visible between it and the chest plate. It does NOT wrap or flare over the arm. [Owner position: the reference has no real pauldrons. The only candidate on the ortho is this small guard. Hero/roster Assault/Shield/Exo/Prime show larger angular shoulder armour with red inserts; those are heavier variants, NOT the base trooper. Owner to confirm: remove base-trooper pauldrons entirely, or keep only this small guard.]
+### Arms (ortho_front, back_upper)
+- Upper arm: mostly dark sleeve, with a short white plate on the outer upper arm; round dark elbow pad with plate.
+- Forearm: one long white plate on the outer face, tapering toward the wrist, with a dark vertical slot (vent) cut in it; inner side dark. Cuff band at wrist.
+- Hand: dark glove, slightly open claw-like fingers.
+- A-pose: arms hang down, ~15-20 deg from body, elbows slightly bent.
+### Legs (front_lower, side)
+- Thigh: tall white plate on the front, rectangular with one angled (chamfered) bottom corner, slight taper; vertical scratch/wear marks; dark undersuit visible at the sides and between legs; plate stops just above the knee.
+- Knee: dark rounded block (matte grey with bevel), with a black gaiter above and below it. Side view: a small separate knee cap protruding forward.
+- Shin: long white greave, widest just below the knee, tapering to the ankle; slightly angled lower front edge; a dark vertical vent slot on the outside in the side view.
+- Ankle: dark black ribbed cuff.
+- Boot: grey/dark upper with ridged ankle, WHITE chunky toe cap with chamfered front; low profile (not a tall black block).
+### Side silhouette (ortho_side)
+- Very slim in depth: chest ~0.18 H deep, big back pack/plate sticks out a little, forearm and thigh plates stand slightly proud, knee cap protrudes, head tilted slightly forward; legs nearly straight.
+### Surface (hero, dl_panels)
+- Warm off-white/stone ceramic (~RGB 185,170,160) with edge wear: dark chipped paint at edges, scratches, small black rivet/screw dots, grime streaks. Edges of plates are crisp, bevelled (1-2 mm look), panel gaps are black.
+- Dark parts: matte charcoal composite with fine grid/ribbing, plus a few brushed-metal grey pieces (knee, hip pads, belt box).
+- Red used sparingly: insignia, tiny round lights, thin strip lights (visor, backpack strip, rifle strip). Where red plates exist (hero shoulder, Assault/Shield pauldron, Officer cloak, Shield face) it is deep brick red (~130,40,40), chipped.
 
-## Chest / torso
-- Chest plate: one wide trapezoid plate, flat front, chamfered corners, narrower at the bottom (V-ish), "A" insignia in red centred in upper third. Two small dark rounded lights (shoulder-clavicle line) on plate top corners. Side-pec plates angle back, slightly dirty/damaged edges.
-- Below plate: dark ribbed/segmented abdomen (not a solid black block), with a small red/orange panel at the sternum.
-- Belt: dark utility belt with centre buckle plate and 2 side pouches/holsters (grey-brown). Pelvis: white codpiece/tabard plate, rounded-triangle, hanging in front of dark crotch.
+## 3. Unit variants (roster, assault_infil, exo, roster_b, elite)
+- **Synth Trooper**: base above, holds long energy rifle with red light strip, slung low across body.
+- **Assault Synth**: bulkier than Trooper; larger white shoulder plates with orange-red trim, chest has red indicator panel, thigh plates carry a red vertical stripe, small short red cape/cloth at back, helmet with two antennas and orange crest-like side pieces. Slightly wider stance, still ~7 heads.
+- **Infiltrator**: LEAN, longest-limbed; small shoulder plates on one side (asymmetric: left shoulder has a white+red plate), open dark mid-torso, long pink-red tattered CAPE hanging from the left shoulder to knee; helmet rounder with one antenna; feet white/dark.
+- **Support Unit**: Trooper body plus a tall dark ribbed cylindrical BACKPACK taller than the head with a glowing vertical red double strip and two short antennas on top; rifle.
+- **Shield Synth**: Trooper body (one white+red shoulder plate) plus a big upright rectangular TOWER SHIELD in the off hand: dark metal frame with bevelled corners, upper red face with white A emblem inside ring, red glow strip across the top edge, taller than the body's shoulder to knee.
+- **Exo Sentinel**: heavy bulky frame (~6.5 heads), huge forearms/gauntlets, wide chest, rectangular shoulder blocks with tall vents/rockets sticking up above shoulders, boxy head with red visor, chunky shins with large knee pads, red panels on thighs.
+- **Drone Hound**: 4-legged crab. Low armoured body with a forward turret-like head carrying a big red glowing square eye; four angular white-and-black segmented legs (hip pod, long plate, lower leg splaying outward), mid-body dark core with grey box. Legs at ~60 deg down/out.
+- **Surveillance Drone**: small flyer, central grey pod with single red glowing eye, two swept wings with red underglow, four little angled fins/stabilisers around the pod, thin red downward spike/laser below.
+- **War Walker**: 4-legged tall platform, boxy turret on top (grey slab hull with forward gun barrel + red light strips), dark central hip block, four long segmented legs (white upper plate, dark joints, dark lower leg).
+- **Officer**: deep-red hood and cloak with off-white high cowl/scarf, gold trim on cloak edges, A emblem on the shoulder, black armour beneath, dark metal faceplate with red T-shaped visor (horizontal bar + vertical stripe), belt with buckle.
+- **Prime Automaton**: boxy angular head with side cylindrical pods and TWO tall thin antennas; red visor of two eye dots plus one long vertical red line; chest big off-white plate with small star/A mark; broad shoulders with brown-red plates; vertical red strip light at the abdomen; thick dark arms.
 
-## Shoulders (important - the repeated mistake)
-- ORTHO: shoulder plate is a compact angular cap, roughly as wide as the upper arm + a bit; two-step chamfered wedge, off-white, sitting ON TOP of the shoulder joint (not flaring out sideways). Slight outward angle only. Small secondary plate on top of the shoulder near the neck (trapezius guard). Dark undersuit visible between cap and chest.
-- HERO close-up: bigger layered pauldron with red panels, but this is a foreshortened close-up of the same part. Do NOT use it as the size reference.
-- Red appears on pauldron only in hero/roster Assault/Shield (partial red panel); ortho: none.
+## 4. Palette
+Ceramic off-white/grey (185,170,160); industrial brushed metal dark grey; Ascendancy red (130,40,40) for markings only; composite undersuit near-black matte; emissive red/orange-red strips and visor.
 
-## Arms
-- Upper arm: dark sleeve visible under cap; short ceramic plate on outer upper arm only on some units. Elbow: dark rounded joint pad.
-- Forearm: ONE long off-white plate on the outer forearm with a dark slot cut-out/vent; underside dark. Hand: dark gloved fist, simple blocky fingers.
-- A-pose in ortho: arms slightly away from body, ~15-20 degrees, relaxed, elbows slightly bent, hands open at hip height.
-
-## Legs
-- Thigh: large off-white plate front (tall rectangle with chamfered corners, slightly tapered, wear marks); dark undersuit at the sides/inner thigh. NO ladder stripes.
-- Knee: dark rounded knee pad (grey-black, bulky) with small white cap on some units.
-- Shin: long white greave, wider at top, tapers to ankle, a dark vent slot on the side (visible in side view). Ankle: dark.
-- Boot: white/grey toe cap + dark sole, chunky. No fins/spikes anywhere.
-
-## Surface finish
-- Off-white is warm grey (≈ RGB 185,170,160), with wear: dark chips/scratches, dirt streaks at edges, small rivets. Dark parts are matte charcoal with fine panel lines (hex/rib texture on abdomen).
-- Red = deep brick red (≈ 130,40,40) when used, never bright.
-
-## Variants (roster / elite crops)
-- Support: dark ribbed cylindrical BACKPACK with a glowing red vertical light strip (two segments) on its side, 2 small antennas on top; otherwise standard trooper, holds rifle.
-- Shield Synth: big upright rectangular tower shield, dark metal frame with chamfered corners, red face panel with white A emblem, red glowing strip on top edge; red/white pauldron on shield-side shoulder.
-- Officer: deep red HOODED CLOAK with off-white cowl/collar and gold trim, A emblems on cloak, dark armour under it, dark faceplate with red T-shaped visor.
-- Prime: BOXY head with two tall thin antennas on side pods, two red eyes + a vertical red line (T/Y visor), bulky off-white/brown plates, big chest with a vertical red light strip, heavy shoulders (this is the one with large shoulders).
-- Exo Sentinel: bulky heavy armour, tall shoulder-mounted blocks/vents, wide stance.
-- Infiltrator: slim, short red cape/cloth at back-left, lean armour.
-- Drone Hound: 4-legged crab, red eye; Surveillance Drone: winged craft, red eye; War Walker: 4-legged turret platform.
-
-## Where ours differed (ASC3 v15)
-- Pauldrons: huge flaring slabs skinned to the arm; should be compact caps on top of the shoulder.
-- Legs: wrong thigh/shin plate shapes, stripe ladder, crumpled shin bottoms; boots too chunky/black.
-- Torso: dark undersuit is a solid black block; should be ribbed segmented with belt + pouches. Chest plate lacks the V-taper.
-- Head: needs ear pods + 2 thin antennas, cleaner dome; visor slit thinner.
-- Overall: ours is boxy-heavy (wide), sheet is lean.
+## 5. Where ASC3 v15 differs (ranked by impact)
+1. Proportions: 5.3 heads vs 8; huge head; fat limbs; wide torso.
+2. Oversized, torn, mismatched pauldrons skinned to the arm (sheet: small separate guard at most).
+3. Torso: solid black block + black bars (sheet: ribbed segmented abdomen, belt with buckle and pouches, white codpiece).
+4. Chest plate: flat shield (sheet: tapered trapezoid with corner lights and small A).
+5. Head: missing ear pods, antennas, cheek/chin guard, brow overhang; visor bar too thick.
+6. Legs: flat thigh slabs, no angled bottom corner, tiny knees, stubby shins, black block boots (sheet: knee blocks, tapered greaves with vent slot, white toe-cap boots).
+7. Forearms: no plate with vent slot; hands blocky.
+8. Back: nothing (sheet: back plate with glowing A and rib lights).
+9. Surface: speckle noise grain instead of clean ceramic with edge wear and rivets.
+10. Variant-specific items per section 3 (Support pack, Shield face, Officer cloak, Prime head/antennas, Exo blocks, Infiltrator cape).
