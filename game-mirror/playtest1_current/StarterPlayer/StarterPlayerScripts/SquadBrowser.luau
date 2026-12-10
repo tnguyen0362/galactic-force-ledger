@@ -1558,7 +1558,7 @@ shell:registerSection("FORM", "▲", function(page)
 			local name = WarOperations.DisplayName[opId] or opId
 			local row = Components.row(scroll, name, string.format("%s · %s", string.lower(def.family or "operation"), regionDisplayName(region)))
 			row.LayoutOrder = order
-			prepareActionRow(row, 132)
+			prepareActionRow(row, 72)
 			local pick = Components.button(row, "SELECT", "ghost")
 			pick.Size = UDim2.new(0, 100, 0, Tokens.Size.buttonHeight)
 			pick.Position = UDim2.new(1, -Tokens.Space.sm, 0.5, 0)

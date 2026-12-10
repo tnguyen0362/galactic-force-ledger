@@ -151,6 +151,30 @@ listLayout.Padding = UDim.new(0, 7)
 listLayout.SortOrder = Enum.SortOrder.LayoutOrder
 listLayout.Parent = list
 
+-- close control (mouse/touch users and the gamepad B-back hook both press this)
+local closeBtn = Instance.new("TextButton")
+closeBtn.Name = "Close"
+closeBtn.AnchorPoint = Vector2.new(1, 0)
+closeBtn.Position = UDim2.new(1, -14, 0, 14)
+closeBtn.Size = UDim2.fromOffset(72, 28)
+closeBtn.BackgroundColor3 = Color3.fromRGB(0x10, 0x16, 0x1C)
+closeBtn.BackgroundTransparency = 0.1
+closeBtn.BorderSizePixel = 0
+closeBtn.AutoButtonColor = false
+closeBtn.Font = Enum.Font.Code
+closeBtn.TextSize = 12
+closeBtn.TextColor3 = Tokens.Color.textPrimary
+closeBtn.Text = "CLOSE"
+closeBtn.ZIndex = 5
+closeBtn.Parent = panel
+local closeStroke = Instance.new("UIStroke")
+closeStroke.Color = BORDER
+closeStroke.Transparency = 0.3
+closeStroke.Parent = closeBtn
+closeBtn.MouseEnter:Connect(function() closeStroke.Color = Tokens.Color.accentSelect closeStroke.Transparency = 0.05 end)
+closeBtn.MouseLeave:Connect(function() closeStroke.Color = BORDER closeStroke.Transparency = 0.3 end)
+closeBtn.Activated:Connect(function() workspace:SetAttribute("GF_SettingsOpen", false) end)
+
 local footer = Instance.new("TextLabel")
 footer.Size = UDim2.new(1, -32, 0, 14)
 footer.Position = UDim2.new(0, 16, 1, -22)
