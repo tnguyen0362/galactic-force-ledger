@@ -74,8 +74,17 @@ def make_copy_collection(arch):
     for o in src.objects:
         if o.type != 'MESH':
             continue
-        dup = o.copy(); dup.data = o.data.copy()
+        dup = o.copy()
+        # capture the POSED mesh (A-pose) via armature modifier evaluation
+        _dg = bpy.context.evaluated_depsgraph_get()
+        _ev = o.evaluated_get(_dg)
+        _ms = bpy.data.meshes.new_from_object(_ev, preserve_all_data_layers=True, depsgraph=_dg)
+        _ms.name = o.data.name + "_BK"
+        dup.data = _ms
         dup.name = o.name + "_BK"
+        for m in list(dup.modifiers):
+            dup.modifiers.remove(m)
+        dup.parent = None; dup.matrix_world = o.matrix_world.copy()
         for m in list(dup.modifiers):
             if m.type == 'ARMATURE':
                 dup.modifiers.remove(m)
