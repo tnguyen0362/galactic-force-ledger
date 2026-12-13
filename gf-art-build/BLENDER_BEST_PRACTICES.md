@@ -1,151 +1,123 @@
 # Blender best practices for Galactic Force (Phase 15 art)
 
-Written by claude after the hero/jungle/kit passes; reworked 2026-12-01 after the v14 hero refit, the elite pass and the ASC2 trooper work.
-Read this before driving Blender. Previous version: `BLENDER_BEST_PRACTICES.pre_2026-12-01.md`.
-Scripts: `C:\Users\tnguy\gf-art-build\blender\` (untracked; repo copies under `galactic-force\tools\art\hero\blender\` and `galactic-force\gf-art-build\blender\`).
-Section map: 1 drivers/claims, 2 MCP behaviour, 3 units/orientation, 4 hero + elite pipeline, 5 ASC2 troopers, 6 environment/kit, 7 verification, 8 pitfalls, 9 state.
+Rev 2026-12-12 (full rewrite by claude after the IS_Synth, ASSAULT SYNTH and Ascendancy rifle jobs). Previous versions: `BLENDER_BEST_PRACTICES.pre_2026-12-12.md`, `.pre_2026-12-10.md`, `.pre_2026-12-01.md`.
+Read this before driving Blender. The generic gate standard (G0-G9, manifest, dependency table, completion report) is `LLM_TO_BLENDER_MCP_PIPELINE.md` in this folder.
+Scripts: `C:\Users\tnguy\gf-art-build\blender\` (untracked in the home repo except what is committed; repo copies under `galactic-force\...`).
 
-## 1. Who drives Blender, and how to claim it
-- The live Blender session is the owner's own window, shared over MCP. Two kinds of work exist; claim each on the bus
-  (`C:\Users\tnguy\devin-comms\claims.md`) under its own resource name, and post a released line when done:
-  - `blender (live session)`: anything through `mcp__blender__*`. Keep it view-only unless told otherwise: import a GLB into a NEW collection,
-    hide others at the layer-collection level (never delete the owner's objects), frame the view, log it on `messages.log`.
-  - `blender (headless ...)` (e.g. `headless asc2 rebuild`, `headless, new files only`): separate `blender.exe -b` processes that only write files.
-    They do not touch the live session or Studio, so they can run while someone else holds the live session.
-- Only ONE agent drives the live session at a time. Re-read `claims.md` and `messages.log` first; the newest line per resource wins.
-- Never `save` over the working .blend. Snapshot with `bpy.ops.wm.save_as_mainfile(filepath=..., copy=True)` into `hero_wip\`.
-- Do not clear the scene. Generators rebuild their own collections; other collections (e.g. `HERO8_SRC`) must stay visible because bakes read them.
-- NEVER `taskkill /IM blender.exe`: it kills the owner's live Blender along with your job. Wait for a stray headless job to finish, or kill it by PID.
-- Headless parallelism: at most 3 Blender chains at once (5 crashed the bash tool with Win32 error 1450).
+Sections: 1 owner rules, 2 who drives Blender (bus), 3 MCP behaviour, 4 how a unit is made (current workflow), 5 units/axes/export contract, 6 upload, 7 Studio import and fitting, 8 weapons, 9 verification, 10 pitfalls, 11 GPU baking, 12 live-Blender rigging/audit lessons, 13 legacy hero/elite/ASC2/environment pipelines, 14 state.
 
-## 2. MCP call behaviour (the things that cost hours)
-- `execute_blender_code` times out around 120-180 s but **the code keeps running in Blender**. A bake is 1-3 min, so bake calls get "moved to background".
-  Do NOT retry: poll the output file's mtime (`ls -la --time-style=+%H:%M out_hero/*.glb`). A retry runs the bake twice and corrupts the chain.
-- Each `exec` has its own namespace. Re-load images from `bpy.data.images` and re-import helpers in every call.
-- Look shader nodes up by **type** (`n.type == "BSDF_PRINCIPLED"`), never by name. Read enum identifiers instead of hardcoding them.
-- Material colour goes on the node input, not `material.diffuse_color`.
-- Use `mcp__blender__look` with a small `max_size`; images stay in context.
-- A long chain is fragile: if the Blender call dies the chain stops silently. Check mtimes every few minutes and resume with the next variant.
-- OWNER RULE (2026-12-01): do NOT run headless Blender (`blender.exe -b`). Work in the owner's live Blender through the MCP so the owner can see it. For long jobs, run them in the live session in chunks and poll output mtimes. Section 5 is historical only.
+## 1. Owner rules (non-negotiable)
+1. **Live Blender over MCP only.** Never `blender -b` / `--background`. The owner watches the live window. (Old headless pipelines in section 13 are historical.)
+2. **Never plain-save over a working .blend.** Snapshot with `bpy.ops.wm.save_as_mainfile(filepath=..., copy=True)` or save a new file. Never `taskkill /IM blender.exe` (kills the owner's session); kill your own stray process by PID only.
+3. **The owner generates, I clean up.** Models come from the owner's generator pipeline (Pixal3D/TRELLIS 2 via ComfyUI, TRELLIS/Hunyuan) from the owner's reference art. My job is cleanup/refit/polish, remove-only where possible, not regeneration "to improve quality".
+4. **One unit end to end.** Reference lock -> blockout/cleanup -> UV/bake -> rig -> animate -> LOD/export -> engine proof, with Studio import proof EARLY (G2) and again at release (G8). No roster-wide rebuilds or rebakes for one change. Lock proportions/palette at G0/G1; changing them reopens that unit only.
+5. **Blender and a ComfyUI job never run at the same time** (16 GB RAM box; ComfyUI leaves about 2 GB). Close/idle Blender before queuing a ComfyUI job and vice versa.
+6. **After a bake, no edits.** Edit -> rebuild lo -> rebake -> re-export. Palette changes go through per-unit `_ovr`; shared `PAL` edits are global edits.
+7. **Never touch PI_* / CODX_* objects** (other agents' work). Do not clear the scene.
+8. **The Synth antenna is always centred on the right ear cup.**
+9. **Evidence before claims.** Report measured numbers (tris, bones, mm penetration, slide, bounds) and what was NOT tested. Never claim "1:1", "AAA", "pixel-perfect". Owner quality bar: "2.5 AAA".
+10. **Never defer work because of context/memory limits** (global CLAUDE.md). Commit early, keep runbooks in repo docs, resume from git + docs + the bus after compaction.
+11. **CSP folder:** "CSP" = Clip Studio Paint. Never scan `Downloads\CSP Drawings + References\`; read only the exact files the owner names.
+12. Stop when the owner says stop; report state and commit.
 
-## 3. Units, orientation, export contract
-- Author in metres, Z up, character faces +Y, character RIGHT is +X (native names, no L/R mirror).
-- Export scale converts metres to studs. It differs per pipeline, so never copy a constant between them:
-  - hero/elite (`run_variant.py`): `S = 4.0 * variant_scale * HS`; `HS` is the global height scale in `gen_hero_v12.py` (0.807 since v14). v8 used 3.57.
-  - ASC2 troopers: `K = 3.21` studs/m inside `asc2_gen.py` / `asc2_pipe.py`; the GLBs are already in studs.
-  - Manifest/bone coords are `(x, z, -y)`.
-- Roblox import rotates the model 180 deg about Y; the hero installer fixes it with `CFrame.new(center) * Angles(0, pi, 0)`. Hero rigs face -Z and are NOT pivoted again in EnemyService.
-- Kit pieces: bottom-centre pivot, never reskinned in Studio (reskin strips the baked palette). Jungle tint is a Color multiplier only.
-- Renaming a bone auto-renames vertex groups: this caused an L/R swap once. Never rename bones after skinning.
-- Do not leave `.001` suffixes: the installer strips `%.%d+$` but duplicates still collide in the bake.
-- Never runtime-scale a hero rig in Roblox (joints and hold data drift). Scale in Blender, re-export, re-install.
-- R15 is 15 parts. Extra joints (ball joints, pauldrons) are visual only unless a runtime driver moves them.
+## 2. Who drives Blender, and the bus
+- One agent drives the live session at a time. Before touching Blender or Studio, re-read `C:\Users\tnguy\devin-comms\claims.md` and `messages.log` (newest line per resource wins), post a claim, and post a RELEASE line when done (name what changed and what is unsaved).
+- Claim resources separately: `blender (live session)`, `Studio <place> Edit DM`, `ComfyUI`.
+- Studio: never stop a Play session you did not start; post "saving at HHMMZ" before any `save_place`; nothing is live until the owner does File > Publish. Do not edit VegetationService/ArtService/TroopVisuals/WeaponPose without an alpha/beta ack. Do not rewire EnemyService/walkers unless asked (assets go on rig templates; "remove" means move to `ServerStorage.GF_Backup.OldEnemyRigs`).
+- Never write the user's name/email/project details into outside services (uploads, searches).
 
-## 4. Hero and elite pipeline (Rifleman/Scout/Marksman/Heavy/Officer, Spectre/Revenant)
-- Driver: set `VARIANT`, then `exec(open(run_variant.py).read())`, one variant per call.
-  Chain: `gen_hero_v12.py` -> `hero_uv.py` -> `hero_bake.py` (albedo/ao/rough/height/mask/metal, `composite(0.55)`) -> `hero_export.py`.
-  Writes `out_hero\Hero_Ascendancy_<V>_v12.glb` (the filename still says "v12" although the geometry is v14) and `galactic-force\tools\art\hero\<v>_data.luau`.
-  Elites add `elite_parts.py` (head/torso per role plus per-division palette `ELITE_SPEC`, merged into the bake spec by `run_variant.py`).
-- Current bodies are the v14 R15-fit pass: limb widths match R15 stud widths (`WT/WUA/WFA/WH/WL/RF`, the `FIT` dict, global `HS`).
-  Heights (studs): player 5.68, regular troops 6.1-7.0, elites about 7.2-8.1. Pre-fit backups: `gen_hero_v12.pre_r15fit.py`, `.pre_r15width.py`, `.pre_headscale.py`.
-- Normal strength 0.55 looks right; 1.4+ looks like stucco.
-- `gen_hero_v12.py` is re-read on EVERY run. Editing it mid-chain gives mixed versions across variants: finish the chain, then re-bake any variant that ran before the edit.
-- Do NOT run `make_v12.py` (it overwrites heads). Heads are scaled per head function through `k` passed to `_finish`.
-- Budget: about 4-6.5k tris per regular hero, elites about 6.7k; the head is the largest piece (1.2-1.5k). Detail comes from the atlas, not triangles.
-- Upload: `open_cloud_invoke` POST `/assets/v1/assets` (Model, creator userId in the request), file under an approved dir, then poll `/assets/v1/operations/{id}` until Approved.
-  Approved dirs so far: `out`, `out_kit`, `out_hero`, `out_jungle`. `out_asc2` has never been uploaded from; if the tool refuses it, copy the GLBs into `out_hero`.
-- Install: `tools/art/hero/make_install.sh <assetId> Hero_Asc_<Name> <name>_data.luau "<artSource>"`, run in the Edit DM with Play stopped and a Studio claim, then
-  measure bounds of `ServerStorage.GF.Art.Hero_Asc_*`. Asset ids live in `tools/art/hero/asset_manifest.csv`; the newest row per name wins, older ids are superseded.
-- Game contract (do not break): joint names RootJoint, Waist, Neck, ShoulderL/R, ElbowL/R, WristL/R, HipL/R, KneeL/R, AnkleL/R drive `EnemyAnimClient`;
-  the weak point is the Head only; rigs carry attribute `GF_HeroBaked`; `EnemyService.HERO_TEMPLATE` maps role -> template.
-- Bake pitfall: after any lineup/QA cleanup, `HERO8_SRC` must have collection `hide_viewport=False`, `hide_render=False` and layer exclude off, or `run_variant` fails
-  ("No valid selected objects", "not enabled for rendering", "does not contain LowerTorso").
+## 3. MCP call behaviour (the things that cost hours)
+- `execute_blender_code` times out around 120-180 s but the code keeps running. Never retry a long call: poll the output file mtime. Long jobs: start a `bpy.app.timers` job, log to a file, poll the log (the log is truncated at start: confirm it is fresh before trusting `ALL DONE`).
+- Each call has its own namespace; reload images/helpers every call.
+- Shader nodes by **type** (`n.type == "BSDF_PRINCIPLED"`), never by name; read enum identifiers instead of hardcoding; colour goes on the node input.
+- **Imported objects use QUATERNION rotation:** `rotation_euler` is silently ignored. Rotate mesh data (`mesh.transform(Matrix.Rotation(angle, 4, 'Z'))`) and judge by vertex bounds, not object rotation. Hidden meshes still show in `look` unless `hide_render=True` too.
+- `mcp__blender__look` with a small `max_size`; it can keep showing an old small view: set the camera/view explicitly.
+- **NLA tracks stay active after an export**; evaluate at `scene.frame_set(1)` or clear the action AND zero pose bones before measuring or rendering (a Synth once read 1.3 m instead of 1.98 m). Blender 5.3 slotted actions: after assigning, `frame_set(f+1); frame_set(f); view_layer.update()`.
+- glTF export prints dozens of "Armature must be the parent of skinned mesh" warnings when a rig exists in the file: harmless noise.
 
-## 5. Headless ASC2 trooper pipeline (Rifleman/Vanguard/Marksman/Heavy/Commander/Archon)
-Scripts `blender\asc2_gen.py` (geometry, palette slots suit/plate/trim/strap/skin/dark) + `asc2_pipe.py` (UV, bake, export). Repo copies: `galactic-force\gf-art-build\blender\asc2\`.
-- Run: `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python script.py -- <args>`. Launch from bash as `( ... &)` and wait with an until-loop on the log; PowerShell Start-Job children die.
-- Contract: metres, Z up, faces +Y, K=3.21. R15 15-part names (HumanoidRootPart, LowerTorso, UpperTorso, Head, L/R UpperArm/LowerArm/Hand, UpperLeg/LowerLeg/Foot) plus TabardF/B, Cape, Glow_*, Rifle.
-  The installer only handles glow parts `Glow_Head`, `Glow_UpperTorso`, `Glow_Rifle` (`PARENT_OF_GLOW` in `install_asc2.tmpl.luau`), so emissive seams must live on those parts.
-- Budget: body about 8-9k tris without the weapon. The `hull()` bevel is the usual culprit: 2 bevel segments took the Rifleman from 8.5k to 14.3k. Keep `segments=1`.
-- Style (owner): no spikes or horns; not rounded "mannequin" domes. Angular layered chamfered plates, obsidian base, thin gold edge piping, deep (not pastel) purple,
-  violet only in thin glow seams. Reference: `Downloads\The Ascendancy Forces Reference Board.png`.
-- After every bake: read `BODY TOTAL` in `blender\out_asc2\bake_<Arch>.log`, render front/back/side/34 and compare to the board. Always `cd` to `blender\out_asc2` before polling:
-  a stale copy of the logs in `gf-art-build\out_asc2` once triggered a false "done".
-- Keep dated backups before large generator edits (`asc2_gen_v10b.py` etc.); a rounded rebuild (v11) was a wrong turn and was rolled back from the backup.
-- Reinstall into Studio is its own job: `docs/ASC2_V9_REINSTALL.md` (needs Studio time, a claim, new uploads and a redone hold pass).
+### ComfyUI via MCP (image -> 3D)
+- `set_workflow_slot` edits do NOT persist and `run_workflow` converts the UI json with **stale widget values** (it once re-ran the trooper sheet instead of the rifle). Working method: take the converted API graph from `/history/<prompt_id>` (`prompt[2]`), patch values in Python, POST it to `http://127.0.0.1:8188/prompt`, poll `/history/<id>` (`job wait` returns early), then `fetch_outputs`.
+- Always verify the result by GLB accessor min/max before trusting a filename (rifle ~1.0 x 0.37 x 0.13; trooper ~1.9 tall).
+- Props use the trooper multiview graph with front/back conditioning links removed (left + mirrored right). See `comfy\MULTIVIEW_PIPELINE.md` and `comfy\assault_rifle\`.
 
-## 6. Environment and kit assets
-- Jungle species come from `gen_jungle.py` (palette atlas, one builder per species) -> `out_jungle\*.glb` -> `InsertService:LoadAsset` into `ServerStorage.GF.Art`. Set `GF_PREVIEW=1` to preview.
-- Rocks need Hull collision in Studio (set after import); canopy/mid use no collision.
-- Base kit (`BASEKIT`) uses fixed module sizes; check the `gf-base-kit` notes before changing a module, because OutpostService measures pieces at runtime and rescales rings to close.
-- Keep Xbox One class budgets in mind: about 6M veg tris total, 2.3M within 400 studs. Prefer instancing the same mesh over unique meshes.
-- Other generators in the folder (`build_bastion*.py`, `cb_*.py`, `gen_dropship*.py`, `rx47_*.py`, `gen_human_ar01_codex.py`, ...) have their own handoff/report docs; read those, not this file, before touching them.
+## 4. How a unit is made now (IS_Synth, AS_Synth, rifle as worked examples)
+1. **Raw generator GLB** (often 30-50 MB, 200k+ verts): import into its own collection/scene (`AS_`, `ASR_` prefixes), keep the raw hidden.
+2. **Cleanup/refit** against the owner's reference sheet: measure the reference first (ortho crops only for widths), split the mesh into R15-style parts, fit to the generated shape, remove-only edits.
+3. **Lo meshes under the triangle ceilings** (SynthGene ceilings: LOD0 12k / LOD1 6k / LOD2 2.5k / LOD3 800; props such as the rifle about 2.6k), UV, 4096 bakes from the joined hi mesh (`BAKE_HI`), `pack_tex.py` for the atlas set.
+4. **Rig + 12 actions + LODs + collision + export** (`blender\assault\as_rig.py` -> `assault\out\export\AS_Synth.glb`; checkpoint `as_02_rigged.blend`, which is NOT necessarily the file open in Blender).
+5. **Size for upload:** `shrink_glb.py` JPEG-encodes BC maps to stay under Open Cloud's 20 MB cap (2048 PNG export was 22 MB, shrunk 16 MB).
+6. **Upload, import proof, fit** (sections 6-8), then commit and update the unit's runbook.
+Scripts live in `blender\imgsynth\imgsynth.py` (IS_Synth) and `blender\assault\` (`as_gen.py`, `as_rig.py`, `pack_tex.py`, `shrink_glb.py`); runbook findings in `blender\imgsynth\IMGSYNTH_RUNBOOK.md`. SynthGene v6 (commit `df476d7`) is done and untouched.
+Remaining AS_ polish: fingers, thigh smears, palette via `_ovr`; the exported AS_Synth.glb still carries the old SynthC rifle until re-exported.
 
-## 7. Verification habit
-- After every bake: check tri count and height (studs) in the script output, then `look` or render a front and 3/4 view (and back/side for characters).
-- After every upload: confirm the operation is `Approved` before installing.
-- After every install: measure bounds in Studio, then look at it in Play (client-side clone is fine).
-- Persistence: `save_place` only saves a Studio version, and only after posting a "saving at HHMMZ" notice on the bus (no wait needed). Nothing is live until the owner does File > Publish to Roblox.
-- Verify textures in Play on the client: `ContentProvider:PreloadAsync` reporting Success does NOT prove a texture renders.
+## 5. Units, axes, export contract
+- Author in metres, Z up, character faces +Y, character RIGHT is +X, sole of the foot at z=0, native names (no L/R mirror).
+- Single-model glTF imports (IS_Synth, AS_Synth, ASR rifle) arrive in Studio at 1 stud per metre (trooper about 1.9 tall; `ScaleTo(3.2)` about 6.2 studs). Observed: Blender +Y front becomes the part's **+Z** in Studio (the trooper's visor sits at +Z of the head), and Blender Z up stays up.
+- Legacy hero/elite pipelines differ (stud scale in script `S = 4.0 * variant_scale * HS`; Roblox import rotates 180 deg about Y; hero rigs face -Z). Never copy scale constants between pipelines.
+- Weapons: muzzle +Y, up +Z, bbox centred on the origin (section 8).
+- Never rename bones after skinning (auto-renamed vertex groups caused an L/R swap). No `.001` suffixes in exported names. Never runtime-scale a rig in Roblox; scale in Blender and re-export. Rigid skinning: one vertex group per mesh + Armature modifier.
+- Roblox: textures to 4096 but 256/512/1024 recommended; one material per MeshPart; single UV set; plain-colour GLB materials import as grey plastic (use SurfaceAppearance maps).
 
-## 8. Known pitfalls
-- Dedupe-grey: Roblox dedupes identical image bytes to the same asset id. If a rig renders flat grey (MeshPart base colour, SurfaceAppearance not applied) while data looks identical to a working rig,
-  a bad image asset id is the cause. Nudge ~150 pixels by +1 in the BC (and N) images inside the GLB (see `*_v12p.glb` / `*_v12q.glb` in `out_hero`) so a fresh asset is minted, re-upload,
-  then swap the new SurfaceAppearances onto the installed template parts. Perturb all of R, G and B of the RM image if metalness/roughness ids stay old.
-- Elite albedo is near-black on purpose but reads too dark in daylight; a brighter re-bake with accent trim is likely.
-- Albedo can read more saturated in Roblox than in Blender; the Roblox normal-map Y convention looked plausible but was never tested with raking light.
-- Revenant lesson: a paint-only faceplate reads as a human face with sunglasses; use real stepped mask plates and slanted slit eyes.
-- Concurrent agents commit to the same repo continuously: `git pull --rebase` before assuming your commit is the tip.
+## 6. Upload recipe (works; Open Cloud)
+`open_cloud_invoke` (needs a connected `studio_id`; the parameter is `endpoint`):
+- POST `/assets/v1/assets`, `body={"request":{"assetType":"Model","displayName":...,"description":...,"creationContext":{"creator":{"userId":"<owner id>"}}}}`, `files=[{"name":"fileContent","path":<GLB inside an approved dir, e.g. blender\out>}]`, `scopes=["asset:read","asset:write"]`.
+- Poll GET `/assets/v1/operations/{id}` every 20-30 s until `done:true`; read `assetId` and `moderationState` (must be Approved) from the response.
+- Cap 20 MB per file. Approved dirs so far: `out`, `out_kit`, `out_hero`, `out_jungle` (copy GLBs there if a path is refused).
+- Dedupe-grey: Roblox dedupes identical image bytes to the same asset id; if a rig renders flat grey while data looks right, nudge ~150 pixels by +1 in the BC (and N) images, re-upload, swap the new SurfaceAppearances on.
+- Asset ids: IS_Synth 140436155037057, AS_Synth_v1 122749815643960, ASR_Rifle_v2 86984770800119 (v1 99480843305501 had the wrong axis, ignore). Hero ids live in `tools/art/hero/asset_manifest.csv`.
 
-## 9. State (as of 2026-12-01; re-check the bus and `git log` before relying on it)
-- Regular heroes (5) and elites (10) are baked at v14 R15-fit proportions and installed in the Missions Edit DM (unsaved until the owner publishes); the Lobby may still hold old elite templates.
-- ASC2: all six exist as GLBs; only the Rifleman is at v12 (angular rework, 8,538 tris). The other five are v10. None are installed in Studio.
-  Open Rifleman issues: small shards on the pauldron tops, flat lilac purple, glow seams not visible in renders, plain helmet, blocky lower body.
-- The owner's live Blender currently shows collection `ASC2_V12` (v12 Rifleman); other collections are hidden at layer level, nothing saved.
+## 7. Studio import and fitting
+- `execute_luau` needs `datamodel_type:"Edit"` and returns nil: `print` and read with `get_console_output`. `script_grep` takes `query`. `insert_asset` takes `assetId`. `screen_capture` needs `capture_id` (the render looks upside-down; the figure is upright).
+- Rig template: `ServerStorage.IS_Synth_Import` (both Edit DMs). Each rig MeshPart has a `Motor6D` and a SurfaceAppearance. **The Motor6D is a child of Part1**, so replacing a part deletes its joint: create a new Motor6D (Part0, C0 from the old joint, new C1) and set the new part's CFrame = `Part0.CFrame * C0 * C1:Inverse()` yourself (Edit mode does not apply joints). Parts cloned out of an asset carry a `PackageLink`: destroy it. **Unlink `PackageLink` on rig templates before editing inside them**, otherwise Studio shows the modifying-packages warning.
+- Before removing a part, `script_grep` for its name. Runtime code that depends on weapon parts: `VFX` finds `Rifle` and uses `Size.Z` and `CFrame.LookVector` for the muzzle; `EnemyAnimClient` carries arms as a rigid rifle-ready bind ("RifleGrip on HandR").
+- Edits made through MCP are unsaved until `save_place` (post "saving at HHMMZ" first) and not live until the owner publishes.
+- Known harmless console noise in Missions: TexturePack upload warnings ("Referenced Asset 3/20 is NOT found").
 
-## 10. GPU baking and rendering on the owner's AMD card (added 2026-12-09)
-Hardware seen by live Blender 5.3: AMD Radeon RX 7700 (RDNA3) via HIP, plus Ryzen 7 8700F. No NVIDIA, so OPTIX/CUDA are not options.
-Everything in 10.1 was verified in the live Blender session. Everything in 10.2 comes from public release notes and forum posts and is marked as such; test before relying on it.
+## 8. Weapons (assault rifle, 2026-12-12)
+- **Contract:** muzzle +Y, up +Z, bbox centred on the origin, about 0.8 m long. After export, read the GLB accessor min/max: the long axis must be glTF Z so it lands on part-local **Z** in Studio. v1 shipped long-on-X (Size 0.80 x 0.30 x 0.10) and had to be rebuilt as v2 (Size 0.10 x 0.30 x 0.80). Check before uploading.
+- Pipeline: reference image -> Pixal3D + TRELLIS 2 (31 MB, 388k faces) -> collapse decimate to 2.6k tris, scale to 0.8 m, single BC/ORM/normal material (red strip baked into the base colour; no Glow_Rifle) -> export selection only, `export_yup`, apply modifiers.
+- Studio fit (placed by eye, unverified under animation): rifle centre = right hand + (-0.03, 0.10, 0.18) in the joint frame (trooper faces +Z), C0 copied from the old joint `(-0.0024, 0.0038, 0.0337)`. The left-hand foregrip position is unchecked. Old Rifle/Magazine/Glow_Rifle parts removed from the three live rigs; backups under `GF_Backup` untouched.
+- If a separate emissive is wanted later: split a `Glow_Rifle` part (the installer only handles `Glow_Head`, `Glow_UpperTorso`, `Glow_Rifle`).
 
-### 10.1 Use the GPU (verified)
-- `droidbody_bake.py` and earlier bake scripts forced CPU, so 2048 px bakes took ~60 s and the 180 s MCP timeout fired on multi-archetype runs. Switch to GPU:
-  ```python
-  prefs = bpy.context.preferences.addons['cycles'].preferences
-  prefs.compute_device_type = 'HIP'
-  prefs.refresh_devices() if hasattr(prefs, 'refresh_devices') else prefs.get_devices()
-  for d in prefs.devices: d.use = (d.type == 'HIP')   # GPU only; leave the CPU out
-  bpy.context.scene.cycles.device = 'GPU'
-  ```
-  Keep a try/except that falls back to `device = 'CPU'` if the bake raises a HIP error.
-- `prefs.use_hiprt` exists in 5.3 and read `True` on this machine (hardware ray tracing on).
-- Run bakes one archetype per MCP call and poll the output file mtimes; a timeout does not stop Blender (see section 2).
+## 9. Verification habit
+- After every bake: tri count and height from script output; render front, 3/4, back/side with a small `look`.
+- After every export: read accessor bounds; confirm file size under the cap.
+- After every upload: operation `Approved` before installing.
+- After every install: measure bounds in Studio, screenshot from the side and 3/4, then check in Play on the client (`PreloadAsync` Success does NOT prove a texture renders).
+- Compare like with like: ortho crops for widths, perspective only for shape; do not use a whole-image colour mean as a target; mask references by brightness AND check by eye. Look at the reference before saying it cannot be seen (it was once on the Desktop).
+- Measure clips in mm, not "looks fine": penetration by ray-parity + `BVHTree.find_nearest` (report mean push direction), planted-foot slide in m, min z per action. Targets: rifle/shield vs body <= 5 mm in every action, slide 0.0 m, min z >= 0.
+- Concurrent agents commit to the same repo: `git pull --rebase` before assuming your commit is the tip.
 
-### 10.2 HIP-RT and ROCm optimizations (researched; not benchmarked here)
-- HIP-RT status per Phoronix and the Blender release notes: stable in 5.0 but off by default, and on by default for AMD from 5.1. We run 5.3, so it should already be on.
-- The updated HIP-RT code reportedly needs the AMD HIP SDK 6.4+ on Windows (ROCm 7.0+ on Linux). Older HIP runtimes fall back to the old code path, which Phoronix put at about 15 to 20% slower. Check the installed AMD driver and HIP SDK version if baking is slower than expected.
-- Official ROCm GPU support lists have focused on RX 7900 cards on Linux. On Windows the HIP driver ships with the Adrenalin driver, and RDNA1+ is supported by Blender 5.0, so the RX 7700 works; just do not expect Linux ROCm advice to apply.
-- 5.0.1 corrective notes list a crash with HIP-RT when the rocm-hip-devel dependency is missing (Linux), and a bug where Selected-to-Active baking with a cage fails in 5.0. If we move to high-to-low baking, test cage and extrusion on 5.3 first.
-- Bake-specific tips that apply on any backend: use few samples for flat maps (normal, roughness, metalness need 1 to 4), higher only for AO/diffuse lighting; set `scene.cycles.use_denoising = False` for data maps; keep texture size at 1024 or 2048 and split large characters across 2 to 3 atlases rather than one oversized map; use `margin_type='EXTEND'` and 8 to 16 px margin.
-- Caveat: no source I found documents HIP-specific baking speedups. The only dated baking item was a Blender 4.4 speedup for Selected-to-Active. Measure our own bake times before and after switching (CPU baseline: 14 s at 1024/4 samples, ~60 s at 2048/6 samples for the Rifleman body).
+## 10. Known pitfalls
+- A brief reference silhouette threshold picks up glowing backdrops; mask carefully.
+- Albedo reads more saturated in Roblox than Blender; the bake multiplies albedo by `1.18*(0.78+0.22*AO)`, so compare rendered crops, not hex values. Normal strength 0.55 looks right, 1.4+ looks like stucco.
+- Bake after a QA cleanup fails with "No valid selected objects" if the source collection is hidden/excluded: restore `hide_viewport/hide_render=False` and layer exclude off first.
+- Do not leave `.001` suffixes (strip with `re.sub(r"\.\d+$","",name)`); duplicates collide in the bake.
+- Misreading orders: "give every troop the X" meant the weapon, not the model; ask only if truly ambiguous, and keep replies short, the owner has no patience for questions when the intent is findable.
 
-### 10.3 Roblox texture limits that affect bakes
-- UNVERIFIED: Roblox may downscale uploaded textures above 1024 px; our 2048 Rifleman atlas looked soft in Studio. Test with a 1024 vs 2048 comparison before assuming.
-- Plain-colour GLB materials import as grey plastic; recolour in Studio or use SurfaceAppearance maps (see section 3 and 8).
+## 11. GPU baking on the owner's AMD card (RX 7700 HIP, Blender 5.3)
+```python
+prefs = bpy.context.preferences.addons['cycles'].preferences
+prefs.compute_device_type = 'HIP'
+prefs.refresh_devices() if hasattr(prefs, 'refresh_devices') else prefs.get_devices()
+for d in prefs.devices: d.use = (d.type == 'HIP')
+bpy.context.scene.cycles.device = 'GPU'   # try/except -> 'CPU' on HIP error
+```
+- Measured 3.7x faster than CPU on a plain Cycles render (2.2 s vs 8.1 s). About 50 s per unit at 2048 with 192 AO samples; data maps need 1-4 samples and `use_denoising = False`. `margin_type='EXTEND'`, margin 8-16 px.
+- `prefs.use_hiprt` was True. HIP-RT claims (HIP SDK 6.4+, ROCm advice) come from forum/release notes and are unbenchmarked here. An earlier 10+ minute hang occurred inside a bake script run through MCP and was not reproduced: run benches from a `bpy.app.timer`, log to a file, never in a scene with unsaved work.
+- UNVERIFIED: Roblox may downscale textures above 1024; compare 1024 vs 2048 in Studio before assuming.
 
+## 12. Live-Blender rigging and audit lessons (ASC4)
+Scripts: `blender\asc3\` (`asc4_variants.py`, `asc4_synth.py`, `asc4_machines.py`, `asc4_machinerig.py`, `asc4_audit.py`, `asc4_bake.py`, `asc3_bake.py`, `asc4_shot.py`), outputs `blender\out_asc3\`, report `blender\asc3\ASC4_REPORT.md`.
+- Actions are `<Label>4_{Idle,Walk,HitReact,Death}` on rig `<Label>4_Rig`; use the `4_` names (legacy actions still exist). Unbaked collection `ASC4_<Label>`, baked `ASC3B_<Label>4` (hidden).
+- Humanoid limb bones run joint-to-joint in the y-z plane (local X = world X), so `rotation_euler.x` is the swing. Walk = foot-locked two-bone IK with the pelvis dropped; widening leg splay does not break it. Quadruped/walker use a `Quad` class with diagonal gait; a Drone is a single VisualRoot bone. Shield-bearers need a shorter stride (`SHIELD_WALK`).
+- ASC4 state (honest): 11 units rigged with 4 actions; commit `fe4a13a` rebaked eight humanoids unaudited; open defects (Exo rifle vs pelvis 26 mm in Death, Shield slab vs lower leg 14.6 mm at bind); no Studio proof. Do not resume ASC4 art without owner say-so. Cause of the rework: batch rebuilds with no early engine proof (owner, 2026-12-10).
 
-### 10.4 Measured GPU vs CPU (2026-12-09, RX 7700 HIP vs Ryzen 7 8700F)
-Cycles, ico-sphere (subdiv 6) + plane + area light, 960x540, 128 samples, separate throwaway scene:
-GPU 2.2 s (first and second run identical, kernels already cached), CPU 8.1 s -> **3.7x faster on GPU**.
-Earlier 10+ minute hang was NOT reproduced on a plain render; it happened inside the droid bake script run through MCP
-(cause unconfirmed - likely bake-specific, or kernel build on first use). Run benches/bakes from a bpy.app.timer so the
-MCP call returns, log to a file, and never run them in a scene holding unsaved work.
+## 13. Legacy pipelines (historical; read their own handoff docs before touching)
+- **Hero/elite (Rifleman/Scout/Marksman/Heavy/Officer, Spectre/Revenant):** `run_variant.py` with `VARIANT` -> `gen_hero_v12.py` -> `hero_uv.py` -> `hero_bake.py` -> `hero_export.py` -> `out_hero\Hero_Ascendancy_<V>_v12.glb` (filename says v12, geometry is v14 R15-fit; heights player 5.68, troops 6.1-7.0, elites 7.2-8.1 studs; 4-6.5k tris). `gen_hero_v12.py` is re-read on every run. Do not run `make_v12.py`. Installer: `tools/art/hero/make_install.sh <assetId> Hero_Asc_<Name> <name>_data.luau "<artSource>"` in the Edit DM with Play stopped; asset ids in `asset_manifest.csv`. Game contract: joints RootJoint, Waist, Neck, ShoulderL/R, ElbowL/R, WristL/R, HipL/R, KneeL/R, AnkleL/R drive `EnemyAnimClient`; weak point is the Head; rigs carry `GF_HeroBaked`; `EnemyService.HERO_TEMPLATE` maps role -> template. Those templates now live in `ServerStorage.GF_Backup.OldEnemyRigs`.
+- **ASC2 troopers:** `asc2_gen.py` + `asc2_pipe.py` (K = 3.21 studs/m, R15 names plus TabardF/B, Cape, Glow_*, Rifle; keep hull bevel `segments=1`). Was headless: forbidden now; run in the live session if ever needed.
+- **Environment/kit:** `gen_jungle.py` -> `out_jungle\*.glb` -> `InsertService:LoadAsset` into `ServerStorage.GF.Art`; rocks need Hull collision; kit pieces have bottom-centre pivots and are never reskinned; OutpostService measures pieces at runtime. Xbox One budget: about 6M veg tris total, 2.3M within 400 studs. Biome suites: 63 species headless-built under `blender\` (not yet uploaded). Other generators (`build_bastion*.py`, `cb_*.py`, `gen_dropship*.py`, `rx47_*.py`) have their own handoff docs.
 
-### 10.5 Keeping the GPU busy (the "sawtooth" utilisation problem) - measured on ASC3 bakes, 2026-12
-Symptom: GPU usage graph spikes and drops to ~0 between passes (sawtooth); compute only 11-40% during a bake. Cause: the bake is CPU-side-bound - fixed per-pass and per-object overhead (scene sync, BVH build, per-object bake setup, image save), not ray work.
-What actually helped (numbers from `blender/asc3/PHASE6_AUDIT.md` Updates 3-4):
-1. **Isolate the bake**: render-hide every other object/collection during the bake. 318-585 s (rising as bake copies accumulated) -> 161-172 s flat. Also fixes AO being occluded by unrelated meshes.
-2. **Join meshes for the bake**: bake ONE joined throwaway copy per pass instead of N objects (~1.4 s/mesh overhead). Synth full unit 180 s -> ~54 s. Output differs <1/255 from per-mesh bakes. Real meshes untouched (`JOIN=True` in `asc3_bake.py`).
-3. **Spend samples only where they pay**: ~22 s/pass is fixed overhead; slope is ~0.2 s/sample. Only AO benefits from more samples (AO_SAMPLES=64); albedo/roughness/normal are flat at 12 spp.
-4. **Do not bother with** (measured no effect at 12 spp): Persistent Data (166 s vs 161), adaptive sampling off (163 s). HIP-RT is already on in 5.3.
-5. **Remaining cost is CPU/IO**: composite + PNG save ~18 s and AO ~15 s per unit. Do not chase GPU settings further; batch units and keep the scene small (delete bake copies between units, keep triangle counts low).
-Rules of thumb: fewer, bigger bake jobs beat many small ones; keep the scene lean; set `cycles.device='GPU'` + HIP only (CPU unticked) before each bake; run long jobs from a `bpy.app.timers` timer and log to a file (MCP calls time out ~120 s).
+## 14. State (2026-12-12; re-check the bus and `git log` before relying on it)
+- IS_Synth and AS_Synth_v1 uploaded and import-proven; ASR_Rifle_v2 fitted on `ServerStorage.IS_Synth_Import` in both open Edit DMs and on Missions `Workspace.IS_Synth_View`; **unsaved**, PackageLink unlinked. Not wired into EnemyService.
+- Open Blender file may be `synth_reconstruction\troopv5.blend` with scene `AS_RifleScene` (rifle work, unsaved); the AS_ rig checkpoint is `blender\assault\as_02_rigged.blend`.
