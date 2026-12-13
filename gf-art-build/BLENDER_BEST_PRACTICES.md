@@ -1,10 +1,10 @@
 # Blender best practices for Galactic Force (Phase 15 art)
 
-Rev 2026-12-12 (full rewrite by claude after the IS_Synth, ASSAULT SYNTH and Ascendancy rifle jobs). Previous versions: `BLENDER_BEST_PRACTICES.pre_2026-12-12.md`, `.pre_2026-12-10.md`, `.pre_2026-12-01.md`.
+Rev 2026-12-13 (added 4.2, the working method behind the Prime Automaton polish; rest unchanged from the 2026-12-12 rewrite after the IS_Synth, ASSAULT SYNTH and Ascendancy rifle jobs). Previous versions: `BLENDER_BEST_PRACTICES.pre_2026-12-13.md`, `BLENDER_BEST_PRACTICES.pre_2026-12-12.md`, `.pre_2026-12-10.md`, `.pre_2026-12-01.md`.
 Read this before driving Blender. The generic gate standard (G0-G9, manifest, dependency table, completion report) is `LLM_TO_BLENDER_MCP_PIPELINE.md` in this folder.
 Scripts: `C:\Users\tnguy\gf-art-build\blender\` (untracked in the home repo except what is committed; repo copies under `galactic-force\...`).
 
-Sections: 1 owner rules, 2 who drives Blender (bus), 3 MCP behaviour, 4 how a unit is made (including the INF02 continuous-mesh example in 4.1), 5 units/axes/export contract, 6 upload, 7 Studio import and fitting, 8 weapons, 9 verification, 10 pitfalls, 11 GPU baking, 12 live-Blender rigging/audit lessons, 13 legacy hero/elite/ASC2/environment pipelines, 14 state.
+Sections: 1 owner rules, 2 who drives Blender (bus), 3 MCP behaviour, 4 how a unit is made (including the INF02 continuous-mesh example in 4.1 and the Prime working method in 4.2), 5 units/axes/export contract, 6 upload, 7 Studio import and fitting, 8 weapons, 9 verification, 10 pitfalls, 11 GPU baking, 12 live-Blender rigging/audit lessons, 13 legacy hero/elite/ASC2/environment pipelines, 14 state.
 
 ## 1. Owner rules (non-negotiable)
 1. **Live Blender over MCP only.** Never `blender -b` / `--background`. The owner watches the live window. (Old headless pipelines in section 13 are historical.)
@@ -92,6 +92,46 @@ The remaining outliers were near the hip. These measurements describe one pose. 
 - A gray import had an invalid emissive mask URI ending in asset ID 6. Inspect Studio's console and every map, including emission, before blaming the color bake. A replacement mask alone did not restore PBR. The visible preview used the base-color TextureID, with SurfaceAppearance retained separately for diagnosis. Verify the actual viewport and Play client before accepting materials.
 - Local working files live under `gf-art-build/blender/inf02/` on the art workstation. See `HANDOFF.md`, `lod0.py`, `bake4k.py`, `refine.py`, `reweight.py`, `pose_check.py` and `ground.py`. These are session-specific records. The delivery .blend is a whole-session copy. Use the isolated GLB for handoff.
 
+### 4.2 Prime Automaton (SYNTH-PRIME-03) | The working method behind a clean polish
+
+Prime went from a 1M-tri generator GLB to an uploaded, Studio-proven rig in one live session with no rework. The method, not the model, is what made it clean. Follow it for every unit; it is also what any other model must follow to be trusted with the job.
+
+**A. Decide before you cut**
+1. **Study the sheet and write the numbers down first:** ruler heights (crown 1.94 m, antenna tips 2.10 m), palette, what must glow, what must not. Every later check compares against these.
+2. **Check the runtime contract before choosing the route.** EnemyAnimClient and the weapon mount need real `Head` and `RightHand` parts, so Prime used the proven rigid-part R15 route (15 MeshParts + armature), not a single skinned mesh (4.1 is only proven as a Missions preview). Say the route and the reason in one line to the owner.
+3. **Orient once, then verify with a render.** A 180 degree flip was correct; do not "fix" it again. Centre the stance in Y (feet centroid under the root), soles at z=0.
+4. **Find split heights from the data, not from eyeballing:** 5 cm slice gap analysis plus a front-image read gave Z_NECK/WAIST/ELBOW/KNEE etc. Tilted arm/torso planes get a plane equation, not a horizontal cut.
+
+**B. One step = one script = one commit**
+5. Every step is a numbered `.py` in `blender\<unit>\` (`pm_02_split` ... `pm_11_export`), run through MCP, committed immediately. A compacted or different session can replay the unit mechanically. Do not paste long code only into the MCP call.
+6. **`importlib.reload` after editing a script.** Blender caches the module; an old fix silently "ran" and the result looked like the fix had failed. If a result is identical to the previous run, suspect the cache before the logic.
+7. **Checkpoint before any bake:** `save_as_mainfile(copy=True, compress=True)` (e.g. `PRM_prebake.blend`, `PRM_final.blend`). Never plain-save.
+8. Work in a **new scene with its own prefix** (`PRM_Review`, `PRM_`); never touch other units' objects. Hi parts renamed `PRMH_*` so lo parts keep the clean `PRM_*` names (no `.001`).
+
+**C. Protect what is small and what must not glow**
+9. **Protect thin parts in decimation.** Cut the antennas out of the head before decimating and rebuild them as 8-sided prisms with a few rings (r about 14 mm, tips 2.099). Check both against the ear cups numerically (within about 8 mm of the cup centre) and by side render; the sheet has two stalks, keep both and flag it.
+10. **Emission mask = brightness AND saturation AND red dominance, never hue alone.** The maroon pauldrons, logos and thigh diamonds must not glow. Verify the mask by eye over the BC and report its coverage (0.29%).
+11. **Bake settings that held:** Cycles HIP, cage 11 mm, max ray 27 mm, margin 10 px EXTEND, denoise off; 1 sample except normals at 4. Normal strength 0.65 in the proof material. After a bake, no edits.
+
+**D. Measure; never assert**
+12. **Report numbers, not adjectives:** tri counts per part and total (11,675 <= 12k), open edges after a 0.000015 weld, zero-area faces, loose-island sizes, UV coverage and px/m, weights per vertex.
+13. **Rigid parts are not "zero stretch by construction" until you count it:** per part, number of groups with weight > 0 and number of verts whose weight is not exactly one bone at 1.0 (0 for Prime).
+14. **Ground every action:** measure min z of the evaluated mesh at every integer frame, key the root's vertical channel so min z is 0 (residual 0.000 on all 12). Mind the bone roll: the HumanoidRootPart bone's local Y is world Z. Key at the CURRENT frame (`frame_set(f)` then `keyframe_insert` without `frame=`), and re-evaluate with a frame hop (`frame_set(f+1000)`, `frame_set(f)`) before measuring.
+15. **Loose islands are split leftovers:** list island vertex counts per lo part; delete the 3-4 vertex slivers (remove-only), leave real parts (the 32-vert islands in the head are the antenna stalks).
+16. **Look at every render you made.** An unviewed render (`pose_walk6_front`, the back proof) is a gap in the report; say which ones you did not view.
+
+**E. Gotchas that bit**
+17. **Hidden or excluded collections do not evaluate modifiers.** `make_lods` produced 4x the same count on a re-run because the earlier run left `PRM_Lo_LOD*` hidden. Unhide before decimating and set the window scene to the unit scene first.
+18. **Do not link emission into the export material.** INF02 got an invalid imported emissive reference; the AS recipe (proven) has none. Ship `PRM_E_2048` and `PRM_Emask_2048` as separate files and map glow in Studio.
+19. Rigid-part rigs open thin slivers at the cut seams when joints rotate (Walk); the rest pose is clean. Report it as a limitation, do not hide it.
+
+**F. Close the loop**
+20. Export (<20 MB; Prime was 14.8 MB with no shrink), then read the GLB JSON: node names = R15 parts, 1 skin, 12 animations, material has no emission. Upload, wait for `Approved`, install **staged and not wired**, anchor it, raycast the floor, measure the bounds (2.099 studs), screenshot, then post "saving at HHMMZ" on the bus and `save_place` (owner standing order). Release the claim and write `HANDOFF.md` with route, constants, flags and what is NOT done.
+21. **If the open-cloud upload refuses a folder, the owner decides:** the approved upload folder for GLBs has been `gf-art-build\scificifighter\export`; when the owner says "just put it in an approved folder", copy there and note it in the HANDOFF.
+
+**G. For another model doing this job**
+Give it this section, the pipeline gates, and a single checker script that prints the section-D numbers from the file so its claims can be compared to the file. Start it on a small prop (the Heavy Siege Cannon) and trust it with a bigger unit only after its reported numbers match the file twice.
+
 ## 5. Units, axes, export contract
 - Author in metres, Z up, character faces +Y, character RIGHT is +X, sole of the foot at z=0, native names (no L/R mirror).
 - Single-model glTF imports (IS_Synth, AS_Synth, ASR rifle) arrive in Studio at 1 stud per metre (trooper about 1.9 tall; `ScaleTo(3.2)` about 6.2 studs). Observed: Blender +Y front becomes the part's **+Z** in Studio (the trooper's visor sits at +Z of the head), and Blender Z up stays up.
@@ -163,3 +203,4 @@ Scripts: `blender\asc3\` (`asc4_variants.py`, `asc4_synth.py`, `asc4_machines.py
 ## 14. State (2026-12-12; re-check the bus and `git log` before relying on it)
 - IS_Synth and AS_Synth_v1 uploaded and import-proven; ASR_Rifle_v2 fitted on `ServerStorage.IS_Synth_Import` in both open Edit DMs and on Missions `Workspace.IS_Synth_View`; **unsaved**, PackageLink unlinked. Not wired into EnemyService.
 - Open Blender file may be `synth_reconstruction\troopv5.blend` with scene `AS_RifleScene` (rifle work, unsaved); the AS_ rig checkpoint is `blender\assault\as_02_rigged.blend`.
+- Prime Automaton (SYNTH-PRIME-03): body, rig, 12 actions, LODs, GLB done; uploaded asset 87029183139473 (Approved), staged in Missions `Workspace.PRM_Prime_Import` (x10 z12, anchored, not wired), saved v347. Emissive glow not mapped; Heavy Siege Cannon prop queued. Details: `blender\prime\HANDOFF.md`, method in 4.2.
