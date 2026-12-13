@@ -4,7 +4,7 @@ Rev 2026-12-12 (full rewrite by claude after the IS_Synth, ASSAULT SYNTH and Asc
 Read this before driving Blender. The generic gate standard (G0-G9, manifest, dependency table, completion report) is `LLM_TO_BLENDER_MCP_PIPELINE.md` in this folder.
 Scripts: `C:\Users\tnguy\gf-art-build\blender\` (untracked in the home repo except what is committed; repo copies under `galactic-force\...`).
 
-Sections: 1 owner rules, 2 who drives Blender (bus), 3 MCP behaviour, 4 how a unit is made (current workflow), 5 units/axes/export contract, 6 upload, 7 Studio import and fitting, 8 weapons, 9 verification, 10 pitfalls, 11 GPU baking, 12 live-Blender rigging/audit lessons, 13 legacy hero/elite/ASC2/environment pipelines, 14 state.
+Sections: 1 owner rules, 2 who drives Blender (bus), 3 MCP behaviour, 4 how a unit is made (including the INF02 continuous-mesh example in 4.1), 5 units/axes/export contract, 6 upload, 7 Studio import and fitting, 8 weapons, 9 verification, 10 pitfalls, 11 GPU baking, 12 live-Blender rigging/audit lessons, 13 legacy hero/elite/ASC2/environment pipelines, 14 state.
 
 ## 1. Owner rules (non-negotiable)
 1. **Live Blender over MCP only.** Never `blender -b` / `--background`. The owner watches the live window. (Old headless pipelines in section 13 are historical.)
@@ -49,6 +49,48 @@ Sections: 1 owner rules, 2 who drives Blender (bus), 3 MCP behaviour, 4 how a un
 6. **Upload, import proof, fit** (sections 6-8), then commit and update the unit's runbook.
 Scripts live in `blender\imgsynth\imgsynth.py` (IS_Synth) and `blender\assault\` (`as_gen.py`, `as_rig.py`, `pack_tex.py`, `shrink_glb.py`); runbook findings in `blender\imgsynth\IMGSYNTH_RUNBOOK.md`. SynthGene v6 (commit `df476d7`) is done and untouched.
 Remaining AS_ polish: fingers, thigh smears, palette via `_ovr`; the exported AS_Synth.glb still carries the old SynthC rifle until re-exported.
+
+### 4.1 Infiltrator (SYNTH-INF-02) | Polishing and rigging a continuous mesh
+
+Use this approach when the generated body and clothing share a surface and the target accepts a skinned MeshPart. INF02 kept **one mesh** with an R15-style bone hierarchy and two cape controls. If a runtime script expects separate body parts and Motor6Ds, verify that contract before choosing this route. The Missions preview proved the skinned import only.
+
+#### Fit the silhouette before reducing geometry
+
+1. Keep the imported GLB hidden and untouched. Work on a copy in a dedicated live Blender scene. Make a separate checkpoint before baking. Follow the live MCP and scene ownership rules in sections 1–3.
+2. Measure crown to sole in the front drawing, excluding antennae. INF02 measured about 858 px for 1.90 m. Rotate the imported mesh 180 degrees about Z to face +Y, put the soles at Z = 0 and center the stance. Check the front, back and both profiles at the same orthographic scale.
+3. Resolve disagreements between drawings explicitly. The front and rear cape hems differed. Keep the asymmetric drape and flag the hem for review. A side view exposed a duplicate rear antenna. Compress the extra stalk into its mount, align the remaining stalk to the anatomical right ear cup (+X), and correct the slight head yaw with a gradual transition through the neck.
+4. Compare the hands, cape edge, visor and crest again after simplification. INF02's first 14,500-triangle attempt exceeded the 12k ceiling. Rebuild from the corrected high mesh to avoid accumulating simplification errors. Weld near-duplicates at 0.000015 m, triangulate, then use Collapse Decimate with a target ratio of `11800 / source_triangles`. Check the actual result. INF02 went from 701,784 to **11,798 triangles**, with zero nonmanifold edges or zero-area faces in the Blender check.
+
+#### Transfer the detail
+
+- On the final low mesh, Smart UV Project used a 63-degree angle and 0.003 island margin. Inspect islands and thin features before committing to a bake.
+- Bake selected high to active low in Cycles on HIP. INF02 used 4096 px, 11 mm cage extrusion, 27 mm maximum ray distance, 10 px EXTEND margin and denoising off. These distances depend on scale. Check for rays crossing from fingers to thighs or from cape to armor.
+- Transfer base color, packed ORM and visor emission with emission passes. Bake normals in tangent space. Restore the source material after each job. Keep base color and emission in sRGB, normals and ORM in Non-Color. ORM channels are red for occlusion, green for roughness and blue for metallic.
+- Keep the 4K masters. Pack 2048 px runtime maps and inspect the result under consistent lighting. INF02 used normal strength 0.65 and emission strength 2.8. If geometry changes, rebuild and rebake before export.
+
+#### Prevent a hand from pulling the thigh
+
+A resting pose hid the worst weighting error. In a stride, a finger stretched toward the leg. The fix was to classify vertices by **connected surface paths** before smoothing weights.
+
+1. Place joints from the fitted mesh. Use a root, lower and upper torso, head, three bones per limb and a `Cape → CapeTip` chain parented to the upper torso. This gives 18 bones including the root. Fit the cloth chain along the actual drape.
+2. Seed torso, arms, legs and cloth away from contact zones. Build a vertex graph with edge lengths in metres. Use multi-source Dijkstra distance per region. Where surfaces fuse, temporarily restrict the graph below a measured height and identify the connected component containing each hand, leg or cape tip. This changes labels without cutting the mesh. Re-measure for every asset.
+3. INF02 used a 45 mm transition across competing surface distances. Blend across each joint with a smooth ramp, then relax weights over connected edges four times. Drop influences under 0.015, retain the strongest four, and normalize. Check for unweighted vertices and nonfinite values.
+4. Test the **evaluated** mesh. In the INF02 stress pose the thighs swung in opposite directions by 23 degrees, the upper arms by 16 degrees and both elbows flexed 26 degrees. Compare each edge's posed length with its rest length. Inspect the worst edges in the viewport. Restore the rest pose after testing.
+
+| Same stride test | Initial weights | Corrected weights |
+| --- | ---: | ---: |
+| Edges lengthening by more than 20 mm | 72 | 4 |
+| Largest length increase | 122 mm | 24 mm |
+
+The remaining outliers were near the hip. These measurements describe one pose. Check foot slide, cloth intersections and deformation across the full action range separately.
+
+#### Delivery and engine proof
+
+- Staged LODs measured 11,798 / 5,900 / 2,450 / 670 triangles. The last was a rigid hull proxy with approximate UVs. LODs and collision proxies stayed local. Inspect silhouette and texture changes at the intended viewing distances.
+- The animated GLB had 12 prototype clips. For Walk, Run, Crouch, Land and Death, sample the evaluated minimum vertex Z each integer frame and offset the root vertically to correct floor penetration or hovering. Preserve intentional airtime. This checks ground height only.
+- The Roblox upload used the **rig-only GLB**. Missions Edit showed one MeshPart, 18 bones and a 6.1-stud preview. Head and forearm transforms were tested and reset. In-game animation playback and gameplay integration remain unverified.
+- A gray import had an invalid emissive mask URI ending in asset ID 6. Inspect Studio's console and every map, including emission, before blaming the color bake. A replacement mask alone did not restore PBR. The visible preview used the base-color TextureID, with SurfaceAppearance retained separately for diagnosis. Verify the actual viewport and Play client before accepting materials.
+- Local working files live under `gf-art-build/blender/inf02/` on the art workstation. See `HANDOFF.md`, `lod0.py`, `bake4k.py`, `refine.py`, `reweight.py`, `pose_check.py` and `ground.py`. These are session-specific records. The delivery .blend is a whole-session copy. Use the isolated GLB for handoff.
 
 ## 5. Units, axes, export contract
 - Author in metres, Z up, character faces +Y, character RIGHT is +X, sole of the foot at z=0, native names (no L/R mirror).
