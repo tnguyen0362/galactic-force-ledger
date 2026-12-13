@@ -67,7 +67,7 @@ It is a stdio server. Generic entry (this is exactly what Claude Code uses here)
    take the converted **API graph** from `/history/<prompt_id>` (`prompt[2]`), patch the values in Python, `POST http://127.0.0.1:8188/prompt` with `{"prompt": graph}`, then poll `GET /history/<prompt_id>` yourself. `job wait` can return early.
    Examples of already-patched graphs: `comfy/prime/prime_api.json`, `comfy/assault_rifle/rifle_api.json`.
 2. **Verify the output, not the filename:** read the GLB accessor min/max (trooper about 1.9 tall, rifle about 1.0 x 0.37 x 0.13, Prime raw bounds 0.51 x 0.99 x 0.26 normalized).
-3. **NAF native abort:** `Fatal Python error: Aborted` in `comfy/image_encoders/naf.py` (NAF upsample matmul). Seen once on the Prime run. Comfy Desktop restarts the server by itself; wait for `server_info` to say running, then resubmit. Not your bug.
+3. **NAF native abort:** `Fatal Python error: Aborted` in `comfy/image_encoders/naf.py` (NAF upsample matmul). Hit 3 times on the Prime run (bus log 2026-12-13T03:54Z). Comfy Desktop restarts the server by itself; wait for `server_info` to say running, then resubmit. Not your bug.
 4. **LoadImage:** the image must already be in ComfyUI's input folder (`upload_file`), and the API graph's LoadImage node must name that file.
 5. **16 GB RAM:** `surface net` mesh at octree 512 needs a 4.3 GB CPU allocation and fails. Owner standard: octree 512, mesh method `basic`, 40 steps, CFG 5.5, run one job at a time, `free_memory` after. Launch with `--reserve-vram 1.5`. Keep Studio/Blender EEVEE closed while sampling.
 6. Only fp16/bf16/int8 weights work on this RDNA3 card (the installed pixal3d/trellis models are the int8 convrot ones). Do not swap in fp8 or CUDA-only nodes.
