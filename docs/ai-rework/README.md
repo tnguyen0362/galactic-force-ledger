@@ -25,6 +25,12 @@ This folder collects the special-forces small-unit case study, tactical game-AI 
 
 6. [Source index](06-sources.md) — doctrine, game-AI, Roblox, and internal-code references with confidence labels.
 
+7. [Helldivers mass-combat case study](07-helldivers-mass-combat-case-study.md) — HD2's four spawn types, patrol bucket economy, heat areas, reinforcement microgame, deliberately-simple AI doctrine, and the fodder-pivot gap analysis.
+
+8. [Pressure layer implementation](08-pressure-layer-implementation.md) — the implemented patrol/heat/surge/flare layer: what is live, tuning dials, verification results.
+
+9. [Terminid swarm AI case study](09-terminid-swarm-case-study.md) — the bug-faction pivot: Arrowhead's trainwreck-pacing doctrine, the senses model, per-unit behavioral repertoire (scavenger to bile titan), bug breach/nest mechanics, and the swarm-brain adaptation architecture for GF.
+
 ## Executive conclusion
 
 The research converges on one central principle:
