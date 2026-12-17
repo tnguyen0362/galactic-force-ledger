@@ -1,0 +1,716 @@
+--!nonstrict
+-- GF_CharacterAnimatorClient: client-side procedural locomotion for every player character.
+-- Each client poses every character locally, so motion is smooth on the local screen instead of
+-- arriving one network trip late from the server. Replaces the server Script
+-- StarterCharacterScripts.GF_CharacterAnimator, which must stay disabled: two writers on the same
+-- Motor6D.C0 fight every frame.
+-- Timestamp attributes (GF_LastShotAt, GF_VaultAt, ...) are stamped with the SERVER's os.clock(),
+-- which is meaningless on a client, so poses are timed from the local moment each attribute changed.
+
+local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local WeaponPose = require(ReplicatedStorage:WaitForChild("GF"):WaitForChild("Shared"):WaitForChild("WeaponPose"))
+
+local localPlayer = Players.LocalPlayer
+
+local CULL_DISTANCE = 260
+local EDGE_ATTRS = { "GF_LastShotAt", "GF_ReloadStartAt", "GF_GrenadeThrowAt", "GF_AbilityCastAt", "GF_VaultAt" }
+-- the local client stamps GF_AbilityCastAt itself and the server stamps it again a round trip later;
+-- a second edge inside this window would restart the cast pose mid-swing
+local EDGE_DEBOUNCE = { GF_AbilityCastAt = 0.5 }
+
+local function lerp(a: number, b: number, t: number): number
+	return a + (b - a) * t
+end
+
+local function worldRotBetween(fromVec: Vector3, toVec: Vector3): CFrame
+	local axis = fromVec:Cross(toVec)
+	local mag = axis.Magnitude
+	if mag < 1e-5 then
+		return CFrame.new()
+	end
+	local angle = math.acos(math.clamp(fromVec.Unit:Dot(toVec.Unit), -1, 1))
+	return CFrame.fromAxisAngle(axis / mag, math.min(angle, 0.6)) -- clamp per-step rotation for stability
+end
+
+local function makeProp(character: Model, name: string, size: Vector3, color: Color3, shape: Enum.PartType?): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	if shape then
+		p.Shape = shape
+	end
+	p.Size = size
+	p.Color = color
+	p.Material = Enum.Material.Metal
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Anchored = true
+	p.Parent = character
+	return p
+end
+
+local function attach(character: Model, isLocal: boolean)
+	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+	local root = character:WaitForChild("HumanoidRootPart", 10) :: BasePart?
+	if not humanoid or not root then
+		return nil
+	end
+
+	-- the local client owns its humanoid's physics, so only it may correct the hip height
+	if isLocal and humanoid.HipHeight < 0.5 then
+		local feetY, rootY = math.huge, 0
+		for _, d in character:GetDescendants() do
+			if d:IsA("BasePart") then
+				local bottom = d.Position.Y - d.Size.Y * 0.5
+				if d.Name:find("Foot") then feetY = math.min(feetY, bottom) end
+				if d.Name == "HumanoidRootPart" then rootY = d.Position.Y - d.Size.Y * 0.5 end
+			end
+		end
+		if feetY == math.huge then feetY = 0 end
+		humanoid.HipHeight = math.max(1.5, rootY - feetY)
+	end
+
+	type Joint = { motor: Motor6D, base: CFrame }
+	local joints: { [string]: Joint } = {}
+	local conns: { RBXScriptConnection } = {}
+
+	for _, d in character:GetDescendants() do
+		if d:IsA("Motor6D") then
+			joints[d.Name] = { motor = d, base = d.C0 }
+		end
+	end
+	table.insert(conns, character.DescendantAdded:Connect(function(d)
+		if d:IsA("Motor6D") then
+			joints[d.Name] = { motor = d, base = d.C0 }
+		end
+	end))
+
+	local edges: { [string]: number } = {}
+	for _, name in EDGE_ATTRS do
+		table.insert(conns, character:GetAttributeChangedSignal(name):Connect(function()
+			if character:GetAttribute(name) == nil then
+				return
+			end
+			local now = os.clock()
+			local window = EDGE_DEBOUNCE[name]
+			if window and edges[name] and now - edges[name] < window then
+				return
+			end
+			edges[name] = now
+		end))
+	end
+	local function since(name: string): number
+		local t = edges[name]
+		return t and (os.clock() - t) or 99
+	end
+
+	local function setJoint(name: string, rot: CFrame?, offset: Vector3?)
+		local joint = joints[name]
+		if not joint then return end
+		local c0 = joint.base
+		if offset then c0 = c0 * CFrame.new(offset) end
+		if rot then c0 = c0 * rot end
+		joint.motor.C0 = c0
+	end
+
+	-- Rotate one Motor6D so its downstream chain turns by world rotation R about the joint pivot.
+	-- forward kinematics (C1 measured identity): Part1.CFrame = Part0.CFrame * C0.
+	local function applyWorldRotation(motorName: string, R: CFrame)
+		local joint = joints[motorName]
+		if not joint then return end
+		local motor = joint.motor
+		local p0 = motor.Part0
+		if not p0 then return end
+		local p0r = p0.CFrame.Rotation
+		local Rlocal = p0r:Inverse() * R * p0r
+		local cur = motor.C0
+		motor.C0 = CFrame.new(joint.base.Position) * (Rlocal * cur.Rotation)
+	end
+
+	-- One CCD pass over a two-joint chain.
+	local function ccdPass(inner: string, outer: string, endPart: BasePart, targetPos: Vector3, innerPart: BasePart, outerPart: BasePart)
+		for _, spec in ipairs({ { outer, outerPart }, { inner, innerPart } }) do
+			local jointPos = spec[2].Position
+			local toEnd = endPart.Position - jointPos
+			local toTarget = targetPos - jointPos
+			if toEnd.Magnitude > 1e-4 and toTarget.Magnitude > 1e-4 then
+				applyWorldRotation(spec[1], worldRotBetween(toEnd, toTarget))
+			end
+		end
+	end
+
+	local phase = 0
+	local elapsed = 0
+	local moveBlend = 0
+	local strafeBlend = 0
+	local lastPos = root.Position
+	local airborneSince = nil
+	local landedAt = nil
+	local landSeverity = 0
+	local wasRolling = false
+	local lastDmgAt = nil
+	local flinchKind = nil
+	local flinchDir = 0
+	local lastWeaponId = nil
+	local deathClock = nil
+	local perfPublishClock = nil
+	local sharedPhase = 0
+	local switchClock = nil
+	local wasDowned = false
+	local reviveClock = nil
+	local flinchClock = nil
+	local flinchMag = 0
+	local rollEdgeClock = 0
+
+	local function aimPitch(): number
+		if isLocal then
+			local cam = workspace.CurrentCamera
+			if cam then
+				return math.asin(math.clamp(cam.CFrame.LookVector.Y, -1, 1))
+			end
+		end
+		return character:GetAttribute("GF_AimPitch") or 0
+	end
+
+	local function camYaw(): number?
+		if isLocal then
+			local cam = workspace.CurrentCamera
+			if cam then
+				return math.atan2(-cam.CFrame.LookVector.X, -cam.CFrame.LookVector.Z)
+			end
+		end
+		return character:GetAttribute("GF_CamYaw")
+	end
+
+	-- Compute grip targets and solve both arms. Called when a weapon is equipped.
+	local function solveWeaponArms(aiming: boolean, pitch: number?, sprinting: boolean?)
+		local torso = character:FindFirstChild("UpperTorso")
+		local rua = character:FindFirstChild("RightUpperArm")
+		local rla = character:FindFirstChild("RightLowerArm")
+		local rhand = character:FindFirstChild("RightHand")
+		local lua = character:FindFirstChild("LeftUpperArm")
+		local lla = character:FindFirstChild("LeftLowerArm")
+		local lhand = character:FindFirstChild("LeftHand")
+		if not (torso and rua and rla and rhand and lua and lla and lhand) then return end
+		local reloading = character:GetAttribute("GF_Reloading") == true
+		local wid = character:GetAttribute("GF_EquippedWeapon")
+		if wid ~= lastWeaponId then
+			lastWeaponId = wid
+			switchClock = os.clock()
+		end
+		local switchT = switchClock and (os.clock() - switchClock) or 99
+		-- blend dips down then back up across the 0.55s window: 0->1->0 triangle
+		local switchBlend = 0
+		if switchT < 0.55 then
+			switchBlend = switchT < 0.27 and (switchT / 0.27) or (1 - (switchT - 0.27) / 0.28)
+		end
+		local weaponCf = WeaponPose.weaponWorld(root.CFrame, aiming, nil, pitch, sprinting, reloading, switchBlend, edges.GF_LastShotAt, wid)
+		local profile = WeaponPose.gripProfile(wid or "")
+		local primaryTarget = WeaponPose.gripWorld(weaponCf, profile.primaryGrip)
+		local supportTarget = WeaponPose.gripWorld(weaponCf, profile.supportGrip)
+		if reloading and profile.magazineGrip then
+			-- phase-synchronized to the reload duration: hand reaches the magazine in the first
+			-- 25%, works through the middle, releases back toward the grip at 80%
+			local startAt = character:GetAttribute("GF_ReloadStartAt")
+			local endAt = character:GetAttribute("GF_ReloadEndAt")
+			local frac = 0.5
+			if startAt and endAt and endAt > startAt then
+				frac = math.clamp(since("GF_ReloadStartAt") / (endAt - startAt), 0, 1)
+			end
+			if frac < 0.8 then
+				supportTarget = WeaponPose.gripWorld(weaponCf, profile.magazineGrip)
+			end
+		end
+		if since("GF_GrenadeThrowAt") >= 0.55 then
+			for _ = 1, 2 do
+				ccdPass("RightShoulder", "RightElbow", rhand, primaryTarget, rua, rla)
+			end
+		end
+		if sprinting then
+			-- sprint carry: weapon rides one-handed in the right hand; left arm pumps with the stride
+			local swing = math.sin(sharedPhase) * 0.55
+			setJoint("LeftShoulder", CFrame.Angles(-swing, 0, math.rad(4)))
+			setJoint("LeftElbow", CFrame.Angles(-0.9 - math.max(0, swing) * 0.3, 0, 0))
+		elseif profile.twoHanded ~= false then
+			for _ = 1, 2 do
+				ccdPass("LeftShoulder", "LeftElbow", lhand, supportTarget, lua, lla)
+			end
+		else
+			setJoint("LeftShoulder", CFrame.Angles(0, 0, math.rad(3)))
+			setJoint("LeftElbow", CFrame.Angles(-0.18, 0, 0))
+		end
+	end
+
+	local function step(dt: number)
+		local perfT0 = os.clock()
+		if not root.Parent then return end
+		if humanoid.Health <= 0 then
+			-- death collapse: body pitches backward, limbs go slack, staged over 0.9s then held
+			deathClock = deathClock or os.clock()
+			local f = math.min(1, (os.clock() - deathClock) / 0.9)
+			local e = 1 - (1 - f) * (1 - f)
+			setJoint("Root", CFrame.Angles(-e * 1.35, 0, e * 0.12), Vector3.new(0, -e * 1.6, 0))
+			setJoint("LeftHip", CFrame.Angles(e * 0.4, 0, 0))
+			setJoint("RightHip", CFrame.Angles(e * 0.25, 0, 0))
+			setJoint("LeftKnee", CFrame.Angles(-e * 0.6, 0, 0))
+			setJoint("RightKnee", CFrame.Angles(-e * 0.5, 0, 0))
+			setJoint("Waist", CFrame.Angles(-e * 0.3, 0, 0))
+			setJoint("Neck", CFrame.Angles(-e * 0.45, 0, e * 0.1))
+			setJoint("LeftShoulder", CFrame.Angles(e * 0.5, 0, math.rad(14) * e))
+			setJoint("RightShoulder", CFrame.Angles(e * 0.55, 0, -math.rad(14) * e))
+			setJoint("LeftElbow", CFrame.Angles(-e * 0.2, 0, 0))
+			setJoint("RightElbow", CFrame.Angles(-e * 0.2, 0, 0))
+			return
+		end
+		deathClock = nil
+		elapsed += dt
+
+		-- speed from position deltas: remote characters are interpolated and carry no reliable
+		-- velocity on this client, and one code path keeps local and remote gaits identical
+		local pos = root.Position
+		local delta = pos - lastPos
+		lastPos = pos
+		local flat = Vector3.new(delta.X, 0, delta.Z)
+		local speed = math.min(flat.Magnitude / math.max(dt, 1e-3), 40)
+		local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
+		-- landing absorption: on touch-down the legs flex, scaled by fall time, recovering over ~0.3s
+		if not grounded then
+			airborneSince = airborneSince or os.clock()
+		elseif airborneSince then
+			local fallT = os.clock() - airborneSince
+			if fallT > 0.25 then
+				landedAt = os.clock()
+				landSeverity = math.clamp((fallT - 0.25) / 1.2, 0.15, 1)
+			end
+			airborneSince = nil
+		end
+		local aiming = character:GetAttribute("Aiming") == true
+
+		moveBlend = lerp(moveBlend, math.clamp(speed / 14, 0, 1), math.min(1, dt * 9))
+		local local_ = character:GetPivot():VectorToObjectSpace(flat)
+		strafeBlend = lerp(strafeBlend, math.clamp(local_.X / 14, -1, 1), math.min(1, dt * 7))
+
+		-- stride frequency derives from actual ground speed so feet do not slide
+		local strideLen = lerp(3.4, 4.8, moveBlend) * (character:GetAttribute("GF_StrideScale") or 1)
+		if speed > 0.5 then
+			phase += dt * (2 * math.pi * speed / strideLen)
+		else
+			phase += dt * 0.5
+		end
+		sharedPhase = phase
+		local swing = math.sin(phase) * moveBlend
+		local bob = math.abs(math.cos(phase)) * 0.06 * moveBlend
+		local breathe = math.sin(elapsed * 1.7) * 0.012
+
+		local crouching = character:GetAttribute("Crouching") == true
+		local rolling = character:GetAttribute("Rolling") == true
+		local sprinting = character:GetAttribute("Sprinting") == true
+		if rolling then
+			-- combat roll: one full tucked rotation over the roll window, flip axis perpendicular
+			-- to travel. visual-only (Root joint pose); the physics capsule is never rotated.
+			if not wasRolling then
+				rollEdgeClock = os.clock()
+			end
+			wasRolling = true
+			local rollFrac = math.clamp((os.clock() - rollEdgeClock) / 0.55, 0, 1)
+			local eased = rollFrac * rollFrac * (3 - 2 * rollFrac)
+			local angle = eased * math.pi * 2
+			local rollDirWorld = Vector3.new(
+				character:GetAttribute("GFRollDirX") or 0, 0,
+				character:GetAttribute("GFRollDirZ") or 0)
+			if rollDirWorld.Magnitude < 0.1 then
+				rollDirWorld = root.CFrame.LookVector
+			end
+			local ld = character:GetPivot():VectorToObjectSpace(rollDirWorld.Unit)
+			local pitchRate = ld.Z
+			local barrelRate = -ld.X
+			setJoint("Root",
+				CFrame.Angles(pitchRate * angle, 0, barrelRate * angle),
+				Vector3.new(0, -0.55 - math.sin(rollFrac * math.pi) * 0.25, 0))
+			setJoint("LeftHip", CFrame.Angles(1.25, 0, 0))
+			setJoint("RightHip", CFrame.Angles(1.05, 0, 0))
+			setJoint("LeftKnee", CFrame.Angles(-2.1, 0, 0))
+			setJoint("RightKnee", CFrame.Angles(-1.95, 0, 0))
+			setJoint("LeftShoulder", CFrame.Angles(-0.9, 0, math.rad(12)))
+			setJoint("RightShoulder", CFrame.Angles(-0.9, 0, math.rad(-12)))
+			setJoint("LeftElbow", CFrame.Angles(-1.1, 0, 0))
+			setJoint("RightElbow", CFrame.Angles(-1.1, 0, 0))
+			setJoint("Waist", CFrame.Angles(0.35, 0, 0))
+			return
+		end
+		-- downed overrides everything; grenade throw and flinch overlay the base pose
+		local downed = character:GetAttribute("GFDowned") == true
+		if wasDowned and not downed then
+			reviveClock = os.clock()
+		end
+		wasDowned = downed
+		if downed then
+			-- collapsed kneel; when crawling, limbs drag in an alternating reach-pull cycle
+			local crawling = moveBlend > 0.08
+			local reach = crawling and math.sin(phase) or 0
+			local reachOpp = crawling and math.sin(phase + math.pi) or 0
+			setJoint("Root", nil, Vector3.new(0, -1.35, 0))
+			setJoint("LeftHip", CFrame.Angles(1.9 + reachOpp * 0.25, 0, 0))
+			setJoint("RightHip", CFrame.Angles(0.35 + reach * 0.25, 0, 0))
+			setJoint("LeftKnee", CFrame.Angles(-2.2 - math.max(0, reachOpp) * 0.3, 0, 0))
+			setJoint("RightKnee", CFrame.Angles(-1.9 - math.max(0, reach) * 0.3, 0, 0))
+			setJoint("LeftAnkle", CFrame.Angles(0.6, 0, 0))
+			setJoint("RightAnkle", CFrame.Angles(0.6, 0, 0))
+			local slump = math.sin(elapsed * 2.2) * 0.03
+			setJoint("Waist", CFrame.Angles(0.55 + slump + (crawling and math.sin(phase * 2) * 0.04 or 0), 0.12, 0))
+			setJoint("Neck", CFrame.Angles(0.5 - (crawling and 0.25 or 0), 0, 0))
+			setJoint("LeftShoulder", CFrame.Angles(0.25 + reach * 0.5, 0, math.rad(10)))
+			setJoint("RightShoulder", CFrame.Angles(0.3 + reachOpp * 0.5, 0, math.rad(-10)))
+			setJoint("LeftElbow", CFrame.Angles(-0.25 - math.max(0, reach) * 0.45, 0, 0))
+			setJoint("RightElbow", CFrame.Angles(-0.25 - math.max(0, reachOpp) * 0.45, 0, 0))
+			return
+		end
+
+		-- revive channel: kneeling over the downed ally (GFReviveProgress 0..1 from DownedService)
+		if character:GetAttribute("GFReviveProgress") then
+			local work = math.sin(elapsed * 5) * 0.12
+			setJoint("Root", nil, Vector3.new(0, -1.1, 0))
+			setJoint("LeftHip", CFrame.Angles(1.7, 0, 0))
+			setJoint("RightHip", CFrame.Angles(0.3, 0, 0))
+			setJoint("LeftKnee", CFrame.Angles(-2.1, 0, 0))
+			setJoint("RightKnee", CFrame.Angles(-1.7, 0, 0))
+			setJoint("Waist", CFrame.Angles(0.45, 0, 0))
+			setJoint("Neck", CFrame.Angles(0.35, 0, 0))
+			setJoint("LeftShoulder", CFrame.Angles(-0.7 - work, 0.2, math.rad(8)))
+			setJoint("RightShoulder", CFrame.Angles(-0.75 + work, -0.2, math.rad(-8)))
+			setJoint("LeftElbow", CFrame.Angles(-0.9 - work, 0, 0))
+			setJoint("RightElbow", CFrame.Angles(-0.85 + work, 0, 0))
+			return
+		end
+
+		-- ability cast: airstrike raises the designator arm skyward; dome projects both arms out
+		local castT = since("GF_AbilityCastAt")
+		local desig = character:FindFirstChild("GF_DesignatorProp")
+		if castT < 0.7 then
+			local f = castT / 0.7
+			local pulse = math.sin(math.min(f * 1.4, 1) * math.pi)
+			local abil = character:GetAttribute("GF_AbilityId") or ""
+			if abil == "Airstrike" and pulse > 0.25 then
+				if not desig then
+					desig = makeProp(character, "GF_DesignatorProp", Vector3.new(0.25, 0.45, 0.7), Color3.fromRGB(40, 42, 48))
+					local lens = makeProp(desig, "Lens", Vector3.new(0.12, 0.18, 0.18), Color3.fromRGB(255, 80, 60), Enum.PartType.Cylinder)
+					lens.Material = Enum.Material.Neon
+				end
+				local rhand3 = character:FindFirstChild("RightHand")
+				if rhand3 then
+					desig.CFrame = rhand3.CFrame * CFrame.new(0, -0.15, -0.25)
+					local lens2 = desig:FindFirstChild("Lens")
+					if lens2 then
+						lens2.CFrame = desig.CFrame * CFrame.new(0, 0, -0.42) * CFrame.Angles(0, math.rad(90), 0)
+					end
+				end
+			elseif desig then
+				desig:Destroy()
+			end
+			if abil == "Airstrike" then
+				setJoint("RightShoulder", CFrame.Angles(-2.9 * pulse, 0, math.rad(-10) * pulse))
+				setJoint("RightElbow", CFrame.Angles(-0.2 * pulse, 0, 0))
+				setJoint("Waist", CFrame.Angles(-0.12 * pulse, 0.15 * pulse, 0))
+				setJoint("Neck", CFrame.Angles(-0.35 * pulse, 0, 0))
+			else
+				setJoint("RightShoulder", CFrame.Angles(-1.5 * pulse, -0.2 * pulse, math.rad(-14) * pulse))
+				setJoint("LeftShoulder", CFrame.Angles(-1.5 * pulse, 0.2 * pulse, math.rad(14) * pulse))
+				setJoint("RightElbow", CFrame.Angles(-0.3 * pulse, 0, 0))
+				setJoint("LeftElbow", CFrame.Angles(-0.3 * pulse, 0, 0))
+				setJoint("Waist", CFrame.Angles(0.1 * pulse, 0, 0))
+			end
+			return
+		elseif desig then
+			desig:Destroy()
+		end
+
+		-- traversal: vault (low obstacle hop) and climb (ledge pull-up)
+		local vaultKind = character:GetAttribute("GF_VaultKind") or "vault"
+		local vaultT = since("GF_VaultAt")
+		local vaultDur = vaultKind == "climb" and 0.6 or 0.42
+		if vaultT < vaultDur then
+			local f = vaultT / vaultDur
+			if vaultKind == "climb" then
+				local pull = math.sin(f * math.pi)
+				setJoint("LeftShoulder", CFrame.Angles(-2.6 + f * 0.8, 0, math.rad(12)))
+				setJoint("RightShoulder", CFrame.Angles(-2.6 + f * 0.8, 0, math.rad(-12)))
+				setJoint("LeftElbow", CFrame.Angles(-0.4 - pull * 1.2, 0, 0))
+				setJoint("RightElbow", CFrame.Angles(-0.4 - pull * 1.2, 0, 0))
+				setJoint("LeftHip", CFrame.Angles(1.4 * pull, 0, 0))
+				setJoint("RightHip", CFrame.Angles(1.2 * pull, 0, 0))
+				setJoint("LeftKnee", CFrame.Angles(-1.8 * pull, 0, 0))
+				setJoint("RightKnee", CFrame.Angles(-1.6 * pull, 0, 0))
+				setJoint("Waist", CFrame.Angles(-0.15 * pull, 0, 0))
+			else
+				local sweep = math.sin(f * math.pi)
+				setJoint("LeftHip", CFrame.Angles(1.1 * sweep, 0, 0))
+				setJoint("RightHip", CFrame.Angles(1.3 * sweep, 0, 0))
+				setJoint("LeftKnee", CFrame.Angles(-1.5 * sweep, 0, 0))
+				setJoint("RightKnee", CFrame.Angles(-1.3 * sweep, 0, 0))
+				setJoint("Waist", CFrame.Angles(0.4 * sweep, 0, 0))
+				setJoint("LeftShoulder", CFrame.Angles(-0.6 * sweep, 0, math.rad(8)))
+				setJoint("RightShoulder", CFrame.Angles(-0.7 * sweep, 0, math.rad(-8)))
+			end
+			return
+		end
+
+		-- revival rise: after downed clears, blend up from the kneel over 1.1s
+		local reviveT = reviveClock and (os.clock() - reviveClock) or 99
+		if reviveT < 1.1 then
+			local k = 1 - reviveT / 1.1
+			setJoint("Root", nil, Vector3.new(0, -1.35 * k, 0))
+			setJoint("LeftHip", CFrame.Angles(1.9 * k, 0, 0))
+			setJoint("RightHip", CFrame.Angles(0.35 * k, 0, 0))
+			setJoint("LeftKnee", CFrame.Angles(-2.2 * k, 0, 0))
+			setJoint("RightKnee", CFrame.Angles(-1.9 * k, 0, 0))
+			setJoint("Waist", CFrame.Angles(0.55 * k, 0.12 * k, 0))
+			setJoint("Neck", CFrame.Angles(0.5 * k, 0, 0))
+			local push = math.max(0, k * 2 - 1)
+			setJoint("LeftShoulder", CFrame.Angles(-0.9 * push + 0.25 * k, 0, math.rad(10)))
+			setJoint("RightShoulder", CFrame.Angles(-0.9 * push + 0.3 * k, 0, math.rad(-10)))
+			return
+		end
+
+		-- damage reactions: shield hits are minimal, shield break is a controlled upper-body jolt,
+		-- health hits are directional, explosives are substantial. cosmetic only.
+		local dmgAt = character:GetAttribute("GF_DmgAt")
+		if dmgAt and dmgAt ~= lastDmgAt then
+			lastDmgAt = dmgAt
+			flinchClock = os.clock()
+			local kind = character:GetAttribute("GF_DmgKind") or "health"
+			local amt = character:GetAttribute("GF_DmgAmount") or 10
+			flinchKind = kind
+			flinchDir = math.rad(character:GetAttribute("GF_DmgAngle") or 0)
+			local baseMag = math.min(1, amt / 30)
+			flinchMag = kind == "shield" and baseMag * 0.25
+				or kind == "shieldbreak" and math.max(0.5, baseMag * 0.8)
+				or kind == "explosive" and math.min(1.6, baseMag * 1.5)
+				or baseMag
+		end
+		local flinchT = os.clock() - (flinchClock or 0)
+		local flinchWindow = flinchKind == "explosive" and 0.55 or 0.35
+		local flinch = flinchT < flinchWindow and (1 - flinchT / flinchWindow) * (flinchMag or 0) or 0
+
+		-- grenade throw: right arm sweeps overhead; the grenade rides the hand through the windup
+		local throwT = since("GF_GrenadeThrowAt")
+		local throwing = throwT < 0.55
+		local prop = character:FindFirstChild("GF_GrenadeProp")
+		if throwing and throwT < 0.3 then
+			if not prop then
+				prop = makeProp(character, "GF_GrenadeProp", Vector3.new(0.35, 0.35, 0.35), Color3.fromRGB(52, 58, 54), Enum.PartType.Ball)
+			end
+			local rhand2 = character:FindFirstChild("RightHand")
+			if rhand2 then
+				prop.CFrame = rhand2.CFrame * CFrame.new(0, -0.2, -0.1)
+			end
+		elseif prop and character:GetAttribute("GF_GrenadeCharging") ~= true then
+			prop:Destroy()
+		end
+
+		local hasWeapon = character:GetAttribute("GF_EquippedWeapon") ~= nil
+		if grounded then
+			setJoint("LeftHip", CFrame.Angles(swing * 0.62, 0, 0))
+			setJoint("RightHip", CFrame.Angles(-swing * 0.62, 0, 0))
+			setJoint("LeftKnee", CFrame.Angles(math.min(0, swing) * 0.85 - 0.05, 0, 0))
+			setJoint("RightKnee", CFrame.Angles(math.min(0, -swing) * 0.85 - 0.05, 0, 0))
+			setJoint("LeftAnkle", CFrame.Angles(-swing * 0.22, 0, 0))
+			setJoint("RightAnkle", CFrame.Angles(swing * 0.22, 0, 0))
+			local landSink = 0
+			if landedAt then
+				local lt = os.clock() - landedAt
+				if lt < 0.3 then
+					local ab = (1 - lt / 0.3) ^ 1.5 * (landSeverity or 0.3)
+					setJoint("LeftHip", CFrame.Angles(swing * 0.62 + ab * 0.7, 0, 0))
+					setJoint("RightHip", CFrame.Angles(-swing * 0.62 + ab * 0.7, 0, 0))
+					setJoint("LeftKnee", CFrame.Angles(math.min(0, swing) * 0.85 - 0.05 - ab * 1.1, 0, 0))
+					setJoint("RightKnee", CFrame.Angles(math.min(0, -swing) * 0.85 - 0.05 - ab * 1.1, 0, 0))
+					landSink = ab * 0.45
+				end
+			end
+
+			if hasWeapon then
+				solveWeaponArms(aiming, aiming and aimPitch() or 0, sprinting)
+			elseif aiming then
+				setJoint("RightShoulder", CFrame.Angles(-1.35, 0, math.rad(-8)))
+				setJoint("RightElbow", CFrame.Angles(-0.35, 0, 0))
+				setJoint("LeftShoulder", CFrame.Angles(-1.15, 0, math.rad(26)))
+				setJoint("LeftElbow", CFrame.Angles(-0.55, 0, 0))
+			else
+				setJoint("LeftShoulder", CFrame.Angles(-swing * 0.42, 0, math.rad(3) + breathe * 0.4))
+				setJoint("RightShoulder", CFrame.Angles(swing * 0.42, 0, math.rad(-3) - breathe * 0.4))
+				setJoint("LeftElbow", CFrame.Angles(-0.18 - math.max(0, swing) * 0.3, 0, 0))
+				setJoint("RightElbow", CFrame.Angles(-0.18 - math.max(0, -swing) * 0.3, 0, 0))
+			end
+
+			local lean = sprinting and 0.13 or 0
+			-- bladed stance when armed: torso yaw brings the left shoulder forward to the support grip
+			local stanceYaw = hasWeapon and (aiming and math.rad(-12) or math.rad(-25)) or 0
+			if aiming then
+				lean = lean - aimPitch() * 0.3
+			end
+			-- stationary torso twist: the upper body tracks camera yaw within about 45 degrees
+			local twistYaw = 0
+			if moveBlend < 0.1 then
+				local camYawR = camYaw()
+				if camYawR then
+					local rootLook = root.CFrame.LookVector
+					local rootYaw = math.atan2(-rootLook.X, -rootLook.Z)
+					local dy = camYawR - rootYaw
+					while dy > math.pi do dy -= 2 * math.pi end
+					while dy < -math.pi do dy += 2 * math.pi end
+					twistYaw = math.clamp(dy, -0.78, 0.78) * 0.7
+				end
+			end
+			-- waist composition is single-write: incremental overwrites silently drop terms
+			local waistPitch = math.rad(2) * moveBlend - lean
+			local waistYaw = stanceYaw - strafeBlend * 0.18 + twistYaw
+			local waistRoll = strafeBlend * 0.06
+			local shotT = since("GF_LastShotAt")
+			if shotT < 0.12 then
+				waistPitch += (1 - shotT / 0.12) ^ 2 * 0.028
+			end
+			local neckPitch = -math.rad(2) * moveBlend + (crouching and -0.22 or 0)
+			local neckYaw = 0
+			local explosiveDrop = 0
+			if flinch > 0 then
+				-- twist away from the hit bearing; explosives also drop the body
+				local dirYaw = math.sin(flinchDir or 0) * flinch * 0.3
+				explosiveDrop = flinchKind == "explosive" and flinch * 0.35 or 0
+				waistPitch += flinch * 0.28
+				waistYaw += flinch * 0.15 + dirYaw
+				neckPitch -= flinch * 0.2
+				neckYaw = dirYaw * 0.5
+			end
+			if crouching then
+				waistPitch += 0.28
+			end
+			setJoint("Waist", CFrame.Angles(waistPitch, waistYaw, waistRoll))
+			-- precision hold: the right arm stays cocked back with the grenade while aiming a throw
+			if character:GetAttribute("GF_GrenadeCharging") == true and not throwing then
+				setJoint("RightShoulder", CFrame.Angles(1.5, 0, math.rad(-18)))
+				setJoint("RightElbow", CFrame.Angles(-1.9, 0, 0))
+				local prop2 = character:FindFirstChild("GF_GrenadeProp")
+				if not prop2 then
+					prop2 = makeProp(character, "GF_GrenadeProp", Vector3.new(0.35, 0.35, 0.35), Color3.fromRGB(52, 58, 54), Enum.PartType.Ball)
+				end
+				local rhand4 = character:FindFirstChild("RightHand")
+				if rhand4 then
+					prop2.CFrame = rhand4.CFrame * CFrame.new(0, -0.2, -0.1)
+				end
+			end
+			if throwing then
+				local f = throwT / 0.55
+				local armAngle = f < 0.4 and lerp(-0.5, 1.6, f / 0.4) or lerp(1.6, -2.2, (f - 0.4) / 0.6)
+				setJoint("RightShoulder", CFrame.Angles(armAngle, 0, math.rad(-15)))
+				setJoint("RightElbow", CFrame.Angles(f < 0.4 and -1.8 or -0.3, 0, 0))
+			end
+			if crouching then
+				setJoint("LeftHip", CFrame.Angles(0.85, 0, 0))
+				setJoint("RightHip", CFrame.Angles(0.72, 0, 0))
+				setJoint("LeftKnee", CFrame.Angles(-1.5, 0, 0))
+				setJoint("RightKnee", CFrame.Angles(-1.3, 0, 0))
+				setJoint("LeftAnkle", CFrame.Angles(0.55, 0, 0))
+				setJoint("RightAnkle", CFrame.Angles(0.5, 0, 0))
+				if not hasWeapon then
+					setJoint("LeftShoulder", CFrame.Angles(-0.5, 0, math.rad(16)))
+					setJoint("RightShoulder", CFrame.Angles(-0.5, 0, math.rad(-16)))
+					setJoint("LeftElbow", CFrame.Angles(-0.85, 0, 0))
+					setJoint("RightElbow", CFrame.Angles(-0.85, 0, 0))
+				end
+			elseif explosiveDrop > 0 then
+				setJoint("LeftKnee", CFrame.Angles(-0.05 - explosiveDrop * 0.8, 0, 0))
+				setJoint("RightKnee", CFrame.Angles(-0.05 - explosiveDrop * 0.8, 0, 0))
+			end
+			setJoint("Neck", CFrame.Angles(neckPitch, neckYaw, 0))
+			setJoint("Root", nil, Vector3.new(0, bob + breathe * 0.4 + (crouching and -0.85 or 0) - landSink - explosiveDrop, 0))
+		else
+			-- airborne: tuck legs; armed characters keep the weapon gripped mid-jump
+			setJoint("LeftHip", CFrame.Angles(0.52, 0, 0))
+			setJoint("RightHip", CFrame.Angles(0.30, 0, 0))
+			setJoint("LeftKnee", CFrame.Angles(-0.95, 0, 0))
+			setJoint("RightKnee", CFrame.Angles(-0.55, 0, 0))
+			if not hasWeapon then
+				setJoint("LeftShoulder", CFrame.Angles(-0.45, 0, math.rad(18)))
+				setJoint("RightShoulder", CFrame.Angles(-0.45, 0, math.rad(-18)))
+				setJoint("LeftElbow", CFrame.Angles(-0.5, 0, 0))
+				setJoint("RightElbow", CFrame.Angles(-0.5, 0, 0))
+			else
+				solveWeaponArms(aiming, aiming and aimPitch() or 0, sprinting)
+			end
+			setJoint("Waist", CFrame.Angles(-0.08, 0, 0))
+			setJoint("Root", nil, Vector3.zero)
+		end
+		wasRolling = rolling
+		if isLocal and os.clock() - (perfPublishClock or 0) > 1 then
+			perfPublishClock = os.clock()
+			character:SetAttribute("GF_AnimPerfMs", (os.clock() - perfT0) * 1000)
+		end
+	end
+
+	local function detach()
+		for _, c in conns do
+			c:Disconnect()
+		end
+		table.clear(conns)
+	end
+
+	return { character = character, root = root, step = step, detach = detach }
+end
+
+local active: { [Model]: any } = {}
+
+local function track(player: Player, character: Model)
+	task.spawn(function()
+		local entry = attach(character, player == localPlayer)
+		if not entry then
+			return
+		end
+		if not character.Parent then
+			entry.detach()
+			return
+		end
+		active[character] = entry
+		local conn
+		conn = character.AncestryChanged:Connect(function(_, parent)
+			if parent == nil then
+				conn:Disconnect()
+				entry.detach()
+				active[character] = nil
+			end
+		end)
+	end)
+end
+
+local function onPlayer(player: Player)
+	if player.Character then
+		track(player, player.Character)
+	end
+	player.CharacterAdded:Connect(function(character)
+		track(player, character)
+	end)
+end
+
+for _, p in Players:GetPlayers() do
+	onPlayer(p)
+end
+Players.PlayerAdded:Connect(onPlayer)
+
+-- after the camera (RenderPriority.Camera) so the local torso twist reads this frame's view
+RunService:BindToRenderStep("GF_CharacterAnimator", Enum.RenderPriority.Character.Value, function(dt)
+	local cam = workspace.CurrentCamera
+	local camPos = cam and cam.CFrame.Position
+	for character, entry in active do
+		local isLocal = character == localPlayer.Character
+		if isLocal or not camPos or (entry.root.Position - camPos).Magnitude < CULL_DISTANCE then
+			local ok, err = pcall(entry.step, dt)
+			if not ok then
+				warn("[GF] character animator: " .. tostring(err))
+				entry.detach()
+				active[character] = nil
+			end
+		end
+	end
+end)
