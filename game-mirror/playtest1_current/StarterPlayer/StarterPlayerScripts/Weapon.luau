@@ -275,7 +275,11 @@ local function tryFire()
 		local model = hit.Instance:FindFirstAncestorOfClass("Model")
 		local isEnemy = model ~= nil and model:GetAttribute("GFEnemy") == true
 		local shielded = isEnemy and (tonumber(model:GetAttribute("Shield")) or 0) > 0
-		VFX.impact(hit.Position, hit.Normal, hit.Material.Name, shielded)
+		if isEnemy and not shielded and model:GetAttribute("MobType") ~= nil then
+			VFX.ichor(hit.Position, hit.Normal, hit.Instance:GetAttribute("WeakPoint") == true)
+		else
+			VFX.impact(hit.Position, hit.Normal, hit.Material.Name, shielded)
+		end
 		-- Terrain and props are not flesh: the old fallback played the organic hit cue for every
 		-- surface in the world, which made ordinary misses sound like wet enemy hits.
 		if isEnemy then

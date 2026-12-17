@@ -29,6 +29,15 @@ local function clipDur(n: number): number
 	return (n - 1) / FPS
 end
 
+-- hit-react gate per tier: a single hit must take `frac` of max health, at most once per `cd` seconds.
+-- heavier tiers need bigger hits and recover longer, so small arms never stun-lock a Behemoth.
+local FLINCH = {
+	Standard = { frac = 0.07, cd = 1.6 },
+	Specialist = { frac = 0.12, cd = 2.6 },
+	Elite = { frac = 0.16, cd = 3.5 },
+	Boss = { frac = 0.08, cd = 8 },
+}
+
 -- frame counts per clip (Blender export) and hit-volume layout (fractions of mesh size; y from feet, z negative = front)
 local SPEC = {
 	Spitter = {
@@ -1157,7 +1166,8 @@ function MobService.spawn(def, footPos: Vector3, faceToward: Vector3?)
 			local lost = m.hp - h
 			m.hurtAt = now
 			m.alertUntil = now + 15
-			if m.state == "live" and def.tier == "Standard" and lost >= hp * 0.07 and now - (m.hitCd or 0) > 1.6 and (not m.action) then
+			local fl = FLINCH[def.tier] or FLINCH.Specialist
+			if m.state == "live" and lost >= hp * fl.frac and now - (m.hitCd or 0) > fl.cd and (not m.action) then
 				m.hitCd = now
 				startAction(m, { clip = "hit", dur = clipDur(spec.n.hit), lockMove = true })
 			end

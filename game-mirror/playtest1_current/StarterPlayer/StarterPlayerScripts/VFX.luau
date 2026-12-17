@@ -155,6 +155,23 @@ local function buildPools()
 			NumberRange.new(9, 16), NumberRange.new(0.2, 0.34), 5)
 		shield.SpreadAngle = Vector2.new(60, 60)
 
+		-- Skarn ichor: unlit goo droplets that arc and fall, plus a short wet mist at the wound
+		local ichor = makeEmitter(host, SPARK, Color3.fromRGB(168, 196, 46), { { 0, 0.42 }, { 1, 0.12 } },
+			NumberRange.new(10, 22), NumberRange.new(0.32, 0.6), 1.2)
+		ichor.Name = "ichor"
+		ichor.LightEmission = 0
+		ichor.LightInfluence = 1
+		ichor.Acceleration = Vector3.new(0, -85, 0)
+		ichor.SpreadAngle = Vector2.new(50, 50)
+
+		local ichorMist = makeEmitter(host, SMOKE, Color3.fromRGB(120, 150, 34), { { 0, 0.7 }, { 1, 1.9 } },
+			NumberRange.new(1.5, 3.5), NumberRange.new(0.25, 0.45), 5)
+		ichorMist.Name = "ichorMist"
+		ichorMist.LightEmission = 0
+		ichorMist.LightInfluence = 1
+		ichorMist.Transparency = seq({ { 0, 0.35 }, { 1, 1 } })
+		ichorMist.SpreadAngle = Vector2.new(30, 30)
+
 		local light = Instance.new("PointLight")
 		light.Brightness = 0
 		light.Range = 15
@@ -300,7 +317,7 @@ local function emit(kind: string, position: Vector3, normal: Vector3, count: num
 		end
 	end
 end
-local ORDER = { "spark", "flash", "dust", "explosionFlash", "explosionFire", "explosionSmoke", "explosionEmber", "shield" }
+local ORDER = { "spark", "flash", "dust", "explosionFlash", "explosionFire", "explosionSmoke", "explosionEmber", "shield", "ichor", "ichorMist" }
 
 local function nameEmitters()
 	for _, host in hosts do
@@ -363,10 +380,16 @@ function VFX.shieldBreak(position: Vector3, normal: Vector3)
 	emit("spark", position, normal, 10)
 end
 
+function VFX.ichor(position: Vector3, normal: Vector3, weakPoint: boolean?)
+	emit("ichor", position, normal, weakPoint and 14 or 7)
+	emit("ichorMist", position, normal, weakPoint and 3 or 1)
+end
+
 function VFX.death(position: Vector3)
 	Audio.play("enemy_death", position)
 	emit("dust", position, Vector3.new(0, 1, 0), 6)
-	emit("spark", position, Vector3.new(0, 1, 0), 8)
+	emit("ichor", position, Vector3.new(0, 1, 0), 26)
+	emit("ichorMist", position, Vector3.new(0, 1, 0), 5)
 end
 
 -- ---------------------------------------------------------------------------
