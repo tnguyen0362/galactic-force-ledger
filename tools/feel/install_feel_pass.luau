@@ -83,7 +83,9 @@ local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local WeaponPose = require(ReplicatedStorage:WaitForChild("GF"):WaitForChild("Shared"):WaitForChild("WeaponPose"))
+local Shared = ReplicatedStorage:WaitForChild("GF"):WaitForChild("Shared")
+local WeaponPose = require(Shared:WaitForChild("WeaponPose"))
+local Constants = require(Shared:WaitForChild("Constants"))
 
 local localPlayer = Players.LocalPlayer
 
@@ -95,6 +97,49 @@ local EDGE_DEBOUNCE = { GF_AbilityCastAt = 0.5 }
 
 local function lerp(a: number, b: number, t: number): number
 	return a + (b - a) * t
+end
+
+local ROLL_WINDOW = (Constants.Movement and Constants.Movement.RollDuration) or 0.55
+local ROLL_RISE = 0.22
+
+-- Roll keyframes over the normalized roll window. pitch: Root X rotation (negative = forward);
+-- y: Root drop; the remaining channels are joint X rotations. The last key matches the crouch pose
+-- so the rise out of the roll starts where the tuck ends.
+local DIVE_ROLL_KEYS = {
+	-- launch: arms reach forward, body starts to tip
+	{ f = 0.00, pitch = 0.0, y = 0.0, hip = 0.0, knee = -0.05, ankle = 0.0, waist = 0.0, neck = 0.0, shoulder = 0.0, elbow = -0.2 },
+	{ f = 0.12, pitch = -0.55, y = 0.35, hip = -0.3, knee = -0.3, ankle = 0.4, waist = -0.1, neck = -0.25, shoulder = -2.6, elbow = -0.2 },
+	-- flight: body flat, arms out ahead, legs trailing
+	{ f = 0.30, pitch = -1.45, y = -1.2, hip = -0.25, knee = -0.25, ankle = 0.6, waist = -0.2, neck = -0.5, shoulder = -2.9, elbow = -0.15 },
+	-- chest contact: arms absorb, knees start to draw in
+	{ f = 0.42, pitch = -2.2, y = -1.45, hip = 0.9, knee = -1.4, ankle = 0.4, waist = 0.3, neck = 0.35, shoulder = -1.6, elbow = -1.0 },
+	-- full tuck over the shoulder
+	{ f = 0.70, pitch = -4.6, y = -1.1, hip = 1.3, knee = -2.1, ankle = 0.5, waist = 0.4, neck = 0.4, shoulder = -0.9, elbow = -1.1 },
+	-- come up in a crouch
+	{ f = 1.00, pitch = -2 * math.pi, y = -0.85, hip = 0.85, knee = -1.5, ankle = 0.55, waist = 0.28, neck = -0.22, shoulder = -0.5, elbow = -0.85 },
+}
+local BACK_ROLL_KEYS = {
+	{ f = 0.00, pitch = 0.0, y = 0.0, hip = 0.0, knee = -0.05, ankle = 0.0, waist = 0.0, neck = 0.0, shoulder = 0.0, elbow = -0.2 },
+	{ f = 0.18, pitch = 0.7, y = -0.9, hip = 1.3, knee = -2.0, ankle = 0.5, waist = 0.45, neck = 0.45, shoulder = -0.9, elbow = -1.2 },
+	{ f = 0.65, pitch = 4.2, y = -1.25, hip = 1.35, knee = -2.15, ankle = 0.5, waist = 0.45, neck = 0.45, shoulder = -0.9, elbow = -1.2 },
+	{ f = 1.00, pitch = 2 * math.pi, y = -0.85, hip = 0.85, knee = -1.5, ankle = 0.55, waist = 0.28, neck = -0.22, shoulder = -0.5, elbow = -0.85 },
+}
+
+local function sampleKeys(keys, f: number)
+	for i = 2, #keys do
+		local b = keys[i]
+		if f <= b.f or i == #keys then
+			local a = keys[i - 1]
+			local t = math.clamp((f - a.f) / (b.f - a.f), 0, 1)
+			t = t * t * (3 - 2 * t)
+			local out = {}
+			for name, va in a do
+				out[name] = lerp(va, b[name], t)
+			end
+			return out
+		end
+	end
+	return keys[#keys]
 end
 
 local function worldRotBetween(fromVec: Vector3, toVec: Vector3): CFrame
@@ -236,6 +281,9 @@ local function attach(character: Model, isLocal: boolean)
 	local flinchClock = nil
 	local flinchMag = 0
 	local rollEdgeClock = 0
+	local rollEndClock = -99
+	local rollBack = false
+	local rollYaw = 0
 
 	local function aimPitch(): number
 		if isLocal then
@@ -381,38 +429,50 @@ local function attach(character: Model, isLocal: boolean)
 		local rolling = character:GetAttribute("Rolling") == true
 		local sprinting = character:GetAttribute("Sprinting") == true
 		if rolling then
-			-- combat roll: one full tucked rotation over the roll window, flip axis perpendicular
-			-- to travel. visual-only (Root joint pose); the physics capsule is never rotated.
+			-- dive-roll: forward and lateral rolls turn the body toward travel, launch flat and
+			-- arms-first, land chest-first and carry the momentum into an over-the-shoulder tuck
+			-- that comes up in a crouch. Backward rolls are a tight back tuck. Visual-only (Root
+			-- joint pose); the physics capsule never rotates and the server owns timing.
 			if not wasRolling then
 				rollEdgeClock = os.clock()
+				local rollDirWorld = Vector3.new(
+					character:GetAttribute("GFRollDirX") or 0, 0,
+					character:GetAttribute("GFRollDirZ") or 0)
+				if rollDirWorld.Magnitude < 0.1 then
+					rollDirWorld = root.CFrame.LookVector
+				end
+				local ld = character:GetPivot():VectorToObjectSpace(rollDirWorld.Unit)
+				rollBack = ld.Z > 0.6
+				rollYaw = rollBack and 0 or math.atan2(-ld.X, -ld.Z)
 			end
 			wasRolling = true
-			local rollFrac = math.clamp((os.clock() - rollEdgeClock) / 0.55, 0, 1)
-			local eased = rollFrac * rollFrac * (3 - 2 * rollFrac)
-			local angle = eased * math.pi * 2
-			local rollDirWorld = Vector3.new(
-				character:GetAttribute("GFRollDirX") or 0, 0,
-				character:GetAttribute("GFRollDirZ") or 0)
-			if rollDirWorld.Magnitude < 0.1 then
-				rollDirWorld = root.CFrame.LookVector
-			end
-			local ld = character:GetPivot():VectorToObjectSpace(rollDirWorld.Unit)
-			local pitchRate = ld.Z
-			local barrelRate = -ld.X
-			setJoint("Root",
-				CFrame.Angles(pitchRate * angle, 0, barrelRate * angle),
-				Vector3.new(0, -0.55 - math.sin(rollFrac * math.pi) * 0.25, 0))
-			setJoint("LeftHip", CFrame.Angles(1.25, 0, 0))
-			setJoint("RightHip", CFrame.Angles(1.05, 0, 0))
-			setJoint("LeftKnee", CFrame.Angles(-2.1, 0, 0))
-			setJoint("RightKnee", CFrame.Angles(-1.95, 0, 0))
-			setJoint("LeftShoulder", CFrame.Angles(-0.9, 0, math.rad(12)))
-			setJoint("RightShoulder", CFrame.Angles(-0.9, 0, math.rad(-12)))
-			setJoint("LeftElbow", CFrame.Angles(-1.1, 0, 0))
-			setJoint("RightElbow", CFrame.Angles(-1.1, 0, 0))
-			setJoint("Waist", CFrame.Angles(0.35, 0, 0))
+			local f = math.clamp((os.clock() - rollEdgeClock) / ROLL_WINDOW, 0, 1)
+			local k = sampleKeys(rollBack and BACK_ROLL_KEYS or DIVE_ROLL_KEYS, f)
+			local yaw = rollYaw * math.clamp(f / 0.1, 0, 1)
+			-- the tuck rolls over the leading shoulder rather than straight over the head
+			local shoulderRoll = rollBack and 0 or math.sin(math.pi * math.clamp((f - 0.3) / 0.7, 0, 1)) * 0.35
+			setJoint("Root", CFrame.Angles(0, yaw, 0) * CFrame.Angles(k.pitch, 0, shoulderRoll), Vector3.new(0, k.y, 0))
+			setJoint("LeftHip", CFrame.Angles(k.hip, 0, 0))
+			setJoint("RightHip", CFrame.Angles(k.hip * 0.85, 0, 0))
+			setJoint("LeftKnee", CFrame.Angles(k.knee, 0, 0))
+			setJoint("RightKnee", CFrame.Angles(k.knee * 0.9, 0, 0))
+			setJoint("LeftAnkle", CFrame.Angles(k.ankle, 0, 0))
+			setJoint("RightAnkle", CFrame.Angles(k.ankle, 0, 0))
+			setJoint("Waist", CFrame.Angles(k.waist, 0, 0))
+			setJoint("Neck", CFrame.Angles(k.neck, 0, 0))
+			setJoint("LeftShoulder", CFrame.Angles(k.shoulder, 0, math.rad(10)))
+			setJoint("RightShoulder", CFrame.Angles(k.shoulder, 0, math.rad(-10)))
+			setJoint("LeftElbow", CFrame.Angles(k.elbow, 0, 0))
+			setJoint("RightElbow", CFrame.Angles(k.elbow, 0, 0))
 			return
 		end
+		if wasRolling then
+			rollEndClock = os.clock()
+			wasRolling = false
+		end
+		-- rise out of the roll's closing crouch instead of popping upright
+		local riseT = os.clock() - rollEndClock
+		local rise = riseT < ROLL_RISE and (1 - riseT / ROLL_RISE) ^ 2 or 0
 		-- downed overrides everything; grenade throw and flinch overlay the base pose
 		local downed = character:GetAttribute("GFDowned") == true
 		if wasDowned and not downed then
@@ -602,6 +662,13 @@ local function attach(character: Model, isLocal: boolean)
 					landSink = ab * 0.45
 				end
 			end
+			if rise > 0 and not crouching then
+				setJoint("LeftHip", CFrame.Angles(lerp(swing * 0.62, 0.85, rise), 0, 0))
+				setJoint("RightHip", CFrame.Angles(lerp(-swing * 0.62, 0.72, rise), 0, 0))
+				setJoint("LeftKnee", CFrame.Angles(lerp(math.min(0, swing) * 0.85 - 0.05, -1.5, rise), 0, 0))
+				setJoint("RightKnee", CFrame.Angles(lerp(math.min(0, -swing) * 0.85 - 0.05, -1.3, rise), 0, 0))
+				landSink += rise * 0.85
+			end
 
 			if hasWeapon then
 				solveWeaponArms(aiming, aiming and aimPitch() or 0, sprinting)
@@ -658,6 +725,8 @@ local function attach(character: Model, isLocal: boolean)
 			end
 			if crouching then
 				waistPitch += 0.28
+			else
+				waistPitch += rise * 0.28
 			end
 			setJoint("Waist", CFrame.Angles(waistPitch, waistYaw, waistRoll))
 			-- precision hold: the right arm stays cocked back with the grenade while aiming a throw
