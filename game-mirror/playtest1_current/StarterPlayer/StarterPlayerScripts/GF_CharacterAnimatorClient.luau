@@ -15,6 +15,17 @@ local Shared = ReplicatedStorage:WaitForChild("GF"):WaitForChild("Shared")
 local WeaponPose = require(Shared:WaitForChild("WeaponPose"))
 local Constants = require(Shared:WaitForChild("Constants"))
 
+-- authored dive roll (Blender AscU_DiveRoll baked to per-part deltas), where the place has it;
+-- otherwise the keyframed dive-roll below is used
+local DiveRoll: any = nil
+do
+	local drm = Shared:FindFirstChild("DiveRoll")
+	if drm then
+		local ok, mod = pcall(require, drm)
+		if ok then DiveRoll = mod else warn("[GF] DiveRoll load failed: " .. tostring(mod)) end
+	end
+end
+
 local localPlayer = Players.LocalPlayer
 
 local CULL_DISTANCE = 260
@@ -80,6 +91,18 @@ local function worldRotBetween(fromVec: Vector3, toVec: Vector3): CFrame
 	return CFrame.fromAxisAngle(axis / mag, math.min(angle, 0.6)) -- clamp per-step rotation for stability
 end
 
+local function alignRot(from: Vector3, to: Vector3): CFrame
+	local f, t = from.Unit, to.Unit
+	local d = math.clamp(f:Dot(t), -1, 1)
+	local axis = f:Cross(t)
+	if axis.Magnitude < 1e-5 then
+		if d > 0 then return CFrame.identity end
+		local p = if math.abs(f.X) < 0.9 then Vector3.xAxis else Vector3.yAxis
+		return CFrame.fromAxisAngle(f:Cross(p).Unit, math.pi)
+	end
+	return CFrame.fromAxisAngle(axis.Unit, math.acos(d))
+end
+
 local function makeProp(character: Model, name: string, size: Vector3, color: Color3, shape: Enum.PartType?): Part
 	local p = Instance.new("Part")
 	p.Name = name
@@ -102,6 +125,13 @@ local function attach(character: Model, isLocal: boolean)
 	local root = character:WaitForChild("HumanoidRootPart", 10) :: BasePart?
 	if not humanoid or not root then
 		return nil
+	end
+	-- the joint rest pose is only final once the server's scale reconciliation has run
+	if character:WaitForChild("GF_CharacterJointScale", 1) then
+		local t0 = os.clock()
+		while character:GetAttribute("GF_JointScaleApplied") == nil and os.clock() - t0 < 3 and character.Parent do
+			task.wait()
+		end
 	end
 
 	-- the local client owns its humanoid's physics, so only it may correct the hip height
@@ -132,6 +162,18 @@ local function attach(character: Model, isLocal: boolean)
 			joints[d.Name] = { motor = d, base = d.C0 }
 		end
 	end))
+
+	if character:GetAttribute("GF_JointScaleApplied") == nil then
+		-- scale fix landed after the wait above: it scaled every C0 position by k from these same bases
+		table.insert(conns, character:GetAttributeChangedSignal("GF_JointScaleApplied"):Connect(function()
+			local k = tonumber(character:GetAttribute("GF_JointScaleApplied"))
+			if k and math.abs(k - 1) > 0.01 then
+				for _, j in joints do
+					j.base = CFrame.new(j.base.Position * k) * j.base.Rotation
+				end
+			end
+		end))
+	end
 
 	local edges: { [string]: number } = {}
 	for _, name in EDGE_ATTRS do
@@ -187,6 +229,60 @@ local function attach(character: Model, isLocal: boolean)
 		end
 	end
 
+	-- Analytic two-bone arm IK: the shoulder takes the full 3-DOF swing (minimal rotation from rest, so
+	-- no roll drift) and the forearm bends in the plane chosen by an elbow pole (down and slightly out).
+	-- CCD rotated the elbow on all three axes so forearms twisted; it stays as the fallback for rigs
+	-- without wrist joints. Uses the live Motor6D C1s, so it works with scaled joints.
+	local function solveArmIK(side: string, targetWorld: Vector3, torso: BasePart): boolean
+		local sj, ej, wj = joints[side .. "Shoulder"], joints[side .. "Elbow"], joints[side .. "Wrist"]
+		if not (sj and ej and wj) then return false end
+		local sm, em, wm = sj.motor, ej.motor, wj.motor
+		local Cs1, Ce1, Cw1 = sm.C1, em.C1, wm.C1
+		local u1 = Cs1:PointToObjectSpace(ej.base.Position)
+		local u2 = Ce1:PointToObjectSpace(wj.base.Position)
+		local l1, l2 = u1.Magnitude, u2.Magnitude
+		if l1 < 1e-3 or l2 < 1e-3 then return false end
+		local S = sj.base.Position
+		local Tfull = torso.CFrame:PointToObjectSpace(targetWorld)
+		local sign = if side == "Right" then 1 else -1
+		local pole = Vector3.new(sign * 0.55, -1, 0.3)
+		local hvecLocal = Cw1:Inverse().Position
+		local handOff = Vector3.zero
+		local A, Re
+		for _ = 1, 2 do
+			local T = Tfull - handOff
+			local toT = T - S
+			local dir = if toT.Magnitude > 1e-4 then toT.Unit else Vector3.new(0, 0, -1)
+			local dist = math.clamp(toT.Magnitude, math.abs(l1 - l2) + 0.05, (l1 + l2) * 0.999)
+			local perp = pole - dir * pole:Dot(dir)
+			perp = if perp.Magnitude > 1e-3 then perp.Unit else Vector3.new(0, -1, 0)
+			local a = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
+			local h = math.sqrt(math.max(l1 * l1 - a * a, 0))
+			local E = S + dir * a + perp * h
+			local Tc = S + dir * dist
+			local Arest = sj.base.Rotation
+			A = alignRot(Arest * u1, E - S) * Arest
+			local partRot = A * Cs1.Rotation:Inverse()
+			local Brest = partRot * ej.base.Rotation
+			local B = alignRot(Brest * u2, Tc - E) * Brest
+			Re = partRot:Inverse() * B
+			-- the hand centre sits past the wrist joint: pull the wrist back so the HAND lands on the target
+			local laRot = B * Ce1.Rotation:Inverse()
+			handOff = laRot * wj.base.Rotation * hvecLocal
+		end
+		sm.C0 = CFrame.new(sj.base.Position) * A
+		em.C0 = CFrame.new(ej.base.Position) * Re
+		return true
+	end
+
+	local diveRig: any = nil -- nil = not built yet, false = rig unsupported or no DiveRoll module
+	local function getDiveRig(): any
+		if diveRig == nil then
+			diveRig = (DiveRoll and DiveRoll.new(joints)) or false
+		end
+		return diveRig
+	end
+
 	local phase = 0
 	local elapsed = 0
 	local moveBlend = 0
@@ -212,6 +308,8 @@ local function attach(character: Model, isLocal: boolean)
 	local rollEndClock = -99
 	local rollBack = false
 	local rollYaw = 0
+	local rollTravelYaw = 0
+	local kneelBlend = 0 -- launcher kneel: 0 standing .. 1 right knee down, tube on shoulder
 
 	local function aimPitch(): number
 		if isLocal then
@@ -255,7 +353,7 @@ local function attach(character: Model, isLocal: boolean)
 		if switchT < 0.55 then
 			switchBlend = switchT < 0.27 and (switchT / 0.27) or (1 - (switchT - 0.27) / 0.28)
 		end
-		local weaponCf = WeaponPose.weaponWorld(root.CFrame, aiming, nil, pitch, sprinting, reloading, switchBlend, edges.GF_LastShotAt, wid)
+		local weaponCf = WeaponPose.weaponWorld(root.CFrame, aiming, nil, pitch, sprinting, reloading, switchBlend, edges.GF_LastShotAt, wid, kneelBlend > 0.01 and kneelBlend or nil, (torso :: BasePart).CFrame)
 		local profile = WeaponPose.gripProfile(wid or "")
 		local primaryTarget = WeaponPose.gripWorld(weaponCf, profile.primaryGrip)
 		local supportTarget = WeaponPose.gripWorld(weaponCf, profile.supportGrip)
@@ -272,7 +370,7 @@ local function attach(character: Model, isLocal: boolean)
 				supportTarget = WeaponPose.gripWorld(weaponCf, profile.magazineGrip)
 			end
 		end
-		if since("GF_GrenadeThrowAt") >= 0.55 then
+		if since("GF_GrenadeThrowAt") >= 0.55 and not solveArmIK("Right", primaryTarget, torso) then
 			for _ = 1, 2 do
 				ccdPass("RightShoulder", "RightElbow", rhand, primaryTarget, rua, rla)
 			end
@@ -283,8 +381,10 @@ local function attach(character: Model, isLocal: boolean)
 			setJoint("LeftShoulder", CFrame.Angles(-swing, 0, math.rad(4)))
 			setJoint("LeftElbow", CFrame.Angles(-0.9 - math.max(0, swing) * 0.3, 0, 0))
 		elseif profile.twoHanded ~= false then
-			for _ = 1, 2 do
-				ccdPass("LeftShoulder", "LeftElbow", lhand, supportTarget, lua, lla)
+			if not solveArmIK("Left", supportTarget, torso) then
+				for _ = 1, 2 do
+					ccdPass("LeftShoulder", "LeftElbow", lhand, supportTarget, lua, lla)
+				end
 			end
 		else
 			setJoint("LeftShoulder", CFrame.Angles(0, 0, math.rad(3)))
@@ -371,10 +471,19 @@ local function attach(character: Model, isLocal: boolean)
 				end
 				local ld = character:GetPivot():VectorToObjectSpace(rollDirWorld.Unit)
 				rollBack = ld.Z > 0.6
-				rollYaw = rollBack and 0 or math.atan2(-ld.X, -ld.Z)
+				rollTravelYaw = math.atan2(-ld.X, -ld.Z)
+				rollYaw = rollBack and 0 or rollTravelYaw
 			end
 			wasRolling = true
 			local f = math.clamp((os.clock() - rollEdgeClock) / ROLL_WINDOW, 0, 1)
+			local dr = getDiveRig()
+			if dr then
+				-- authored dive roll: turn toward the roll direction, tumble along it, come up facing it
+				for jname, t in dr:pose(f, rollTravelYaw * DiveRoll.yawWeight(f)) do
+					setJoint(jname, t)
+				end
+				return
+			end
 			local k = sampleKeys(rollBack and BACK_ROLL_KEYS or DIVE_ROLL_KEYS, f)
 			local yaw = rollYaw * math.clamp(f / 0.1, 0, 1)
 			-- the tuck rolls over the leading shoulder rather than straight over the head
@@ -395,7 +504,10 @@ local function attach(character: Model, isLocal: boolean)
 			return
 		end
 		if wasRolling then
-			rollEndClock = os.clock()
+			-- the authored roll ends standing; only the keyframed one ends in a crouch to rise from
+			if not getDiveRig() then
+				rollEndClock = os.clock()
+			end
 			wasRolling = false
 		end
 		-- rise out of the roll's closing crouch instead of popping upright
@@ -572,6 +684,16 @@ local function attach(character: Model, isLocal: boolean)
 
 		local hasWeapon = character:GetAttribute("GF_EquippedWeapon") ~= nil
 		if grounded then
+			-- launcher kneel: stationary + aiming or just fired. GF_Kneel is set on this client only;
+			-- WeaponPose readers on the same client (third-person weapon models) pick it up.
+			local kwid = character:GetAttribute("GF_EquippedWeapon")
+			local kneelWanted = false
+			if kwid and WeaponPose.gripProfile(kwid).kneel and not sprinting and not crouching and moveBlend < 0.25 then
+				kneelWanted = aiming or since("GF_LastShotAt") < 1.5
+			end
+			kneelBlend = lerp(kneelBlend, kneelWanted and 1 or 0, math.min(1, dt * 8))
+			character:SetAttribute("GF_Kneel", kneelBlend > 0.01 and kneelBlend or nil)
+
 			setJoint("LeftHip", CFrame.Angles(swing * 0.62, 0, 0))
 			setJoint("RightHip", CFrame.Angles(-swing * 0.62, 0, 0))
 			setJoint("LeftKnee", CFrame.Angles(math.min(0, swing) * 0.85 - 0.05, 0, 0))
@@ -693,14 +815,28 @@ local function attach(character: Model, isLocal: boolean)
 				setJoint("LeftKnee", CFrame.Angles(-0.05 - explosiveDrop * 0.8, 0, 0))
 				setJoint("RightKnee", CFrame.Angles(-0.05 - explosiveDrop * 0.8, 0, 0))
 			end
+			if kneelBlend > 0.01 then
+				-- one-knee launcher stance: left foot forward flat, right knee on the ground
+				local kb = kneelBlend
+				setJoint("LeftHip", CFrame.Angles(1.45 * kb, 0, 0))
+				setJoint("LeftKnee", CFrame.Angles(-1.5 * kb, 0, 0))
+				setJoint("LeftAnkle", CFrame.Angles(0.1 * kb, 0, 0))
+				setJoint("RightHip", CFrame.Angles(-0.2 * kb, 0, 0))
+				setJoint("RightKnee", CFrame.Angles(-1.75 * kb, 0, 0))
+				setJoint("RightAnkle", CFrame.Angles(0.9 * kb, 0, 0))
+			end
 			setJoint("Neck", CFrame.Angles(neckPitch, neckYaw, 0))
-			setJoint("Root", nil, Vector3.new(0, bob + breathe * 0.4 + (crouching and -0.85 or 0) - landSink - explosiveDrop, 0))
+			setJoint("Root", nil, Vector3.new(0, bob + breathe * 0.4 + (crouching and -0.85 or 0) - landSink - explosiveDrop - 1.1 * kneelBlend, 0))
 		else
 			-- airborne: tuck legs; armed characters keep the weapon gripped mid-jump
 			setJoint("LeftHip", CFrame.Angles(0.52, 0, 0))
 			setJoint("RightHip", CFrame.Angles(0.30, 0, 0))
 			setJoint("LeftKnee", CFrame.Angles(-0.95, 0, 0))
 			setJoint("RightKnee", CFrame.Angles(-0.55, 0, 0))
+			if kneelBlend ~= 0 then
+				kneelBlend = 0
+				character:SetAttribute("GF_Kneel", nil)
+			end
 			if not hasWeapon then
 				setJoint("LeftShoulder", CFrame.Angles(-0.45, 0, math.rad(18)))
 				setJoint("RightShoulder", CFrame.Angles(-0.45, 0, math.rad(-18)))
@@ -724,6 +860,12 @@ local function attach(character: Model, isLocal: boolean)
 			c:Disconnect()
 		end
 		table.clear(conns)
+		-- leave the rest pose behind, so a later attach reads true bases
+		for _, j in joints do
+			if j.motor.Parent then
+				j.motor.C0 = j.base
+			end
+		end
 	end
 
 	return { character = character, root = root, step = step, detach = detach }
